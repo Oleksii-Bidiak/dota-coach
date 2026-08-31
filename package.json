@@ -109,7 +109,8 @@
     "probe:entity-shapes": "pnpm --filter @dotacoach/api probe:entity-shapes",
     "probe:player-resource": "pnpm --filter @dotacoach/api probe:player-resource",
     "probe:hero-entity": "pnpm --filter @dotacoach/api probe:hero-entity",
-    "replay:mint-undecidable": "pnpm --filter @dotacoach/api replay:mint-undecidable"
+    "replay:mint-undecidable": "pnpm --filter @dotacoach/api replay:mint-undecidable",
+    "probe:message-samples": "pnpm --filter @dotacoach/api probe:message-samples"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

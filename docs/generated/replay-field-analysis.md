@@ -11,11 +11,9 @@
 
 | layer | names | described | undecidable | no route (with reason) |
 | --- | ---: | ---: | ---: | ---: |
-| combatLog | 127 | 127/127 | 69/127 | 97/127 |
+| combatLog | 127 | 127/127 | 69/127 | 113/127 |
 | entities | 930 | 915/930 | 606/930 | 836/930 |
-| messages (excluded) | 0 | — | — | — |
-
-> `messages` is excluded from this table: layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)
+| messages | 524 | 187/524 | 150/524 | 134/524 |
 
 ### By subject
 
@@ -23,22 +21,22 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 
 | subject | names |
 | --- | ---: |
-| player | 8/1057 |
-| ally | 52/1057 |
-| enemy | 114/1057 |
-| pair | 33/1057 |
-| team | 18/1057 |
-| neutral | 727/1057 |
-| not yet graded | 105/1057 |
+| player | 22/1581 |
+| ally | 52/1581 |
+| enemy | 212/1581 |
+| pair | 80/1581 |
+| team | 32/1581 |
+| neutral | 757/1581 |
+| not yet graded | 426/1581 |
 
 ### By tier
 
 | tier | names |
 | --- | ---: |
-| 1 | 2/1057 |
-| 2 | 2/1057 |
-| 3 | 15/1057 |
-| 4 | 0/1057 |
+| 1 | 2/1581 |
+| 2 | 2/1581 |
+| 3 | 68/1581 |
+| 4 | 0/1581 |
 | tier-4 routes carrying a named rule | 0/0 |
 
 ## Fields
@@ -195,35 +193,35 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | `slow_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 82.7% (449,878/544,307) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s — the closest of the three exact-level fields to the bar, but still a MISS. The shuffled control stays low (7,475/544,307, 1.4%), so the mapping discriminates; the miss reads as the same base-value-vs-applied-value gap the family shares (talents/items that extend or shorten a slow beyond its static per-level datafeed entry). 2.9% of matched rows (16,409/560,716) carry `-1`, the contract's own flagged anomaly for this field, dominated by modifier_axe_battle_hunger_self_movespeed and modifier_techies_sticky_bomb_slow across add/remove/stack events — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero slow accounting needs most directly. | per-hero-slow-accounting (tier 3) | 3 | pair | Describes how long a slow the modifier's SOURCE applied impaired its BEARER's movement — an interaction between two units. The ЕФЕКТІ per-hero slow-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
 | `stun_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 63.7% (61,988/97,271) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s. The shuffled control stays near zero (2,301/97,271, 2.4%), so the witness mapping is sound; the miss reads as the SAME base-value-vs-applied-value gap the family shares — a stun's real applied length can be shortened (e.g. Black King Bar's partial resistances, other duration-reduction talents) or lengthened beyond its static per-level datafeed entry. 3.0% of matched rows (2,977/100,248) carry `-1`, dominated by modifier_pudge_meat_hook, modifier_mars_spear_impale and modifier_tiny_toss, all on ADD events (2,977 of 2,977) — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero disable accounting needs most directly. | per-hero-stun-accounting (tier 3) | 3 | pair | Describes how long a stun the modifier's SOURCE applied kept its BEARER disabled — an interaction between two units, most often enemy-on-player. The ЕФЕКТІ per-hero stun-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
 
-#### `assist_players` — 1 member
+#### `assist_players` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `assist_players` | `assist_players` | yes | yes | no | measured | The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 1,734,749 setOn across 143/143 replays (restated 2026-08-31 from the 205,843-setOn/16-replay figure this entry was originally minted against, an 8.4x growth as the corpus grew). Supersedes the four scalar assist_player0..3 slots. | — | — | — | — |
+| `assist_players` | `assist_players` | yes | yes | no | measured | The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 1,734,749 setOn across 143/143 replays (restated 2026-08-31 from the 205,843-setOn/16-replay figure this entry was originally minted against, an 8.4x growth as the corpus grew). Supersedes the four scalar assist_player0..3 slots. | Lists the OTHER players (teammates of the credited attacker) who assisted in this kill — describes a group of allies, never a blanket player. | — | team | Lists the OTHER players (teammates of the credited attacker) who assisted in this kill — describes a group of allies, never a blanket player. |
 
-#### `damage_category` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `damage_category` | `damage_category` | yes | yes | yes | datafeed | PARTIAL resolution via the deductive lane (01.7-07): value 0 (ability/item-credited damage) is NAMED — the tiered Dagon family (item_dagon..item_dagon_5), the SAME witness damageType value 2 already verified, clears 459/461 (99.6%) with a clean 0.0% control. Value 1 (uncredited basic-attack damage) was ALSO deductively attempted, against the no-inflictor + already-resolved damageType===1 population, and missed by a hair (98.7% vs the SAME 99% bar, control 1.3%) — a genuine near-miss, not a wrong instrument. The 380-member tail (0.2% of the corpus) was not attempted, per D-09's base-rate clause. | — | — | — | — |
-
-#### `damage_source_name` — 1 member
+#### `damage_category` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `damage_source_name` | `damage_source_name` | yes | yes | yes | measured | Names the OWNING hero on every entry it appears on — an illusion's damage credits its OWNER, not the illusion itself. Verified against Valve's own damage counter: 123 of 160 rows matched exactly (the 37 misses are a separate, unrelated finding — SPEC-0058's `damageSource` read the same field successfully afterward). | — | — | — | — |
+| `damage_category` | `damage_category` | yes | yes | yes | datafeed | PARTIAL resolution via the deductive lane (01.7-07): value 0 (ability/item-credited damage) is NAMED — the tiered Dagon family (item_dagon..item_dagon_5), the SAME witness damageType value 2 already verified, clears 459/461 (99.6%) with a clean 0.0% control. Value 1 (uncredited basic-attack damage) was ALSO deductively attempted, against the no-inflictor + already-resolved damageType===1 population, and missed by a hair (98.7% vs the SAME 99% bar, control 1.3%) — a genuine near-miss, not a wrong instrument. The 380-member tail (0.2% of the corpus) was not attempted, per D-09's base-rate clause. | A structural discriminator naming the damage instance's broad category (ability/item-credited vs uncredited basic-attack, partially named via the deductive lane); carries no claim about either side. | — | neutral | A structural discriminator naming the damage instance's broad category (ability/item-credited vs uncredited basic-attack, partially named via the deductive lane); carries no claim about either side. |
 
-#### `damage_type` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `damage_type` | `damage_type` | yes | yes | yes | datafeed | Three of four observed values NAMED via the deductive lane (SPEC-0092/0093, superseding the dead 98%-corpus-percentage-bar framing this entry cited before 2026-08-31): value 0 is pure/reflected (vanishes inside a BKB window, matching item_black_king_bar own immunity clause); value 1 is physical (no named Dota mechanic lets a plain, uncredited attack deal magical or pure damage — a plurality of 97.55% clears the bar outright, 99.77% once already-named type-0 events are excluded); value 2 is magical (the tiered Dagon item family, 86/86 = 100% agreement, corrected 01.4-11 after a literal-tier-1-name witness bug undercounted it). Value 4 stays deliberately unnamed (pudge_meat_hook events split 86.22%/13.78%, under the 99% bar) — see apps/api/src/corpus/damageTypeTable.ts for the full authority per value. | — | — | — | — |
-
-#### `gold_reason` — 1 member
+#### `damage_source_name` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `gold_reason` | `gold_reason` | yes | yes | no | measured | An undecoded enum — absent from manta's own vendored protos entirely (no `.proto` message names it), so there is no wire type to even start a decode from. | — | — | — | — |
+| `damage_source_name` | `damage_source_name` | yes | yes | yes | measured | Names the OWNING hero on every entry it appears on — an illusion's damage credits its OWNER, not the illusion itself. Verified against Valve's own damage counter: 123 of 160 rows matched exactly (the 37 misses are a separate, unrelated finding — SPEC-0058's `damageSource` read the same field successfully afterward). | Names the OWNING hero of the entry's own attacker/source — an attacker-target identity fact, verified against Valve's own damage counter (123/160 exact). | — | pair | Names the OWNING hero of the entry's own attacker/source — an attacker-target identity fact, verified against Valve's own damage counter (123/160 exact). |
+
+#### `damage_type` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `damage_type` | `damage_type` | yes | yes | yes | datafeed | Three of four observed values NAMED via the deductive lane (SPEC-0092/0093, superseding the dead 98%-corpus-percentage-bar framing this entry cited before 2026-08-31): value 0 is pure/reflected (vanishes inside a BKB window, matching item_black_king_bar own immunity clause); value 1 is physical (no named Dota mechanic lets a plain, uncredited attack deal magical or pure damage — a plurality of 97.55% clears the bar outright, 99.77% once already-named type-0 events are excluded); value 2 is magical (the tiered Dagon item family, 86/86 = 100% agreement, corrected 01.4-11 after a literal-tier-1-name witness bug undercounted it). Value 4 stays deliberately unnamed (pudge_meat_hook events split 86.22%/13.78%, under the 99% bar) — see apps/api/src/corpus/damageTypeTable.ts for the full authority per value. | A structural discriminator naming the damage instance's physical/magical/pure kind (three of four values named via the deductive lane); carries no claim about either side. | — | neutral | A structural discriminator naming the damage instance's physical/magical/pure kind (three of four values named via the deductive lane); carries no claim about either side. |
+
+#### `gold_reason` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gold_reason` | `gold_reason` | yes | yes | no | measured | An undecoded enum — absent from manta's own vendored protos entirely (no `.proto` message names it), so there is no wire type to even start a decode from. | An undecoded enum reason code, absent from manta's own vendored protos; carries no claim about either side. | — | neutral | An undecoded enum reason code, absent from manta's own vendored protos; carries no claim about either side. |
 
 #### `inflictor_is_stolen_ability` — 1 member
 
@@ -231,71 +229,71 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `inflictor_is_stolen_ability` | `inflictor_is_stolen_ability` | yes | yes | no | measured | Whether the inflictor is a stolen ability (e.g. Rubick's Spell Steal) — OBSERVED on 36/143 replays (restated 2026-08-31 from the original figure, one of the corpus's then-sixteen replays — a RARE-to-COMMON-adjacent reclassification, not a cosmetic restatement: 12,869 setOn today vs 290 setOn as originally minted, 44.4x). A field this plan's own must-haves did not name in advance. | — | — | — | — |
 
-#### `is_ability_toggle_off` — 1 member
+#### `is_ability_toggle_off` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `is_ability_toggle_off` | `is_ability_toggle_off` | yes | yes | yes | measured | The OFF-toggle mirror of `is_ability_toggle_on` — same measured toggle-flooding behaviour on attribute items (`item_power_treads`). | — | — | — | — |
+| `is_ability_toggle_off` | `is_ability_toggle_off` | yes | yes | yes | measured | The OFF-toggle mirror of `is_ability_toggle_on` — same measured toggle-flooding behaviour on attribute items (`item_power_treads`). | Describes the entry's own attacker/caster action (an attribute-item toggle-off, not a genuine activation) — about the credited unit performing the action. | — | player | Describes the entry's own attacker/caster action (an attribute-item toggle-off, not a genuine activation) — about the credited unit performing the action. |
 
-#### `is_ability_toggle_on` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `is_ability_toggle_on` | `is_ability_toggle_on` | yes | yes | yes | measured | Whether this ITEM/ABILITY entry is a toggle turning ON rather than a genuine activation — measured directly: `item_power_treads`'s p90 of 81 uses and maximum of 420 (against a real activated item's ceiling of 14) is attribute toggling counted through this same entry type, not real activation. | — | — | — | — |
-
-#### `is_target_hero` — 1 member
+#### `is_ability_toggle_on` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `is_target_hero` | `is_target_hero` | yes | yes | yes | measured | Whether the wire considers the entry's target a hero. **False on a purchase whose target IS the buying hero** — measured on match 8934399513, pinned by `TestPurchasesSurviveTheTargetHeroFlag` in the parser's own test suite. Never filtered on for DEATH/DAMAGE either: the flag is banked as data and consulted nowhere in the parser. | — | — | — | — |
+| `is_ability_toggle_on` | `is_ability_toggle_on` | yes | yes | yes | measured | Whether this ITEM/ABILITY entry is a toggle turning ON rather than a genuine activation — measured directly: `item_power_treads`'s p90 of 81 uses and maximum of 420 (against a real activated item's ceiling of 14) is attribute toggling counted through this same entry type, not real activation. | Describes the entry's own attacker/caster action (an attribute-item toggle-on, not a genuine activation) — about the credited unit performing the action. | — | player | Describes the entry's own attacker/caster action (an attribute-item toggle-on, not a genuine activation) — about the credited unit performing the action. |
 
-#### `is_visible_dire` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `is_visible_dire` | `is_visible_dire` | yes | yes | yes | measured | Fog state per the DIRE side at the instant of the entry — never sent as an explicit `false`: absence is the ONLY "not visible" reading (a pointer field, not a plain boolean with omitempty). Measured present on 3,910 of 4,265 heroDeath entries and 26,455 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test — the Dota client itself lets any replay viewer toggle full fog visibility. | — | — | — | — |
-
-#### `is_visible_radiant` — 1 member
+#### `is_target_hero` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `is_visible_radiant` | `is_visible_radiant` | yes | yes | yes | measured | Fog state per the RADIANT side at the instant of the entry — the Radiant-side mirror of `is_visible_dire`, same never-false-only-absent reading. Measured present on 3,883 of 4,265 heroDeath entries and 23,383 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test. | — | — | — | — |
+| `is_target_hero` | `is_target_hero` | yes | yes | yes | measured | Whether the wire considers the entry's target a hero. **False on a purchase whose target IS the buying hero** — measured on match 8934399513, pinned by `TestPurchasesSurviveTheTargetHeroFlag` in the parser's own test suite. Never filtered on for DEATH/DAMAGE either: the flag is banked as data and consulted nowhere in the parser. | Describes the entry's own target identity — an attacker-target fact, and the corpse this repo already recorded (false on a purchase whose target IS the buying hero, docs/DATA-VERDICTS.md § Corpses). | — | pair | Describes the entry's own target identity — an attacker-target fact, and the corpse this repo already recorded (false on a purchase whose target IS the buying hero, docs/DATA-VERDICTS.md § Corpses). |
 
-#### `location_x` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `location_x` | `location_x` | yes | yes | no | measured | Numeric map coordinate — but its presence is entry-type dependent, a correction to an earlier withdrawn finding: on a DEATH entry it is NOT set at all (not zero — absent), while on GOLD and XP entries it IS set on every entry and carries a real world coordinate (e.g. -6700.0, inside the map's own playable range under the parser's world/128+127 transform). | — | — | — | — |
-
-#### `location_y` — 1 member
+#### `is_visible_dire` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `location_y` | `location_y` | yes | yes | no | measured | The Y-axis mirror of `location_x` — same entry-type-dependent presence: absent on DEATH entries, set with a real coordinate on GOLD and XP entries. | — | — | — | — |
+| `is_visible_dire` | `is_visible_dire` | yes | yes | yes | measured | Fog state per the DIRE side at the instant of the entry — never sent as an explicit `false`: absence is the ONLY "not visible" reading (a pointer field, not a plain boolean with omitempty). Measured present on 3,910 of 4,265 heroDeath entries and 26,455 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test — the Dota client itself lets any replay viewer toggle full fog visibility. | Fog state for the DIRE side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. | — | team | Fog state for the DIRE side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. |
 
-#### `networth` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `networth` | `networth` | yes | yes | yes | measured | Banked under the wire's own name. **NOT unspent gold** — the same misreading in its third costume: `value` on a death entry was the first (1.1% agreement), a DAMAGE entry's `networth` field was the second, and this combat-log `networth` field is explicitly flagged as the same trap by SPEC-0067's own note. | — | — | — | — |
-
-#### `spell_generated_attack` — 1 member
+#### `is_visible_radiant` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `spell_generated_attack` | `spell_generated_attack` | yes | yes | yes | measured | Whether the entry is an attack generated by a spell rather than an auto-attack — banked, but **never observed explicitly `false`** on this corpus, so it is unclear whether the wire ever sends a negative reading or the field is write-only-on-true. | — | — | — | — |
+| `is_visible_radiant` | `is_visible_radiant` | yes | yes | yes | measured | Fog state per the RADIANT side at the instant of the entry — the Radiant-side mirror of `is_visible_dire`, same never-false-only-absent reading. Measured present on 3,883 of 4,265 heroDeath entries and 23,383 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test. | Fog state for the RADIANT side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. | — | team | Fog state for the RADIANT side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. |
 
-#### `target_source_name` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `target_source_name` | `target_source_name` | yes | yes | yes | measured | The combat log's OWNER field for the entry's target — the target-side mirror of `damage_source_name`, which is verified to name the owning hero on every entry it appears on. | — | — | — | — |
-
-#### `value` — 1 member
+#### `location_x` — 1 member — covered since `01.7-13`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `value` | `value` | yes | yes | yes | measured | What the entry reports — and its meaning SWAPS by entry type. On a DEATH/CREEP_DEATH entry it is NOT gold: measured at 1.1% agreement against STRATZ's own bounty over 1,415 aligned events, and it varies 4-111 on the SAME unit whose vendor bounty is a steady 38 (SPEC-0042). On a PURCHASE entry it is an index into THIS replay's own name table — our parser reads it as `item`, Valve's own key, never a number (SPEC-0042; emitting the raw int would repeat the DEATH-entry mistake, since replay-local index 43 is `item_branches` while STRATZ's global item id 43 is a sentry ward). On other entry types (HEAL, ABILITY, ABILITY_TRIGGER, BUYBACK, GAME_STATE) it is banked opaque under the wire's own name — no measurement in this repo says what it holds there. | — | — | — | — |
+| `location_x` | `location_x` | yes | yes | no | measured | Numeric map coordinate — but its presence is entry-type dependent, a correction to an earlier withdrawn finding: on a DEATH entry it is NOT set at all (not zero — absent), while on GOLD and XP entries it IS set on every entry and carries a real world coordinate (e.g. -6700.0, inside the map's own playable range under the parser's world/128+127 transform). | A positional coordinate at the entry, entry-type dependent (absent on DEATH, present on GOLD/XP); carries no claim about either side. | — | neutral | A positional coordinate at the entry, entry-type dependent (absent on DEATH, present on GOLD/XP); carries no claim about either side. |
+
+#### `location_y` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `location_y` | `location_y` | yes | yes | no | measured | The Y-axis mirror of `location_x` — same entry-type-dependent presence: absent on DEATH entries, set with a real coordinate on GOLD and XP entries. | The Y-axis mirror of location_x; carries no claim about either side. | — | neutral | The Y-axis mirror of location_x; carries no claim about either side. |
+
+#### `networth` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `networth` | `networth` | yes | yes | yes | measured | Banked under the wire's own name. **NOT unspent gold** — the same misreading in its third costume: `value` on a death entry was the first (1.1% agreement), a DAMAGE entry's `networth` field was the second, and this combat-log `networth` field is explicitly flagged as the same trap by SPEC-0067's own note. | The credited unit's own net worth reading at the entry — a floor check, not itself a route. NOT unspent gold (the third instance of this exact misreading, docs/DATA-VERDICTS.md § Corpses). | — | pair | The credited unit's own net worth reading at the entry — a floor check, not itself a route. NOT unspent gold (the third instance of this exact misreading, docs/DATA-VERDICTS.md § Corpses). |
+
+#### `spell_generated_attack` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `spell_generated_attack` | `spell_generated_attack` | yes | yes | yes | measured | Whether the entry is an attack generated by a spell rather than an auto-attack — banked, but **never observed explicitly `false`** on this corpus, so it is unclear whether the wire ever sends a negative reading or the field is write-only-on-true. | Describes the entry's own attacker action (spell-generated vs auto-attack) — never observed explicitly false on this corpus. | — | player | Describes the entry's own attacker action (spell-generated vs auto-attack) — never observed explicitly false on this corpus. |
+
+#### `target_source_name` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `target_source_name` | `target_source_name` | yes | yes | yes | measured | The combat log's OWNER field for the entry's target — the target-side mirror of `damage_source_name`, which is verified to name the owning hero on every entry it appears on. | The target-side mirror of damage_source_name — an attacker-target identity fact. | — | pair | The target-side mirror of damage_source_name — an attacker-target identity fact. |
+
+#### `value` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `value` | `value` | yes | yes | yes | measured | What the entry reports — and its meaning SWAPS by entry type. On a DEATH/CREEP_DEATH entry it is NOT gold: measured at 1.1% agreement against STRATZ's own bounty over 1,415 aligned events, and it varies 4-111 on the SAME unit whose vendor bounty is a steady 38 (SPEC-0042). On a PURCHASE entry it is an index into THIS replay's own name table — our parser reads it as `item`, Valve's own key, never a number (SPEC-0042; emitting the raw int would repeat the DEATH-entry mistake, since replay-local index 43 is `item_branches` while STRATZ's global item id 43 is a sentry ward). On other entry types (HEAL, ABILITY, ABILITY_TRIGGER, BUYBACK, GAME_STATE) it is banked opaque under the wire's own name — no measurement in this repo says what it holds there. | The credited unit's own reading at the entry, whose MEANING SWAPS by entry type (not gold on DEATH, an item index on PURCHASE, opaque elsewhere) — never itself a route without first pinning which entry type is being read. | — | pair | The credited unit's own reading at the entry, whose MEANING SWAPS by entry type (not gold on DEATH, an item index on PURCHASE, opaque elsewhere) — never itself a route without first pinning which entry type is being read. |
 
 ### entities
 
@@ -5879,9 +5877,2930 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `startLerpTo` | `startLerpTo` | — | no | — | undecidable | MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). the entity-layer plan scope check — 01.7-09/10/11 individually scoped CDOTAGamerulesProxy, CDOTA_PlayerResource and 18 CDOTA_Unit_Hero_* classes only's own measured stopping point (374/929 families exist exclusively on 59 OTHER full-signature classes 01.7-04's census widening reached (couriers, Roshan, towers, wards, spawners, creeps, player-controller/pawn/team, world/fog/particle-system/player-start singletons) that no entity-layer plan in this phase scoped for individual measurement) is this family's number — never a fresh, per-family measurement. | This family exists on a full-signature class the census DID reach, but no entity-layer plan in this phase (01.7-09/10/11) individually scoped that class for measurement — the class is not a hero, gameRules or playerResource entity, so it fell outside all three plans' own boundaries. Neutral: a family with no banked verdict cannot be routed to a side of the match. | — | neutral | This family exists on a full-signature class the census DID reach, but no entity-layer plan in this phase (01.7-09/10/11) individually scoped that class for measurement — the class is not a hero, gameRules or playerResource entity, so it fell outside all three plans' own boundaries. Neutral: a family with no banked verdict cannot be routed to a side of the match. |
 
+### messages
+
+#### `deathHealAbilityCreep` — 12 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ability_level` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (273,218/273,219) monotone non-decrease within one hero-times-ability episode. The single decrease found does NOT coincide with a Scepter/Shard purchase within 60s, printed separately per the pre-registered clause rather than folded into the violation count. | The acting hero's own ability progression; a self-consistency floor rather than a route. | — | player | The acting hero's own ability progression; a self-consistency floor rather than a route. |
+| `msg:attacker_name` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (95,501/95,501) — the heroDeath stream's own killerUnit resolves against the corpus's OWN observed DAMAGE-stream unit-name vocabulary (312 distinct names), the SAME identity-field referee class already VERIFIED for damage_source_name/target_name. | Names the killing/using unit — an identity fact about the interaction, not itself a claim about either side alone. | — | pair | Names the killing/using unit — an identity fact about the interaction, not itself a claim about either side alone. |
+| `msg:heal_from_lifesteal` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (571,869/571,869 rows carrying at least one heal-source flag carry exactly one, 0 both true) — mutual-exclusivity self-consistency against its sibling heal_from_regen on the SAME heal entry. | Names one of the heal's two mutually-exclusive named sources; the interaction between the healer and the healed. | — | pair | Names one of the heal's two mutually-exclusive named sources; the interaction between the healer and the healed. |
+| `msg:heal_from_regen` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (571,869/571,869) — the regen-source mirror of heal_from_lifesteal, on the SAME mutual-exclusivity self-consistency test. | Names the other of the heal's two mutually-exclusive named sources. | — | pair | Names the other of the heal's two mutually-exclusive named sources. |
+| `msg:health` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (585,055/585,055) non-negative across heroDeath.health and heal.health — a self-consistency floor, never a claim about maximum health. | The credited unit's own state at the entry; a floor check, not itself a route. | — | pair | The credited unit's own state at the entry; a floor check, not itself a route. |
+| `msg:is_ultimate_ability` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED — TRUE-on-witness 96.2% (1,824/1,896), FALSE-on-complement 99.6% (5,481/5,505), against the closed set of ability names cast/triggered ONLY at hero level >=6 corpus-wide. data/mechanics-snapshot.json names NO is-ultimate property at all (resolving Assumptions Log A3), so this is rung 1 against a corpus-derived closed set, cross-referenced with the hero-resource stream's own level field. | ultimate-kill-attribution (tier 3) | 3 | pair | Names what killed the victim, an interaction between the killer's build and the death. |
+| `msg:last_hits` | `deathHealAbilityCreep` | — | no | — | measured | VERIFIED at 100.0% (2,423,060/2,423,693) monotone non-decreasing across one hero's own credited kills (creepDeath + heroDeath), sorted by time, within the same match. | Valve's own running counter for the credited unit; a self-consistency floor rather than a route. | — | player | Valve's own running counter for the credited unit; a self-consistency floor rather than a route. |
+| `msg:long_range_kill` | `deathHealAbilityCreep` | — | no | — | undecidable | UNDECIDABLE — misses its own derived-threshold bar. TRUE median killer-victim distance 15.7 (n=273), FALSE median 2.6 (n=45,583), derived threshold 9.2: TRUE-above-threshold 98.9% (270/273) clears, but FALSE-below-threshold only 93.5% (42,628/45,583) — short of the 95% bar by 1.5pp. A real but incomplete separation between the two populations, not evidence the flag is meaningless. | A positioning-failure signature between killer and victim; undecided at the derived threshold, so no route is written (D-11). | — | pair | A positioning-failure signature between killer and victim; undecided at the derived threshold, so no route is written (D-11). |
+| `msg:neutral_camp_team` | `deathHealAbilityCreep` | — | no | — | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus (bypassing this probe's own read path) confirms ZERO heroDeath entries anywhere carry neutralCampTeam. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate — that one match is an outlier relative to this corpus, not a wrong prior claim. | Would name which side's jungle a camp belongs to; unmeasurable on the current corpus, so no route is written (D-11). | — | team | Would name which side's jungle a camp belongs to; unmeasurable on the current corpus, so no route is written (D-11). |
+| `msg:neutral_camp_type` | `deathHealAbilityCreep` | — | no | — | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry neutralCampType. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate. | Would name which specific camp, an object without a side; unmeasurable on the current corpus, so no route is written (D-11). | — | neutral | Would name which specific camp, an object without a side; unmeasurable on the current corpus, so no route is written (D-11). |
+| `msg:obs_wards_placed` | `deathHealAbilityCreep` | — | no | — | undecidable | UNDECIDABLE — misses its bar substantially. Only 28.0% (5,803/20,742) of playerStats rows agree with the running item_ward_observer use count from the same match's itemUses stream. | Would count observer wards the credited hero placed; undecided at this run's bar, so no route is written (D-11). | — | player | Would count observer wards the credited hero placed; undecided at this run's bar, so no route is written (D-11). |
+| `msg:total_unit_death_count` | `deathHealAbilityCreep` | — | no | — | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry totalUnitDeathCount. Does NOT contradict contract.json's own 17/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate. | Would count units beyond the credited hero in the same event; unmeasurable on the current corpus, so no route is written (D-11). | — | neutral | Would count units beyond the credited hero in the same event; unmeasurable on the current corpus, so no route is written (D-11). |
+
+#### `damage.booleans` — 9 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:at_night_time` | `damage.booleans` | — | no | — | measured | VERIFIED against the match's own 600-second day/night cycle (day first, night the second half), computed from the entry's own clockSeconds: TRUE-on-witness 98.9% (4,837,932/4,891,536), FALSE-on-complement 98.6% (5,219,193/5,295,388), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when the value is FALSE (DerivedDamageEvent's own doc comment). | environmental-context-at-death (tier 3) | 3 | neutral | A match-clock fact about the game state itself, not about either side of the interaction. |
+| `msg:attacker_has_scepter` | `damage.booleans` | — | no | — | measured | VERIFIED against the SAME match's own Aghanim's Scepter purchase timestamp (itemPurchases stream): TRUE-on-witness 98.6% (1,270,507/1,288,318), FALSE-on-complement 100.0% (2,094,037/2,094,037), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when FALSE. | scepter-timing-in-fight (tier 3) | 3 | player | Describes the attacking hero's own build/item state at the instant of the hit. |
+| `msg:attacker_team` | `damage.booleans` | — | no | — | measured | VERIFIED at 100.0% (8,017,391/8,017,391) against an INDEPENDENT hero-to-team map built from the modifierEvent stream (a different combat-log type from damage) — a genuine identity cross-check, not a heuristic. | A structural identity field used to join team-scoped facts; it carries no insight route of its own. | — | team | A structural identity field used to join team-scoped facts; it carries no insight route of its own. |
+| `msg:is_attacker_hero` | `damage.booleans` | — | no | — | measured | VERIFIED against the SAME entry's own attacker-unit-name prefix (npc_dota_hero_*): TRUE-on-witness 100.0% (8,023,721/8,023,721), FALSE-on-complement 99.7% (2,156,874/2,163,203), both clearing a 95% bar. The known trap stands unchanged: a hero's own summon killing something reads is_attacker_hero:false, so this flag is banked as data and consulted NOWHERE in the parser as a filter (cost 76 hero-matches their summon last-hits when it once was). | Classifies the attacker's own unit type; never used as a filter in this parser (the known summon-last-hit trap). | — | player | Classifies the attacker's own unit type; never used as a filter in this parser (the known summon-last-hit trap). |
+| `msg:is_attacker_illusion` | `damage.booleans` | — | no | — | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1, no query run. The only illusion-adjacent field on this stream, networth, is verified TARGET-side only (DerivedDamageEvent, contract.json) — no attacker-side same-event witness exists to build. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE, so 'never absent' does not hold. | Would classify the attacker's own identity (real hero vs illusion); undecided, so no route is written (D-11). | — | player | Would classify the attacker's own identity (real hero vs illusion); undecided, so no route is written (D-11). |
+| `msg:is_target_building` | `damage.booleans` | — | no | — | measured | VERIFIED against the SAME entry's own target-unit-name pattern (tower/rax/fort naming): TRUE-on-witness 100.0% (693,834/693,834), FALSE-on-complement 99.2% (9,421,085/9,493,090), both clearing a 95% bar. | structure-damage-attribution (tier 3) | 3 | pair | Names whose structure the attacker hit — an interaction between attacker and target. |
+| `msg:is_target_illusion` | `damage.booleans` | — | no | — | undecidable | UNDECIDABLE. Hypothesis (an illusion's networth reads exactly 0, since illusions hold no items or gold of their own) is REFUTED: TRUE-on-witness only 3.8% (69,459/1,817,211) against a 95% bar. networth on this stream is most likely player-slot-scoped rather than per-entity, crediting the owning hero's real net worth to their own illusion. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE. | Would describe what the attacker's hit found on the other side; undecided, so no route is written (D-11). | — | pair | Would describe what the attacker's hit found on the other side; undecided, so no route is written (D-11). |
+| `msg:target_is_self` | `damage.booleans` | — | no | — | undecidable | UNDECIDABLE, missing its own 99% bar by a hair. Against the SAME entry's own attacker/target name equality: TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481). CORRECTS the prior 'one of the always-sent booleans' framing — the wire OMITS this key when FALSE. | Inherently relational (self vs not-self); undecided at the pre-registered 99% bar, so no route is written (D-11). | — | pair | Inherently relational (self vs not-self); undecided at the pre-registered 99% bar, so no route is written (D-11). |
+| `msg:target_team` | `damage.booleans` | — | no | — | measured | VERIFIED at 100.0% (3,723,364/3,723,364) against the SAME independent modifierEvent-derived hero-to-team map target_team's own sibling attacker_team clears against. | A structural identity field used to join team-scoped facts; it carries no insight route of its own. | — | team | A structural identity field used to join team-scoped facts; it carries no insight route of its own. |
+
+#### `miscellaneous` — 9 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:building_type` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1 on the heroDeath population: the stream's own target is always the dying HERO, never a building, so no same-entry unit-name witness can discriminate a building-typed reading. Context only: 0/95,501 heroDeath rows carry a value in the current 1110-match corpus (the prior single-match '26/4,265' figure is contract.json's own honestly-scoped measurement on one match, not a corpus-wide rate — one of several such fields (also neutral_camp_team/type, total_unit_death_count) that show zero at corpus scale). | Would name a structure's type, an object without a side; unbuildable on this population, so no route is written (D-11). | — | neutral | Would name a structure's type, an object without a side; unbuildable on this population, so no route is written (D-11). |
+| `msg:event_location` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — no single shape names the field. Content test over 2,213,276 placeable events (2,206,378 creepDeath + 6,898 heroDeath) across 15 distinct values: only 3.6% of events sit on a camp-tight value (spread <=15, e.g. values 6/7/8/9/11), 18.9% on a clean single-region value (value 2, mid, 98.4%), and 77.5% on values that are neither (e.g. values 0/1/3/4/5 spread 35-94 across a dominant region share of only 39-89%). Coordinate-encoding correlation is weak (r(value,x)=-0.147, r(value,y)=0.193). Correction: DerivedDamageEvent does NOT carry eventLocation at all, contrary to the prior description's 'creepDeath and heroDeath/damage streams all carry it' claim. | An object/area without a side — a mixed enum (some values are camps, some are areas, most localize to neither); undecided, so no route is written (D-11). | — | neutral | An object/area without a side — a mixed enum (some values are camps, some are areas, most localize to neither); undecided, so no route is written (D-11). |
+| `msg:inflictor_name` | `miscellaneous` | — | no | — | measured | VERIFIED at 98.9% (7,319/7,401) — the heroDeath stream's own inflictor resolves against data/mechanics-snapshot.json's own ability+item name set, the verified damage_source_name-class identity referee. | Names the ability/item behind the kill — an attribution about the interaction, not either side alone. | — | pair | Names the ability/item behind the kill — an attribution about the interaction, not either side alone. |
+| `msg:timestamp` | `miscellaneous` | — | no | — | measured | VERIFIED at 100.0% (2,422,013/2,422,014) — re-confirms the corpus's own two-clock divergence figure (max 1.000s observed) already on record. | A match-clock fact about the game state itself, not about either side. | — | neutral | A match-clock fact about the game state itself, not about either side. |
+| `msg:timestamp_raw` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — misses its own 99% bar substantially. Only 63.6% (8,301/13,043) of post-horn heroDeath rows agree with the match's own first-observed timestampRaw-minus-timeSeconds offset within 0.05s. | The wire's own unadjusted clock reading; undecided at this run's bar, so no route is written (D-11). | — | neutral | The wire's own unadjusted clock reading; undecided at this run's bar, so no route is written (D-11). |
+| `msg:type` | `miscellaneous` | — | no | — | proto | NAMED via a PROTO check, not a corpus decode. manta v1.5.0's own CMsgDOTACombatLogEntry struct declares Type *DOTA_COMBATLOG_TYPES — a genuinely named enum with constants (DOTA_COMBATLOG_DAMAGE=0, and the rest), confirmed by direct inspection of the vendored proto. NOT the same question as damage_type (apps/api/src/corpus/damageTypeTable.ts): type is the entry's own event-kind discriminator, damage_type is the per-hit damage-category enum. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `msg:uses_charges` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — the pre-registered witness (the closed set of charge-based ITEM names from data/mechanics-snapshot.json) never appears as an inflictor on the abilityCast stream at all (0/0 witness rows) — items route through the separate ITEM/itemUses combat-log type, not the ABILITY type usesCharges lives on. FALSE-on-complement clears at 95.8% (285,636/298,068), but the TRUE side has no population to test, so the two-sided bar cannot be cleared either way. Correction: uses_charges lives on DerivedAbilityCast, not DerivedHeroDeath — the prior 'herodeaths.go field-for-field mirror' claim does not hold for this name. | Would mark a charge-consuming ability cast; the pre-registered witness population never intersects the tested stream, so no route is written (D-11). | — | player | Would mark a charge-consuming ability cast; the pre-registered witness population never intersects the tested stream, so no route is written (D-11). |
+| `msg:will_reincarnate` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1: no same-entry field independently states the victim's own Aegis/Reincarnation availability, and the only source that could (itemStates, per-hero inventory) is prohibitively large to read per match (105.7 MB on the measured replay). Context only: 256/95,501 (0.3%) of heroDeath rows carry will_reincarnate=true. | Describes the dying hero's own reincarnation availability; unbuildable at rung 1, so no route is written (D-11). | — | player | Describes the dying hero's own reincarnation availability; unbuildable at rung 1, so no route is written (D-11). |
+| `msg:xp_reason` | `miscellaneous` | — | no | — | undecidable | UNDECIDABLE — NOT BANKED by this parser at all. Verified directly: no Derived* type in packages/core/src/domain/replayDerived.ts carries xpReason, and no reader in apps/api/src/corpus/readDerivedPlayback.ts parses it. There is no observed value distribution to report; a lowered-bar corpus decode is FORBIDDEN under D-09 and none was opened. | A bare, undeclared enum on an unbanked field; unmeasurable, so no route is written (D-11). | — | neutral | A bare, undeclared enum on an unbanked field; unmeasurable, so no route is written (D-11). |
+
+#### `modifierEvent.purgeAndIdentity` — 8 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:modifier_ability` | `modifierEvent.purgeAndIdentity` | — | no | — | measured | VERIFIED as the internal name of the ability or item that granted this modifier — 96.0% (8,760,564/9,123,358) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set (patch 7.41e). This CORRECTS the prior description, which claimed the field was 'banked as a number' — it is a STRING, and the contract's own `questions` text never claimed otherwise; the wrong claim lived only in this artifact's own prior entry (D-08). | buff-debuff-source-attribution (tier 3) | 3 | pair | Names the ability/item behind an interaction between the modifier's source and its bearer — a build-choice attribution, not itself a claim about either side alone. |
+| `msg:modifier_hidden` | `modifierEvent.purgeAndIdentity` | — | no | — | undecidable | MEASURED and it does NOT clear the pre-registered bar: tested (per the founder's 2026-08-31 ruling — the family's shared witness instrument is not refined mid-phase) against modifier_purge_ability presence, TRUE on 100.0% (154/154) of witness rows but FALSE on only 0.0% (0/467,691) of complement rows — this field is essentially ALWAYS true, unrelated to purge state, so the two-sided bar cannot discriminate it. A striking INFORMATIONAL finding from the same run: modifier_hidden agrees with the SIBLING field hidden_modifier (from the modifierEvent.stateBooleans family, 01.7-01) on 100.0% (467,845/467,845) of rows where both are defined — the two fields may encode the same signal, but per this repo's own guard against merging fields by name similarity, this stays a MEASURED OBSERVATION, not a claim that the two ARE the same field; hidden_modifier keeps its own family and its own (also undecidable) verdict. | Describes a hidden-from-UI state on the interaction between the modifier's source and bearer. No route is proposed while the field's own bar is undecidable (D-11) — the modifier_purge_ability witness does not discriminate it, and the field's near-perfect correlation with hidden_modifier (also undecidable, own family) does not by itself settle either field's meaning. | — | pair | Describes a hidden-from-UI state on the interaction between the modifier's source and bearer. No route is proposed while the field's own bar is undecidable (D-11) — the modifier_purge_ability witness does not discriminate it, and the field's near-perfect correlation with hidden_modifier (also undecidable, own family) does not by itself settle either field's meaning. |
+| `msg:modifier_purge_ability` | `modifierEvent.purgeAndIdentity` | — | no | — | measured | VERIFIED as the internal name of the ability that purged this modifier — 98.8% (21,937/22,213) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim. | purge-attribution (tier 3) | 3 | pair | Names the ability that dispelled a modifier — an interaction between the purging unit's ability and the modifier's original bearer. |
+| `msg:modifier_purge_npc` | `modifierEvent.purgeAndIdentity` | — | no | — | measured | VERIFIED as the internal name of the unit that purged this modifier — 100.0% (22,213/22,213) of non-empty rows resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names observed), an INDEPENDENT stream from modifierEvent. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim. | purge-attribution (tier 3) | 3 | pair | Names the unit that dispelled a modifier — an interaction between the purger and the modifier's original bearer, alongside modifier_purge_ability. |
+| `msg:modifier_purged` | `modifierEvent.purgeAndIdentity` | — | no | — | measured | VERIFIED as 'was this modifier removed by an external cleanse (dispel) rather than expiring or being removed normally' — the two-sided test against modifier_purge_ability presence passes on BOTH halves: TRUE on 100.0% (22,213/22,213) of rows whose modifier_purge_ability is set, FALSE on 100.0% (3,513,594/3,513,669) of matched rows where it is empty. | purge-attribution (tier 3) | 3 | pair | States whether a purge/dispel happened to this modifier — an interaction between the (unnamed here) purger and the modifier's bearer, alongside the identity fields. |
+| `msg:stack_count` | `modifierEvent.purgeAndIdentity` | — | no | — | undecidable | MEASURED and it does NOT clear the pre-registered self-consistency bar: within a bearer x modifier episode (an ADD through its next REMOVE or the next ADD of the same pair), only 75.9% (126,766/167,061) of episodes carrying >=1 STACK event keep stackCount non-decreasing throughout — under the 95% bar. This does not contradict the field's basic definitional meaning ('how many stacks are active', the modifierEvent stream's own required field, unchanged) but DOES show the field is less orderly than a strict monotonic-within-episode reading assumes — a real mechanic (e.g. a stack that can decay independently of new stacks) or an episode-boundary artifact of this probe's own ADD/REMOVE grouping are both plausible, undistinguished readings. | Counts active stacks of a modifier the source applied on the bearer. No route is proposed while the episode-level monotonicity this phase measured is undecidable (D-11) — a route resting on 'stacks only ever increase within one application' would be unsupported by this run's own number. | — | pair | Counts active stacks of a modifier the source applied on the bearer. No route is proposed while the episode-level monotonicity this phase measured is undecidable (D-11) — a route resting on 'stacks only ever increase within one application' would be unsupported by this run's own number. |
+| `msg:target_name` | `modifierEvent.purgeAndIdentity` | — | no | — | measured | VERIFIED as a real unit internal name — 98.0% (9,706,297/9,902,161) of rows (this field equals bearerUnit, a required field, always present) resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names), an INDEPENDENT stream from modifierEvent. Retains the prior entry's role-swap note: on a DEATH/DAMAGE/HEAL entry this WIRE FIELD NAME is the victim; on a PURCHASE entry it is the buyer; on a modifierEvent entry specifically it is the BEARER (this record's own scope) — the log spells one fact in opposite fields on sibling types. | buff-debuff-source-attribution (tier 3) | 3 | pair | On the modifierEvent stream this names the BEARER of the modifier — the receiving side of an interaction with the modifier's source. |
+| `msg:unit_status_label` | `modifierEvent.purgeAndIdentity` | — | no | — | undecidable | MEASURED with a NAMED, CONFIRMED result: the contract's own replay-local-index hypothesis is CONFIRMED. Across 319 replays carrying this field, of the 22 integer values observed in >=2 replays, 15 (68.2%, 15/22) carry a DIFFERENT dominant co-occurring `modifier` name in different replays — a majority disagreement, meaning the same integer does NOT reliably name the same status across replays. This closes the field honestly and permanently, per D-07: a confirmed replay-local index is a RESULT to bank, not a failure to route around. | Attaches an unnamed status label to the interaction between a modifier's source and its bearer. No route is proposed — the replay-local-index hypothesis is CONFIRMED, so no cross-replay meaning exists to route on (D-11). | — | pair | Attaches an unnamed status label to the interaction between a modifier's source and its bearer. No route is proposed — the replay-local-index hypothesis is CONFIRMED, so no cross-replay meaning exists to route on (D-11). |
+
+#### `modifierEvent.stateBooleans` — 8 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:armor_debuff_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 10 armor-reduction abilities/items): TRUE on only 13.0% (5,205/39,946) of its own witness rows against a 95% bar — undecidable, not verified as an armor debuff. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:aura_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 43 aura-carrying abilities/items): TRUE on 26.3% (200,268/762,600) of its own witness rows against a 95% bar — undecidable, not verified as an aura. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:hidden_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | No witness list could be built from data/mechanics-snapshot.json for this state — nothing in the datafeed names which abilities are hidden from the in-game UI, so this is undecidable by construction (0/0 rows). | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:invisibility_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 invisibility-granting abilities/items): TRUE on only 2.9% (134/4,590) of its own witness rows against a 95% bar — undecidable, not verified as invisibility-granting. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:motion_controller_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 hex/cyclone/toss/leash-text abilities/items): TRUE on 63.4% (1,530/2,413) of its own witness rows — clears neither half of the 95%/95% bar — undecidable, not verified as motion-controller. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:no_physical_damage_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 13 disarm-text abilities/items): TRUE on 0.0% (0/8,428) of its own witness rows against a 95% bar — undecidable, not verified as physical-damage-suppressing. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:root_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 root-duration abilities/items): TRUE on 0.0% (0/7,296) of its own witness rows against a 95% bar — undecidable, not verified as root-carrying. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `msg:silence_modifier` | `modifierEvent.stateBooleans` | — | no | — | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 15 silence-duration abilities/items): TRUE on only 4.8% (276/5,804) of its own witness rows against a 95% bar — undecidable, not verified as silence-carrying. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+
+#### `modifierEvent.durations` — 5 members — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:modifier_duration` | `modifierEvent.durations` | — | no | — | undecidable | MEASURED against Valve's own per-ability duration data (data/mechanics-snapshot.json, patch 7.41e) and it does NOT clear the pre-registered 95% bar: only 60.3% (1,375,874/2,283,179) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues, within +/-0.05s. The shuffled-assignment control stays low (55,103/2,283,179, 2.4%), so the witness mapping itself discriminates — the miss reads as a base-value-vs-applied-value gap (talents, Aghanim's Scepter/Shard and other dynamic effects change a modifier's REAL applied duration beyond its static per-level datafeed entry) rather than a meaningless field. 22.7% of matched rows (669,799/2,952,978) carry the contract's own flagged `-1` anomaly, excluded from the agreement rate and dominated by modifier_alchemist_goblins_greed, modifier_axe_counter_helix and similar passive/toggle modifiers on STACK events (520,444 of the -1 rows) — an observation, not a decoded meaning. | Describes how long an effect the modifier's SOURCE applied on its BEARER lasted — an interaction between two units, ally or enemy. No route is proposed while the field's own applied-vs-declared agreement is undecidable (D-11); the ЕФЕКТІ per-hero stun/slow accounting use case is recorded on the sibling stun_duration/slow_duration entries instead, since this field is the modifier's generic declared length rather than a named state. | — | pair | Describes how long an effect the modifier's SOURCE applied on its BEARER lasted — an interaction between two units, ally or enemy. No route is proposed while the field's own applied-vs-declared agreement is undecidable (D-11); the ЕФЕКТІ per-hero stun/slow accounting use case is recorded on the sibling stun_duration/slow_duration entries instead, since this field is the modifier's generic declared length rather than a named state. |
+| `msg:modifier_elapsed_duration` | `modifierEvent.durations` | — | no | — | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar either, despite being tested on the LENIENT side (<= the matched ability's own highest listed level, +/-0.05s — appropriate because this field is how long the modifier ACTUALLY lasted, which can fall short of but should never exceed the declared length): 84.9% (1,195,002/1,407,024) of rows clear that ceiling. The shuffled control also stays well below the bar (916,672/1,407,024, 65.1%) — closer to the real rate than the other four fields in this family, because a <=-max test is inherently easier to pass by chance than an exact-level test, which is itself part of why this field's own MEASURED verdict cannot be called PASS at 84.9%. No `-1` observed on this field (0/1,407,024) — the contract's flagged anomaly is specific to modifier_duration/slow_duration and this run confirms elapsed duration does not share it. | Describes how long an effect the modifier's SOURCE applied on its BEARER actually ran before it ended — an interaction between two units. No route is proposed while the field's own agreement with the datafeed's declared length is undecidable (D-11). | — | pair | Describes how long an effect the modifier's SOURCE applied on its BEARER actually ran before it ended — an interaction between two units. No route is proposed while the field's own agreement with the datafeed's declared length is undecidable (D-11). |
+| `msg:modifier_purged_duration` | `modifierEvent.durations` | — | no | — | undecidable | MEASURED on the same <=-max leniency as modifier_elapsed_duration (this field is how much of the modifier's remaining duration was cut short by a purge, so it too can fall short of but should never exceed the datafeed's declared length): 91.7% (13,687/14,919) of non--1 rows clear the ceiling — closer to the 95% bar than any other member of this family, but still a MISS. The shuffled control (10,006/14,919, 67.1%) stays well below both the real rate and the bar, so the mapping discriminates; the residual 8.3% miss is a small, low-volume field (14,949 matched rows total against millions for its siblings) and the gap could equally be genuine noise at this sample size or the same talent/Scepter dynamic-modification gap the family shares. A small `-1` share (0.2%, 30/14,949) also appears here, though the contract's own $comment does not flag this field for it — recorded as an observation on the same terms as its siblings, not a claim about what it encodes. | Describes how much of a modifier's remaining duration a purge cut short — an interaction between the purger, the modifier's original source, and its bearer. No route is proposed while the field's own agreement with the datafeed is undecidable, and the sample (14,949 matched rows) is small relative to its siblings (D-11). | — | pair | Describes how much of a modifier's remaining duration a purge cut short — an interaction between the purger, the modifier's original source, and its bearer. No route is proposed while the field's own agreement with the datafeed is undecidable, and the sample (14,949 matched rows) is small relative to its siblings (D-11). |
+| `msg:slow_duration` | `modifierEvent.durations` | — | no | — | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 82.7% (449,878/544,307) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s — the closest of the three exact-level fields to the bar, but still a MISS. The shuffled control stays low (7,475/544,307, 1.4%), so the mapping discriminates; the miss reads as the same base-value-vs-applied-value gap the family shares (talents/items that extend or shorten a slow beyond its static per-level datafeed entry). 2.9% of matched rows (16,409/560,716) carry `-1`, the contract's own flagged anomaly for this field, dominated by modifier_axe_battle_hunger_self_movespeed and modifier_techies_sticky_bomb_slow across add/remove/stack events — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero slow accounting needs most directly. | per-hero-slow-accounting (tier 3) | 3 | pair | Describes how long a slow the modifier's SOURCE applied impaired its BEARER's movement — an interaction between two units. The ЕФЕКТІ per-hero slow-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
+| `msg:stun_duration` | `modifierEvent.durations` | — | no | — | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 63.7% (61,988/97,271) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s. The shuffled control stays near zero (2,301/97,271, 2.4%), so the witness mapping is sound; the miss reads as the SAME base-value-vs-applied-value gap the family shares — a stun's real applied length can be shortened (e.g. Black King Bar's partial resistances, other duration-reduction talents) or lengthened beyond its static per-level datafeed entry. 3.0% of matched rows (2,977/100,248) carry `-1`, dominated by modifier_pudge_meat_hook, modifier_mars_spear_impale and modifier_tiny_toss, all on ADD events (2,977 of 2,977) — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero disable accounting needs most directly. | per-hero-stun-accounting (tier 3) | 3 | pair | Describes how long a stun the modifier's SOURCE applied kept its BEARER disabled — an interaction between two units, most often enemy-on-player. The ЕФЕКТІ per-hero stun-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
+
+#### `assist_players` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:assist_players` | `assist_players` | — | no | — | measured | The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 1,734,749 setOn across 143/143 replays (restated 2026-08-31 from the 205,843-setOn/16-replay figure this entry was originally minted against, an 8.4x growth as the corpus grew). Supersedes the four scalar assist_player0..3 slots. | Lists the OTHER players (teammates of the credited attacker) who assisted in this kill — describes a group of allies, never a blanket player. | — | team | Lists the OTHER players (teammates of the credited attacker) who assisted in this kill — describes a group of allies, never a blanket player. |
+
+#### `damage_category` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:damage_category` | `damage_category` | — | no | — | datafeed | PARTIAL resolution via the deductive lane (01.7-07): value 0 (ability/item-credited damage) is NAMED — the tiered Dagon family (item_dagon..item_dagon_5), the SAME witness damageType value 2 already verified, clears 459/461 (99.6%) with a clean 0.0% control. Value 1 (uncredited basic-attack damage) was ALSO deductively attempted, against the no-inflictor + already-resolved damageType===1 population, and missed by a hair (98.7% vs the SAME 99% bar, control 1.3%) — a genuine near-miss, not a wrong instrument. The 380-member tail (0.2% of the corpus) was not attempted, per D-09's base-rate clause. | A structural discriminator naming the damage instance's broad category (ability/item-credited vs uncredited basic-attack, partially named via the deductive lane); carries no claim about either side. | — | neutral | A structural discriminator naming the damage instance's broad category (ability/item-credited vs uncredited basic-attack, partially named via the deductive lane); carries no claim about either side. |
+
+#### `damage_source_name` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:damage_source_name` | `damage_source_name` | — | no | — | measured | Names the OWNING hero on every entry it appears on — an illusion's damage credits its OWNER, not the illusion itself. Verified against Valve's own damage counter: 123 of 160 rows matched exactly (the 37 misses are a separate, unrelated finding — SPEC-0058's `damageSource` read the same field successfully afterward). | Names the OWNING hero of the entry's own attacker/source — an attacker-target identity fact, verified against Valve's own damage counter (123/160 exact). | — | pair | Names the OWNING hero of the entry's own attacker/source — an attacker-target identity fact, verified against Valve's own damage counter (123/160 exact). |
+
+#### `damage_type` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:damage_type` | `damage_type` | — | no | — | datafeed | Three of four observed values NAMED via the deductive lane (SPEC-0092/0093, superseding the dead 98%-corpus-percentage-bar framing this entry cited before 2026-08-31): value 0 is pure/reflected (vanishes inside a BKB window, matching item_black_king_bar own immunity clause); value 1 is physical (no named Dota mechanic lets a plain, uncredited attack deal magical or pure damage — a plurality of 97.55% clears the bar outright, 99.77% once already-named type-0 events are excluded); value 2 is magical (the tiered Dagon item family, 86/86 = 100% agreement, corrected 01.4-11 after a literal-tier-1-name witness bug undercounted it). Value 4 stays deliberately unnamed (pudge_meat_hook events split 86.22%/13.78%, under the 99% bar) — see apps/api/src/corpus/damageTypeTable.ts for the full authority per value. | A structural discriminator naming the damage instance's physical/magical/pure kind (three of four values named via the deductive lane); carries no claim about either side. | — | neutral | A structural discriminator naming the damage instance's physical/magical/pure kind (three of four values named via the deductive lane); carries no claim about either side. |
+
+#### `gold_reason` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:gold_reason` | `gold_reason` | — | no | — | measured | An undecoded enum — absent from manta's own vendored protos entirely (no `.proto` message names it), so there is no wire type to even start a decode from. | An undecoded enum reason code, absent from manta's own vendored protos; carries no claim about either side. | — | neutral | An undecoded enum reason code, absent from manta's own vendored protos; carries no claim about either side. |
+
+#### `is_ability_toggle_off` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_ability_toggle_off` | `is_ability_toggle_off` | — | no | — | measured | The OFF-toggle mirror of `is_ability_toggle_on` — same measured toggle-flooding behaviour on attribute items (`item_power_treads`). | Describes the entry's own attacker/caster action (an attribute-item toggle-off, not a genuine activation) — about the credited unit performing the action. | — | player | Describes the entry's own attacker/caster action (an attribute-item toggle-off, not a genuine activation) — about the credited unit performing the action. |
+
+#### `is_ability_toggle_on` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_ability_toggle_on` | `is_ability_toggle_on` | — | no | — | measured | Whether this ITEM/ABILITY entry is a toggle turning ON rather than a genuine activation — measured directly: `item_power_treads`'s p90 of 81 uses and maximum of 420 (against a real activated item's ceiling of 14) is attribute toggling counted through this same entry type, not real activation. | Describes the entry's own attacker/caster action (an attribute-item toggle-on, not a genuine activation) — about the credited unit performing the action. | — | player | Describes the entry's own attacker/caster action (an attribute-item toggle-on, not a genuine activation) — about the credited unit performing the action. |
+
+#### `is_target_hero` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_target_hero` | `is_target_hero` | — | no | — | measured | Whether the wire considers the entry's target a hero. **False on a purchase whose target IS the buying hero** — measured on match 8934399513, pinned by `TestPurchasesSurviveTheTargetHeroFlag` in the parser's own test suite. Never filtered on for DEATH/DAMAGE either: the flag is banked as data and consulted nowhere in the parser. | Describes the entry's own target identity — an attacker-target fact, and the corpse this repo already recorded (false on a purchase whose target IS the buying hero, docs/DATA-VERDICTS.md § Corpses). | — | pair | Describes the entry's own target identity — an attacker-target fact, and the corpse this repo already recorded (false on a purchase whose target IS the buying hero, docs/DATA-VERDICTS.md § Corpses). |
+
+#### `is_visible_dire` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_visible_dire` | `is_visible_dire` | — | no | — | measured | Fog state per the DIRE side at the instant of the entry — never sent as an explicit `false`: absence is the ONLY "not visible" reading (a pointer field, not a plain boolean with omitempty). Measured present on 3,910 of 4,265 heroDeath entries and 26,455 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test — the Dota client itself lets any replay viewer toggle full fog visibility. | Fog state for the DIRE side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. | — | team | Fog state for the DIRE side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. |
+
+#### `is_visible_radiant` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_visible_radiant` | `is_visible_radiant` | — | no | — | measured | Fog state per the RADIANT side at the instant of the entry — the Radiant-side mirror of `is_visible_dire`, same never-false-only-absent reading. Measured present on 3,883 of 4,265 heroDeath entries and 23,383 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test. | Fog state for the RADIANT side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. | — | team | Fog state for the RADIANT side as a whole at the instant of the entry — never one individual. Post-match use only, Green under the founder's own 2026-08-11 test. |
+
+#### `location_x` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_x` | `location_x` | — | no | — | measured | Numeric map coordinate — but its presence is entry-type dependent, a correction to an earlier withdrawn finding: on a DEATH entry it is NOT set at all (not zero — absent), while on GOLD and XP entries it IS set on every entry and carries a real world coordinate (e.g. -6700.0, inside the map's own playable range under the parser's world/128+127 transform). | A positional coordinate at the entry, entry-type dependent (absent on DEATH, present on GOLD/XP); carries no claim about either side. | — | neutral | A positional coordinate at the entry, entry-type dependent (absent on DEATH, present on GOLD/XP); carries no claim about either side. |
+
+#### `location_y` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_y` | `location_y` | — | no | — | measured | The Y-axis mirror of `location_x` — same entry-type-dependent presence: absent on DEATH entries, set with a real coordinate on GOLD and XP entries. | The Y-axis mirror of location_x; carries no claim about either side. | — | neutral | The Y-axis mirror of location_x; carries no claim about either side. |
+
+#### `msg:ability` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ability` | `msg:ability` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:ability_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ability_id` | `msg:ability_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:acceleration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:acceleration` | `msg:acceleration` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:acceleration.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:acceleration.x` | `msg:acceleration.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:acceleration.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:acceleration.y` | `msg:acceleration.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:active_spawngroup_handle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:active_spawngroup_handle` | `msg:active_spawngroup_handle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:activity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:activity` | `msg:activity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture` | `msg:add_gesture` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.activity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.activity` | `msg:add_gesture.activity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.fade_in` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.fade_in` | `msg:add_gesture.fade_in` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.fade_out` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.fade_out` | `msg:add_gesture.fade_out` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.playback_rate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.playback_rate` | `msg:add_gesture.playback_rate` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.sequence_variant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.sequence_variant` | `msg:add_gesture.sequence_variant` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:add_gesture.slot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:add_gesture.slot` | `msg:add_gesture.slot` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:addon_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:addon_name` | `msg:addon_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:addons` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:addons` | `msg:addons` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:allow_clientside_entities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:allow_clientside_entities` | `msg:allow_clientside_entities` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:allow_clientside_particles` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:allow_clientside_particles` | `msg:allow_clientside_particles` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:attacks_only` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:attacks_only` | `msg:attacks_only` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:baseline` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:baseline` | `msg:baseline` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:build_num` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:build_num` | `msg:build_num` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:c_os` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:c_os` | `msg:c_os` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:caster_ent_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:caster_ent_index` | `msg:caster_ent_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:caster_team` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:caster_team` | `msg:caster_team` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:castpoint` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:castpoint` | `msg:castpoint` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:challenge_instance_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:challenge_instance_id` | `msg:challenge_instance_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:challenge_parameter` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:challenge_parameter` | `msg:challenge_parameter` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:challenge_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:challenge_type` | `msg:challenge_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:channel_end` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:channel_end` | `msg:channel_end` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:chat_message_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:chat_message_id` | `msg:chat_message_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:classes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:classes` | `msg:classes` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:classes.class_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:classes.class_id` | `msg:classes.class_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:classes.network_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:classes.network_name` | `msg:classes.network_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:client_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:client_name` | `msg:client_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:clients` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:clients` | `msg:clients` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:codec` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:codec` | `msg:codec` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:complete` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:complete` | `msg:complete` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:convars` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:convars` | `msg:convars` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:convars.cvars` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:convars.cvars` | `msg:convars.cvars` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:convars.cvars.name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:convars.cvars.name` | `msg:convars.cvars.name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:convars.cvars.value` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:convars.cvars.value` | `msg:convars.cvars.value` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:cooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:cooldown` | `msg:cooldown` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:cost` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:cost` | `msg:cost` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:create_on_client` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:create_on_client` | `msg:create_on_client` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:creationsequence` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:creationsequence` | `msg:creationsequence` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:data` | `msg:data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:data_compressed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:data_compressed` | `msg:data_compressed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:delta_from` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:delta_from` | `msg:delta_from` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:demo_file_stamp` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:demo_file_stamp` | `msg:demo_file_stamp` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:demo_version_guid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:demo_version_guid` | `msg:demo_version_guid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:demo_version_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:demo_version_name` | `msg:demo_version_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors` | `msg:descriptors` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors.eventid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors.eventid` | `msg:descriptors.eventid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors.keys` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors.keys` | `msg:descriptors.keys` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors.keys.name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors.keys.name` | `msg:descriptors.keys.name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors.keys.type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors.keys.type` | `msg:descriptors.keys.type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:descriptors.name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:descriptors.name` | `msg:descriptors.name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:distance` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:distance` | `msg:distance` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:dodgeable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:dodgeable` | `msg:dodgeable` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:duration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:duration` | `msg:duration` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:ehandle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ehandle` | `msg:ehandle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:emoticon_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:emoticon_id` | `msg:emoticon_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:end_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:end_time` | `msg:end_time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:enhancement_ability_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:enhancement_ability_id` | `msg:enhancement_ability_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:enhancement_level` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:enhancement_level` | `msg:enhancement_level` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entindex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entindex` | `msg:entindex` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entity` | `msg:entity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entity_data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entity_data` | `msg:entity_data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entity_handle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entity_handle` | `msg:entity_handle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entity_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entity_index` | `msg:entity_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entityfiltername` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entityfiltername` | `msg:entityfiltername` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:entitylumpname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:entitylumpname` | `msg:entitylumpname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:event_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:event_id` | `msg:event_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:event_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:event_type` | `msg:event_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:eventid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:eventid` | `msg:eventid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:expire_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:expire_time` | `msg:expire_time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:fade_gesture` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:fade_gesture` | `msg:fade_gesture` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:fade_gesture.activity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:fade_gesture.activity` | `msg:fade_gesture.activity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:flags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:flags` | `msg:flags` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:fow_radius` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:fow_radius` | `msg:fow_radius` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:fullpackets_version` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:fullpackets_version` | `msg:fullpackets_version` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_dir` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_dir` | `msg:game_dir` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_directory` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_directory` | `msg:game_directory` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info` | `msg:game_info` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota` | `msg:game_info.dota` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.end_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.end_time` | `msg:game_info.dota.end_time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.game_mode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.game_mode` | `msg:game_info.dota.game_mode` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.game_winner` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.game_winner` | `msg:game_info.dota.game_winner` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.leagueid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.leagueid` | `msg:game_info.dota.leagueid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.match_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.match_id` | `msg:game_info.dota.match_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info` | `msg:game_info.dota.player_info` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info.game_team` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info.game_team` | `msg:game_info.dota.player_info.game_team` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info.hero_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info.hero_name` | `msg:game_info.dota.player_info.hero_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info.is_fake_client` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info.is_fake_client` | `msg:game_info.dota.player_info.is_fake_client` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info.player_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info.player_name` | `msg:game_info.dota.player_info.player_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_info.dota.player_info.steamid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_info.dota.player_info.steamid` | `msg:game_info.dota.player_info.steamid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config` | `msg:game_session_config` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.data` | `msg:game_session_config.data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.gamemode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.gamemode` | `msg:game_session_config.gamemode` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_background_map` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_background_map` | `msg:game_session_config.is_background_map` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_headless` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_headless` | `msg:game_session_config.is_headless` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_loadsavegame` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_loadsavegame` | `msg:game_session_config.is_loadsavegame` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_localonly` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_localonly` | `msg:game_session_config.is_localonly` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_multiplayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_multiplayer` | `msg:game_session_config.is_multiplayer` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.is_transition` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.is_transition` | `msg:game_session_config.is_transition` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.max_client_limit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.max_client_limit` | `msg:game_session_config.max_client_limit` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.max_clients` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.max_clients` | `msg:game_session_config.max_clients` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.min_client_limit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.min_client_limit` | `msg:game_session_config.min_client_limit` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.no_steam_server` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.no_steam_server` | `msg:game_session_config.no_steam_server` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.s1_mapname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.s1_mapname` | `msg:game_session_config.s1_mapname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.savegamename` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.savegamename` | `msg:game_session_config.savegamename` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.server_ip_address` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.server_ip_address` | `msg:game_session_config.server_ip_address` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_config.tick_interval` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_config.tick_interval` | `msg:game_session_config.tick_interval` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:game_session_manifest` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:game_session_manifest` | `msg:game_session_manifest` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:gametime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:gametime` | `msg:gametime` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:gold_value` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:gold_value` | `msg:gold_value` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:guild_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:guild_id` | `msg:guild_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:handle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:handle` | `msg:handle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:hero_relic_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:hero_relic_type` | `msg:hero_relic_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:host_computationtime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:host_computationtime` | `msg:host_computationtime` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:host_computationtime_std_deviation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:host_computationtime_std_deviation` | `msg:host_computationtime_std_deviation` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:host_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:host_name` | `msg:host_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:host_unfiltered_frametime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:host_unfiltered_frametime` | `msg:host_unfiltered_frametime` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:initial_spawn_group` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:initial_spawn_group` | `msg:initial_spawn_group` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:initial_spawn_group.spawngrouphandle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:initial_spawn_group.spawngrouphandle` | `msg:initial_spawn_group.spawngrouphandle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:initial_spawn_group.was_created` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:initial_spawn_group.was_created` | `msg:initial_spawn_group.was_created` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:is_attack` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_attack` | `msg:is_attack` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:is_dedicated` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_dedicated` | `msg:is_dedicated` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:is_hltv` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:is_hltv` | `msg:is_hltv` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:item_ability_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:item_ability_id` | `msg:item_ability_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:item_tier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:item_tier` | `msg:item_tier` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:keys` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:keys` | `msg:keys` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:keys.type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:keys.type` | `msg:keys.type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:keys.val_long` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:keys.val_long` | `msg:keys.val_long` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:keys.val_short` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:keys.val_short` | `msg:keys.val_short` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:killer_player_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:killer_player_id` | `msg:killer_player_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:lag_compensation_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:lag_compensation_time` | `msg:lag_compensation_time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:last_cmd_number_executed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:last_cmd_number_executed` | `msg:last_cmd_number_executed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:last_order_latency` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:last_order_latency` | `msg:last_order_latency` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:launch_tick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:launch_tick` | `msg:launch_tick` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:legacy_is_delta` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:legacy_is_delta` | `msg:legacy_is_delta` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:localnamefixup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:localnamefixup` | `msg:localnamefixup` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping` | `msg:location_ping` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.direct_ping` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.direct_ping` | `msg:location_ping.direct_ping` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.ping_source` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.ping_source` | `msg:location_ping.ping_source` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.target` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.target` | `msg:location_ping.target` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.type` | `msg:location_ping.type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.waypoint_path` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.waypoint_path` | `msg:location_ping.waypoint_path` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.waypoint_path.grid_nav_directions` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.waypoint_path.grid_nav_directions` | `msg:location_ping.waypoint_path.grid_nav_directions` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.waypoint_path.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.waypoint_path.x` | `msg:location_ping.waypoint_path.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.waypoint_path.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.waypoint_path.y` | `msg:location_ping.waypoint_path.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.x` | `msg:location_ping.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:location_ping.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:location_ping.y` | `msg:location_ping.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:lost_items` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:lost_items` | `msg:lost_items` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:lost_items.item_ability_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:lost_items.item_ability_id` | `msg:lost_items.item_ability_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:lost_items.quantity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:lost_items.quantity` | `msg:lost_items.quantity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:manifestincomplete` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:manifestincomplete` | `msg:manifestincomplete` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:manifestloadpriority` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:manifestloadpriority` | `msg:manifestloadpriority` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:map_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:map_name` | `msg:map_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:mapname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:mapname` | `msg:mapname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:master` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:master` | `msg:master` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:match_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:match_id` | `msg:match_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:max_classes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:max_classes` | `msg:max_classes` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:max_clients` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:max_clients` | `msg:max_clients` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:max_entries` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:max_entries` | `msg:max_entries` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:max_spawngroup_creationsequence` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:max_spawngroup_creationsequence` | `msg:max_spawngroup_creationsequence` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:max_speed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:max_speed` | `msg:max_speed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:maximpacttime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:maximpacttime` | `msg:maximpacttime` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:message_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:message_type` | `msg:message_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:metadata` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata` | `msg:metadata` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.lobby_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.lobby_id` | `msg:metadata.lobby_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.matchmaking_stats` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.matchmaking_stats` | `msg:metadata.matchmaking_stats` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). | — | neutral | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). |
+
+#### `msg:metadata.matchmaking_stats.average_queue_time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.matchmaking_stats.average_queue_time` | `msg:metadata.matchmaking_stats.average_queue_time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). | — | neutral | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). |
+
+#### `msg:metadata.matchmaking_stats.behavior_score_variance` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.matchmaking_stats.behavior_score_variance` | `msg:metadata.matchmaking_stats.behavior_score_variance` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). | — | neutral | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). |
+
+#### `msg:metadata.matchmaking_stats.maximum_queue_time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.matchmaking_stats.maximum_queue_time` | `msg:metadata.matchmaking_stats.maximum_queue_time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). | — | neutral | Describes the match's own matchmaking process (queue timing, behavior-score variance) — no side of the match, per the founder's neutral catch-all (docs/REPLAY-FIELD-BARS.md § The record shapes). |
+
+#### `msg:metadata.mvp_data` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data` | `msg:metadata.mvp_data` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.mvp_data.mvps` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data.mvps` | `msg:metadata.mvp_data.mvps` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.mvp_data.mvps.accolades` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data.mvps.accolades` | `msg:metadata.mvp_data.mvps.accolades` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.mvp_data.mvps.accolades.detail_value` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data.mvps.accolades.detail_value` | `msg:metadata.mvp_data.mvps.accolades.detail_value` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.mvp_data.mvps.accolades.type` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data.mvps.accolades.type` | `msg:metadata.mvp_data.mvps.accolades.type` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.mvp_data.mvps.player_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.mvp_data.mvps.player_slot` | `msg:metadata.mvp_data.mvps.player_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | mvp-accolade-view (tier 3) | 3 | enemy | Identifies one specific player's own MVP award and accolade — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.primary_event_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.primary_event_id` | `msg:metadata.primary_event_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.primary_event_id_for_display` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.primary_event_id_for_display` | `msg:metadata.primary_event_id_for_display` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.report_until_time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.report_until_time` | `msg:metadata.report_until_time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams` | `msg:metadata.teams` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | team | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.dota_team` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.dota_team` | `msg:metadata.teams.dota_team` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | team | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.graph_experience` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.graph_experience` | `msg:metadata.teams.graph_experience` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | team | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.graph_gold_earned` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.graph_gold_earned` | `msg:metadata.teams.graph_gold_earned` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | team | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.graph_net_worth` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.graph_net_worth` | `msg:metadata.teams.graph_net_worth` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | team | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills` | `msg:metadata.teams.kills` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills.bounty` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills.bounty` | `msg:metadata.teams.kills.bounty` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills.kill_type` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills.kill_type` | `msg:metadata.teams.kills.kill_type` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills.killer_player_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills.killer_player_slot` | `msg:metadata.teams.kills.killer_player_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills.time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills.time` | `msg:metadata.teams.kills.time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.kills.victim_player_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.kills.victim_player_slot` | `msg:metadata.teams.kills.victim_player_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | pair | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players` | `msg:metadata.teams.players` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.ability_upgrades` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.ability_upgrades` | `msg:metadata.teams.players.ability_upgrades` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.aegis_snatched` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.aegis_snatched` | `msg:metadata.teams.players.aegis_snatched` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.auto_style_criteria` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.auto_style_criteria` | `msg:metadata.teams.players.auto_style_criteria` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.auto_style_criteria.name_token` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.auto_style_criteria.name_token` | `msg:metadata.teams.players.auto_style_criteria.name_token` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.auto_style_criteria.value` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.auto_style_criteria.value` | `msg:metadata.teams.players.auto_style_criteria.value` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.avg_assists_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_assists_x16` | `msg:metadata.teams.players.avg_assists_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.avg_deaths_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_deaths_x16` | `msg:metadata.teams.players.avg_deaths_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.avg_gpm_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_gpm_x16` | `msg:metadata.teams.players.avg_gpm_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.avg_kills_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_kills_x16` | `msg:metadata.teams.players.avg_kills_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.avg_stats_calibrated` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_stats_calibrated` | `msg:metadata.teams.players.avg_stats_calibrated` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.avg_xpm_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.avg_xpm_x16` | `msg:metadata.teams.players.avg_xpm_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.best_assists_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.best_assists_x16` | `msg:metadata.teams.players.best_assists_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.best_gpm_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.best_gpm_x16` | `msg:metadata.teams.players.best_gpm_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.best_kills_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.best_kills_x16` | `msg:metadata.teams.players.best_kills_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.best_win_streak` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.best_win_streak` | `msg:metadata.teams.players.best_win_streak` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.best_xpm_x16` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.best_xpm_x16` | `msg:metadata.teams.players.best_xpm_x16` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.camps_stacked` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.camps_stacked` | `msg:metadata.teams.players.camps_stacked` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.contract_progress` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress` | `msg:metadata.teams.players.contract_progress` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.challenge_instance_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.challenge_instance_id` | `msg:metadata.teams.players.contract_progress.challenge_instance_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.challenge_parameter` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.challenge_parameter` | `msg:metadata.teams.players.contract_progress.challenge_parameter` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.completed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.completed` | `msg:metadata.teams.players.contract_progress.completed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.contract_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.contract_slot` | `msg:metadata.teams.players.contract_progress.contract_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.contract_stars` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.contract_stars` | `msg:metadata.teams.players.contract_progress.contract_stars` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.event_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.event_id` | `msg:metadata.teams.players.contract_progress.event_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.contract_progress.guild_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.contract_progress.guild_id` | `msg:metadata.teams.players.contract_progress.guild_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.couriers_killed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.couriers_killed` | `msg:metadata.teams.players.couriers_killed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.event_data` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data` | `msg:metadata.teams.players.event_data` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.actions_granted` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.actions_granted` | `msg:metadata.teams.players.event_data.actions_granted` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.active_season_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.active_season_id` | `msg:metadata.teams.players.event_data.active_season_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_completed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_completed` | `msg:metadata.teams.players.event_data.challenge_completed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_instance_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_instance_id` | `msg:metadata.teams.players.event_data.challenge_instance_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_quest_challenge_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_quest_challenge_id` | `msg:metadata.teams.players.event_data.challenge_quest_challenge_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_quest_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_quest_id` | `msg:metadata.teams.players.event_data.challenge_quest_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_rank_completed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_rank_completed` | `msg:metadata.teams.players.event_data.challenge_rank_completed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.challenge_rank_previously_completed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.challenge_rank_previously_completed` | `msg:metadata.teams.players.event_data.challenge_rank_previously_completed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.event_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.event_id` | `msg:metadata.teams.players.event_data.event_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.event_owned` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.event_owned` | `msg:metadata.teams.players.event_data.event_owned` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.event_points` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.event_points` | `msg:metadata.teams.players.event_data.event_points` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.periodic_point_adjustments` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.periodic_point_adjustments` | `msg:metadata.teams.players.event_data.periodic_point_adjustments` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.event_data.periodic_resources` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.event_data.periodic_resources` | `msg:metadata.teams.players.event_data.periodic_resources` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.farm_score` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.farm_score` | `msg:metadata.teams.players.farm_score` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | role-balance-view (tier 3) | 3 | enemy | The per-player farm/fight/push/support role balance, read as one specific OTHER player's own performance — enemy per the individual-identity default (D-13), never a blanket player. |
+
+#### `msg:metadata.teams.players.featured_hero_sticker_index` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.featured_hero_sticker_index` | `msg:metadata.teams.players.featured_hero_sticker_index` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.featured_hero_sticker_quality` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.featured_hero_sticker_quality` | `msg:metadata.teams.players.featured_hero_sticker_quality` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.fight_score` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.fight_score` | `msg:metadata.teams.players.fight_score` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | role-balance-view (tier 3) | 3 | enemy | The per-player farm/fight/push/support role balance, read as one specific OTHER player's own performance — enemy per the individual-identity default (D-13), never a blanket player. |
+
+#### `msg:metadata.teams.players.game_player_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.game_player_id` | `msg:metadata.teams.players.game_player_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.graph_hero_damage` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.graph_hero_damage` | `msg:metadata.teams.players.graph_hero_damage` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.graph_net_worth` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.graph_net_worth` | `msg:metadata.teams.players.graph_net_worth` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.guild_ids` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.guild_ids` | `msg:metadata.teams.players.guild_ids` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.hero_xp` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.hero_xp` | `msg:metadata.teams.players.hero_xp` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.inventory_snapshot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot` | `msg:metadata.teams.players.inventory_snapshot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.assists` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.assists` | `msg:metadata.teams.players.inventory_snapshot.assists` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.deaths` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.deaths` | `msg:metadata.teams.players.inventory_snapshot.deaths` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.denies` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.denies` | `msg:metadata.teams.players.inventory_snapshot.denies` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.flags` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.flags` | `msg:metadata.teams.players.inventory_snapshot.flags` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.game_time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.game_time` | `msg:metadata.teams.players.inventory_snapshot.game_time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.item_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.item_id` | `msg:metadata.teams.players.inventory_snapshot.item_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.kills` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.kills` | `msg:metadata.teams.players.inventory_snapshot.kills` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.last_hits` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.last_hits` | `msg:metadata.teams.players.inventory_snapshot.last_hits` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.inventory_snapshot.level` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.inventory_snapshot.level` | `msg:metadata.teams.players.inventory_snapshot.level` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.items` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.items` | `msg:metadata.teams.players.items` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.items.item_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.items.item_id` | `msg:metadata.teams.players.items.item_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.items.purchase_time` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.items.purchase_time` | `msg:metadata.teams.players.items.purchase_time` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.kills` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.kills` | `msg:metadata.teams.players.kills` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.kills.count` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.kills.count` | `msg:metadata.teams.players.kills.count` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.kills.victim_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.kills.victim_slot` | `msg:metadata.teams.players.kills.victim_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.lane_selection_flags` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.lane_selection_flags` | `msg:metadata.teams.players.lane_selection_flags` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.level_up_times` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.level_up_times` | `msg:metadata.teams.players.level_up_times` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.net_worth_rank` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.net_worth_rank` | `msg:metadata.teams.players.net_worth_rank` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | relative-performance-view (tier 3) | 3 | enemy | A per-player ranking/average figure about one specific OTHER player's performance relative to the match or their own history — enemy per the individual-identity default (D-13). Any *_x16 member's own scaling claim is unverified this run (see the avg_gpm_x16 block). |
+
+#### `msg:metadata.teams.players.observer_wards_placed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.observer_wards_placed` | `msg:metadata.teams.players.observer_wards_placed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.overworld_rewards` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.overworld_rewards` | `msg:metadata.teams.players.overworld_rewards` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.overworld_rewards.overworld_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.overworld_rewards.overworld_id` | `msg:metadata.teams.players.overworld_rewards.overworld_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.overworld_rewards.tokens` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.overworld_rewards.tokens` | `msg:metadata.teams.players.overworld_rewards.tokens` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.player_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.player_slot` | `msg:metadata.teams.players.player_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.push_score` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.push_score` | `msg:metadata.teams.players.push_score` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | role-balance-view (tier 3) | 3 | enemy | The per-player farm/fight/push/support role balance, read as one specific OTHER player's own performance — enemy per the individual-identity default (D-13), never a blanket player. |
+
+#### `msg:metadata.teams.players.rampages` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.rampages` | `msg:metadata.teams.players.rampages` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.rank_mmr_boost_type` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.rank_mmr_boost_type` | `msg:metadata.teams.players.rank_mmr_boost_type` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.rapiers_purchased` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.rapiers_purchased` | `msg:metadata.teams.players.rapiers_purchased` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.sentry_wards_placed` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.sentry_wards_placed` | `msg:metadata.teams.players.sentry_wards_placed` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.stun_duration` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.stun_duration` | `msg:metadata.teams.players.stun_duration` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.support_gold_spent` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.support_gold_spent` | `msg:metadata.teams.players.support_gold_spent` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.support_score` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.support_score` | `msg:metadata.teams.players.support_score` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | role-balance-view (tier 3) | 3 | enemy | The per-player farm/fight/push/support role balance, read as one specific OTHER player's own performance — enemy per the individual-identity default (D-13), never a blanket player. |
+
+#### `msg:metadata.teams.players.team_number` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.team_number` | `msg:metadata.teams.players.team_number` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.team_slot` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.team_slot` | `msg:metadata.teams.players.team_slot` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.triple_kills` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.triple_kills` | `msg:metadata.teams.players.triple_kills` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.victory_prediction` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.victory_prediction` | `msg:metadata.teams.players.victory_prediction` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.victory_prediction.is_victory` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.victory_prediction.is_victory` | `msg:metadata.teams.players.victory_prediction.is_victory` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.victory_prediction.item_def_index` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.victory_prediction.item_def_index` | `msg:metadata.teams.players.victory_prediction.item_def_index` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.victory_prediction.item_id` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.victory_prediction.item_id` | `msg:metadata.teams.players.victory_prediction.item_id` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.victory_prediction.starting_value` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.victory_prediction.starting_value` | `msg:metadata.teams.players.victory_prediction.starting_value` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | enemy | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:metadata.teams.players.wards_dewarded` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.wards_dewarded` | `msg:metadata.teams.players.wards_dewarded` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:metadata.teams.players.win_streak` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:metadata.teams.players.win_streak` | `msg:metadata.teams.players.win_streak` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | support-utility-view (tier 3) | 3 | enemy | A per-player, whole-match counter (wards, camps, kills, streaks, slot identity) about one specific OTHER player — enemy per the individual-identity default (D-13). |
+
+#### `msg:move_speed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:move_speed` | `msg:move_speed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:msg_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:msg_type` | `msg:msg_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:msgs` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:msgs` | `msg:msgs` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:name` | `msg:name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:name_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:name_index` | `msg:name_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:non_transmitted_entities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:non_transmitted_entities` | `msg:non_transmitted_entities` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:non_transmitted_entities.data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:non_transmitted_entities.data` | `msg:non_transmitted_entities.data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:non_transmitted_entities.header_count` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:non_transmitted_entities.header_count` | `msg:non_transmitted_entities.header_count` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:num_changed_entries` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:num_changed_entries` | `msg:num_changed_entries` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:num_entries` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:num_entries` | `msg:num_entries` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:num_server_players` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:num_server_players` | `msg:num_server_players` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:order_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:order_type` | `msg:order_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:origin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:origin` | `msg:origin` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:origin.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:origin.x` | `msg:origin.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:origin.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:origin.y` | `msg:origin.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:origin.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:origin.z` | `msg:origin.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:original_move_speed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:original_move_speed` | `msg:original_move_speed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:outpost_entindex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:outpost_entindex` | `msg:outpost_entindex` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:owning_player_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:owning_player_id` | `msg:owning_player_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:packed_params` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:packed_params` | `msg:packed_params` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:packet` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:packet` | `msg:packet` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:packet.data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:packet.data` | `msg:packet.data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:param_hero_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:param_hero_id` | `msg:param_hero_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:parentnamefixup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:parentnamefixup` | `msg:parentnamefixup` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:particle_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:particle_index` | `msg:particle_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:particle_system_handle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:particle_system_handle` | `msg:particle_system_handle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:patch_version` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:patch_version` | `msg:patch_version` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:ping` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ping` | `msg:ping` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playback_frames` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playback_frames` | `msg:playback_frames` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playback_ticks` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playback_ticks` | `msg:playback_ticks` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playback_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playback_time` | `msg:playback_time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playbackrate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playbackrate` | `msg:playbackrate` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_id` | `msg:player_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_id_1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_id_1` | `msg:player_id_1` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_id_2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_id_2` | `msg:player_id_2` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_progress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_progress` | `msg:player_progress` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_progress.player_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_progress.player_id` | `msg:player_progress.player_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_progress.progress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_progress.progress` | `msg:player_progress.progress` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:player_slot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:player_slot` | `msg:player_slot` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_1` | `msg:playerid_1` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_2` | `msg:playerid_2` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_3` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_3` | `msg:playerid_3` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_4` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_4` | `msg:playerid_4` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_5` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_5` | `msg:playerid_5` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:playerid_6` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:playerid_6` | `msg:playerid_6` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:position` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:position` | `msg:position` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:position.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:position.x` | `msg:position.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:position.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:position.y` | `msg:position.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:position.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:position.z` | `msg:position.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:protocol` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:protocol` | `msg:protocol` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:proxies` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:proxies` | `msg:proxies` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:quality` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:quality` | `msg:quality` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:queue` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:queue` | `msg:queue` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:reclaimed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:reclaimed` | `msg:reclaimed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:remove_gesture` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:remove_gesture` | `msg:remove_gesture` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:remove_gesture.activity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:remove_gesture.activity` | `msg:remove_gesture.activity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:scale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:scale` | `msg:scale` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:seed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:seed` | `msg:seed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:sequence_number` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:sequence_number` | `msg:sequence_number` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:sequence_variant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:sequence_variant` | `msg:sequence_variant` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:serialized_entities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:serialized_entities` | `msg:serialized_entities` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:server_count` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:server_count` | `msg:server_count` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:server_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:server_name` | `msg:server_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:server_start_tick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:server_start_tick` | `msg:server_start_tick` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:server_tick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:server_tick` | `msg:server_tick` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:signon_state` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:signon_state` | `msg:signon_state` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:slots` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:slots` | `msg:slots` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:snap` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:snap` | `msg:snap` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:soundevent_guid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:soundevent_guid` | `msg:soundevent_guid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:soundevent_hash` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:soundevent_hash` | `msg:soundevent_hash` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:soundname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:soundname` | `msg:soundname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source` | `msg:source` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_attachment` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_attachment` | `msg:source_attachment` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_entity_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_entity_index` | `msg:source_entity_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_loc` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_loc` | `msg:source_loc` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_loc.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_loc.x` | `msg:source_loc.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_loc.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_loc.y` | `msg:source_loc.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_loc.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_loc.z` | `msg:source_loc.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:source_player_entindex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:source_player_entindex` | `msg:source_player_entindex` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawn_count` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawn_count` | `msg:spawn_count` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawn_group_message` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawn_group_message` | `msg:spawn_group_message` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawngrouphandle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawngrouphandle` | `msg:spawngrouphandle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawngroupmanifest` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawngroupmanifest` | `msg:spawngroupmanifest` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawngroupownerhandle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawngroupownerhandle` | `msg:spawngroupownerhandle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:spawngroupparenthandle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spawngroupparenthandle` | `msg:spawngroupparenthandle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:special_high_five` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:special_high_five` | `msg:special_high_five` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech` | `msg:speech` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client` | `msg:speech_match_on_client` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.randomseed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.randomseed` | `msg:speech_match_on_client.randomseed` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.recipient_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.recipient_type` | `msg:speech_match_on_client.recipient_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery` | `msg:speech_match_on_client.responsequery` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts` | `msg:speech_match_on_client.responsequery.facts` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts.key` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts.key` | `msg:speech_match_on_client.responsequery.facts.key` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts.val_int_numeric` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts.val_int_numeric` | `msg:speech_match_on_client.responsequery.facts.val_int_numeric` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts.val_string` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts.val_string` | `msg:speech_match_on_client.responsequery.facts.val_string` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts.val_stringtable_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts.val_stringtable_index` | `msg:speech_match_on_client.responsequery.facts.val_stringtable_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.responsequery.facts.valtype` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.responsequery.facts.valtype` | `msg:speech_match_on_client.responsequery.facts.valtype` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech_match_on_client.speech_concept` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech_match_on_client.speech_concept` | `msg:speech_match_on_client.speech_concept` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.flags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.flags` | `msg:speech.flags` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.muteable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.muteable` | `msg:speech.muteable` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.recipient_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.recipient_type` | `msg:speech.recipient_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.response` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.response` | `msg:speech.response` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.response_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.response_type` | `msg:speech.response_type` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:speech.speech_concept` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:speech.speech_concept` | `msg:speech.speech_concept` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:state` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:state` | `msg:state` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:sticky_fow_reveal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:sticky_fow_reveal` | `msg:sticky_fow_reveal` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:stop` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:stop` | `msg:stop` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_data` | `msg:string_data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table` | `msg:string_table` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables` | `msg:string_table.tables` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables.items` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables.items` | `msg:string_table.tables.items` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables.items.data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables.items.data` | `msg:string_table.tables.items.data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables.items.str` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables.items.str` | `msg:string_table.tables.items.str` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables.table_flags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables.table_flags` | `msg:string_table.tables.table_flags` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:string_table.tables.table_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:string_table.tables.table_name` | `msg:string_table.tables.table_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:table_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:table_id` | `msg:table_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables` | `msg:tables` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables.items` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables.items` | `msg:tables.items` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables.items.data` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables.items.data` | `msg:tables.items.data` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables.items.str` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables.items.str` | `msg:tables.items.str` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables.table_flags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables.table_flags` | `msg:tables.table_flags` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tables.table_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tables.table_name` | `msg:tables.table_name` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target` | `msg:target` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_entindex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_entindex` | `msg:target_entindex` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_entity_handle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_entity_handle` | `msg:target_entity_handle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_index` | `msg:target_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_loc` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_loc` | `msg:target_loc` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_loc.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_loc.x` | `msg:target_loc.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_loc.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_loc.y` | `msg:target_loc.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_loc.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_loc.z` | `msg:target_loc.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:target_player_entindex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_player_entindex` | `msg:target_player_entindex` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:team` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:team` | `msg:team` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:team_id` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:team_id` | `msg:team_id` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tick` | `msg:tick` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tick_interval` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tick_interval` | `msg:tick_interval` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:tickcount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:tickcount` | `msg:tickcount` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:time` | `msg:time` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:track_caster_only` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:track_caster_only` | `msg:track_caster_only` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:trinket_level` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:trinket_level` | `msg:trinket_level` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:uncompressed_size` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:uncompressed_size` | `msg:uncompressed_size` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:units` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:units` | `msg:units` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:update_baseline` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:update_baseline` | `msg:update_baseline` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:updated_entries` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:updated_entries` | `msg:updated_entries` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:user_data_fixed_size` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:user_data_fixed_size` | `msg:user_data_fixed_size` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:user_data_size` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:user_data_size` | `msg:user_data_size` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:user_data_size_bits` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:user_data_size_bits` | `msg:user_data_size_bits` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:using_varint_bitcounts` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:using_varint_bitcounts` | `msg:using_varint_bitcounts` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:value_display` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:value_display` | `msg:value_display` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:value2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:value2` | `msg:value2` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:value3` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:value3` | `msg:value3` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:velocity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:velocity` | `msg:velocity` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:velocity.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:velocity.x` | `msg:velocity.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:velocity.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:velocity.y` | `msg:velocity.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:version` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:version` | `msg:version` | — | no | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § "The message-layer bar"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match. | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). | — | neutral | See the per-path note: a match-wide container (neutral), a per-team container (team), the team-wide kill-feed (pair, a killer/victim relationship between two named players), or per-player nested detail with no rung-1 referee attempted this run (enemy). |
+
+#### `msg:victim_ent_index` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:victim_ent_index` | `msg:victim_ent_index` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_angle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_angle` | `msg:world_offset_angle` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_angle.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_angle.x` | `msg:world_offset_angle.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_angle.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_angle.y` | `msg:world_offset_angle.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_angle.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_angle.z` | `msg:world_offset_angle.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_pos` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_pos` | `msg:world_offset_pos` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_pos.x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_pos.x` | `msg:world_offset_pos.x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_pos.y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_pos.y` | `msg:world_offset_pos.y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:world_offset_pos.z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:world_offset_pos.z` | `msg:world_offset_pos.z` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:worldgroupid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:worldgroupid` | `msg:worldgroupid` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:worldgroupname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:worldgroupname` | `msg:worldgroupname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:worldname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:worldname` | `msg:worldname` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:x` | `msg:x` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:xnormal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:xnormal` | `msg:xnormal` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:y` | `msg:y` | — | no | — | — | — | — | — | — | — |
+
+#### `msg:ynormal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:ynormal` | `msg:ynormal` | — | no | — | — | — | — | — | — | — |
+
+#### `networth` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:networth` | `networth` | — | no | — | measured | Banked under the wire's own name. **NOT unspent gold** — the same misreading in its third costume: `value` on a death entry was the first (1.1% agreement), a DAMAGE entry's `networth` field was the second, and this combat-log `networth` field is explicitly flagged as the same trap by SPEC-0067's own note. | The credited unit's own net worth reading at the entry — a floor check, not itself a route. NOT unspent gold (the third instance of this exact misreading, docs/DATA-VERDICTS.md § Corpses). | — | pair | The credited unit's own net worth reading at the entry — a floor check, not itself a route. NOT unspent gold (the third instance of this exact misreading, docs/DATA-VERDICTS.md § Corpses). |
+
+#### `spell_generated_attack` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:spell_generated_attack` | `spell_generated_attack` | — | no | — | measured | Whether the entry is an attack generated by a spell rather than an auto-attack — banked, but **never observed explicitly `false`** on this corpus, so it is unclear whether the wire ever sends a negative reading or the field is write-only-on-true. | Describes the entry's own attacker action (spell-generated vs auto-attack) — never observed explicitly false on this corpus. | — | player | Describes the entry's own attacker action (spell-generated vs auto-attack) — never observed explicitly false on this corpus. |
+
+#### `target_source_name` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:target_source_name` | `target_source_name` | — | no | — | measured | The combat log's OWNER field for the entry's target — the target-side mirror of `damage_source_name`, which is verified to name the owning hero on every entry it appears on. | The target-side mirror of damage_source_name — an attacker-target identity fact. | — | pair | The target-side mirror of damage_source_name — an attacker-target identity fact. |
+
+#### `value` — 1 member — covered since `01.7-13`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `msg:value` | `value` | — | no | — | measured | What the entry reports — and its meaning SWAPS by entry type. On a DEATH/CREEP_DEATH entry it is NOT gold: measured at 1.1% agreement against STRATZ's own bounty over 1,415 aligned events, and it varies 4-111 on the SAME unit whose vendor bounty is a steady 38 (SPEC-0042). On a PURCHASE entry it is an index into THIS replay's own name table — our parser reads it as `item`, Valve's own key, never a number (SPEC-0042; emitting the raw int would repeat the DEATH-entry mistake, since replay-local index 43 is `item_branches` while STRATZ's global item id 43 is a sentry ward). On other entry types (HEAL, ABILITY, ABILITY_TRIGGER, BUYBACK, GAME_STATE) it is banked opaque under the wire's own name — no measurement in this repo says what it holds there. | The credited unit's own reading at the entry, whose MEANING SWAPS by entry type (not gold on DEATH, an item index on PURCHASE, opaque elsewhere) — never itself a route without first pinning which entry type is being read. | — | pair | The credited unit's own reading at the entry, whose MEANING SWAPS by entry type (not gold on DEATH, an item index on PURCHASE, opaque elsewhere) — never itself a route without first pinning which entry type is being read. |
+
 ## Undecidable
 
-675/1057 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
+825/1581 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
 
 | name | family | rung | referee attempted | number | recorded in |
 | --- | --- | --- | --- | --- | --- |
@@ -6488,6 +9407,156 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | `modifier_hidden` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) | TRUE on witness 100.0% (154/154), FALSE on complement 0.0% (0/467,691) vs 95%/95%; informational agreement with hidden_modifier 100.0% (467,845/467,845) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `modifier_purged_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 91.7% (13,687/14,919) vs 95% bar; control 67.1% (10,006/14,919); -1 share 0.2% (30/14,949) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `motion_controller_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 63.4% (1,530/2,413) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:armor_debuff_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 13.0% (5,205/39,946) TRUE on own witnesses vs a 95% bar; 100.0% (8,428/8,428) FALSE on the no_physical_damage_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:aura_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 26.3% (200,268/762,600) TRUE on own witnesses vs a 95% bar; 100.0% (4,590/4,590) FALSE on the invisibility_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:building_type` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (same-entry unit-name witness search on the heroDeath population — structurally unbuildable, no query run against a witness) | 0/95,501 heroDeath rows carry a value across the current 1110-match corpus | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:event_location` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (spatial clustering + region-share + coordinate-correlation content test, reusing neutralCampProbe.ts's method, widened to creepDeath+heroDeath) | camp 80,281/2,213,276 (3.6%), region 417,419/2,213,276 (18.9%), neither 1,715,576/2,213,276 (77.5%); r(value,x)=-0.147, r(value,y)=0.193; no shape clears the 80% event-weighted majority | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:hidden_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: no closed witness list could be built for this state) | 0/0 — no witness list buildable from the datafeed | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:invisibility_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 2.9% (134/4,590) TRUE on own witnesses vs a 95% bar; 99.9% (761,716/762,600) FALSE on the aura_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:is_attacker_illusion` | `damage.booleans` | 1 | pnpm probe:damage-booleans (rung 1: same-event witness search — networth is verified target-side only, no attacker-side equivalent exists) | 0/0 (no witness field on the attacker side; no query run) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:is_target_illusion` | `damage.booleans` | 1 | pnpm probe:damage-booleans, rung 1 (networth === 0 hypothesis on the same entry) | TRUE-on-witness 3.8% (69,459/1,817,211), FALSE-on-complement 97.7% (8,179,246/8,369,713) vs 95%/95% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:long_range_kill` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (killer-victim distance from the position stream, classified against a data-derived threshold) | TRUE-above-threshold 98.9% (270/273), FALSE-below-threshold 93.5% (42,628/45,583) vs 95%/95%; medians 15.7/2.6, derived threshold 9.2 | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:match_id` | `msg:match_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata` | `msg:metadata` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.lobby_id` | `msg:metadata.lobby_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.matchmaking_stats` | `msg:metadata.matchmaking_stats` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.matchmaking_stats.average_queue_time` | `msg:metadata.matchmaking_stats.average_queue_time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.matchmaking_stats.behavior_score_variance` | `msg:metadata.matchmaking_stats.behavior_score_variance` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.matchmaking_stats.maximum_queue_time` | `msg:metadata.matchmaking_stats.maximum_queue_time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data` | `msg:metadata.mvp_data` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data.mvps` | `msg:metadata.mvp_data.mvps` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data.mvps.accolades` | `msg:metadata.mvp_data.mvps.accolades` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data.mvps.accolades.detail_value` | `msg:metadata.mvp_data.mvps.accolades.detail_value` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data.mvps.accolades.type` | `msg:metadata.mvp_data.mvps.accolades.type` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.mvp_data.mvps.player_slot` | `msg:metadata.mvp_data.mvps.player_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.primary_event_id` | `msg:metadata.primary_event_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.primary_event_id_for_display` | `msg:metadata.primary_event_id_for_display` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.report_until_time` | `msg:metadata.report_until_time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams` | `msg:metadata.teams` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.dota_team` | `msg:metadata.teams.dota_team` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.graph_experience` | `msg:metadata.teams.graph_experience` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.graph_gold_earned` | `msg:metadata.teams.graph_gold_earned` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.graph_net_worth` | `msg:metadata.teams.graph_net_worth` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills` | `msg:metadata.teams.kills` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills.bounty` | `msg:metadata.teams.kills.bounty` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills.kill_type` | `msg:metadata.teams.kills.kill_type` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills.killer_player_slot` | `msg:metadata.teams.kills.killer_player_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills.time` | `msg:metadata.teams.kills.time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.kills.victim_player_slot` | `msg:metadata.teams.kills.victim_player_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players` | `msg:metadata.teams.players` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.ability_upgrades` | `msg:metadata.teams.players.ability_upgrades` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.aegis_snatched` | `msg:metadata.teams.players.aegis_snatched` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.auto_style_criteria` | `msg:metadata.teams.players.auto_style_criteria` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.auto_style_criteria.name_token` | `msg:metadata.teams.players.auto_style_criteria.name_token` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.auto_style_criteria.value` | `msg:metadata.teams.players.auto_style_criteria.value` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_assists_x16` | `msg:metadata.teams.players.avg_assists_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_deaths_x16` | `msg:metadata.teams.players.avg_deaths_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_gpm_x16` | `msg:metadata.teams.players.avg_gpm_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_kills_x16` | `msg:metadata.teams.players.avg_kills_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_stats_calibrated` | `msg:metadata.teams.players.avg_stats_calibrated` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.avg_xpm_x16` | `msg:metadata.teams.players.avg_xpm_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.best_assists_x16` | `msg:metadata.teams.players.best_assists_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.best_gpm_x16` | `msg:metadata.teams.players.best_gpm_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.best_kills_x16` | `msg:metadata.teams.players.best_kills_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.best_win_streak` | `msg:metadata.teams.players.best_win_streak` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.best_xpm_x16` | `msg:metadata.teams.players.best_xpm_x16` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.camps_stacked` | `msg:metadata.teams.players.camps_stacked` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress` | `msg:metadata.teams.players.contract_progress` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.challenge_instance_id` | `msg:metadata.teams.players.contract_progress.challenge_instance_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.challenge_parameter` | `msg:metadata.teams.players.contract_progress.challenge_parameter` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.completed` | `msg:metadata.teams.players.contract_progress.completed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.contract_slot` | `msg:metadata.teams.players.contract_progress.contract_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.contract_stars` | `msg:metadata.teams.players.contract_progress.contract_stars` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.event_id` | `msg:metadata.teams.players.contract_progress.event_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.contract_progress.guild_id` | `msg:metadata.teams.players.contract_progress.guild_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.couriers_killed` | `msg:metadata.teams.players.couriers_killed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data` | `msg:metadata.teams.players.event_data` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.actions_granted` | `msg:metadata.teams.players.event_data.actions_granted` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.active_season_id` | `msg:metadata.teams.players.event_data.active_season_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_completed` | `msg:metadata.teams.players.event_data.challenge_completed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_instance_id` | `msg:metadata.teams.players.event_data.challenge_instance_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_quest_challenge_id` | `msg:metadata.teams.players.event_data.challenge_quest_challenge_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_quest_id` | `msg:metadata.teams.players.event_data.challenge_quest_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_rank_completed` | `msg:metadata.teams.players.event_data.challenge_rank_completed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.challenge_rank_previously_completed` | `msg:metadata.teams.players.event_data.challenge_rank_previously_completed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.event_id` | `msg:metadata.teams.players.event_data.event_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.event_owned` | `msg:metadata.teams.players.event_data.event_owned` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.event_points` | `msg:metadata.teams.players.event_data.event_points` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.periodic_point_adjustments` | `msg:metadata.teams.players.event_data.periodic_point_adjustments` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.event_data.periodic_resources` | `msg:metadata.teams.players.event_data.periodic_resources` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.farm_score` | `msg:metadata.teams.players.farm_score` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.featured_hero_sticker_index` | `msg:metadata.teams.players.featured_hero_sticker_index` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.featured_hero_sticker_quality` | `msg:metadata.teams.players.featured_hero_sticker_quality` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.fight_score` | `msg:metadata.teams.players.fight_score` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.game_player_id` | `msg:metadata.teams.players.game_player_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.graph_hero_damage` | `msg:metadata.teams.players.graph_hero_damage` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.graph_net_worth` | `msg:metadata.teams.players.graph_net_worth` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.guild_ids` | `msg:metadata.teams.players.guild_ids` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.hero_xp` | `msg:metadata.teams.players.hero_xp` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot` | `msg:metadata.teams.players.inventory_snapshot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.assists` | `msg:metadata.teams.players.inventory_snapshot.assists` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.deaths` | `msg:metadata.teams.players.inventory_snapshot.deaths` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.denies` | `msg:metadata.teams.players.inventory_snapshot.denies` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.flags` | `msg:metadata.teams.players.inventory_snapshot.flags` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.game_time` | `msg:metadata.teams.players.inventory_snapshot.game_time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.item_id` | `msg:metadata.teams.players.inventory_snapshot.item_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.kills` | `msg:metadata.teams.players.inventory_snapshot.kills` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.last_hits` | `msg:metadata.teams.players.inventory_snapshot.last_hits` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.inventory_snapshot.level` | `msg:metadata.teams.players.inventory_snapshot.level` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.items` | `msg:metadata.teams.players.items` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.items.item_id` | `msg:metadata.teams.players.items.item_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.items.purchase_time` | `msg:metadata.teams.players.items.purchase_time` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.kills` | `msg:metadata.teams.players.kills` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.kills.count` | `msg:metadata.teams.players.kills.count` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.kills.victim_slot` | `msg:metadata.teams.players.kills.victim_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.lane_selection_flags` | `msg:metadata.teams.players.lane_selection_flags` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.level_up_times` | `msg:metadata.teams.players.level_up_times` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.net_worth_rank` | `msg:metadata.teams.players.net_worth_rank` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.observer_wards_placed` | `msg:metadata.teams.players.observer_wards_placed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.overworld_rewards` | `msg:metadata.teams.players.overworld_rewards` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.overworld_rewards.overworld_id` | `msg:metadata.teams.players.overworld_rewards.overworld_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.overworld_rewards.tokens` | `msg:metadata.teams.players.overworld_rewards.tokens` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.player_slot` | `msg:metadata.teams.players.player_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.push_score` | `msg:metadata.teams.players.push_score` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.rampages` | `msg:metadata.teams.players.rampages` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.rank_mmr_boost_type` | `msg:metadata.teams.players.rank_mmr_boost_type` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.rapiers_purchased` | `msg:metadata.teams.players.rapiers_purchased` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.sentry_wards_placed` | `msg:metadata.teams.players.sentry_wards_placed` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.stun_duration` | `msg:metadata.teams.players.stun_duration` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.support_gold_spent` | `msg:metadata.teams.players.support_gold_spent` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.support_score` | `msg:metadata.teams.players.support_score` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.team_number` | `msg:metadata.teams.players.team_number` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.team_slot` | `msg:metadata.teams.players.team_slot` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.triple_kills` | `msg:metadata.teams.players.triple_kills` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.victory_prediction` | `msg:metadata.teams.players.victory_prediction` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.victory_prediction.is_victory` | `msg:metadata.teams.players.victory_prediction.is_victory` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.victory_prediction.item_def_index` | `msg:metadata.teams.players.victory_prediction.item_def_index` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.victory_prediction.item_id` | `msg:metadata.teams.players.victory_prediction.item_id` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.victory_prediction.starting_value` | `msg:metadata.teams.players.victory_prediction.starting_value` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.wards_dewarded` | `msg:metadata.teams.players.wards_dewarded` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:metadata.teams.players.win_streak` | `msg:metadata.teams.players.win_streak` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:modifier_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 60.3% (1,375,874/2,283,179) vs 95% bar; control 2.4% (55,103/2,283,179); -1 share 22.7% (669,799/2,952,978) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:modifier_elapsed_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 84.9% (1,195,002/1,407,024) vs 95% bar; control 65.1% (916,672/1,407,024); -1 share 0.0% (0/1,407,024) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:modifier_hidden` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) | TRUE on witness 100.0% (154/154), FALSE on complement 0.0% (0/467,691) vs 95%/95%; informational agreement with hidden_modifier 100.0% (467,845/467,845) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:modifier_purged_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 91.7% (13,687/14,919) vs 95% bar; control 67.1% (10,006/14,919); -1 share 0.2% (30/14,949) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:motion_controller_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 63.4% (1,530/2,413) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:neutral_camp_team` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (map-half correlation via mapHalfOf); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.neutralCampTeam occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:neutral_camp_type` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (spatial clustering via neutralCampProbe.ts's own method); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.neutralCampType occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:no_physical_damage_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 0.0% (0/8,428) TRUE on own witnesses vs a 95% bar; 100.0% (39,946/39,946) FALSE on the armor_debuff_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:obs_wards_placed` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (running item_ward_observer use count from the itemUses stream) | 28.0% (5,803/20,742) vs a 95% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:root_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 0.0% (0/7,296) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:silence_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 4.8% (276/5,804) TRUE on own witnesses vs a 95% bar; 100.0% (7,296/7,296) FALSE on the root_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:slow_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 82.7% (449,878/544,307) vs 95% bar; control 1.4% (7,475/544,307); -1 share 2.9% (16,409/560,716) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:stack_count` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (bearer x modifier episode monotonicity) | monotone 75.9% (126,766/167,061) vs 95% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:stun_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 63.7% (61,988/97,271) vs 95% bar; control 2.4% (2,301/97,271); -1 share 3.0% (2,977/100,248) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:target_is_self` | `damage.booleans` | 1 | pnpm probe:damage-booleans, rung 1 (attacker-unit === target-unit string equality on the same entry) | TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481) vs 99%/99% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:timestamp_raw` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (per-match constant-offset self-consistency against timestamp) | 63.6% (8,301/13,043) vs a 99% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:total_unit_death_count` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (running same-timestamp tally); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.totalUnitDeathCount occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:unit_status_label` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (cross-replay dominant-modifier stability) | 15/22 (68.2%) multi-replay integer values disagree on their dominant modifier across replays; 319 replays carry the field | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:uses_charges` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (closed charge-item-name set from data/mechanics-snapshot.json, tested against abilityCast.inflictor) | TRUE-on-witness 0/0 (n/a, no matching population), FALSE-on-complement 95.8% (285,636/298,068) vs 95%/95% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:version` | `msg:version` | 1 | pnpm probe:message-samples, rung 1 (message-layer census, docs/generated/replay-inventory-messages.json) | 1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum | docs/REPLAY-FIELD-BARS.md § "The message-layer bar" |
+| `msg:will_reincarnate` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (same-entry witness search — structurally unbuildable, no query run against a witness) | 0.3% (256/95,501) of heroDeath rows carry the flag true (context, not a referee result) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `msg:xp_reason` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1/2 (checked whether this parser banks the field at all, and whether the proto or datafeed names its values — neither does) | 0/0 — not banked by this parser; no corpus population exists to measure | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `nCompleted` | `m_CompendiumChallengeInfo.N.nCompleted` | 1 | the entity-layer plan scope check — 01.7-09/10/11 individually scoped CDOTAGamerulesProxy, CDOTA_PlayerResource and 18 CDOTA_Unit_Hero_* classes only | 374/929 families exist exclusively on 59 OTHER full-signature classes 01.7-04's census widening reached (couriers, Roshan, towers, wards, spawners, creeps, player-controller/pawn/team, world/fog/particle-system/player-start singletons) that no entity-layer plan in this phase scoped for individual measurement | docs/REPLAY-FIELD-BARS.md § The unscoped full-signature classes (01.7-11) |
 | `nCompletionThreshold` | `m_CompendiumChallengeInfo.N.nCompletionThreshold` | 1 | the entity-layer plan scope check — 01.7-09/10/11 individually scoped CDOTAGamerulesProxy, CDOTA_PlayerResource and 18 CDOTA_Unit_Hero_* classes only | 374/929 families exist exclusively on 59 OTHER full-signature classes 01.7-04's census widening reached (couriers, Roshan, towers, wards, spawners, creeps, player-controller/pawn/team, world/fog/particle-system/player-start singletons) that no entity-layer plan in this phase scoped for individual measurement | docs/REPLAY-FIELD-BARS.md § The unscoped full-signature classes (01.7-11) |
 | `neutral_camp_team` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (map-half correlation via mapHalfOf); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.neutralCampTeam occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
