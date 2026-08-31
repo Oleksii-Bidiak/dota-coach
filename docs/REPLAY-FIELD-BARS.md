@@ -4520,3 +4520,96 @@ itself the redirection this sitting produces — the phase's own criterion 6
 names a «нічого цінного» result as a legitimate outcome; this is not that
 (D-19 is satisfied by the five bars already earned), but it IS a real
 redirection of HOW Phase 1.5 must be planned.
+
+## D-19's output — Sitting 3's picks turned into pre-registered work
+
+**Sitting 3 registered ZERO `pre-register a bar now` routes** — all thirteen
+named routes went `BACKLOG row` (Q1's four, Q2's nine), and none was killed.
+There is therefore nothing to turn into a new `## Route bar —` section from
+this sitting: the count of `## Route bar —` sections in this file stays at
+**5**, unchanged since `01.7-12`, and it still equals the count of
+`pre-register a bar now` disposition lines across all three sittings
+(**5**) — verified by the same anchored regex `01.7-12` established. All
+thirteen of this sitting's `BACKLOG row` picks got a `docs/BACKLOG.md` row
+in the previous commit, each linking back to `§ "Sitting 3 — messages and
+game events (D-18)"` above.
+
+**D-19's own check, answered honestly:** the count of routes that left this
+phase as a spec or a `docs/BACKLOG.md` row with a pre-registered bar, across
+all three sittings, is **≥1** — D-19 is satisfied. Named:
+
+- **5 routes left with a pre-registered bar**, ready to implement on
+  VERIFIED fields without further measurement: `purge-attribution`,
+  `buff-debuff-source-attribution`, `structure-damage-attribution`,
+  `ultimate-kill-attribution` (Sitting 1, combat log, all ≥95%/100%
+  cross-field agreement) and `playerResource-live-hero-pick` (Sitting 2,
+  entities, 100.0% slot-join).
+- **19 routes left as a `docs/BACKLOG.md` row**: 5 from Sitting 1
+  (`scepter-timing-in-fight`, `environmental-context-at-death`,
+  `gold-reason-decode`, `per-hero-stun-accounting`,
+  `per-hero-slow-accounting`), 1 from Sitting 2
+  (`hero-resistance-mitigation-view`), 13 from Sitting 3 (Q1's four, Q2's
+  nine, listed above).
+- **2 routes killed** with a recorded reason and no bar or BACKLOG row:
+  `xp-reason-decode` (Sitting 1, dead on the data) and
+  `playerResource-first-blood-pair` (Sitting 2, weaker duplicate of an
+  already-verified field).
+
+D-19's own text licenses stating the count is 0 and calling that a
+legitimate «нічого цінного» phase result — that is NOT what happened here.
+The count is 5, named above, on fields already cleared to ≥95%/100%
+agreement. Sitting 3's own contribution is a DIFFERENT, additional kind of
+result — not a bar, but a named PRECONDITION on how Phase 1.5 must be
+planned (Q4 above) — and it is recorded as exactly that, not smuggled into
+the D-19 count as though it were a fourth kind of disposition.
+
+## Phase close — the numbers
+
+Every figure below is re-derived by re-running its own producing command
+during this task, never copied from an earlier SUMMARY
+(`.claude/rules/analysis-quality.md`'s re-run-before-quoting rule).
+
+- **Names covered / names in the three generated inventories: 1945 / 1945**
+  (`pnpm docs:meaning-audit`, the `meaning:` line — every name across
+  combat log + entities + messages/gameEvents sits inside one of the 26
+  covered groups).
+- **Described / covered: 1945 / 1945**; **undecidable / covered: 1541 / 1945**
+  (79.2%) — recorded, never thresholded (D-07: this is a rate, not a gate).
+  The per-covered-group sum reads **1560 / 1969** (also 79.2%) — the SAME
+  cross-group-overlap artifact `01.7-14` named (a name in two covered groups
+  counts once per group there, once total here); both are correct over
+  their own population.
+- **«не лише про себе»: 622 / 1945** (32.0%) — names whose `subject` is
+  `ally`/`enemy`/`pair`/`team`, over the whole artifact (`pnpm
+replay:fields`, no flags, "by subject" line; every one of the 1945 names
+  now carries a subject tag). Up from Sitting 2's own **217 / 952** (22.8%)
+  — a different denominator as well as a bigger numerator, so this is a
+  restatement on a larger graded population, not a like-for-like delta.
+- **Routes: candidate routes written / names: 26 / 1945** — 26 distinct
+  `status: "candidate"` route ids exist across the whole artifact today
+  (one more, `playerResource-roster-join`, is `status: "shipped-elsewhere"`
+  and is not counted as a candidate, per Sitting 2's own precedent).
+  **Pre-registered bars / candidates: 5 / 26** — the five named above.
+- **The entity census cap pair (`01.7-04`/`01.7-11`): 812 / 929** families
+  the widened census could speak to; 117 / 929 it could not (`namesOnly`,
+  closed `undecidable`).
+- **The coaching-rate and mechanism-rate** (`pnpm report:candidates`, the
+  founder's own 1,633-match cohort) — **could not be freshly re-run this
+  session.** The query hit the pre-existing, already-flagged
+  `derivedPayload()` OOM (`docs/BACKLOG.md` § "Storage & operations",
+  `.planning/WINDOWS.md` item 5) — confirmed via `docker logs`: the
+  postgres backend process was killed by signal 9 twice while composing the
+  exact `jsonb_build_object` concatenation that row names, auto-recovered
+  via WAL replay both times (zero data lost), on a table that grew 2,022 MB
+  → 2,435 MB in one day. This is out of scope for a docs-closing plan to
+  fix (it is a named, P0-for-beta storage/architecture issue, not a
+  regression this plan's own changes introduced — nothing in this plan
+  touched `apps/api/src/db` or `derivedPayload()`). The last CONFIRMED
+  reading, from Phase 1.2's close (2026-08-30, unchanged through Phases 1.3
+  and 1.4 which both confirmed delta ZERO on this same pair in their own
+  SUMMARYs): coaching **432 / 1,633** (26.5%) / covered **139 / 195**
+  (71.3%); mechanism **258 / 1,633** (15.8%). **Expected delta for Phase
+  1.7 is ZERO**, on the same reasoning as 1.3/1.4 — this phase shipped no
+  `LessonSource` member and no detector, only field-level meaning and
+  routing — but that expectation is UNCONFIRMED by a live run this session,
+  and is stated as an expectation, not fabricated as a measured zero.
