@@ -965,3 +965,136 @@ replay:census-widen -- --dry-run`.
   inventory, reached or not, is OBSERVED-ONLY and can never be checked
   against a declaration the way a combat-log field can. This widening
   changes how MUCH is observed; it cannot change this ceiling.
+
+## Sitting 1 — combat log (D-18)
+
+**Date:** 2026-08-31
+
+The founder read the combat-log slice of `docs/generated/replay-field-analysis.md`
+(82 fields + 45 types), `pnpm replay:fields -- --layer combatLog --undecidable`,
+`pnpm replay:fields -- --layer combatLog --no-route`, and the by-`subject`
+counts for this layer — all prepared by the executor before any question was
+asked.
+
+### Q1 — which routes are worth building?
+
+He selected a BUNDLE option from what was presented rather than authoring
+per-route prose himself — so the "what it would teach" text under each route
+below is the candidate `statement` ALREADY authored into
+`docs/generated/replay-field-descriptions.json` (`01.7-06`/`01.7-07`), never
+his own words. His own words, quoted verbatim, are the bundle-selection
+text he chose:
+
+> «Додати `structure-damage-attribution` і `ultimate-kill-attribution` [до
+> двох модифікаторних]. Усі чотири на VERIFIED полях ≥96%. Дає більше
+> покриття бою (пуш + файти), але розмазує фокус і кожен маршрут потребує
+> власного бара й контролю.»
+
+Four routes, picked as one bundle:
+
+- Route: `purge-attribution` (fields: `modifier_purge_ability`, `modifier_purge_npc`, `modifier_purged`)
+  - What it would teach (pre-existing candidate text, not his own words): "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each)."
+  - Disposition: pre-register a bar now
+
+- Route: `buff-debuff-source-attribution` (fields: `modifier_ability`, `target_name`)
+  - What it would teach (pre-existing candidate text, not his own words): "A report could name which ability/item granted a tracked buff or debuff and which unit carried it, now that modifier_ability and target_name are both verified identity fields."
+  - Disposition: pre-register a bar now
+
+- Route: `structure-damage-attribution` (field: `is_target_building`)
+  - What it would teach (pre-existing candidate text, not his own words): "A report could separate hero damage from structure damage in a fight or push summary using this flag."
+  - Disposition: pre-register a bar now
+
+- Route: `ultimate-kill-attribution` (field: `is_ultimate_ability`)
+  - What it would teach (pre-existing candidate text, not his own words): "A report could attribute a death to the killer's ultimate ability rather than a basic spell."
+  - Disposition: pre-register a bar now
+
+**The remaining candidates — his ruling's own complement ("чотири вибрано,
+решта — бэклог"), applied to every candidate not in the four above:**
+
+- Route: `scepter-timing-in-fight` (field: `attacker_has_scepter`)
+  - Disposition: BACKLOG row
+
+- Route: `environmental-context-at-death` (field: `at_night_time`)
+  - Disposition: BACKLOG row
+
+- Route: `gold-reason-decode` (field: `type:DOTA_COMBATLOG_GOLD`)
+  - Disposition: BACKLOG row
+
+- Route: `per-hero-stun-accounting` (field: `stun_duration`)
+  - Disposition: BACKLOG row
+
+- Route: `per-hero-slow-accounting` (field: `slow_duration`)
+  - Disposition: BACKLOG row
+
+- Route: `xp-reason-decode` (field: `type:DOTA_COMBATLOG_XP`)
+  - Reason: `xp_reason` carries 0/0 — not banked by this parser at all (this
+    file's own `miscellaneous` bar row: "not banked by this parser; no
+    corpus population exists to measure"), and a lowered-bar re-decode is
+    forbidden regardless (D-09). Dead on the DATA, not merely deprioritized.
+  - Disposition: not worth building
+
+**Methodology correction, found while writing this record and recorded
+honestly rather than absorbed silently.** This executor's own checkpoint
+presentation to the founder enumerated 8 of the 10 route candidates that
+actually exist in `docs/generated/replay-field-descriptions.json` for this
+layer — it omitted `per-hero-stun-accounting` and `per-hero-slow-accounting`
+(both attached to `modifierEvent.durations` members, both `status:
+candidate`, tier 3), because the checkpoint's own route scan filtered to
+non-`undecidable` entries only. Routes and provenance are independent axes
+(D-11): an `undecidable` field can still carry a candidate route, and both
+of these do. Found only while preparing this section, corrected here. Both
+are recorded above under the founder's own complement rule ("решта —
+бэклог") rather than a verdict he reviewed by name — see Q2 below for why
+this matters beyond Q1.
+
+### Q2 — is anything among the `undecidable` worth a rung-3 custom lab?
+
+**Ruling: NOTHING NOW.** No family enters the scripted-lab queue from this
+sitting.
+
+He did not answer the question as first posed — he asked what the decision
+actually meant and its consequences before ruling. Told: yes, rung 3 means a
+scripted Lua custom game under the already-accepted ADR-0021 (its trigger
+already fired 2026-08-13); and per ADR-0021 §2, replay measurement yields
+DISTRIBUTIONS and never RULES, so a duration a talent/Scepter/Shard MODIFIES
+is a rule question the lab can answer and no volume of corpus can. Given
+that, he ruled to defer.
+
+**The reason recorded for the ruling, as given to him — WITH A CORRECTION
+found while writing this record.** The stated reason: D-05 licenses the
+expensive rung only when a family bears a route, and no route had been
+named for `modifierEvent.durations`. **That premise does not hold for two
+of the family's five members.** `stun_duration` and `slow_duration` already
+carry their own candidate route each (`per-hero-stun-accounting`,
+`per-hero-slow-accounting` — see Q1's remaining-candidates list above for
+their disposition), both authored in `01.7-06`, each stating explicitly:
+"reachable only once this field's own agreement with a trustworthy referee
+(rung 2 datafeed, or a talent/Scepter-aware widening of it, or a rung-3 lab
+measurement) clears a bar; today's rung-2 result is undecidable, so this
+stays a candidate." D-05's "family bears a route" condition is therefore
+ALREADY satisfied for `modifierEvent.durations` via these two routes — the
+executor's checkpoint missed them (Q1's methodology note above), and that
+gap is what fed the incorrect premise into this ruling.
+
+**This does NOT overrule his decision.** DEFER stands as the recorded
+verdict — he ruled to defer once told what rung 3 costs and what it can
+settle that no corpus volume can, independent of whether a route already
+existed. The correction is recorded so the NEXT reader (a future sitting, or
+whoever next proposes rung 3 for this family) does not re-derive "no route
+exists" as a fact — it does not. `modifierEvent.durations`'s `undecidable`
+verdict and its five members' own numbers (`01.7-05`) are UNCHANGED by this
+sitting; nothing here re-measures them.
+
+### Q3 — does anything change the order of the remaining two sittings?
+
+**Ruling: NO CHANGE.** Entities (`01.7-09` → `01.7-10` → `01.7-11` → sitting
+`01.7-12`), then messages (`01.7-13` → `01.7-14` → sitting `01.7-15`). The
+declared `depends_on` chain stays exactly as planned; nothing is replanned.
+
+He did not answer as first posed here either — he asked what reordering
+would actually mean before ruling. Told: reordering is a replan of five
+plans' `depends_on`, not a wave swap. Given that, he ruled no change.
+
+### Redirection
+
+None. No later sitting is redirected by anything decided in this one.
