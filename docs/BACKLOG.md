@@ -228,6 +228,17 @@ census to a real banked stream) lands.**
       (18 of 18 shipped rules).
       _Raised by the founder 2026-08-30, unprompted, on exactly the right axis: «поки ж є
       тільки 1 акаунт, а якщо 10? 100?»_
+      **Fresh evidence, 2026-08-31 (`01.7-15`):** `match_replay_derived` is now
+      **2,435 MB** (was 2,022 MB on 2026-08-30 — growing, not stable), and
+      `pnpm report:candidates` (the founder's own 1,633-match cohort) hit the
+      SAME `derivedPayload()` OOM `.planning/WINDOWS.md` item 5 already names
+      — `docker logs` shows the postgres backend killed by signal 9 twice,
+      auto-recovered via WAL replay both times (zero data lost, the same
+      signature as the prior incident) — while composing the exact
+      `jsonb_build_object` concatenation this row already names. This is the
+      FIRST time the bug reproduced on a bulk cohort-wide read rather than
+      one probe's single-row read, confirming the risk scales with corpus
+      growth exactly as this row predicts.
 
 - [ ] **Backup policy protects worse than it looks — retention by COUNT is the wrong axis.**
       `backups/` is 4.4 GB. Measured 2026-08-30, the seven kept dumps are dated
