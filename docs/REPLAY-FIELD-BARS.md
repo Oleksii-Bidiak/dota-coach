@@ -2475,3 +2475,125 @@ families (e.g. `CDOTA_Unit_Roshan`'s own health/damage/state fields, or
 <name>` directly — the SAME classifier and CLI this phase already built,
 reused unmodified, exactly as `01.7-09`'s own bar promised for "any entity
 class."
+
+## Reading pack — entity layer (before sitting 2)
+
+**Date:** 2026-08-31. `pnpm replay:field-table` regenerated
+`docs/generated/replay-field-analysis.md` (no diff — the artifact was
+already current) and `pnpm replay:field-table -- --check` exits 0
+immediately before this section was written: the founder is about to read
+the document the gate enforces, not a drifted copy (T-01.7-44). Every figure
+below is copied verbatim from one of `pnpm replay:fields`, `pnpm
+docs:meaning-audit`, or `docs/REPLAY-FIELD-BARS.md`'s own already-committed
+sections — nothing here is computed by hand.
+
+**A denominator note, recorded honestly rather than smoothed over.** Two
+DIFFERENT populations both call themselves "the entity layer," and this
+section quotes both rather than picking one silently:
+
+- **929** — the WIDE-UNION family count `01.7-04`'s census widening and
+  `01.7-11`'s close established (`docs/REPLAY-FIELD-BARS.md` § "The
+  unscoped full-signature classes (01.7-11)"): 812 families the census
+  COULD reach (real per-property data exists) plus 117 `namesOnly`
+  families it could not, `812 + 117 = 929`.
+- **930** — the count `pnpm replay:fields -- --layer entities` reports
+  TODAY, live off `docs/generated/replay-field-descriptions.json`: every
+  distinct entity-layer NAME currently minted (`930 of 1057 names match.`).
+  This includes 88 names authored in an EARLIER phase (before `01.7`
+  opened), on ability/item classes rather than gameRules/playerResource/
+  heroUnits/namesOnly/unscopedFullSignature — e.g. `m_fCooldown` and
+  `m_flCooldownLength`, named in `01.7-11-SUMMARY.md` as cited but never
+  counted into any hero sub-group. `01.7`'s own five coverage-ledger
+  entity groups (`entities:gameRules` + `entities:playerResource` +
+  `entities:heroUnits` + `entities:namesOnly` + `entities:unscopedFullSignature`)
+  sum to `139 + 87 + 212 + 99 + 305 = 842` names — 842 (this phase's own
+  scope) plus 88 (the pre-existing ability/item records) equals 930, the
+  live query total. The 1-name gap between 929 (families, `01.7-04`/`01.7-11`'s
+  own count) and 930 (minted NAMES, `pnpm replay:fields` today) is a
+  different-population artifact, not investigated further here — both
+  numbers are real, both are sourced, and neither replaces the other.
+
+### The census cap pair (01.7-04/01.7-11)
+
+**812 / 929** families the widened census COULD speak to (real per-property
+data banked); **117 / 929** it could NOT (`namesOnly`, zero per-property
+detail, closed `undecidable` by `01.7-11`'s batch minter naming the census
+itself as the referee). Source: `docs/REPLAY-FIELD-BARS.md` § "The unscoped
+full-signature classes (01.7-11)". This is the number that answers "what
+did D-23's census widening actually buy" — most of the wide union (812 of 929) has real data to read; the rest is a genuine dead end this phase closed
+honestly rather than left silent.
+
+### The «не лише про себе» count — the phase's headline, for the first time as a number
+
+**217 / 952** — names whose `subject` is `ally`, `enemy`, `pair` or `team`,
+over every name in the whole artifact that carries ANY subject tag (952 =
+1057 minted names total minus 105 not yet graded with a subject at all).
+Source: `pnpm replay:fields` (no flags — the "by subject" summary line) and
+confirmed per-member via `pnpm replay:fields -- --subject <member>`:
+
+| subject                         |   count |      of |
+| ------------------------------- | ------: | ------: |
+| `ally`                          |      52 |    1057 |
+| `enemy`                         |     114 |    1057 |
+| `pair`                          |      33 |    1057 |
+| `team`                          |      18 |    1057 |
+| **not-self subtotal**           | **217** | **952** |
+| `player`                        |       8 |    1057 |
+| `neutral`                       |     727 |    1057 |
+| not yet graded (no subject tag) |     105 |    1057 |
+
+This is `docs/PRODUCT.md` § 1's 2026-08-21 goal («індивідуально про
+союзників/ворогів, окремих пар гравців і команд в цілому») made countable
+for the first time in this phase. `01.7-10`'s own SUMMARY already moved the
+entity-layer slice of this count from 34 to 119 (its own pair, scoped to
+`CDOTA_PlayerResource` alone); 217/952 is the WHOLE-ARTIFACT figure at this
+point in the phase, combat-log and entities combined — sitting 3 (messages +
+game events) will move it again.
+
+### The undecidable rate — printed, never a gate (D-07)
+
+Whole artifact, `pnpm docs:meaning-audit`'s own two printed lines:
+
+- `meaning: 1042/1057 of the whole inventory carry a meaning; undecidable: 675/1042 of those`
+- `undecidable rate: 675/952 (70.9%)` (952 here is `totalGraded` — every name
+  inside a covered coverage-ledger group; a narrower population than the
+  1057/952 pair above, which counts every minted name including the 88
+  pre-`01.7` entity records outside any covered group)
+
+Entity layer specifically, two views of the same 606 `undecidable` records:
+
+- **This phase's own five coverage-ledger groups** (842 names —
+  `pnpm docs:meaning-audit`'s per-group lines): `entities:gameRules`
+  described 139/139, `entities:playerResource` described 87/87,
+  `entities:heroUnits` described 10/212 (undecidable 202/212),
+  `entities:namesOnly` described 0/99 (undecidable 99/99),
+  `entities:unscopedFullSignature` described 0/305 (undecidable 305/305).
+  Summed: **described 236/842, undecidable 606/842**.
+- **Every entity-layer name minted today** (930 — `pnpm replay:fields --
+layer entities --undecidable`, `606 of 1057 names match.`): **described
+  324/930, undecidable 606/930** — the extra 88 described-but-unledgered
+  names (the pre-`01.7` ability/item records above) all carry a provenance
+  tag already, so they add to `described`, never to `undecidable`.
+
+This is a RATE, not a completion or a gate (D-07's own words, printed by the
+tool itself) — no target or pass/fail reading is attached to either number
+above, and none should be inferred from their size alone.
+
+### The tier distribution
+
+Entity layer (`pnpm replay:fields -- --layer entities --tier <N>` for each
+`N`, and `pnpm replay:fields -- --layer entities --no-route`):
+
+| tier                    | entity names |  of |
+| ----------------------- | -----------: | --: |
+| 1                       |            2 | 930 |
+| 2                       |            0 | 930 |
+| 3                       |            4 | 930 |
+| 4                       |            0 | 930 |
+| carries no route at all |          924 | 930 |
+
+**6 / 930** entity-layer names carry at least one route today (2 + 0 + 4 +
+0), all at tier 1 or tier 3; **0** tier-4 routes exist in this layer, so the
+tier-4-named-rule pair is vacuously `0/0` for entities specifically. Whole
+artifact, for context (`pnpm replay:fields`, no flags): `tier1 2/1057, tier2
+2/1057, tier3 15/1057, tier4 0/1057 (tier-4 named-rule 0/0)`.
