@@ -33,6 +33,7 @@
     "replay:restate-populations": "pnpm --filter @dotacoach/api replay:restate-populations",
     "replay:declared-only": "pnpm --filter @dotacoach/api replay:declared-only",
     "replay:field-table": "pnpm --filter @dotacoach/api replay:field-table",
+    "replay:fields": "pnpm --filter @dotacoach/api replay:fields",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
     "docs:meaning-audit": "pnpm --filter @dotacoach/api docs:meaning-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",
