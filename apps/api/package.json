@@ -109,7 +109,8 @@
     "probe:player-resource": "tsx src/scripts/playerResourceProbe.ts",
     "probe:hero-entity": "tsx src/scripts/heroEntityProbe.ts",
     "replay:mint-undecidable": "tsx src/scripts/undecidableBatchMint.ts",
-    "probe:message-samples": "tsx src/scripts/messageSampleProbe.ts"
+    "probe:message-samples": "tsx src/scripts/messageSampleProbe.ts",
+    "probe:game-events": "tsx src/scripts/gameEventProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

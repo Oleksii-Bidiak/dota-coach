@@ -229,10 +229,10 @@ export function buildRecord(
     subject: "neutral",
     subjectNote: opts.note,
     description:
-      `MASS-CLOSE, UNDECIDABLE: this family has no per-property detail ` +
-      `banked by the entities census (still a \`namesOnly\` class). ` +
-      `${opts.referee}'s own measured stopping point (${opts.number}) is ` +
-      `this family's number — never a fresh, per-family measurement.`,
+      `MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted ` +
+      `measurement. ${opts.referee}'s own measured stopping point ` +
+      `(${opts.number}) is this name's number — never a fresh, per-name ` +
+      `measurement.`,
   };
 }
 

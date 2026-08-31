@@ -54,6 +54,16 @@ import { formatCoveragePair } from "../corpus/streamManifest";
  * from its combat-log sibling at generation time via a resolved
  * `inheritsFrom` field — never a copy, so a later correction to the
  * combat-log entry is picked up on the next run automatically.
+ *
+ * **Layer 4 (game events) is IN SCOPE (01.7-14).** The `OnGameEvent`
+ * mechanism, the messages inventory's own SIBLING section, mints one entry
+ * per DECLARED event name (364), namespaced `gameEvent:<name>` for the SAME
+ * collision-avoidance reason `msg:`/`type:` already exist. `declared` here
+ * is a RUNTIME artifact (a replay's own descriptor table), never a proto
+ * declaration — a different kind of "declared" than layer 1's, stated in
+ * every minted record's own evidence. No per-key value profile exists for a
+ * game event (only event-level fire/replay/build counts), so
+ * `shapeCandidate` is always `unresolvedOnThisSignature` for this layer.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -194,7 +204,7 @@ const MESSAGE_NAME_PREFIX = "msg:";
 const COMBAT_LOG_MESSAGE_CALLBACK = "OnCMsgDOTACombatLogEntry";
 
 interface MintedName {
-  layer: "combatLog" | "entities" | "messages";
+  layer: "combatLog" | "entities" | "messages" | "gameEvents";
   /**
    * combat-log fields: total `setOn` observations summed across every
    * banked build. combat-log TYPES: total `entries` count summed across
@@ -504,8 +514,34 @@ interface MessageFieldRow {
 interface MessageCallbackRow {
   fields?: Record<string, MessageFieldRow>;
 }
+/** `gameEvents` (01.7-14) — the `OnGameEvent` mechanism, the messages
+ * inventory's own SIBLING section (its `$comment` header), never folded
+ * into the 282 callbacks above. `declared` is a RUNTIME artifact (a
+ * replay's own `CMsgSource1LegacyGameEventList` descriptor table) — a
+ * DIFFERENT kind of declaration than the 282 callbacks' own proto-membership
+ * test, so its 364-vs-2 pair is never compared against combat-log's own
+ * declared/observed pair as if they measured the same fact. */
+interface GameEventDeclaredRow {
+  eventId: number;
+  keys: { name: string; wireType: number }[];
+}
+interface GameEventObservedRow {
+  byBuild: {
+    build: number;
+    replays: number;
+    fires: number;
+    firstSeen: string;
+    lastSeen: string;
+  }[];
+}
+interface GameEventsBlock {
+  declared: { events: Record<string, GameEventDeclaredRow> };
+  observed: Record<string, GameEventObservedRow> | null;
+  read: string[];
+}
 interface MessageInventory {
   messages: Record<string, MessageCallbackRow>;
+  gameEvents?: GameEventsBlock;
 }
 const messageInventory = JSON.parse(
   readFileSync(messagesPath, "utf8"),
@@ -550,6 +586,38 @@ for (const [path, acc] of messagePaths) {
     profile: {},
     callbacks,
     inheritsFrom,
+  });
+}
+
+// ----------------------------------------------------- layer 4: game events
+//
+// 01.7-14 — namespaced `gameEvent:<name>`, never bare: a declared event name
+// could otherwise collide with a combat-log/entity/message name (the SAME
+// collision-avoidance discipline `TYPE_NAME_PREFIX`/`MESSAGE_NAME_PREFIX`
+// already apply). No per-key VALUE profile exists in this artifact for a
+// game event (the census banks fire/replay/build counts for the EVENT as a
+// whole, never a per-key `{ setOn, sample }` histogram the way a message
+// FIELD carries) — `profile` stays `{}` for every one, same as every
+// combat-log field above.
+const GAME_EVENT_NAME_PREFIX = "gameEvent:";
+
+for (const [name] of Object.entries(
+  messageInventory.gameEvents?.declared.events ?? {},
+)) {
+  const observedRow = messageInventory.gameEvents?.observed?.[name];
+  const observedOn = (observedRow?.byBuild ?? []).reduce(
+    (sum, b) => sum + b.fires,
+    0,
+  );
+  const lastSeenBuild = (observedRow?.byBuild ?? []).reduce<number | undefined>(
+    (max, b) => (max === undefined || b.build > max ? b.build : max),
+    undefined,
+  );
+  minted.set(`${GAME_EVENT_NAME_PREFIX}${name}`, {
+    layer: "gameEvents",
+    observedOn,
+    lastSeenBuild,
+    profile: {},
   });
 }
 
@@ -614,7 +682,7 @@ interface DescribedFields {
 }
 
 interface DescriptionEntry {
-  layer: "combatLog" | "entities" | "messages";
+  layer: "combatLog" | "entities" | "messages" | "gameEvents";
   observedOn: number;
   lastSeenBuild?: number;
   observedOnCdotaClass?: boolean;
@@ -899,6 +967,14 @@ function writeArtifact(): void {
       "description/evidence/opaque/opacityEvidence/family/routes/tier/",
       "subject/subjectNote are RESOLVED from that entry on every run, never",
       "authored separately.",
+      "",
+      "Layer 4 (game events, 01.7-14) is namespaced `gameEvent:<name>` — the",
+      "OnGameEvent mechanism, the messages inventory's own SIBLING section",
+      "(never folded into the 282 callbacks layer 3 mints from). `declared`",
+      "here is a RUNTIME artifact (a replay's own descriptor table), a",
+      "DIFFERENT kind of declaration than layer 1's proto-membership test.",
+      "No per-key value profile exists for a game event, so shapeCandidate",
+      "is always unresolvedOnThisSignature for this layer.",
     ],
     generatedOn: new Date().toISOString().slice(0, 10),
     inventoryIndex: "docs/generated/replay-inventory-index.json",

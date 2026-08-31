@@ -154,8 +154,16 @@ interface MessageFieldRow {
   setOn: number;
   sample: string;
 }
+/** `gameEvents` (01.7-14) — the messages inventory's own SIBLING section
+ * (the `OnGameEvent` mechanism, never folded into `messages`'s 282
+ * callbacks). Only the `declared` population is read here — it is the
+ * denominator, mirroring `replayDescribe.ts`'s own minting exactly (every
+ * declared name is minted, observed or not), the SAME "count what the
+ * generator mints, not what fired" discipline already applied to
+ * combat-log's own `declared` field population above `messageInventory`. */
 interface MessageInventory {
   messages?: Record<string, { fields?: Record<string, MessageFieldRow> }>;
+  gameEvents?: { declared: { events: Record<string, unknown> } };
   acknowledgements?: InventoryAcknowledgement[];
 }
 // Read for D-16's acknowledgements AND (01.7-13, D-01/D-22) for the message
@@ -193,6 +201,17 @@ const TYPE_NAME_PREFIX = "type:";
  * the other two layers).
  */
 const MESSAGE_NAME_PREFIX = "msg:";
+
+/**
+ * Mirrors `replayDescribe.ts`'s own `GAME_EVENT_NAME_PREFIX` (01.7-14) — a
+ * game-event name is minted `gameEvent:<name>`, never bare, so it can never
+ * collide with a combat-log/entity/message name. The DENOMINATOR here is
+ * every DECLARED event name (364), not just the 2 observed — `declared` is
+ * a RUNTIME artifact (a replay's own descriptor table), a different kind of
+ * declaration than layer 1's, but still the full population the generator
+ * mints a record for.
+ */
+const GAME_EVENT_NAME_PREFIX = "gameEvent:";
 
 /**
  * The RIGHTMOST `m_`-prefixed segment of a dotted entity property path, OR —
@@ -247,6 +266,14 @@ for (const callback of Object.values(messageInventory.messages ?? {})) {
   for (const path of Object.keys(callback.fields ?? {})) {
     inventoryNames.add(`${MESSAGE_NAME_PREFIX}${path}`);
   }
+}
+// 01.7-14 — one `gameEvent:<name>`-namespaced name per DECLARED event,
+// mirroring `replayDescribe.ts`'s own minting exactly (declared, not just
+// observed, is the population — 364 names, of which 2 are observed).
+for (const name of Object.keys(
+  messageInventory.gameEvents?.declared.events ?? {},
+)) {
+  inventoryNames.add(`${GAME_EVENT_NAME_PREFIX}${name}`);
 }
 
 // D-16 — every acknowledgement row across every layer file, merged. A
