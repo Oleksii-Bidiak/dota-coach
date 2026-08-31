@@ -1,0 +1,7 @@
+{
+  "classes": {
+    "CFixtureClass": {
+      "propertyNames": ["CBodyComponent.m_fixtureProperty"]
+    }
+  }
+}

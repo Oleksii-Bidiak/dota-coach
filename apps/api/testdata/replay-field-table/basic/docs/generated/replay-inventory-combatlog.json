@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "fixture_field_a": { "declared": true, "observed": {}, "read": true },
+    "fixture_field_b": { "declared": true, "observed": {}, "read": true }
+  },
+  "types": {}
+}

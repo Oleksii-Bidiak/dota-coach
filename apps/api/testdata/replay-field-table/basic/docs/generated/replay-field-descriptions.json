@@ -1,0 +1,34 @@
+{
+  "fields": {
+    "fixture_field_a": {
+      "layer": "combatLog",
+      "description": "a fixture field, measured.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:fixture, rung 1; docs/DATA-VERDICTS.md § Verified",
+      "family": "fixtureFamily",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "about the fixture player"
+    },
+    "fixture_field_b": {
+      "layer": "combatLog",
+      "description": "a fixture field, undecidable.",
+      "provenance": "undecidable",
+      "family": "fixtureFamily",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "about the fixture enemy",
+      "evidence": {
+        "refereeAttempted": "probe:fixture",
+        "rung": 1,
+        "number": "10.0% (1/10)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses"
+      }
+    },
+    "m_fixtureProperty": {
+      "layer": "entities"
+    }
+  }
+}

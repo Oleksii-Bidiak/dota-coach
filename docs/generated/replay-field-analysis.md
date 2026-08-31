@@ -1,0 +1,5669 @@
+# Replay field analysis
+
+> **GENERATED.** Do not hand-edit this file — regenerate with `pnpm replay:field-table`. Diff it like any other generated artifact in `docs/generated/`; a stale copy is caught by `pnpm replay:field-table -- --check`.
+>
+> Generated: 2026-08-31
+> Sources: `docs/generated/replay-field-descriptions.json`, `docs/generated/replay-inventory-combatlog.json`, `docs/generated/replay-inventory-entities.json`, `docs/REPLAY-FIELD-BARS.md`
+
+## Summary
+
+### By layer
+
+| layer | names | described | undecidable | no route (with reason) |
+| --- | ---: | ---: | ---: | ---: |
+| combatLog | 127 | 127/127 | 69/127 | 97/127 |
+| entities | 882 | 101/882 | 0/882 | 0/882 |
+| messages (excluded) | 0 | — | — | — |
+
+> `messages` is excluded from this table: layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)
+
+### By subject
+
+Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — how many names speak about someone OTHER than the player — readable without running anything.
+
+| subject | names |
+| --- | ---: |
+| player | 8/1009 |
+| ally | 0/1009 |
+| enemy | 0/1009 |
+| pair | 31/1009 |
+| team | 3/1009 |
+| neutral | 68/1009 |
+| not yet graded | 899/1009 |
+
+### By tier
+
+| tier | names |
+| --- | ---: |
+| 1 | 0/1009 |
+| 2 | 2/1009 |
+| 3 | 11/1009 |
+| 4 | 0/1009 |
+| tier-4 routes carrying a named rule | 0/0 |
+
+## Fields
+
+### combatLog
+
+#### `declaredOnly` — 39 members — covered since `01.7-07`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `assist_player0` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player0` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `assist_player1` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player1` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `assist_player2` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player2` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `assist_player3` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player3` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `attacker_hero_level` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `attacker_hero_level` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `gpm` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `gpm` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `is_heal_save` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `is_heal_save` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `kill_eater_event` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `kill_eater_event` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `regenerated_health` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `regenerated_health` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `rune_type` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `rune_type` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `spell_evaded` | `declaredOnly` | yes | no | yes | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `spell_evaded` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `target_hero_level` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `target_hero_level` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `tracked_stat_id` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `tracked_stat_id` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_AEGIS_TAKEN` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_AEGIS_TAKEN`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_ALLIED_GOLD` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ALLIED_GOLD`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_ATTACK_EVADE` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ATTACK_EVADE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_BLOODSTONE_CHARGE` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_BLOODSTONE_CHARGE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_BOTTLE_HEAL_ALLY` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_BOTTLE_HEAL_ALLY`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_END_KILLSTREAK` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_END_KILLSTREAK`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_ENDGAME_STATS` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ENDGAME_STATS`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_HERO_LEVELUP` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_HERO_LEVELUP`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_HERO_SAVED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_HERO_SAVED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_INTERRUPT_CHANNEL` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_INTERRUPT_CHANNEL`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_KILL_EATER_EVENT` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_KILL_EATER_EVENT`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_LOCATION` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_LOCATION`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_MANA_DAMAGE` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_MANA_DAMAGE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_MANA_RESTORED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_MANA_RESTORED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_NEUTRAL_CAMP_STACK` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_NEUTRAL_CAMP_STACK`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_PICKUP_RUNE` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_PICKUP_RUNE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_REVEALED_INVISIBLE` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_REVEALED_INVISIBLE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_SPELL_ABSORB` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_SPELL_ABSORB`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_STAT_TRACKER_PLAYER` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_STAT_TRACKER_PLAYER`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_SUCCESSFUL_SCAN` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_SUCCESSFUL_SCAN`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_TREE_CUT` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_TREE_CUT`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_UNIT_SUMMONED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_UNIT_SUMMONED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `type:DOTA_COMBATLOG_UNIT_TELEPORTED` | `declaredOnly` | yes | no | no | undecidable | Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_UNIT_TELEPORTED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+| `xpm` | `declaredOnly` | yes | no | no | undecidable | Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `xpm` reading. No content can be described because none has ever been seen. | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). | — | neutral | A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11). |
+
+#### `types` — 20 members — covered since `01.7-07`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `type:DOTA_COMBATLOG_ABILITY` | `types` | yes | yes | yes | measured | Feeds the abilityCasts stream — an ability being cast. The banked stream IS the measurement for a type this parser already reads: 298,068 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_ABILITY_TRIGGER` | `types` | yes | yes | yes | measured | Feeds the abilityTriggers stream — a passive/triggered ability firing. The banked stream IS the measurement for a type this parser already reads: 6,593 entries observed across 92/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_BUYBACK` | `types` | yes | yes | yes | measured | Feeds the buybacks stream — a hero buying back. The banked stream IS the measurement for a type this parser already reads: 629 entries observed across 131/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_CRITICAL_DAMAGE` | `types` | yes | yes | yes | measured | Feeds the criticalDamage stream — a critical-strike damage instance. The banked stream IS the measurement for a type this parser already reads: 6,076 entries observed across 134/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_DAMAGE` | `types` | yes | yes | yes | measured | Feeds the damage stream — every damage instance of the match, unfiltered (SPEC-0045 §A.1). The banked stream IS the measurement for a type this parser already reads: 4,463,290 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_DEATH` | `types` | yes | yes | yes | measured | Feeds the heroDeaths, creepDeaths and the ownedUnit census stream — a unit's death — discriminated internally by which reader consumes it (hero-death, creep-death or ownership bookkeeping), never a separate combat-log type per victim kind. The banked stream IS the measurement for a type this parser already reads: 534,807 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_FIRST_BLOOD` | `types` | yes | yes | yes | measured | Feeds the firstBloods stream — the match's own first blood. The banked stream IS the measurement for a type this parser already reads: 143 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_GAME_STATE` | `types` | yes | yes | yes | measured | Feeds the gameStates stream — a game-state transition (e.g. pre-game to in-progress). The banked stream IS the measurement for a type this parser already reads: 1,317 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_GOLD` | `types` | yes | yes | no | measured | NAMED, present in the corpus, and NOTHING reads it — this type does not appear in services/replay-parser/contract.json's reads.combatLogTypes list. 393,473 entries observed across 143/143 replays; the wire carries it, the parser has never consumed it. | gold-reason-decode (tier 2) | 2 | neutral | A structural discriminator naming which combat-log entry kind this row is; observed but unread, so no claim about either side is possible yet. |
+| `type:DOTA_COMBATLOG_HEAL` | `types` | yes | yes | yes | measured | Feeds the heals stream — a healing instance. The banked stream IS the measurement for a type this parser already reads: 1,005,370 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_ITEM` | `types` | yes | yes | yes | measured | Feeds the itemUses stream — an item being used (SPEC-0044 §A) — distinct from a purchase. The banked stream IS the measurement for a type this parser already reads: 158,232 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_KILLSTREAK` | `types` | yes | yes | yes | measured | Feeds the killStreaks stream — a hero killstreak announcement. The banked stream IS the measurement for a type this parser already reads: 4,083 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_MODIFIER_ADD` | `types` | yes | yes | yes | measured | Feeds the modifiers (event: "add") stream — a modifier being applied. The banked stream IS the measurement for a type this parser already reads: 1,593,352 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_MODIFIER_REMOVE` | `types` | yes | yes | yes | measured | Feeds the modifiers (event: "remove") stream — a modifier being removed. The banked stream IS the measurement for a type this parser already reads: 1,584,956 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_MODIFIER_STACK_EVENT` | `types` | yes | yes | yes | measured | Feeds the modifiers (event: "stack") stream — a stackable modifier's stack count changing. The banked stream IS the measurement for a type this parser already reads: 1,193,676 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_MULTIKILL` | `types` | yes | yes | yes | measured | Feeds the multiKills stream — a hero multi-kill announcement. The banked stream IS the measurement for a type this parser already reads: 2,006 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_PLAYERSTATS` | `types` | yes | yes | yes | measured | Feeds the playerStats stream — a periodic player-stats snapshot (obsWardsPlaced, stunDuration, slowDuration). The banked stream IS the measurement for a type this parser already reads: 55,912 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_PURCHASE` | `types` | yes | yes | yes | measured | Feeds the itemPurchases stream — an item purchase (SPEC-0042 §A) — distinct from a use. The banked stream IS the measurement for a type this parser already reads: 68,912 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_TEAM_BUILDING_KILL` | `types` | yes | yes | yes | measured | Feeds the teamBuildingKills stream — a tower/rax/ancient kill credited to a team. The banked stream IS the measurement for a type this parser already reads: 3,777 entries observed across 143/143 replays. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `type:DOTA_COMBATLOG_XP` | `types` | yes | yes | no | measured | NAMED, present in the corpus, and NOTHING reads it — this type does not appear in services/replay-parser/contract.json's reads.combatLogTypes list. 590,980 entries observed across 143/143 replays; the wire carries it, the parser has never consumed it. | xp-reason-decode (tier 2) | 2 | neutral | A structural discriminator naming which combat-log entry kind this row is; observed but unread, so no claim about either side is possible yet. |
+
+#### `deathHealAbilityCreep` — 12 members — covered since `01.7-06`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ability_level` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (273,218/273,219) monotone non-decrease within one hero-times-ability episode. The single decrease found does NOT coincide with a Scepter/Shard purchase within 60s, printed separately per the pre-registered clause rather than folded into the violation count. | The acting hero's own ability progression; a self-consistency floor rather than a route. | — | player | The acting hero's own ability progression; a self-consistency floor rather than a route. |
+| `attacker_name` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (95,501/95,501) — the heroDeath stream's own killerUnit resolves against the corpus's OWN observed DAMAGE-stream unit-name vocabulary (312 distinct names), the SAME identity-field referee class already VERIFIED for damage_source_name/target_name. | Names the killing/using unit — an identity fact about the interaction, not itself a claim about either side alone. | — | pair | Names the killing/using unit — an identity fact about the interaction, not itself a claim about either side alone. |
+| `heal_from_lifesteal` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (571,869/571,869 rows carrying at least one heal-source flag carry exactly one, 0 both true) — mutual-exclusivity self-consistency against its sibling heal_from_regen on the SAME heal entry. | Names one of the heal's two mutually-exclusive named sources; the interaction between the healer and the healed. | — | pair | Names one of the heal's two mutually-exclusive named sources; the interaction between the healer and the healed. |
+| `heal_from_regen` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (571,869/571,869) — the regen-source mirror of heal_from_lifesteal, on the SAME mutual-exclusivity self-consistency test. | Names the other of the heal's two mutually-exclusive named sources. | — | pair | Names the other of the heal's two mutually-exclusive named sources. |
+| `health` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (585,055/585,055) non-negative across heroDeath.health and heal.health — a self-consistency floor, never a claim about maximum health. | The credited unit's own state at the entry; a floor check, not itself a route. | — | pair | The credited unit's own state at the entry; a floor check, not itself a route. |
+| `is_ultimate_ability` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED — TRUE-on-witness 96.2% (1,824/1,896), FALSE-on-complement 99.6% (5,481/5,505), against the closed set of ability names cast/triggered ONLY at hero level >=6 corpus-wide. data/mechanics-snapshot.json names NO is-ultimate property at all (resolving Assumptions Log A3), so this is rung 1 against a corpus-derived closed set, cross-referenced with the hero-resource stream's own level field. | ultimate-kill-attribution (tier 3) | 3 | pair | Names what killed the victim, an interaction between the killer's build and the death. |
+| `last_hits` | `deathHealAbilityCreep` | yes | yes | yes | measured | VERIFIED at 100.0% (2,423,060/2,423,693) monotone non-decreasing across one hero's own credited kills (creepDeath + heroDeath), sorted by time, within the same match. | Valve's own running counter for the credited unit; a self-consistency floor rather than a route. | — | player | Valve's own running counter for the credited unit; a self-consistency floor rather than a route. |
+| `long_range_kill` | `deathHealAbilityCreep` | yes | yes | yes | undecidable | UNDECIDABLE — misses its own derived-threshold bar. TRUE median killer-victim distance 15.7 (n=273), FALSE median 2.6 (n=45,583), derived threshold 9.2: TRUE-above-threshold 98.9% (270/273) clears, but FALSE-below-threshold only 93.5% (42,628/45,583) — short of the 95% bar by 1.5pp. A real but incomplete separation between the two populations, not evidence the flag is meaningless. | A positioning-failure signature between killer and victim; undecided at the derived threshold, so no route is written (D-11). | — | pair | A positioning-failure signature between killer and victim; undecided at the derived threshold, so no route is written (D-11). |
+| `neutral_camp_team` | `deathHealAbilityCreep` | yes | yes | yes | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus (bypassing this probe's own read path) confirms ZERO heroDeath entries anywhere carry neutralCampTeam. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate — that one match is an outlier relative to this corpus, not a wrong prior claim. | Would name which side's jungle a camp belongs to; unmeasurable on the current corpus, so no route is written (D-11). | — | team | Would name which side's jungle a camp belongs to; unmeasurable on the current corpus, so no route is written (D-11). |
+| `neutral_camp_type` | `deathHealAbilityCreep` | yes | yes | yes | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry neutralCampType. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate. | Would name which specific camp, an object without a side; unmeasurable on the current corpus, so no route is written (D-11). | — | neutral | Would name which specific camp, an object without a side; unmeasurable on the current corpus, so no route is written (D-11). |
+| `obs_wards_placed` | `deathHealAbilityCreep` | yes | yes | yes | undecidable | UNDECIDABLE — misses its bar substantially. Only 28.0% (5,803/20,742) of playerStats rows agree with the running item_ward_observer use count from the same match's itemUses stream. | Would count observer wards the credited hero placed; undecided at this run's bar, so no route is written (D-11). | — | player | Would count observer wards the credited hero placed; undecided at this run's bar, so no route is written (D-11). |
+| `total_unit_death_count` | `deathHealAbilityCreep` | yes | yes | yes | undecidable | UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry totalUnitDeathCount. Does NOT contradict contract.json's own 17/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate. | Would count units beyond the credited hero in the same event; unmeasurable on the current corpus, so no route is written (D-11). | — | neutral | Would count units beyond the credited hero in the same event; unmeasurable on the current corpus, so no route is written (D-11). |
+
+#### `damage.booleans` — 9 members — covered since `01.7-06`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `at_night_time` | `damage.booleans` | yes | yes | yes | measured | VERIFIED against the match's own 600-second day/night cycle (day first, night the second half), computed from the entry's own clockSeconds: TRUE-on-witness 98.9% (4,837,932/4,891,536), FALSE-on-complement 98.6% (5,219,193/5,295,388), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when the value is FALSE (DerivedDamageEvent's own doc comment). | environmental-context-at-death (tier 3) | 3 | neutral | A match-clock fact about the game state itself, not about either side of the interaction. |
+| `attacker_has_scepter` | `damage.booleans` | yes | yes | yes | measured | VERIFIED against the SAME match's own Aghanim's Scepter purchase timestamp (itemPurchases stream): TRUE-on-witness 98.6% (1,270,507/1,288,318), FALSE-on-complement 100.0% (2,094,037/2,094,037), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when FALSE. | scepter-timing-in-fight (tier 3) | 3 | player | Describes the attacking hero's own build/item state at the instant of the hit. |
+| `attacker_team` | `damage.booleans` | yes | yes | yes | measured | VERIFIED at 100.0% (8,017,391/8,017,391) against an INDEPENDENT hero-to-team map built from the modifierEvent stream (a different combat-log type from damage) — a genuine identity cross-check, not a heuristic. | A structural identity field used to join team-scoped facts; it carries no insight route of its own. | — | team | A structural identity field used to join team-scoped facts; it carries no insight route of its own. |
+| `is_attacker_hero` | `damage.booleans` | yes | yes | yes | measured | VERIFIED against the SAME entry's own attacker-unit-name prefix (npc_dota_hero_*): TRUE-on-witness 100.0% (8,023,721/8,023,721), FALSE-on-complement 99.7% (2,156,874/2,163,203), both clearing a 95% bar. The known trap stands unchanged: a hero's own summon killing something reads is_attacker_hero:false, so this flag is banked as data and consulted NOWHERE in the parser as a filter (cost 76 hero-matches their summon last-hits when it once was). | Classifies the attacker's own unit type; never used as a filter in this parser (the known summon-last-hit trap). | — | player | Classifies the attacker's own unit type; never used as a filter in this parser (the known summon-last-hit trap). |
+| `is_attacker_illusion` | `damage.booleans` | yes | yes | yes | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1, no query run. The only illusion-adjacent field on this stream, networth, is verified TARGET-side only (DerivedDamageEvent, contract.json) — no attacker-side same-event witness exists to build. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE, so 'never absent' does not hold. | Would classify the attacker's own identity (real hero vs illusion); undecided, so no route is written (D-11). | — | player | Would classify the attacker's own identity (real hero vs illusion); undecided, so no route is written (D-11). |
+| `is_target_building` | `damage.booleans` | yes | yes | yes | measured | VERIFIED against the SAME entry's own target-unit-name pattern (tower/rax/fort naming): TRUE-on-witness 100.0% (693,834/693,834), FALSE-on-complement 99.2% (9,421,085/9,493,090), both clearing a 95% bar. | structure-damage-attribution (tier 3) | 3 | pair | Names whose structure the attacker hit — an interaction between attacker and target. |
+| `is_target_illusion` | `damage.booleans` | yes | yes | yes | undecidable | UNDECIDABLE. Hypothesis (an illusion's networth reads exactly 0, since illusions hold no items or gold of their own) is REFUTED: TRUE-on-witness only 3.8% (69,459/1,817,211) against a 95% bar. networth on this stream is most likely player-slot-scoped rather than per-entity, crediting the owning hero's real net worth to their own illusion. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE. | Would describe what the attacker's hit found on the other side; undecided, so no route is written (D-11). | — | pair | Would describe what the attacker's hit found on the other side; undecided, so no route is written (D-11). |
+| `target_is_self` | `damage.booleans` | yes | yes | yes | undecidable | UNDECIDABLE, missing its own 99% bar by a hair. Against the SAME entry's own attacker/target name equality: TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481). CORRECTS the prior 'one of the always-sent booleans' framing — the wire OMITS this key when FALSE. | Inherently relational (self vs not-self); undecided at the pre-registered 99% bar, so no route is written (D-11). | — | pair | Inherently relational (self vs not-self); undecided at the pre-registered 99% bar, so no route is written (D-11). |
+| `target_team` | `damage.booleans` | yes | yes | yes | measured | VERIFIED at 100.0% (3,723,364/3,723,364) against the SAME independent modifierEvent-derived hero-to-team map target_team's own sibling attacker_team clears against. | A structural identity field used to join team-scoped facts; it carries no insight route of its own. | — | team | A structural identity field used to join team-scoped facts; it carries no insight route of its own. |
+
+#### `miscellaneous` — 9 members — covered since `01.7-06`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `building_type` | `miscellaneous` | yes | yes | yes | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1 on the heroDeath population: the stream's own target is always the dying HERO, never a building, so no same-entry unit-name witness can discriminate a building-typed reading. Context only: 0/95,501 heroDeath rows carry a value in the current 1110-match corpus (the prior single-match '26/4,265' figure is contract.json's own honestly-scoped measurement on one match, not a corpus-wide rate — one of several such fields (also neutral_camp_team/type, total_unit_death_count) that show zero at corpus scale). | Would name a structure's type, an object without a side; unbuildable on this population, so no route is written (D-11). | — | neutral | Would name a structure's type, an object without a side; unbuildable on this population, so no route is written (D-11). |
+| `event_location` | `miscellaneous` | yes | yes | yes | undecidable | UNDECIDABLE — no single shape names the field. Content test over 2,213,276 placeable events (2,206,378 creepDeath + 6,898 heroDeath) across 15 distinct values: only 3.6% of events sit on a camp-tight value (spread <=15, e.g. values 6/7/8/9/11), 18.9% on a clean single-region value (value 2, mid, 98.4%), and 77.5% on values that are neither (e.g. values 0/1/3/4/5 spread 35-94 across a dominant region share of only 39-89%). Coordinate-encoding correlation is weak (r(value,x)=-0.147, r(value,y)=0.193). Correction: DerivedDamageEvent does NOT carry eventLocation at all, contrary to the prior description's 'creepDeath and heroDeath/damage streams all carry it' claim. | An object/area without a side — a mixed enum (some values are camps, some are areas, most localize to neither); undecided, so no route is written (D-11). | — | neutral | An object/area without a side — a mixed enum (some values are camps, some are areas, most localize to neither); undecided, so no route is written (D-11). |
+| `inflictor_name` | `miscellaneous` | yes | yes | yes | measured | VERIFIED at 98.9% (7,319/7,401) — the heroDeath stream's own inflictor resolves against data/mechanics-snapshot.json's own ability+item name set, the verified damage_source_name-class identity referee. | Names the ability/item behind the kill — an attribution about the interaction, not either side alone. | — | pair | Names the ability/item behind the kill — an attribution about the interaction, not either side alone. |
+| `timestamp` | `miscellaneous` | yes | yes | yes | measured | VERIFIED at 100.0% (2,422,013/2,422,014) — re-confirms the corpus's own two-clock divergence figure (max 1.000s observed) already on record. | A match-clock fact about the game state itself, not about either side. | — | neutral | A match-clock fact about the game state itself, not about either side. |
+| `timestamp_raw` | `miscellaneous` | yes | yes | yes | undecidable | UNDECIDABLE — misses its own 99% bar substantially. Only 63.6% (8,301/13,043) of post-horn heroDeath rows agree with the match's own first-observed timestampRaw-minus-timeSeconds offset within 0.05s. | The wire's own unadjusted clock reading; undecided at this run's bar, so no route is written (D-11). | — | neutral | The wire's own unadjusted clock reading; undecided at this run's bar, so no route is written (D-11). |
+| `type` | `miscellaneous` | yes | yes | yes | proto | NAMED via a PROTO check, not a corpus decode. manta v1.5.0's own CMsgDOTACombatLogEntry struct declares Type *DOTA_COMBATLOG_TYPES — a genuinely named enum with constants (DOTA_COMBATLOG_DAMAGE=0, and the rest), confirmed by direct inspection of the vendored proto. NOT the same question as damage_type (apps/api/src/corpus/damageTypeTable.ts): type is the entry's own event-kind discriminator, damage_type is the per-hit damage-category enum. | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. | — | neutral | A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side. |
+| `uses_charges` | `miscellaneous` | yes | yes | yes | undecidable | UNDECIDABLE — the pre-registered witness (the closed set of charge-based ITEM names from data/mechanics-snapshot.json) never appears as an inflictor on the abilityCast stream at all (0/0 witness rows) — items route through the separate ITEM/itemUses combat-log type, not the ABILITY type usesCharges lives on. FALSE-on-complement clears at 95.8% (285,636/298,068), but the TRUE side has no population to test, so the two-sided bar cannot be cleared either way. Correction: uses_charges lives on DerivedAbilityCast, not DerivedHeroDeath — the prior 'herodeaths.go field-for-field mirror' claim does not hold for this name. | Would mark a charge-consuming ability cast; the pre-registered witness population never intersects the tested stream, so no route is written (D-11). | — | player | Would mark a charge-consuming ability cast; the pre-registered witness population never intersects the tested stream, so no route is written (D-11). |
+| `will_reincarnate` | `miscellaneous` | yes | yes | yes | undecidable | UNDECIDABLE — UNBUILDABLE at rung 1: no same-entry field independently states the victim's own Aegis/Reincarnation availability, and the only source that could (itemStates, per-hero inventory) is prohibitively large to read per match (105.7 MB on the measured replay). Context only: 256/95,501 (0.3%) of heroDeath rows carry will_reincarnate=true. | Describes the dying hero's own reincarnation availability; unbuildable at rung 1, so no route is written (D-11). | — | player | Describes the dying hero's own reincarnation availability; unbuildable at rung 1, so no route is written (D-11). |
+| `xp_reason` | `miscellaneous` | yes | yes | no | undecidable | UNDECIDABLE — NOT BANKED by this parser at all. Verified directly: no Derived* type in packages/core/src/domain/replayDerived.ts carries xpReason, and no reader in apps/api/src/corpus/readDerivedPlayback.ts parses it. There is no observed value distribution to report; a lowered-bar corpus decode is FORBIDDEN under D-09 and none was opened. | A bare, undeclared enum on an unbanked field; unmeasurable, so no route is written (D-11). | — | neutral | A bare, undeclared enum on an unbanked field; unmeasurable, so no route is written (D-11). |
+
+#### `modifierEvent.purgeAndIdentity` — 8 members — covered since `01.7-05`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `modifier_ability` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | measured | VERIFIED as the internal name of the ability or item that granted this modifier — 96.0% (8,760,564/9,123,358) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set (patch 7.41e). This CORRECTS the prior description, which claimed the field was 'banked as a number' — it is a STRING, and the contract's own `questions` text never claimed otherwise; the wrong claim lived only in this artifact's own prior entry (D-08). | buff-debuff-source-attribution (tier 3) | 3 | pair | Names the ability/item behind an interaction between the modifier's source and its bearer — a build-choice attribution, not itself a claim about either side alone. |
+| `modifier_hidden` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | undecidable | MEASURED and it does NOT clear the pre-registered bar: tested (per the founder's 2026-08-31 ruling — the family's shared witness instrument is not refined mid-phase) against modifier_purge_ability presence, TRUE on 100.0% (154/154) of witness rows but FALSE on only 0.0% (0/467,691) of complement rows — this field is essentially ALWAYS true, unrelated to purge state, so the two-sided bar cannot discriminate it. A striking INFORMATIONAL finding from the same run: modifier_hidden agrees with the SIBLING field hidden_modifier (from the modifierEvent.stateBooleans family, 01.7-01) on 100.0% (467,845/467,845) of rows where both are defined — the two fields may encode the same signal, but per this repo's own guard against merging fields by name similarity, this stays a MEASURED OBSERVATION, not a claim that the two ARE the same field; hidden_modifier keeps its own family and its own (also undecidable) verdict. | Describes a hidden-from-UI state on the interaction between the modifier's source and bearer. No route is proposed while the field's own bar is undecidable (D-11) — the modifier_purge_ability witness does not discriminate it, and the field's near-perfect correlation with hidden_modifier (also undecidable, own family) does not by itself settle either field's meaning. | — | pair | Describes a hidden-from-UI state on the interaction between the modifier's source and bearer. No route is proposed while the field's own bar is undecidable (D-11) — the modifier_purge_ability witness does not discriminate it, and the field's near-perfect correlation with hidden_modifier (also undecidable, own family) does not by itself settle either field's meaning. |
+| `modifier_purge_ability` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | measured | VERIFIED as the internal name of the ability that purged this modifier — 98.8% (21,937/22,213) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim. | purge-attribution (tier 3) | 3 | pair | Names the ability that dispelled a modifier — an interaction between the purging unit's ability and the modifier's original bearer. |
+| `modifier_purge_npc` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | measured | VERIFIED as the internal name of the unit that purged this modifier — 100.0% (22,213/22,213) of non-empty rows resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names observed), an INDEPENDENT stream from modifierEvent. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim. | purge-attribution (tier 3) | 3 | pair | Names the unit that dispelled a modifier — an interaction between the purger and the modifier's original bearer, alongside modifier_purge_ability. |
+| `modifier_purged` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | measured | VERIFIED as 'was this modifier removed by an external cleanse (dispel) rather than expiring or being removed normally' — the two-sided test against modifier_purge_ability presence passes on BOTH halves: TRUE on 100.0% (22,213/22,213) of rows whose modifier_purge_ability is set, FALSE on 100.0% (3,513,594/3,513,669) of matched rows where it is empty. | purge-attribution (tier 3) | 3 | pair | States whether a purge/dispel happened to this modifier — an interaction between the (unnamed here) purger and the modifier's bearer, alongside the identity fields. |
+| `stack_count` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | undecidable | MEASURED and it does NOT clear the pre-registered self-consistency bar: within a bearer x modifier episode (an ADD through its next REMOVE or the next ADD of the same pair), only 75.9% (126,766/167,061) of episodes carrying >=1 STACK event keep stackCount non-decreasing throughout — under the 95% bar. This does not contradict the field's basic definitional meaning ('how many stacks are active', the modifierEvent stream's own required field, unchanged) but DOES show the field is less orderly than a strict monotonic-within-episode reading assumes — a real mechanic (e.g. a stack that can decay independently of new stacks) or an episode-boundary artifact of this probe's own ADD/REMOVE grouping are both plausible, undistinguished readings. | Counts active stacks of a modifier the source applied on the bearer. No route is proposed while the episode-level monotonicity this phase measured is undecidable (D-11) — a route resting on 'stacks only ever increase within one application' would be unsupported by this run's own number. | — | pair | Counts active stacks of a modifier the source applied on the bearer. No route is proposed while the episode-level monotonicity this phase measured is undecidable (D-11) — a route resting on 'stacks only ever increase within one application' would be unsupported by this run's own number. |
+| `target_name` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | measured | VERIFIED as a real unit internal name — 98.0% (9,706,297/9,902,161) of rows (this field equals bearerUnit, a required field, always present) resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names), an INDEPENDENT stream from modifierEvent. Retains the prior entry's role-swap note: on a DEATH/DAMAGE/HEAL entry this WIRE FIELD NAME is the victim; on a PURCHASE entry it is the buyer; on a modifierEvent entry specifically it is the BEARER (this record's own scope) — the log spells one fact in opposite fields on sibling types. | buff-debuff-source-attribution (tier 3) | 3 | pair | On the modifierEvent stream this names the BEARER of the modifier — the receiving side of an interaction with the modifier's source. |
+| `unit_status_label` | `modifierEvent.purgeAndIdentity` | yes | yes | yes | undecidable | MEASURED with a NAMED, CONFIRMED result: the contract's own replay-local-index hypothesis is CONFIRMED. Across 319 replays carrying this field, of the 22 integer values observed in >=2 replays, 15 (68.2%, 15/22) carry a DIFFERENT dominant co-occurring `modifier` name in different replays — a majority disagreement, meaning the same integer does NOT reliably name the same status across replays. This closes the field honestly and permanently, per D-07: a confirmed replay-local index is a RESULT to bank, not a failure to route around. | Attaches an unnamed status label to the interaction between a modifier's source and its bearer. No route is proposed — the replay-local-index hypothesis is CONFIRMED, so no cross-replay meaning exists to route on (D-11). | — | pair | Attaches an unnamed status label to the interaction between a modifier's source and its bearer. No route is proposed — the replay-local-index hypothesis is CONFIRMED, so no cross-replay meaning exists to route on (D-11). |
+
+#### `modifierEvent.stateBooleans` — 8 members — covered since `01.7-01`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `armor_debuff_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 10 armor-reduction abilities/items): TRUE on only 13.0% (5,205/39,946) of its own witness rows against a 95% bar — undecidable, not verified as an armor debuff. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `aura_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 43 aura-carrying abilities/items): TRUE on 26.3% (200,268/762,600) of its own witness rows against a 95% bar — undecidable, not verified as an aura. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `hidden_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | No witness list could be built from data/mechanics-snapshot.json for this state — nothing in the datafeed names which abilities are hidden from the in-game UI, so this is undecidable by construction (0/0 rows). | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `invisibility_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 invisibility-granting abilities/items): TRUE on only 2.9% (134/4,590) of its own witness rows against a 95% bar — undecidable, not verified as invisibility-granting. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `motion_controller_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 hex/cyclone/toss/leash-text abilities/items): TRUE on 63.4% (1,530/2,413) of its own witness rows — clears neither half of the 95%/95% bar — undecidable, not verified as motion-controller. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `no_physical_damage_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 13 disarm-text abilities/items): TRUE on 0.0% (0/8,428) of its own witness rows against a 95% bar — undecidable, not verified as physical-damage-suppressing. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `root_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 8 root-duration abilities/items): TRUE on 0.0% (0/7,296) of its own witness rows against a 95% bar — undecidable, not verified as root-carrying. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+| `silence_modifier` | `modifierEvent.stateBooleans` | yes | yes | yes | undecidable | Rung-1 witness test (data/mechanics-snapshot.json, 15 silence-duration abilities/items): TRUE on only 4.8% (276/5,804) of its own witness rows against a 95% bar — undecidable, not verified as silence-carrying. | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). | — | pair | Describes an interaction between the modifier's source and bearer; undecided, so no route is written yet (D-11). |
+
+#### `modifierEvent.durations` — 5 members — covered since `01.7-05`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `modifier_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against Valve's own per-ability duration data (data/mechanics-snapshot.json, patch 7.41e) and it does NOT clear the pre-registered 95% bar: only 60.3% (1,375,874/2,283,179) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues, within +/-0.05s. The shuffled-assignment control stays low (55,103/2,283,179, 2.4%), so the witness mapping itself discriminates — the miss reads as a base-value-vs-applied-value gap (talents, Aghanim's Scepter/Shard and other dynamic effects change a modifier's REAL applied duration beyond its static per-level datafeed entry) rather than a meaningless field. 22.7% of matched rows (669,799/2,952,978) carry the contract's own flagged `-1` anomaly, excluded from the agreement rate and dominated by modifier_alchemist_goblins_greed, modifier_axe_counter_helix and similar passive/toggle modifiers on STACK events (520,444 of the -1 rows) — an observation, not a decoded meaning. | Describes how long an effect the modifier's SOURCE applied on its BEARER lasted — an interaction between two units, ally or enemy. No route is proposed while the field's own applied-vs-declared agreement is undecidable (D-11); the ЕФЕКТІ per-hero stun/slow accounting use case is recorded on the sibling stun_duration/slow_duration entries instead, since this field is the modifier's generic declared length rather than a named state. | — | pair | Describes how long an effect the modifier's SOURCE applied on its BEARER lasted — an interaction between two units, ally or enemy. No route is proposed while the field's own applied-vs-declared agreement is undecidable (D-11); the ЕФЕКТІ per-hero stun/slow accounting use case is recorded on the sibling stun_duration/slow_duration entries instead, since this field is the modifier's generic declared length rather than a named state. |
+| `modifier_elapsed_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar either, despite being tested on the LENIENT side (<= the matched ability's own highest listed level, +/-0.05s — appropriate because this field is how long the modifier ACTUALLY lasted, which can fall short of but should never exceed the declared length): 84.9% (1,195,002/1,407,024) of rows clear that ceiling. The shuffled control also stays well below the bar (916,672/1,407,024, 65.1%) — closer to the real rate than the other four fields in this family, because a <=-max test is inherently easier to pass by chance than an exact-level test, which is itself part of why this field's own MEASURED verdict cannot be called PASS at 84.9%. No `-1` observed on this field (0/1,407,024) — the contract's flagged anomaly is specific to modifier_duration/slow_duration and this run confirms elapsed duration does not share it. | Describes how long an effect the modifier's SOURCE applied on its BEARER actually ran before it ended — an interaction between two units. No route is proposed while the field's own agreement with the datafeed's declared length is undecidable (D-11). | — | pair | Describes how long an effect the modifier's SOURCE applied on its BEARER actually ran before it ended — an interaction between two units. No route is proposed while the field's own agreement with the datafeed's declared length is undecidable (D-11). |
+| `modifier_purged_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED on the same <=-max leniency as modifier_elapsed_duration (this field is how much of the modifier's remaining duration was cut short by a purge, so it too can fall short of but should never exceed the datafeed's declared length): 91.7% (13,687/14,919) of non--1 rows clear the ceiling — closer to the 95% bar than any other member of this family, but still a MISS. The shuffled control (10,006/14,919, 67.1%) stays well below both the real rate and the bar, so the mapping discriminates; the residual 8.3% miss is a small, low-volume field (14,949 matched rows total against millions for its siblings) and the gap could equally be genuine noise at this sample size or the same talent/Scepter dynamic-modification gap the family shares. A small `-1` share (0.2%, 30/14,949) also appears here, though the contract's own $comment does not flag this field for it — recorded as an observation on the same terms as its siblings, not a claim about what it encodes. | Describes how much of a modifier's remaining duration a purge cut short — an interaction between the purger, the modifier's original source, and its bearer. No route is proposed while the field's own agreement with the datafeed is undecidable, and the sample (14,949 matched rows) is small relative to its siblings (D-11). | — | pair | Describes how much of a modifier's remaining duration a purge cut short — an interaction between the purger, the modifier's original source, and its bearer. No route is proposed while the field's own agreement with the datafeed is undecidable, and the sample (14,949 matched rows) is small relative to its siblings (D-11). |
+| `slow_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 82.7% (449,878/544,307) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s — the closest of the three exact-level fields to the bar, but still a MISS. The shuffled control stays low (7,475/544,307, 1.4%), so the mapping discriminates; the miss reads as the same base-value-vs-applied-value gap the family shares (talents/items that extend or shorten a slow beyond its static per-level datafeed entry). 2.9% of matched rows (16,409/560,716) carry `-1`, the contract's own flagged anomaly for this field, dominated by modifier_axe_battle_hunger_self_movespeed and modifier_techies_sticky_bomb_slow across add/remove/stack events — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero slow accounting needs most directly. | per-hero-slow-accounting (tier 3) | 3 | pair | Describes how long a slow the modifier's SOURCE applied impaired its BEARER's movement — an interaction between two units. The ЕФЕКТІ per-hero slow-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
+| `stun_duration` | `modifierEvent.durations` | yes | yes | yes | undecidable | MEASURED against the same per-ability duration data and it does NOT clear the 95% bar: 63.7% (61,988/97,271) of non--1 rows agree with SOME level of the matched ability's own duration-named specialValues within +/-0.05s. The shuffled control stays near zero (2,301/97,271, 2.4%), so the witness mapping is sound; the miss reads as the SAME base-value-vs-applied-value gap the family shares — a stun's real applied length can be shortened (e.g. Black King Bar's partial resistances, other duration-reduction talents) or lengthened beyond its static per-level datafeed entry. 3.0% of matched rows (2,977/100,248) carry `-1`, dominated by modifier_pudge_meat_hook, modifier_mars_spear_impale and modifier_tiny_toss, all on ADD events (2,977 of 2,977) — an observation, not a decoded meaning. This is the field ЕФЕКТІ per-hero disable accounting needs most directly. | per-hero-stun-accounting (tier 3) | 3 | pair | Describes how long a stun the modifier's SOURCE applied kept its BEARER disabled — an interaction between two units, most often enemy-on-player. The ЕФЕКТІ per-hero stun-accounting route is named as a candidate (D-11) but not pre-registered, since the field's own agreement with rung 2 is undecidable today. |
+
+#### `assist_players` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `assist_players` | `assist_players` | yes | yes | no | measured | The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 1,734,749 setOn across 143/143 replays (restated 2026-08-31 from the 205,843-setOn/16-replay figure this entry was originally minted against, an 8.4x growth as the corpus grew). Supersedes the four scalar assist_player0..3 slots. | — | — | — | — |
+
+#### `damage_category` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `damage_category` | `damage_category` | yes | yes | yes | datafeed | PARTIAL resolution via the deductive lane (01.7-07): value 0 (ability/item-credited damage) is NAMED — the tiered Dagon family (item_dagon..item_dagon_5), the SAME witness damageType value 2 already verified, clears 459/461 (99.6%) with a clean 0.0% control. Value 1 (uncredited basic-attack damage) was ALSO deductively attempted, against the no-inflictor + already-resolved damageType===1 population, and missed by a hair (98.7% vs the SAME 99% bar, control 1.3%) — a genuine near-miss, not a wrong instrument. The 380-member tail (0.2% of the corpus) was not attempted, per D-09's base-rate clause. | — | — | — | — |
+
+#### `damage_source_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `damage_source_name` | `damage_source_name` | yes | yes | yes | measured | Names the OWNING hero on every entry it appears on — an illusion's damage credits its OWNER, not the illusion itself. Verified against Valve's own damage counter: 123 of 160 rows matched exactly (the 37 misses are a separate, unrelated finding — SPEC-0058's `damageSource` read the same field successfully afterward). | — | — | — | — |
+
+#### `damage_type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `damage_type` | `damage_type` | yes | yes | yes | datafeed | Three of four observed values NAMED via the deductive lane (SPEC-0092/0093, superseding the dead 98%-corpus-percentage-bar framing this entry cited before 2026-08-31): value 0 is pure/reflected (vanishes inside a BKB window, matching item_black_king_bar own immunity clause); value 1 is physical (no named Dota mechanic lets a plain, uncredited attack deal magical or pure damage — a plurality of 97.55% clears the bar outright, 99.77% once already-named type-0 events are excluded); value 2 is magical (the tiered Dagon item family, 86/86 = 100% agreement, corrected 01.4-11 after a literal-tier-1-name witness bug undercounted it). Value 4 stays deliberately unnamed (pudge_meat_hook events split 86.22%/13.78%, under the 99% bar) — see apps/api/src/corpus/damageTypeTable.ts for the full authority per value. | — | — | — | — |
+
+#### `gold_reason` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gold_reason` | `gold_reason` | yes | yes | no | measured | An undecoded enum — absent from manta's own vendored protos entirely (no `.proto` message names it), so there is no wire type to even start a decode from. | — | — | — | — |
+
+#### `inflictor_is_stolen_ability` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `inflictor_is_stolen_ability` | `inflictor_is_stolen_ability` | yes | yes | no | measured | Whether the inflictor is a stolen ability (e.g. Rubick's Spell Steal) — OBSERVED on 36/143 replays (restated 2026-08-31 from the original figure, one of the corpus's then-sixteen replays — a RARE-to-COMMON-adjacent reclassification, not a cosmetic restatement: 12,869 setOn today vs 290 setOn as originally minted, 44.4x). A field this plan's own must-haves did not name in advance. | — | — | — | — |
+
+#### `is_ability_toggle_off` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `is_ability_toggle_off` | `is_ability_toggle_off` | yes | yes | yes | measured | The OFF-toggle mirror of `is_ability_toggle_on` — same measured toggle-flooding behaviour on attribute items (`item_power_treads`). | — | — | — | — |
+
+#### `is_ability_toggle_on` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `is_ability_toggle_on` | `is_ability_toggle_on` | yes | yes | yes | measured | Whether this ITEM/ABILITY entry is a toggle turning ON rather than a genuine activation — measured directly: `item_power_treads`'s p90 of 81 uses and maximum of 420 (against a real activated item's ceiling of 14) is attribute toggling counted through this same entry type, not real activation. | — | — | — | — |
+
+#### `is_target_hero` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `is_target_hero` | `is_target_hero` | yes | yes | yes | measured | Whether the wire considers the entry's target a hero. **False on a purchase whose target IS the buying hero** — measured on match 8934399513, pinned by `TestPurchasesSurviveTheTargetHeroFlag` in the parser's own test suite. Never filtered on for DEATH/DAMAGE either: the flag is banked as data and consulted nowhere in the parser. | — | — | — | — |
+
+#### `is_visible_dire` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `is_visible_dire` | `is_visible_dire` | yes | yes | yes | measured | Fog state per the DIRE side at the instant of the entry — never sent as an explicit `false`: absence is the ONLY "not visible" reading (a pointer field, not a plain boolean with omitempty). Measured present on 3,910 of 4,265 heroDeath entries and 26,455 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test — the Dota client itself lets any replay viewer toggle full fog visibility. | — | — | — | — |
+
+#### `is_visible_radiant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `is_visible_radiant` | `is_visible_radiant` | yes | yes | yes | measured | Fog state per the RADIANT side at the instant of the entry — the Radiant-side mirror of `is_visible_dire`, same never-false-only-absent reading. Measured present on 3,883 of 4,265 heroDeath entries and 23,383 of 28,098 damage entries. Post-match use is Green under the founder's own 2026-08-11 test. | — | — | — | — |
+
+#### `location_x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `location_x` | `location_x` | yes | yes | no | measured | Numeric map coordinate — but its presence is entry-type dependent, a correction to an earlier withdrawn finding: on a DEATH entry it is NOT set at all (not zero — absent), while on GOLD and XP entries it IS set on every entry and carries a real world coordinate (e.g. -6700.0, inside the map's own playable range under the parser's world/128+127 transform). | — | — | — | — |
+
+#### `location_y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `location_y` | `location_y` | yes | yes | no | measured | The Y-axis mirror of `location_x` — same entry-type-dependent presence: absent on DEATH entries, set with a real coordinate on GOLD and XP entries. | — | — | — | — |
+
+#### `networth` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `networth` | `networth` | yes | yes | yes | measured | Banked under the wire's own name. **NOT unspent gold** — the same misreading in its third costume: `value` on a death entry was the first (1.1% agreement), a DAMAGE entry's `networth` field was the second, and this combat-log `networth` field is explicitly flagged as the same trap by SPEC-0067's own note. | — | — | — | — |
+
+#### `spell_generated_attack` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `spell_generated_attack` | `spell_generated_attack` | yes | yes | yes | measured | Whether the entry is an attack generated by a spell rather than an auto-attack — banked, but **never observed explicitly `false`** on this corpus, so it is unclear whether the wire ever sends a negative reading or the field is write-only-on-true. | — | — | — | — |
+
+#### `target_source_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `target_source_name` | `target_source_name` | yes | yes | yes | measured | The combat log's OWNER field for the entry's target — the target-side mirror of `damage_source_name`, which is verified to name the owning hero on every entry it appears on. | — | — | — | — |
+
+#### `value` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `value` | `value` | yes | yes | yes | measured | What the entry reports — and its meaning SWAPS by entry type. On a DEATH/CREEP_DEATH entry it is NOT gold: measured at 1.1% agreement against STRATZ's own bounty over 1,415 aligned events, and it varies 4-111 on the SAME unit whose vendor bounty is a steady 38 (SPEC-0042). On a PURCHASE entry it is an index into THIS replay's own name table — our parser reads it as `item`, Valve's own key, never a number (SPEC-0042; emitting the raw int would repeat the DEATH-entry mistake, since replay-local index 43 is `item_branches` while STRATZ's global item id 43 is a sentry ward). On other entry types (HEAL, ABILITY, ABILITY_TRIGGER, BUYBACK, GAME_STATE) it is banked opaque under the wire's own name — no measurement in this repo says what it holds there. | — | — | — | — |
+
+### entities
+
+#### `m_angInitialAngles` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_angInitialAngles` | `m_angInitialAngles` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_anglediff` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_anglediff` | `m_anglediff` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_angRotation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_angRotation` | `m_angRotation` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_aPawns` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_aPawns` | `m_aPawns` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_aPlayers` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_aPlayers` | `m_aPlayers` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAbilityDraftCurrentPlayerHasPicked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAbilityDraftCurrentPlayerHasPicked` | `m_bAbilityDraftCurrentPlayerHasPicked` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bActivated` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bActivated` | `m_bActivated` | — | yes | — | inferred | The field's name suggests whether the item/ability is in an activated (toggled-on) state. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bActive` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bActive` | `m_bActive` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAFK` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAFK` | `m_bAFK` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_bAlertable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAlertable` | `m_bAlertable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAllDraftRadiantFirst` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAllDraftRadiantFirst` | `m_bAllDraftRadiantFirst` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAllowOverrideVPK` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAllowOverrideVPK` | `m_bAllowOverrideVPK` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAllRequiredPlaytestHeroesPicked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAllRequiredPlaytestHeroesPicked` | `m_bAllRequiredPlaytestHeroesPicked` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAltCastState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAltCastState` | `m_bAltCastState` | — | yes | — | inferred | The field's name suggests whether the ability is being cast via its alternate-cast binding. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bAlternateHeroGridsEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAlternateHeroGridsEnabled` | `m_bAlternateHeroGridsEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAnimatedEveryTick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAnimatedEveryTick` | `m_bAnimatedEveryTick` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAnimateDuringGameplayPause` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAnimateDuringGameplayPause` | `m_bAnimateDuringGameplayPause` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bArcanaKillstreakRecordBroken` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bArcanaKillstreakRecordBroken` | `m_bArcanaKillstreakRecordBroken` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAutoCastState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAutoCastState` | `m_bAutoCastState` | — | yes | — | inferred | The field's name suggests whether the ability's auto-cast toggle is currently on. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bAutoCourierAutoBurst` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAutoCourierAutoBurst` | `m_bAutoCourierAutoBurst` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAutoCourierAutoDeliver` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAutoCourierAutoDeliver` | `m_bAutoCourierAutoDeliver` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bAutoMarkForBuy` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAutoMarkForBuy` | `m_bAutoMarkForBuy` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bBattleBonusActive` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bBattleBonusActive` | `m_bBattleBonusActive` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bBattleCup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bBattleCup` | `m_bBattleCup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bBuybackProtectionEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bBuybackProtectionEnabled` | `m_bBuybackProtectionEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanApplyTreeCostume` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanApplyTreeCostume` | `m_bCanApplyTreeCostume` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanBeConsumed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanBeConsumed` | `m_bCanBeConsumed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanBeDominated` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanBeDominated` | `m_bCanBeDominated` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanBeUsedOutOfInventory` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanBeUsedOutOfInventory` | `m_bCanBeUsedOutOfInventory` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanEarnRewards` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanEarnRewards` | `m_bCanEarnRewards` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanRepick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanRepick` | `m_bCanRepick` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanRespawn` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanRespawn` | `m_bCanRespawn` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanUseAllItems` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanUseAllItems` | `m_bCanUseAllItems` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCanUseWards` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanUseWards` | `m_bCanUseWards` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCastOnPickup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCastOnPickup` | `m_bCastOnPickup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bClientClothCreationSuppressed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bClientClothCreationSuppressed` | `m_bClientClothCreationSuppressed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCombinable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCombinable` | `m_bCombinable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCombineLocked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCombineLocked` | `m_bCombineLocked` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCreepHeroPickup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCreepHeroPickup` | `m_bCreepHeroPickup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCreepSpawningEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCreepSpawningEnabled` | `m_bCreepSpawningEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameAllowBattleMusic` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameAllowBattleMusic` | `m_bCustomGameAllowBattleMusic` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameAllowHeroPickMusic` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameAllowHeroPickMusic` | `m_bCustomGameAllowHeroPickMusic` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameAllowMusicAtGameStart` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameAllowMusicAtGameStart` | `m_bCustomGameAllowMusicAtGameStart` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameDisableIK` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameDisableIK` | `m_bCustomGameDisableIK` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameEnablePickRules` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameEnablePickRules` | `m_bCustomGameEnablePickRules` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameSetupAutoLaunchEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameSetupAutoLaunchEnabled` | `m_bCustomGameSetupAutoLaunchEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomGameTeamSelectionLocked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameTeamSelectionLocked` | `m_bCustomGameTeamSelectionLocked` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bCustomKillEffect` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomKillEffect` | `m_bCustomKillEffect` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDataStringLocalized` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDataStringLocalized` | `m_bDataStringLocalized` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDeliverWhileVisibleOnly` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDeliverWhileVisibleOnly` | `m_bDeliverWhileVisibleOnly` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDisabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDisabled` | `m_bDisabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDisableWearables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDisableWearables` | `m_bDisableWearables` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDisassemblable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDisassemblable` | `m_bDisassemblable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDisplayOwnership` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDisplayOwnership` | `m_bDisplayOwnership` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bDroppable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bDroppable` | `m_bDroppable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bEntitiesSpawned` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bEntitiesSpawned` | `m_bEntitiesSpawned` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bExperimentalGameplay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bExperimentalGameplay` | `m_bExperimentalGameplay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFakeClient` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFakeClient` | `m_bFakeClient` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFlashing` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFlashing` | `m_bFlashing` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFlyingCourier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFlyingCourier` | `m_bFlyingCourier` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bForceUnsellable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bForceUnsellable` | `m_bForceUnsellable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFreeCourierMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFreeCourierMode` | `m_bFreeCourierMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFrozen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFrozen` | `m_bFrozen` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFrozenCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFrozenCooldown` | `m_bFrozenCooldown` | — | yes | — | measured | Whether the entity's cooldown is currently frozen (e.g. by a cooldown-pausing effect) — one of the six keys read off every item and ability entity, and one of the `opt*` fields SPEC-0080 §A found necessary to marshal ABSENCE as an explicit null rather than collapsing it into a zero. | — | — | — | — |
+
+#### `m_bFSMStashAfter` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFSMStashAfter` | `m_bFSMStashAfter` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bFullyJoinedServer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFullyJoinedServer` | `m_bFullyJoinedServer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bGamePaused` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGamePaused` | `m_bGamePaused` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bGGCalled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGGCalled` | `m_bGGCalled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bGloballyCombinable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGloballyCombinable` | `m_bGloballyCombinable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bGoldenRoshan` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGoldenRoshan` | `m_bGoldenRoshan` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bGrantedByFacet` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGrantedByFacet` | `m_bGrantedByFacet` | — | yes | — | inferred | The field's name suggests whether this ability was granted by the hero's selected facet rather than being present on every facet. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bGravityDisabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bGravityDisabled` | `m_bGravityDisabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHasPredictedVictory` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHasPredictedVictory` | `m_bHasPredictedVictory` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHasRandomed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHasRandomed` | `m_bHasRandomed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHasUpgradeableAbilities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHasUpgradeableAbilities` | `m_bHasUpgradeableAbilities` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHeroRespawnEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHeroRespawnEnabled` | `m_bHeroRespawnEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHeroStatue` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHeroStatue` | `m_bHeroStatue` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHidden` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHidden` | `m_bHidden` | — | yes | — | inferred | The field's name suggests whether this ability is hidden from the ability bar / UI. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bHideBlacklistedHeroes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHideBlacklistedHeroes` | `m_bHideBlacklistedHeroes` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHideKillMessageHeaders` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHideKillMessageHeaders` | `m_bHideKillMessageHeaders` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHideWearableButDrawAdditionalWearables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHideWearableButDrawAdditionalWearables` | `m_bHideWearableButDrawAdditionalWearables` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bHUDTimerTutorialMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHUDTimerTutorialMode` | `m_bHUDTimerTutorialMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIllusionHasTree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIllusionHasTree` | `m_bIllusionHasTree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bInAbilityPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInAbilityPhase` | `m_bInAbilityPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bInIndefiniteCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInIndefiniteCooldown` | `m_bInIndefiniteCooldown` | — | yes | — | measured | Whether the entity is in an indefinite (never-expiring until a trigger) cooldown state — one of the six keys read off every item and ability entity. | — | — | — | — |
+
+#### `m_bInitialized` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInitialized` | `m_bInitialized` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bInitiallyPopulateInterpHistory` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInitiallyPopulateInterpHistory` | `m_bInitiallyPopulateInterpHistory` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bInitiallySellable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInitiallySellable` | `m_bInitiallySellable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bInShowCaseMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bInShowCaseMode` | `m_bInShowCaseMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsAncient` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsAncient` | `m_bIsAncient` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsBossCreature` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBossCreature` | `m_bIsBossCreature` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsBot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBot` | `m_bIsBot` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsBroadcaster` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBroadcaster` | `m_bIsBroadcaster` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsBroadcasterChannelCameraman` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBroadcasterChannelCameraman` | `m_bIsBroadcasterChannelCameraman` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsClone` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsClone` | `m_bIsClone` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsGeneratingEconItem` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsGeneratingEconItem` | `m_bIsGeneratingEconItem` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsGuidePlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsGuidePlayer` | `m_bIsGuidePlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsInCinematicMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsInCinematicMode` | `m_bIsInCinematicMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsItemVisibleOnGeneratedEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsItemVisibleOnGeneratedEntity` | `m_bIsItemVisibleOnGeneratedEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsLoadingScenario` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsLoadingScenario` | `m_bIsLoadingScenario` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsLowPriorityHoverItem` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsLowPriorityHoverItem` | `m_bIsLowPriorityHoverItem` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsMangoTree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsMangoTree` | `m_bIsMangoTree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsMoving` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsMoving` | `m_bIsMoving` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsNeutralActiveDrop` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsNeutralActiveDrop` | `m_bIsNeutralActiveDrop` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsNeutralPassiveDrop` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsNeutralPassiveDrop` | `m_bIsNeutralPassiveDrop` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsNeutralUnitType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsNeutralUnitType` | `m_bIsNeutralUnitType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsNewPlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsNewPlayer` | `m_bIsNewPlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsNightstalkerNight` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsNightstalkerNight` | `m_bIsNightstalkerNight` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsOutpost` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsOutpost` | `m_bIsOutpost` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsPartOfFowSystem` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPartOfFowSystem` | `m_bIsPartOfFowSystem` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsPartyGuild` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPartyGuild` | `m_bIsPartyGuild` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsPhantom` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPhantom` | `m_bIsPhantom` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsPlayerDraft` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPlayerDraft` | `m_bIsPlayerDraft` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsPlusSubscriber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPlusSubscriber` | `m_bIsPlusSubscriber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsRandomingEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsRandomingEnabled` | `m_bIsRandomingEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsSummoned` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsSummoned` | `m_bIsSummoned` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsTemporaryDay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsTemporaryDay` | `m_bIsTemporaryDay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsTemporaryNight` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsTemporaryNight` | `m_bIsTemporaryNight` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsUpgradeable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsUpgradeable` | `m_bIsUpgradeable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsValid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsValid` | `m_bIsValid` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bIsWaitingToSpawn` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsWaitingToSpawn` | `m_bIsWaitingToSpawn` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bItemEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bItemEnabled` | `m_bItemEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bKillable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bKillable` | `m_bKillable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bKnownTeamMismatch` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bKnownTeamMismatch` | `m_bKnownTeamMismatch` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bManualRequest` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bManualRequest` | `m_bManualRequest` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bMarkForSell` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bMarkForSell` | `m_bMarkForSell` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bMatchSignoutComplete` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bMatchSignoutComplete` | `m_bMatchSignoutComplete` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bMeleeBarracksDestroyed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bMeleeBarracksDestroyed` | `m_bMeleeBarracksDestroyed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNeverDisassemble` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNeverDisassemble` | `m_bNeverDisassemble` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNextRuneIsWater` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNextRuneIsWater` | `m_bNextRuneIsWater` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNoClipEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNoClipEnabled` | `m_bNoClipEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNoFreeze` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNoFreeze` | `m_bNoFreeze` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNoInterpolate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNoInterpolate` | `m_bNoInterpolate` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNoRamp` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNoRamp` | `m_bNoRamp` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNoSave` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNoSave` | `m_bNoSave` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bNPCVisibleState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bNPCVisibleState` | `m_bNPCVisibleState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bObstructedVision` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bObstructedVision` | `m_bObstructedVision` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bOfrendaEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bOfrendaEnabled` | `m_bOfrendaEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bOnlyPlayerHeroPickup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bOnlyPlayerHeroPickup` | `m_bOnlyPlayerHeroPickup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bOwnerModelChanged` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bOwnerModelChanged` | `m_bOwnerModelChanged` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bPermanent` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bPermanent` | `m_bPermanent` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bPurchasable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bPurchasable` | `m_bPurchasable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bPurchasedWhileDead` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bPurchasedWhileDead` | `m_bPurchasedWhileDead` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bQualifiesForPAContractReward` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bQualifiesForPAContractReward` | `m_bQualifiesForPAContractReward` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bRecipe` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bRecipe` | `m_bRecipe` | — | yes | — | inferred | The field's name suggests whether this item entity is a recipe component rather than a finished item. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bRecipeConsumesCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bRecipeConsumesCharges` | `m_bRecipeConsumesCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bRefCountsModifiers` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bRefCountsModifiers` | `m_bRefCountsModifiers` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bReflection` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bReflection` | `m_bReflection` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bReincarnating` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bReincarnating` | `m_bReincarnating` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bRenderToCubemaps` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bRenderToCubemaps` | `m_bRenderToCubemaps` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bReplicated` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bReplicated` | `m_bReplicated` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bRequiresCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bRequiresCharges` | `m_bRequiresCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bSameHeroSelectionEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bSameHeroSelectionEnabled` | `m_bSameHeroSelectionEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bScriptDisableRespawns` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bScriptDisableRespawns` | `m_bScriptDisableRespawns` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bSelectionRingVisible` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bSelectionRingVisible` | `m_bSelectionRingVisible` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bSellable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bSellable` | `m_bSellable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bShouldAnimateDuringGameplayPause` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bShouldAnimateDuringGameplayPause` | `m_bShouldAnimateDuringGameplayPause` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bShouldDoFlyHeightVisual` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bShouldDoFlyHeightVisual` | `m_bShouldDoFlyHeightVisual` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bShowDroppedItemTooltip` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bShowDroppedItemTooltip` | `m_bShowDroppedItemTooltip` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bShowOnMinimap` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bShowOnMinimap` | `m_bShowOnMinimap` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bStackable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bStackable` | `m_bStackable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bStashEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bStashEnabled` | `m_bStashEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bStealable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bStealable` | `m_bStealable` | — | yes | — | inferred | The field's name suggests whether this ability CAN be stolen by an effect like Rubick's Spell Steal. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bStolen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bStolen` | `m_bStolen` | — | yes | — | inferred | The field's name suggests whether this ability was acquired via a steal effect (e.g. Rubick's Spell Steal) rather than being the unit's own native ability. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bStolenScepter` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bStolenScepter` | `m_bStolenScepter` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bSuggestedLaneJungle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bSuggestedLaneJungle` | `m_bSuggestedLaneJungle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bSuggestedLaneRoam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bSuggestedLaneRoam` | `m_bSuggestedLaneRoam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTakesDamage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTakesDamage` | `m_bTakesDamage` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTeamCanSeeExactRoshanTimer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTeamCanSeeExactRoshanTimer` | `m_bTeamCanSeeExactRoshanTimer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTeamCanSeeNextPowerRune` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTeamCanSeeNextPowerRune` | `m_bTeamCanSeeNextPowerRune` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTeamComplete` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTeamComplete` | `m_bTeamComplete` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTeamIsHomeTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTeamIsHomeTeam` | `m_bTeamIsHomeTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTier1TowerDestroyed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTier1TowerDestroyed` | `m_bTier1TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTier2TowerDestroyed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTier2TowerDestroyed` | `m_bTier2TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bTier3TowerDestroyed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTier3TowerDestroyed` | `m_bTier3TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bToggleState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bToggleState` | `m_bToggleState` | — | yes | — | inferred | The field's name suggests the current on/off state of a toggleable item or ability — the same shape `is_ability_toggle_on`/`is_ability_toggle_off` name on the combat log, but this is a DIFFERENT (entity-state) field with no cross-check performed between the two. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bUpgradedWithTome` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUpgradedWithTome` | `m_bUpgradedWithTome` | — | yes | — | inferred | The field's name suggests whether this ability's level was raised using a Tome of Knowledge rather than a normal skill point. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
+
+#### `m_bUpgradeRecommended` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUpgradeRecommended` | `m_bUpgradeRecommended` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseAnimGraph` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseAnimGraph` | `m_bUseAnimGraph` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseBaseGoldBountyOnHeroes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseBaseGoldBountyOnHeroes` | `m_bUseBaseGoldBountyOnHeroes` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseCustomHeroXPValue` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseCustomHeroXPValue` | `m_bUseCustomHeroXPValue` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseHitboxesForRenderBox` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseHitboxesForRenderBox` | `m_bUseHitboxesForRenderBox` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseNewLogic` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseNewLogic` | `m_bUseNewLogic` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseParentRenderBounds` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseParentRenderBounds` | `m_bUseParentRenderBounds` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUseUniversalShopMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseUniversalShopMode` | `m_bUseUniversalShopMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUsingAssistedCameraOperator` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUsingAssistedCameraOperator` | `m_bUsingAssistedCameraOperator` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bUsingCameraMan` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUsingCameraMan` | `m_bUsingCameraMan` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bValid` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bValid` | `m_bValid` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bvDisabledHitGroups` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bvDisabledHitGroups` | `m_bvDisabledHitGroups` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bWasMVPLastGame` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bWasMVPLastGame` | `m_bWasMVPLastGame` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bWhiteListEnabled` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bWhiteListEnabled` | `m_bWhiteListEnabled` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bWorldLayerVisible` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bWorldLayerVisible` | `m_bWorldLayerVisible` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_bWorldTreeState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bWorldTreeState` | `m_bWorldTreeState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_cellX` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellX` | `m_cellX` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_cellY` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellY` | `m_cellY` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_cellZ` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellZ` | `m_cellZ` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_clrRender` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_clrRender` | `m_clrRender` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CollisionGroup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CollisionGroup` | `m_CollisionGroup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeCoinReward` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeCoinReward` | `m_CompendiumChallengeCoinReward` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeCoinSplash` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeCoinSplash` | `m_CompendiumChallengeCoinSplash` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeCompleted` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeCompleted` | `m_CompendiumChallengeCompleted` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeEventID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeEventID` | `m_CompendiumChallengeEventID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeFailed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeFailed` | `m_CompendiumChallengeFailed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeInfo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeInfo` | `m_CompendiumChallengeInfo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengePointReward` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengePointReward` | `m_CompendiumChallengePointReward` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeProgress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeProgress` | `m_CompendiumChallengeProgress` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumChallengeSequenceID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumChallengeSequenceID` | `m_CompendiumChallengeSequenceID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumCoinWager` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumCoinWager` | `m_CompendiumCoinWager` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumCoinWagerResults` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumCoinWagerResults` | `m_CompendiumCoinWagerResults` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumRankWagers` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumRankWagers` | `m_CompendiumRankWagers` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumTokenWagerItemID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumTokenWagerItemID` | `m_CompendiumTokenWagerItemID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CompendiumWagerTokenBonusPct` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CompendiumWagerTokenBonusPct` | `m_CompendiumWagerTokenBonusPct` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CustomHealthbarColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomHealthbarColor` | `m_CustomHealthbarColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CustomHealthLabel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomHealthLabel` | `m_CustomHealthLabel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CustomHealthLabelColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomHealthLabelColor` | `m_CustomHealthLabelColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CustomPlayerColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomPlayerColor` | `m_CustomPlayerColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_CustomVictoryMessage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomVictoryMessage` | `m_CustomVictoryMessage` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eCoachTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eCoachTeam` | `m_eCoachTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eFSMShop` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eFSMShop` | `m_eFSMShop` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eFSMState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eFSMState` | `m_eFSMState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eHeroStickerQuality` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eHeroStickerQuality` | `m_eHeroStickerQuality` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eLaneSelectionFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eLaneSelectionFlags` | `m_eLaneSelectionFlags` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_eLiveSpectatorTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eLiveSpectatorTeam` | `m_eLiveSpectatorTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eMmrBoostType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eMmrBoostType` | `m_eMmrBoostType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ePlayerDraftState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ePlayerDraftState` | `m_ePlayerDraftState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eRoshanPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eRoshanPhase` | `m_eRoshanPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eTormentorLocation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eTormentorLocation` | `m_eTormentorLocation` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eTormentorSpawnPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eTormentorSpawnPhase` | `m_eTormentorSpawnPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_eventID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eventID` | `m_eventID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fAbilityChargeRestoreTimeRemaining` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fAbilityChargeRestoreTimeRemaining` | `m_fAbilityChargeRestoreTimeRemaining` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fadeMaxDist` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fadeMaxDist` | `m_fadeMaxDist` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fadeMinDist` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fadeMinDist` | `m_fadeMinDist` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fBadGlyphCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fBadGlyphCooldown` | `m_fBadGlyphCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fBadRadarCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fBadRadarCooldown` | `m_fBadRadarCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fCooldown` | `m_fCooldown` | — | yes | — | measured | One of six keys read off every item and ability entity. VERIFIED as seconds REMAINING (SPEC-0080 §A): 96.6% agreement (2,604/2,696) against a ready-tick referee where the two named alternatives (absolute-ready-tick, elapsed-since-use) are dead at ZERO agreement. Recorded OPAQUE here per SPEC-0090 §D regardless of that verified reading, as the pair's retirement path: `m_flCooldownLength`'s own meaning is NOT settled the same way, and describing the pair together risks the pair being read as equally solved. `m_fCooldown`'s own reading may be cited from the SPEC-0080 verdict directly. | — | — | — | — |
+
+#### `m_fEffects` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fEffects` | `m_fEffects` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fFlags` | `m_fFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fGoodGlyphCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fGoodGlyphCooldown` | `m_fGoodGlyphCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fGoodRadarCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fGoodRadarCooldown` | `m_fGoodRadarCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fHealing` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fHealing` | `m_fHealing` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_fHeroStatueCycle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fHeroStatueCycle` | `m_fHeroStatueCycle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAbilityMuteDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAbilityMuteDuration` | `m_flAbilityMuteDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAgility` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAgility` | `m_flAgility` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAgilityTotal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAgilityTotal` | `m_flAgilityTotal` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAim` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAim` | `m_flAim` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAnimTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAnimTime` | `m_flAnimTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAspectRatio` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAspectRatio` | `m_flAspectRatio` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAssembledTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAssembledTime` | `m_flAssembledTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAutoExposureMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAutoExposureMax` | `m_flAutoExposureMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flAutoExposureMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flAutoExposureMin` | `m_flAutoExposureMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flBaseAttackTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flBaseAttackTime` | `m_flBaseAttackTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flBuybackCooldownTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flBuybackCooldownTime` | `m_flBuybackCooldownTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flBuybackCostTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flBuybackCostTime` | `m_flBuybackCostTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flBuybackGoldLimitTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flBuybackGoldLimitTime` | `m_flBuybackGoldLimitTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCameraZoomAmount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCameraZoomAmount` | `m_flCameraZoomAmount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCapsuleRadius` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCapsuleRadius` | `m_flCapsuleRadius` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCastStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCastStartTime` | `m_flCastStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flChannelStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flChannelStartTime` | `m_flChannelStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCooldownLength` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCooldownLength` | `m_flCooldownLength` | — | yes | — | measured | The cooldown's total duration — but a wire `0` here is a READING, never "no cooldown": SPEC-0080 §A2b measured that 98.5% of its ceiling misses sat against a wire-0 length, and this build's own parse found 64 slot-seconds carrying a literal `cooldownLength: 0` while `cooldown` (the REMAINING side) was above 50 s. §A2b's own reading MISSED its 0.99 threshold at 94.0% (6,684,278/7,108,050). The BKB-specific referee anchors it at 95 s (`data/mechanics-snapshot.json`, patch 7.41e, 2026-07-30) — the retirement path this pair still owes: whether the value is remaining-time, absolute-ready-time or last-started must be refereed against that known case before either of this pair enters any future spec as a settled meaning. | — | — | — | — |
+
+#### `m_flCreateTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCreateTime` | `m_flCreateTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCreepMinimapIconScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCreepMinimapIconScale` | `m_flCreepMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomBuybackCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomBuybackCooldown` | `m_flCustomBuybackCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomGameEndDelay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomGameEndDelay` | `m_flCustomGameEndDelay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomGameSetupAutoLaunchDelay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomGameSetupAutoLaunchDelay` | `m_flCustomGameSetupAutoLaunchDelay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomGameSetupTimeout` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomGameSetupTimeout` | `m_flCustomGameSetupTimeout` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomStats` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomStats` | `m_flCustomStats` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCustomVictoryMessageDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomVictoryMessageDuration` | `m_flCustomVictoryMessageDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flCycle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCycle` | `m_flCycle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flDaytimeStart` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flDaytimeStart` | `m_flDaytimeStart` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flDeathTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flDeathTime` | `m_flDeathTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flDuration` | `m_flDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flElasticity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flElasticity` | `m_flElasticity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flEnableTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flEnableTime` | `m_flEnableTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flExposureAdaptationSpeedDown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flExposureAdaptationSpeedDown` | `m_flExposureAdaptationSpeedDown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flExposureAdaptationSpeedUp` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flExposureAdaptationSpeedUp` | `m_flExposureAdaptationSpeedUp` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flFadeScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flFadeScale` | `m_flFadeScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flFreezeTransitionDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flFreezeTransitionDuration` | `m_flFreezeTransitionDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flFriction` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flFriction` | `m_flFriction` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGameEndTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGameEndTime` | `m_flGameEndTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGameLoadTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGameLoadTime` | `m_flGameLoadTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGameStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGameStartTime` | `m_flGameStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGGEndsAtTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGGEndsAtTime` | `m_flGGEndsAtTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGlowBackfaceMult` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGlowBackfaceMult` | `m_flGlowBackfaceMult` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGlowStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGlowStartTime` | `m_flGlowStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGlowTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGlowTime` | `m_flGlowTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flGravityScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGravityScale` | `m_flGravityScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flHealthRegen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHealthRegen` | `m_flHealthRegen` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flHealthThinkRegen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHealthThinkRegen` | `m_flHealthThinkRegen` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flHeroDamage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHeroDamage` | `m_flHeroDamage` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_flHeroMinimapIconScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHeroMinimapIconScale` | `m_flHeroMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flHeroPickStateTransitionTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHeroPickStateTransitionTime` | `m_flHeroPickStateTransitionTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flHeroSelectPenaltyTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHeroSelectPenaltyTime` | `m_flHeroSelectPenaltyTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flIntellect` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flIntellect` | `m_flIntellect` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flIntellectTotal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flIntellectTotal` | `m_flIntellectTotal` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastAttackTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastAttackTime` | `m_flLastAttackTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastBuybackTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastBuybackTime` | `m_flLastBuybackTime` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_flLastCommsTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastCommsTime` | `m_flLastCommsTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastDamageTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastDamageTime` | `m_flLastDamageTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastDealtDamageTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastDealtDamageTime` | `m_flLastDealtDamageTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastDispellTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastDispellTime` | `m_flLastDispellTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastReportedMissedSnapshotRate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastReportedMissedSnapshotRate` | `m_flLastReportedMissedSnapshotRate` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLastSpawnTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastSpawnTime` | `m_flLastSpawnTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLongestGazeDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLongestGazeDuration` | `m_flLongestGazeDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flLongestShackleDuration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLongestShackleDuration` | `m_flLongestShackleDuration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flMagicalResistanceValue` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMagicalResistanceValue` | `m_flMagicalResistanceValue` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flMana` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMana` | `m_flMana` | — | yes | — | measured | The hero's own current mana, sampled once per second while alive. In bounds on 100.0% of 373,119 rows (`mana == 0` a real reading on 1.7%), but a CORPSE for the one job it was wanted for: as a referee for a KNOWN item-use expenditure it fired its own pre-registered kill rule — the mana drop after a logged use only clears its datafeed cost on 64.8% (1,962/3,026) of qualifying uses against a 0.75 bar. By SPEC-0080's silence rule this closes the whole "he had a stun, it was up, and he had the mana" shape, not just the mana half. | — | — | — | — |
+
+#### `m_flManaRegen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flManaRegen` | `m_flManaRegen` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flManaThinkRegen` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flManaThinkRegen` | `m_flManaThinkRegen` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flMaxMana` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMaxMana` | `m_flMaxMana` | — | yes | — | measured | The hero's own maximum mana at the sampled second — the denominator for `m_flMana`, same 100.0% in-bounds standing over 373,119 rows. | — | — | — | — |
+
+#### `m_flMaxspeed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMaxspeed` | `m_flMaxspeed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flMinimapIconSize` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMinimapIconSize` | `m_flMinimapIconSize` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flMusicOperatorVals` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMusicOperatorVals` | `m_flMusicOperatorVals` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flNavIgnoreUntilTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flNavIgnoreUntilTime` | `m_flNavIgnoreUntilTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flNeutralInitialSpawnOffset` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flNeutralInitialSpawnOffset` | `m_flNeutralInitialSpawnOffset` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flNextSpawnTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flNextSpawnTime` | `m_flNextSpawnTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flNighttimeStart` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flNighttimeStart` | `m_flNighttimeStart` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_hero_selection_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_hero_selection_time` | `m_flOverride_dota_hero_selection_time` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_postgame_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_postgame_time` | `m_flOverride_dota_postgame_time` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_pregame_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_pregame_time` | `m_flOverride_dota_pregame_time` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_rune_spawn_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_rune_spawn_time` | `m_flOverride_dota_rune_spawn_time` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_strategy_time` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_strategy_time` | `m_flOverride_dota_strategy_time` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverride_dota_team_showcase_duration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_team_showcase_duration` | `m_flOverride_dota_team_showcase_duration` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flOverrideCastPoint` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverrideCastPoint` | `m_flOverrideCastPoint` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPhysicalArmorValue` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPhysicalArmorValue` | `m_flPhysicalArmorValue` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPlaybackRate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPlaybackRate` | `m_flPlaybackRate` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPlayerBountyTimestamp` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPlayerBountyTimestamp` | `m_flPlayerBountyTimestamp` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPreGameStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPreGameStartTime` | `m_flPreGameStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPreSimTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPreSimTime` | `m_flPreSimTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPrevCycle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPrevCycle` | `m_flPrevCycle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flPurchaseTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPurchaseTime` | `m_flPurchaseTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flReclaimTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flReclaimTime` | `m_flReclaimTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRefresherLastCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRefresherLastCooldown` | `m_flRefresherLastCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRefresherUseTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRefresherUseTime` | `m_flRefresherUseTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRespawnTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRespawnTime` | `m_flRespawnTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRespawnTimePenalty` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRespawnTimePenalty` | `m_flRespawnTimePenalty` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRootBoneOffset_x` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_x` | `m_flRootBoneOffset_x` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRootBoneOffset_y` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_y` | `m_flRootBoneOffset_y` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRootBoneOffset_z` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_z` | `m_flRootBoneOffset_z` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRoshanPhaseEndTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRoshanPhaseEndTime` | `m_flRoshanPhaseEndTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRoshanPhaseStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRoshanPhaseStartTime` | `m_flRoshanPhaseStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRuneMinimapIconScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRuneMinimapIconScale` | `m_flRuneMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flRuneTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRuneTime` | `m_flRuneTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flScale` | `m_flScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flShadowStrength` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flShadowStrength` | `m_flShadowStrength` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flSimulationTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flSimulationTime` | `m_flSimulationTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flSpawnedAt` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flSpawnedAt` | `m_flSpawnedAt` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flStartSequenceCycle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flStartSequenceCycle` | `m_flStartSequenceCycle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flStartTime` | `m_flStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flStateTransitionTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flStateTransitionTime` | `m_flStateTransitionTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flStrength` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flStrength` | `m_flStrength` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flStrengthTotal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flStrengthTotal` | `m_flStrengthTotal` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flSuggestedWardWeights` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flSuggestedWardWeights` | `m_flSuggestedWardWeights` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTauntCooldown` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTauntCooldown` | `m_flTauntCooldown` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTauntCooldown2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTauntCooldown2` | `m_flTauntCooldown2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTeamFightParticipation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTeamFightParticipation` | `m_flTeamFightParticipation` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_flTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTime` | `m_flTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTimeOfLastSaluteSent` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTimeOfLastSaluteSent` | `m_flTimeOfLastSaluteSent` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTimeScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTimeScale` | `m_flTimeScale` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTonemapEVSmoothingRange` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTonemapEVSmoothingRange` | `m_flTonemapEVSmoothingRange` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTormentorPhaseEndTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTormentorPhaseEndTime` | `m_flTormentorPhaseEndTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTormentorPhaseStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTormentorPhaseStartTime` | `m_flTormentorPhaseStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTotalEarnedGoldEndTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTotalEarnedGoldEndTime` | `m_flTotalEarnedGoldEndTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTotalEarnedGoldStartTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTotalEarnedGoldStartTime` | `m_flTotalEarnedGoldStartTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTotalExtendedChannelTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTotalExtendedChannelTime` | `m_flTotalExtendedChannelTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flTowerDamage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTowerDamage` | `m_flTowerDamage` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_flUnfilteredFrameTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flUnfilteredFrameTime` | `m_flUnfilteredFrameTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flWagerEndTime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flWagerEndTime` | `m_flWagerEndTime` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flWagerTimer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flWagerTimer` | `m_flWagerTimer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flWaterLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flWaterLevel` | `m_flWaterLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_flWeight` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flWeight` | `m_flWeight` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_FoWTempViewerVersion` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_FoWTempViewerVersion` | `m_FoWTempViewerVersion` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fRadiantWinProbability` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fRadiantWinProbability` | `m_fRadiantWinProbability` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fRegeneratedHealth` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fRegeneratedHealth` | `m_fRegeneratedHealth` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_fRevealRadius` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fRevealRadius` | `m_fRevealRadius` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_fStuns` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_fStuns` | `m_fStuns` | — | yes | — | measured | A per-player stun-duration accumulator on CDOTA_DataRadiant/Dire — confirmed PRESENT on all five sampled players across all 16 replays on disk, but its content beyond presence has not been independently measured against a known stun total. | — | — | — | — |
+
+#### `m_glowColorOverride` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_glowColorOverride` | `m_glowColorOverride` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_GoalForQueryID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_GoalForQueryID` | `m_GoalForQueryID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAbilitySoulEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAbilitySoulEntity` | `m_hAbilitySoulEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAdditionalWearable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAdditionalWearable` | `m_hAdditionalWearable` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerBad` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerBad` | `m_hAnnouncerBad` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerBad_KillingSpree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerBad_KillingSpree` | `m_hAnnouncerBad_KillingSpree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerGood` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerGood` | `m_hAnnouncerGood` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerGood_KillingSpree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerGood_KillingSpree` | `m_hAnnouncerGood_KillingSpree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerSpectator` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerSpectator` | `m_hAnnouncerSpectator` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAnnouncerSpectator_KillingSpree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerSpectator_KillingSpree` | `m_hAnnouncerSpectator_KillingSpree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hAssignedHero` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAssignedHero` | `m_hAssignedHero` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hBountyRune_1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hBountyRune_1` | `m_hBountyRune_1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hBountyRune_2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hBountyRune_2` | `m_hBountyRune_2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hBountyRune_3` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hBountyRune_3` | `m_hBountyRune_3` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hBountyRune_4` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hBountyRune_4` | `m_hBountyRune_4` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hCameraTarget` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hCameraTarget` | `m_hCameraTarget` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hColorCorrectionCtrl` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hColorCorrectionCtrl` | `m_hColorCorrectionCtrl` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hConstantLayerSequence` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hConstantLayerSequence` | `m_hConstantLayerSequence` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hController` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hController` | `m_hController` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hControlPointEnts` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hControlPointEnts` | `m_hControlPointEnts` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hCourier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hCourier` | `m_hCourier` | — | yes | — | measured | A handle to the player's own courier entity — listed among the "role and items" group, not read by our parser. | — | — | — | — |
+
+#### `m_hCourierStateEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hCourierStateEntity` | `m_hCourierStateEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hCtrl` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hCtrl` | `m_hCtrl` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hCustomHeroPickRulesEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hCustomHeroPickRulesEntity` | `m_hCustomHeroPickRulesEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hDefaultController` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hDefaultController` | `m_hDefaultController` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hDoubles` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hDoubles` | `m_hDoubles` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hEffectEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hEffectEntity` | `m_hEffectEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hEndGameCinematicEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hEndGameCinematicEntity` | `m_hEndGameCinematicEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_HeroStatueInscription` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_HeroStatueInscription` | `m_HeroStatueInscription` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hFSMUnit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hFSMUnit` | `m_hFSMUnit` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hGameModeEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hGameModeEntity` | `m_hGameModeEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hGoalEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hGoalEntity` | `m_hGoalEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hGroundEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hGroundEntity` | `m_hGroundEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hHeroStatueSequence` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hHeroStatueSequence` | `m_hHeroStatueSequence` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hHiddenAbilityForDisplay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hHiddenAbilityForDisplay` | `m_hHiddenAbilityForDisplay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hierarchyAttachName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hierarchyAttachName` | `m_hierarchyAttachName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hIllusionOwner` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hIllusionOwner` | `m_hIllusionOwner` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hItem` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hItem` | `m_hItem` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hItems` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hItems` | `m_hItems` | — | yes | — | measured | A hero's item inventory as 25 handle slots (`m_hItems.0000`..`0024`, fixed arity across all ten hero classes of the probe replay). PROVEN (not merely resolved) as a possession join: the handle's resolution agrees with the item entity's own `GetSerial()` on 100.0% (537,028/537,028), AND the item entity's own `m_iPlayerOwnerID` independently agrees with the hero slot on 99.8% (137,284/137,556) — two derivations sharing no arithmetic, unlike SPEC-0055's control. `16777215` marks an empty slot. | — | — | — | — |
+
+#### `m_hKillCamUnit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hKillCamUnit` | `m_hKillCamUnit` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hModel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hModel` | `m_hModel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hMyWearables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hMyWearables` | `m_hMyWearables` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hNeutralSpawner` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hNeutralSpawner` | `m_hNeutralSpawner` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hNPC` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hNPC` | `m_hNPC` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hOverlayHealthBarUnit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hOverlayHealthBarUnit` | `m_hOverlayHealthBarUnit` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hOverrideSelectionEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hOverrideSelectionEntity` | `m_hOverrideSelectionEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hOwnerEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hOwnerEntity` | `m_hOwnerEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hOwnerNPC` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hOwnerNPC` | `m_hOwnerNPC` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hParent` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hParent` | `m_hParent` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hPawn` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hPawn` | `m_hPawn` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hPowerupRune_1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hPowerupRune_1` | `m_hPowerupRune_1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hPowerupRune_2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hPowerupRune_2` | `m_hPowerupRune_2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hReplicatingOtherHeroModel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hReplicatingOtherHeroModel` | `m_hReplicatingOtherHeroModel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hRoshan` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hRoshan` | `m_hRoshan` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hScepterIllusion` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hScepterIllusion` | `m_hScepterIllusion` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSecretShop1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSecretShop1` | `m_hSecretShop1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSecretShop2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSecretShop2` | `m_hSecretShop2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSelectedHero` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSelectedHero` | `m_hSelectedHero` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSequence` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSequence` | `m_hSequence` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSideShop1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSideShop1` | `m_hSideShop1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSideShop2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSideShop2` | `m_hSideShop2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hSpectatorQueryUnit` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSpectatorQueryUnit` | `m_hSpectatorQueryUnit` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hTarget` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hTarget` | `m_hTarget` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hThinker` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hThinker` | `m_hThinker` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hTonemapController` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hTonemapController` | `m_hTonemapController` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hTowerAttackTarget` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hTowerAttackTarget` | `m_hTowerAttackTarget` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hTowerHighFiveTarget` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hTowerHighFiveTarget` | `m_hTowerHighFiveTarget` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hTransientCastItem` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hTransientCastItem` | `m_hTransientCastItem` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hVictim` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hVictim` | `m_hVictim` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hViewEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hViewEntity` | `m_hViewEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hWard` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hWard` | `m_hWard` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hXPRune_1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hXPRune_1` | `m_hXPRune_1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_hXPRune_2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hXPRune_2` | `m_hXPRune_2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iAbilityGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAbilityGold` | `m_iAbilityGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iAbilityPoints` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAbilityPoints` | `m_iAbilityPoints` | — | yes | — | measured | Skill points EARNED and not yet SPENT — the one field in the level group that is a CHOICE rather than a proxy for match state. It separates a death from a random alive second of the same victim by 6.1 pp (19.4% vs 13.3%, re-measured on 742 evaluable deaths). Licensed to be measured and reported as a fact; NOT licensed as a prescription (the level group's own control is unreadable). | — | — | — | — |
+
+#### `m_iAccountID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAccountID` | `m_iAccountID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iActiveTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iActiveTeam` | `m_iActiveTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iAeonChargesUsed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAeonChargesUsed` | `m_iAeonChargesUsed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iAghanimsAbilityPoints` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAghanimsAbilityPoints` | `m_iAghanimsAbilityPoints` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iAssists` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAssists` | `m_iAssists` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iAttackCapabilities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAttackCapabilities` | `m_iAttackCapabilities` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iAttackRange` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAttackRange` | `m_iAttackRange` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBadRadarCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBadRadarCharges` | `m_iBadRadarCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBadTomeCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBadTomeCount` | `m_iBadTomeCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBarracksKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBarracksKills` | `m_iBarracksKills` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBaseDamageMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBaseDamageMax` | `m_iBaseDamageMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBaseDamageMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBaseDamageMin` | `m_iBaseDamageMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleBonusRate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleBonusRate` | `m_iBattleBonusRate` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupDivision` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupDivision` | `m_iBattleCupDivision` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupSkillLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupSkillLevel` | `m_iBattleCupSkillLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupTeamID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupTeamID` | `m_iBattleCupTeamID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupTournamentID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupTournamentID` | `m_iBattleCupTournamentID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupWinDate` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupWinDate` | `m_iBattleCupWinDate` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBattleCupWinStreak` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupWinStreak` | `m_iBattleCupWinStreak` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBKBChargesUsed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBKBChargesUsed` | `m_iBKBChargesUsed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBotDebugData` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBotDebugData` | `m_iBotDebugData` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBountyGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBountyGold` | `m_iBountyGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iBountyRunes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBountyRunes` | `m_iBountyRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iBroadcasterChannel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBroadcasterChannel` | `m_iBroadcasterChannel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBroadcasterChannelSlot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBroadcasterChannelSlot` | `m_iBroadcasterChannelSlot` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iBuildingGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBuildingGold` | `m_iBuildingGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCampsStacked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCampsStacked` | `m_iCampsStacked` | — | yes | — | measured | Reads 0 for every player on the one match measured — plausibly true for that match's bracket (Guardian-Crusader), plausibly dead. One match cannot tell either way. | — | — | — | — |
+
+#### `m_iCDModePickBanOrder` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCDModePickBanOrder` | `m_iCDModePickBanOrder` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iClaimedDenyCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iClaimedDenyCount` | `m_iClaimedDenyCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iClaimedMissCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iClaimedMissCount` | `m_iClaimedMissCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCMModePickBanOrder` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCMModePickBanOrder` | `m_iCMModePickBanOrder` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iComebackGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iComebackGold` | `m_iComebackGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCommandsIssued` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCommandsIssued` | `m_iCommandsIssued` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iConnected` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iConnected` | `m_iConnected` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iConnectionState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iConnectionState` | `m_iConnectionState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCourierGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCourierGold` | `m_iCourierGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCourierKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCourierKills` | `m_iCourierKills` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCreepDenyGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCreepDenyGold` | `m_iCreepDenyGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCreepKillGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCreepKillGold` | `m_iCreepKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCreepsStacked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCreepsStacked` | `m_iCreepsStacked` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iCurrentCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCurrentCharges` | `m_iCurrentCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCurrentLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCurrentLevel` | `m_iCurrentLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Unit_Hero_*` class it is the hero's current EXPERIENCE LEVEL, VERIFIED on the one axis that could have falsified it cheaply: within a hero, a level never drops (372,959/372,959, 100.0%, over consecutive same-hero pairs; range 1-30, 0 of 25,778 rows carry level 0). What this verdict does NOT license is a lesson — the control that would referee "outlevelled by the enemy" could not be read at all (0/742 in either stratum, D3 unreadable). | — | — | — | — |
+
+#### `m_iCurrentMaxRagdollCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCurrentMaxRagdollCount` | `m_iCurrentMaxRagdollCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCurrentXP` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCurrentXP` | `m_iCurrentXP` | — | yes | — | measured | The hero's current experience total, sampled alongside `m_iCurrentLevel`. VERIFIED the same way: experience never falls within a hero (372,959/372,959, 100.0%); range 0-64,400 on the probe replay. | — | — | — | — |
+
+#### `m_iCurShop` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCurShop` | `m_iCurShop` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCursor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCursor` | `m_iCursor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCustomBuybackCost` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCustomBuybackCost` | `m_iCustomBuybackCost` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iCustomIntParam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCustomIntParam` | `m_iCustomIntParam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ID` | `m_ID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDamageBonus` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDamageBonus` | `m_iDamageBonus` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDamageLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDamageLevel` | `m_iDamageLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDamageMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDamageMax` | `m_iDamageMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDamageMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDamageMin` | `m_iDamageMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDayTimeVisionRange` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDayTimeVisionRange` | `m_iDayTimeVisionRange` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDeaths` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDeaths` | `m_iDeaths` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iDenyCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDenyCount` | `m_iDenyCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iDesiredFOV` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDesiredFOV` | `m_iDesiredFOV` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iDirtyButtons` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDirtyButtons` | `m_iDirtyButtons` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iEconSpecifyingPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iEconSpecifyingPlayerID` | `m_iEconSpecifyingPlayerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iEffectIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iEffectIndex` | `m_iEffectIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iEntityLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iEntityLevel` | `m_iEntityLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iEntityQuality` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iEntityQuality` | `m_iEntityQuality` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iExperimental2Gold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iExperimental2Gold` | `m_iExperimental2Gold` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iExperimentalGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iExperimentalGold` | `m_iExperimentalGold` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iFirstBloodClaimed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFirstBloodClaimed` | `m_iFirstBloodClaimed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iFirstBloodGiven` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFirstBloodGiven` | `m_iFirstBloodGiven` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iFirstPlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFirstPlayer` | `m_iFirstPlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iFoWFrameNumber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFoWFrameNumber` | `m_iFoWFrameNumber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGameMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGameMode` | `m_iGameMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGlowTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGlowTeam` | `m_iGlowTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGlowType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGlowType` | `m_iGlowType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGoldBountyMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldBountyMax` | `m_iGoldBountyMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGoldBountyMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldBountyMin` | `m_iGoldBountyMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGoldLostToDeath` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldLostToDeath` | `m_iGoldLostToDeath` | — | yes | — | measured | The gold a death cost, Valve's own accounting on `CDOTA_DataRadiant`/`CDOTA_DataDire`. VERIFIED: steps pair with hero deaths of the SAME hero, seating proven by swap (99.2%, 1,289/1,299 vs the swapped seating's 9.4%), residual 0.000 s p50. The only one of ~1,285 keys on this class this repo has independently validated. | — | — | — | — |
+
+#### `m_iGoldSpentOnBuybacks` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldSpentOnBuybacks` | `m_iGoldSpentOnBuybacks` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iGoldSpentOnConsumables` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldSpentOnConsumables` | `m_iGoldSpentOnConsumables` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iGoldSpentOnItems` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldSpentOnItems` | `m_iGoldSpentOnItems` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iGoldSpentOnSupport` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldSpentOnSupport` | `m_iGoldSpentOnSupport` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iGoodRadarCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoodRadarCharges` | `m_iGoodRadarCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iGoodTomeCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoodTomeCount` | `m_iGoodTomeCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iHealth` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHealth` | `m_iHealth` | — | yes | — | measured | The hero's own current health, sampled once per second while the hero is alive. VERIFIED (SPEC-0080 §B): every one of 373,119 banked rows satisfies 0 <= health <= maxHealth (100.0%), and the health fraction at a victim's last living sample separates from a randomly drawn ALIVE second of the same hero in the same match by 88.0 pp ±1.1 pp — a strong death-STATE signal. That SAME near-constancy also DISQUALIFIES it as a between-deaths discriminator: 96.3% of deaths sit at or under half the bar, so it separates "dead" from "alive" far better than it separates one death from another. | — | — | — | — |
+
+#### `m_iHeroFacetKey` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHeroFacetKey` | `m_iHeroFacetKey` | — | yes | — | measured | Present on all ten hero classes, one distinct value per hero, banked as the decimal DIGITS of the uint64 (never as a JS number — SPEC-0066's BigInt lesson applied before it cost anything). **It names NOTHING**: the 7.41e datafeed carries zero `special_bonus_*` entries and the dump's twelve `CDOTA_Ability_Special_Bonus_*` classes are all generic, so no key->facet-name correspondence exists to write down, and a hand-written one is banned (ADR-0015). The mechanical shape classifier's `bitmaskCandidate` suggestion for this field is a KNOWN misfire on this small a corpus — a handful of large, essentially arbitrary uint64 keys will often show SOME bit co-occurrence by chance; this entry's real content is OPAQUE-by-design, not a decoded flag structure. | — | — | — | — |
+
+#### `m_iHeroKillGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHeroKillGold` | `m_iHeroKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iHeroKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHeroKills` | `m_iHeroKills` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iHeroStatueOwnerPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHeroStatueOwnerPlayerID` | `m_iHeroStatueOwnerPlayerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iHeroStatueStatusEffectIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHeroStatueStatusEffectIndex` | `m_iHeroStatueStatusEffectIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iHideHUD` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHideHUD` | `m_iHideHUD` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iHighPriorityScore` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iHighPriorityScore` | `m_iHighPriorityScore` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iIncomeGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iIncomeGold` | `m_iIncomeGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iInitialCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iInitialCharges` | `m_iInitialCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iIsControllableByPlayer64` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iIsControllableByPlayer64` | `m_iIsControllableByPlayer64` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iItemDefinitionIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iItemDefinitionIndex` | `m_iItemDefinitionIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iItemID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iItemID` | `m_iItemID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iKillCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iKillCount` | `m_iKillCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iKills` | `m_iKills` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iLastHitCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLastHitCount` | `m_iLastHitCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iLastHitMultikill` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLastHitMultikill` | `m_iLastHitMultikill` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iLastHitStreak` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLastHitStreak` | `m_iLastHitStreak` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iLastKillerTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLastKillerTeam` | `m_iLastKillerTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iLeaderboardRank` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLeaderboardRank` | `m_iLeaderboardRank` | — | yes | — | measured | Immortal-bracket leaderboard rank, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals). Reads -1 on the one match measured, which has no Immortal player. | — | — | — | — |
+
+#### `m_iLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLevel` | `m_iLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (one of the six keys read off every item/ability entity, REPLAY-INVENTORY Part 2). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's hero level — a second, unread copy of the same fact `resourceSample`'s own `m_iCurrentLevel` already carries and independently verifies. Neither reading is banked from this leaf name today; the ability/item reading is banked from the FULL PATH, and the player-level reading is unread. | — | — | — | — |
+
+#### `m_iLotusesTaken` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLotusesTaken` | `m_iLotusesTaken` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iManaCost` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iManaCost` | `m_iManaCost` | — | yes | — | measured | An ability/item entity's own mana cost — one of the six keys read off every item and ability entity. | — | — | — | — |
+
+#### `m_iMaxHealth` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMaxHealth` | `m_iMaxHealth` | — | yes | — | measured | The hero's own maximum health at the sampled second — the denominator `m_iHealth`'s fraction is read against. Same VERIFIED standing as `m_iHealth` (100.0% in-bounds over 373,119 rows). | — | — | — | — |
+
+#### `m_iMinimapDebugGridState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMinimapDebugGridState` | `m_iMinimapDebugGridState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iMiscHeroPickCounter` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMiscHeroPickCounter` | `m_iMiscHeroPickCounter` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iMissCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMissCount` | `m_iMissCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iMostConnected` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMostConnected` | `m_iMostConnected` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iMoveSpeed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMoveSpeed` | `m_iMoveSpeed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iMusicOperatorVals` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMusicOperatorVals` | `m_iMusicOperatorVals` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iMusicStatus` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iMusicStatus` | `m_iMusicStatus` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iNearbyCreepDeathCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNearbyCreepDeathCount` | `m_iNearbyCreepDeathCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iNetTimeOfDay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNetTimeOfDay` | `m_iNetTimeOfDay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iNetWorth` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNetWorth` | `m_iNetWorth` | — | yes | — | measured | The player's own total net-worth counter on CDOTA_DataRadiant/Dire — listed among the "totals" group, NOT read by our parser and never independently measured. **Not the same field as the combat log's own `networth`**, which IS proven NOT to be unspent gold — the two share a name fragment and nothing else has been checked between them. | — | — | — | — |
+
+#### `m_iNeutralKillGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNeutralKillGold` | `m_iNeutralKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iNeutralTokensFound` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNeutralTokensFound` | `m_iNeutralTokensFound` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iNightTimeVisionRange` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iNightTimeVisionRange` | `m_iNightTimeVisionRange` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iObserverWardsPlaced` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iObserverWardsPlaced` | `m_iObserverWardsPlaced` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iOtherGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iOtherGold` | `m_iOtherGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iOutpostsCaptured` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iOutpostsCaptured` | `m_iOutpostsCaptured` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iParity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iParity` | `m_iParity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPenaltyLevelDire` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPenaltyLevelDire` | `m_iPenaltyLevelDire` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPenaltyLevelRadiant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPenaltyLevelRadiant` | `m_iPenaltyLevelRadiant` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerID` | `m_iPlayerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPlayerIDsInControl` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerIDsInControl` | `m_iPlayerIDsInControl` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPlayerOwnerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerOwnerID` | `m_iPlayerOwnerID` | — | yes | — | measured | An item entity's own owner-slot encoding — present on 174 of 178 item classes (the 4 without it are ground drops, runes and rune spawners, not inventory). This build publishes it as TWICE the hero slot (0=slot0, 2=slot1, ..., 18=slot9), one-to-one across all ten slots — measured off the data, never assumed. Agrees with the hero's own `m_hItems` slot on 99.8% (137,284/137,556) — the SECOND, independent derivation that PROVES the item-possession join rather than merely resolving a handle. | — | — | — | — |
+
+#### `m_iPlayerSteamID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerSteamID` | `m_iPlayerSteamID` | — | yes | — | measured | The player's own Steam64 id, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals; a personally identifying field this repo deliberately leaves alone). | — | — | — | — |
+
+#### `m_iPlayerTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerTeam` | `m_iPlayerTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iPowerRunes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPowerRunes` | `m_iPowerRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iPrimaryAttribute` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPrimaryAttribute` | `m_iPrimaryAttribute` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iRankTier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRankTier` | `m_iRankTier` | — | yes | — | measured | The two-digit medal x10 + stars encoding `bracketFromRankTier` already accepts from OpenDota and STRATZ. Present in every one of 16 replays on disk. `m_iRankTier = 0` happens to REAL players, not only the empty seat (match 8916184747 index 0006) — 0 means "no rank on record", never a medal, and `bracketFromRankTier` already returns undefined for it. The player-data array has 11 slots, not 10; index 0010 is on the wire in only 2 of 16 replays. | — | — | — | — |
+
+#### `m_iReapplyProvisionParity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iReapplyProvisionParity` | `m_iReapplyProvisionParity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iRecentDamage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRecentDamage` | `m_iRecentDamage` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iRefresherChargesUsed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRefresherChargesUsed` | `m_iRefresherChargesUsed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iReliableGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iReliableGold` | `m_iReliableGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iRespawnSeconds` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRespawnSeconds` | `m_iRespawnSeconds` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iRoshanGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRoshanGold` | `m_iRoshanGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iRoshanKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRoshanKills` | `m_iRoshanKills` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iRunePickups` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRunePickups` | `m_iRunePickups` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iRuneType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRuneType` | `m_iRuneType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iScore` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iScore` | `m_iScore` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSecondaryCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSecondaryCharges` | `m_iSecondaryCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSecondPlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSecondPlayer` | `m_iSecondPlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSentryWardsPlaced` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSentryWardsPlaced` | `m_iSentryWardsPlaced` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iServerControlPointAssignments` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iServerControlPointAssignments` | `m_iServerControlPointAssignments` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSharability` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSharability` | `m_iSharability` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSharedGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSharedGold` | `m_iSharedGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iShopPanel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iShopPanel` | `m_iShopPanel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iShopViewMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iShopViewMode` | `m_iShopViewMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSmokesUsed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSmokesUsed` | `m_iSmokesUsed` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's role-and-items keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iSpecialAbility` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSpecialAbility` | `m_iSpecialAbility` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSpectatorClickBehavior` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSpectatorClickBehavior` | `m_iSpectatorClickBehavior` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStackableMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStackableMax` | `m_iStackableMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStartingPosition` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStartingPosition` | `m_iStartingPosition` | — | yes | — | measured | 0 for most players in the one match measured, 2 for one — a role detection CANDIDATE and not yet evidence: 0 may mean "unassigned" rather than "position 0", and a signal silent on most players fixes nothing. Needs the same treatment `position_est` already got (measured against our own role detection over the corpus, against a bar written first) before it enters any spec. | — | — | — | — |
+
+#### `m_iStartingTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStartingTeam` | `m_iStartingTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStat` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStat` | `m_iStat` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStatsDropdownCategory` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStatsDropdownCategory` | `m_iStatsDropdownCategory` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStatsDropdownSort` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStatsDropdownSort` | `m_iStatsDropdownSort` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStatsPanel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStatsPanel` | `m_iStatsPanel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStoredRuneType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStoredRuneType` | `m_iStoredRuneType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iStreak` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStreak` | `m_iStreak` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSuggestedLanes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSuggestedLanes` | `m_iSuggestedLanes` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSuggestedLaneWeights` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSuggestedLaneWeights` | `m_iSuggestedLaneWeights` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iSummonKillGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iSummonKillGold` | `m_iSummonKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iszPlayerName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iszPlayerName` | `m_iszPlayerName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTeamNum` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTeamNum` | `m_iTeamNum` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTeamSlot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTeamSlot` | `m_iTeamSlot` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iThirdPlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iThirdPlayer` | `m_iThirdPlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTitle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTitle` | `m_iTitle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTormentorKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTormentorKills` | `m_iTormentorKills` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iTotalAbilityPoints` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTotalAbilityPoints` | `m_iTotalAbilityPoints` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTotalAghanimsAbilityPoints` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTotalAghanimsAbilityPoints` | `m_iTotalAghanimsAbilityPoints` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iTotalEarnedGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTotalEarnedGold` | `m_iTotalEarnedGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iTotalEarnedXP` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTotalEarnedXP` | `m_iTotalEarnedXP` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iTowerKills` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTowerKills` | `m_iTowerKills` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iTPScrollsPurchased` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTPScrollsPurchased` | `m_iTPScrollsPurchased` | — | yes | — | measured | **Does NOT count TP-scroll purchases.** On match 8916184791 the combat log records 16 scroll purchases by 8 different heroes, and this counter reads 0 for all ten players. Whatever it counts, it is not that — TP-purchase questions must come from the combat log's own PURCHASE stream (SPEC-0042), never from this field. | — | — | — | — |
+
+#### `m_iUnitNameIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iUnitNameIndex` | `m_iUnitNameIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iUnitType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iUnitType` | `m_iUnitType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iUnreliableGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iUnreliableGold` | `m_iUnreliableGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iUproarStatus` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iUproarStatus` | `m_iUproarStatus` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iValuelessCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iValuelessCharges` | `m_iValuelessCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iWardKillGold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWardKillGold` | `m_iWardKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iWardsDestroyed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWardsDestroyed` | `m_iWardsDestroyed` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iWardsPurchased` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWardsPurchased` | `m_iWardsPurchased` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's vision keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iWatchersTaken` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWatchersTaken` | `m_iWatchersTaken` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
+
+#### `m_iWaterRunes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWaterRunes` | `m_iWaterRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_iXPBounty` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iXPBounty` | `m_iXPBounty` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_iXPBountyExtra` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iXPBountyExtra` | `m_iXPBountyExtra` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_layerName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_layerName` | `m_layerName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_lifeState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_lifeState` | `m_lifeState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_lobbyGameName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_lobbyGameName` | `m_lobbyGameName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_lobbyLeagueID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_lobbyLeagueID` | `m_lobbyLeagueID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_lobbyType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_lobbyType` | `m_lobbyType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_LocalizationStr` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_LocalizationStr` | `m_LocalizationStr` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_materialGroup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_materialGroup` | `m_materialGroup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_MeshGroupMask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_MeshGroupMask` | `m_MeshGroupMask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_MoveCollide` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_MoveCollide` | `m_MoveCollide` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_MoveType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_MoveType` | `m_MoveType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityBarType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityBarType` | `m_nAbilityBarType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityCurrentCharges` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityCurrentCharges` | `m_nAbilityCurrentCharges` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityDraftAdvanceSteps` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityDraftAdvanceSteps` | `m_nAbilityDraftAdvanceSteps` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityDraftPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityDraftPhase` | `m_nAbilityDraftPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityDraftPlayerTracker` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityDraftPlayerTracker` | `m_nAbilityDraftPlayerTracker` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAbilityDraftRoundNumber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityDraftRoundNumber` | `m_nAbilityDraftRoundNumber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAcornTree` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAcornTree` | `m_nAcornTree` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAcquiredMadstone` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAcquiredMadstone` | `m_nAcquiredMadstone` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAllDraftPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAllDraftPhase` | `m_nAllDraftPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_name` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_name` | `m_name` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nameStringTableIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nameStringTableIndex` | `m_nameStringTableIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAnimLoopMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAnimLoopMode` | `m_nAnimLoopMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAnimStateNoInterpSerialNumber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAnimStateNoInterpSerialNumber` | `m_nAnimStateNoInterpSerialNumber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nAvailableGifts` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAvailableGifts` | `m_nAvailableGifts` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nBehaviorLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nBehaviorLevel` | `m_nBehaviorLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nBloodType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nBloodType` | `m_nBloodType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCachedCoachedTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCachedCoachedTeam` | `m_nCachedCoachedTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCaptainInspectedHeroID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCaptainInspectedHeroID` | `m_nCaptainInspectedHeroID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCavernCrawlMapVariant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCavernCrawlMapVariant` | `m_nCavernCrawlMapVariant` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCollisionFunctionMask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCollisionFunctionMask` | `m_nCollisionFunctionMask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCollisionGroup` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCollisionGroup` | `m_nCollisionGroup` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCommLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCommLevel` | `m_nCommLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nConsecutiveHits` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nConsecutiveHits` | `m_nConsecutiveHits` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCourierState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCourierState` | `m_nCourierState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCurrentMadstone` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCurrentMadstone` | `m_nCurrentMadstone` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nCustomGameDifficulty` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCustomGameDifficulty` | `m_nCustomGameDifficulty` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nDetailLayerMask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nDetailLayerMask` | `m_nDetailLayerMask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nDetailLayerMaskType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nDetailLayerMaskType` | `m_nDetailLayerMaskType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nDireSeriesWins` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nDireSeriesWins` | `m_nDireSeriesWins` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nEnablePhysics` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nEnablePhysics` | `m_nEnablePhysics` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nEnemyStartingPosition` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nEnemyStartingPosition` | `m_nEnemyStartingPosition` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nEntityId` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nEntityId` | `m_nEntityId` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_NetworkActivity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_NetworkActivity` | `m_NetworkActivity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_NetworkSequenceIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_NetworkSequenceIndex` | `m_NetworkSequenceIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nExpectedPlayers` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nExpectedPlayers` | `m_nExpectedPlayers` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nFoWTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nFoWTeam` | `m_nFoWTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nFXIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nFXIndex` | `m_nFXIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nFXIndexDestruction` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nFXIndexDestruction` | `m_nFXIndexDestruction` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGameState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGameState` | `m_nGameState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGameWinner` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGameWinner` | `m_nGameWinner` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGGTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGGTeam` | `m_nGGTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGlowRange` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGlowRange` | `m_nGlowRange` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGlowRangeMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGlowRangeMin` | `m_nGlowRangeMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGoldGraphVersion` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGoldGraphVersion` | `m_nGoldGraphVersion` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGridX` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGridX` | `m_nGridX` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGridY` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGridY` | `m_nGridY` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nGroundBodyIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGroundBodyIndex` | `m_nGroundBodyIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nHealthBarOffsetOverride` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nHealthBarOffsetOverride` | `m_nHealthBarOffsetOverride` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nHeroFacetKey` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nHeroFacetKey` | `m_nHeroFacetKey` | — | yes | — | measured | **A DIFFERENT property from `m_iHeroFacetKey` despite the near-identical name** — sits on 344 `CDOTA_Ability_*`/`CDOTA_Item_*` classes and on ZERO hero units. Reading this spelling on a hero banks an empty column with a clean exit code; the hero's own facet key is `m_iHeroFacetKey` (the `i` prefix, not `n`). | — | — | — | — |
+
+#### `m_nHeroPickState` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nHeroPickState` | `m_nHeroPickState` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nHierarchyId` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nHierarchyId` | `m_nHierarchyId` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nHitboxSet` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nHitboxSet` | `m_nHitboxSet` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nIdealMotionType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nIdealMotionType` | `m_nIdealMotionType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nImbuedAbility` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nImbuedAbility` | `m_nImbuedAbility` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nInteractsAs` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nInteractsAs` | `m_nInteractsAs` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nInteractsExclude` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nInteractsExclude` | `m_nInteractsExclude` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nInteractsWith` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nInteractsWith` | `m_nInteractsWith` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nIsOriginalModel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nIsOriginalModel` | `m_nIsOriginalModel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLastHitUIMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLastHitUIMode` | `m_nLastHitUIMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLastPlaytestPickPhase` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLastPlaytestPickPhase` | `m_nLastPlaytestPickPhase` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLevelsBetweenUpgradesOverride` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLevelsBetweenUpgradesOverride` | `m_nLevelsBetweenUpgradesOverride` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLiveSpectatorSpectatedHeroIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLiveSpectatorSpectatedHeroIndex` | `m_nLiveSpectatorSpectatedHeroIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLoadedPlayers` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLoadedPlayers` | `m_nLoadedPlayers` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nLod` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLod` | `m_nLod` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nMapLocationTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nMapLocationTeam` | `m_nMapLocationTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nMaxLevelOverride` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nMaxLevelOverride` | `m_nMaxLevelOverride` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nMultiQueryID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nMultiQueryID` | `m_nMultiQueryID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nNeutralDropTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNeutralDropTeam` | `m_nNeutralDropTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nNewSequenceParity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNewSequenceParity` | `m_nNewSequenceParity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nNextPowerRuneSpawnIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNextPowerRuneSpawnIndex` | `m_nNextPowerRuneSpawnIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nNextPowerRuneType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNextPowerRuneType` | `m_nNextPowerRuneType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nNextThinkTick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNextThinkTick` | `m_nNextThinkTick` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nObjectCulling` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nObjectCulling` | `m_nObjectCulling` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nOutsideWorld` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nOutsideWorld` | `m_nOutsideWorld` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nOverlayHealthBarType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nOverlayHealthBarType` | `m_nOverlayHealthBarType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nOverrideStyle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nOverrideStyle` | `m_nOverrideStyle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nOwnerId` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nOwnerId` | `m_nOwnerId` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPauseStartTick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPauseStartTick` | `m_nPauseStartTick` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlatformType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlatformType` | `m_nPlatformType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerAssistFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerAssistFlags` | `m_nPlayerAssistFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerDraftActiveTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftActiveTeam` | `m_nPlayerDraftActiveTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerDraftPick` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftPick` | `m_nPlayerDraftPick` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerDraftPreferredRoles` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftPreferredRoles` | `m_nPlayerDraftPreferredRoles` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerDraftPreferredTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftPreferredTeam` | `m_nPlayerDraftPreferredTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerID` | `m_nPlayerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerOwnerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerOwnerID` | `m_nPlayerOwnerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPlayerSlot` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerSlot` | `m_nPlayerSlot` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPossibleHeroFacetSelection` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPossibleHeroFacetSelection` | `m_nPossibleHeroFacetSelection` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPossibleHeroSelection` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPossibleHeroSelection` | `m_nPossibleHeroSelection` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPrimaryEventIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPrimaryEventIndex` | `m_nPrimaryEventIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nPrimaryIngameEventIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPrimaryIngameEventIndex` | `m_nPrimaryIngameEventIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nQueryID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nQueryID` | `m_nQueryID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nQueryRank` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nQueryRank` | `m_nQueryRank` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRadiantSeriesWins` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRadiantSeriesWins` | `m_nRadiantSeriesWins` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRadius` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRadius` | `m_nRadius` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRandomedHeroID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRandomedHeroID` | `m_nRandomedHeroID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRenderFX` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRenderFX` | `m_nRenderFX` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRenderMode` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRenderMode` | `m_nRenderMode` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRequiredLevelOverride` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRequiredLevelOverride` | `m_nRequiredLevelOverride` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nResetEventsParity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nResetEventsParity` | `m_nResetEventsParity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRiverType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRiverType` | `m_nRiverType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRootBoneOffsetResetSerialNumber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRootBoneOffsetResetSerialNumber` | `m_nRootBoneOffsetResetSerialNumber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nRuneCycle` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRuneCycle` | `m_nRuneCycle` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nScepterUpgradeID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nScepterUpgradeID` | `m_nScepterUpgradeID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSelectedBlessing` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSelectedBlessing` | `m_nSelectedBlessing` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSelectedHeroFacet` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSelectedHeroFacet` | `m_nSelectedHeroFacet` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_nSelectedHeroID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSelectedHeroID` | `m_nSelectedHeroID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSeriesType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSeriesType` | `m_nSeriesType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nServerOrderSequenceNumber` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nServerOrderSequenceNumber` | `m_nServerOrderSequenceNumber` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nShardUpgradeID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nShardUpgradeID` | `m_nShardUpgradeID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSoleControllingPlayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSoleControllingPlayer` | `m_nSoleControllingPlayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSolidType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSolidType` | `m_nSolidType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nStopType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nStopType` | `m_nStopType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSubclassID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSubclassID` | `m_nSubclassID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSuggestedWardIndexes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSuggestedWardIndexes` | `m_nSuggestedWardIndexes` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nSurroundType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSurroundType` | `m_nSurroundType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTakeDamageFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTakeDamageFlags` | `m_nTakeDamageFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTargetDetailLayer` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTargetDetailLayer` | `m_nTargetDetailLayer` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTargetFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTargetFlags` | `m_nTargetFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTargetType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTargetType` | `m_nTargetType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTemporaryDayNightSource` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTemporaryDayNightSource` | `m_nTemporaryDayNightSource` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTier` | `m_nTier` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nToggleButtonDownMask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nToggleButtonDownMask` | `m_nToggleButtonDownMask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTotalDamageTaken` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTotalDamageTaken` | `m_nTotalDamageTaken` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTotalPausedTicks` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTotalPausedTicks` | `m_nTotalPausedTicks` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nTotalSlotCountIncludingOverflow` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTotalSlotCountIncludingOverflow` | `m_nTotalSlotCountIncludingOverflow` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nUnitLabelIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUnitLabelIndex` | `m_nUnitLabelIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nUnitModelVariant` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUnitModelVariant` | `m_nUnitModelVariant` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nUnitState64` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUnitState64` | `m_nUnitState64` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nUpgradeGoal` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUpgradeGoal` | `m_nUpgradeGoal` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nUpgradeProgress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUpgradeProgress` | `m_nUpgradeProgress` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nVictimPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nVictimPlayerID` | `m_nVictimPlayerID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nViewerType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nViewerType` | `m_nViewerType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nVisualTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nVisualTeam` | `m_nVisualTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_nWorldGroupID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nWorldGroupID` | `m_nWorldGroupID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ParticleTintColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ParticleTintColor` | `m_ParticleTintColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pCameraServices` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pCameraServices` | `m_pCameraServices` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pEntity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pEntity` | `m_pEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pGameRules` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pGameRules` | `m_pGameRules` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pGraphManager` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pGraphManager` | `m_pGraphManager` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_PlayerBountyCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_PlayerBountyCount` | `m_PlayerBountyCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_PlayerBountyTarget` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_PlayerBountyTarget` | `m_PlayerBountyTarget` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_PlayerQueryIDs` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_PlayerQueryIDs` | `m_PlayerQueryIDs` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_PlayerQuestRankCompleted` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_PlayerQuestRankCompleted` | `m_PlayerQuestRankCompleted` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_PlayerQuestRankPreviouslyCompleted` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_PlayerQuestRankPreviouslyCompleted` | `m_PlayerQuestRankPreviouslyCompleted` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pMovementServices` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pMovementServices` | `m_pMovementServices` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pReflectionSourceAbility` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_pReflectionSourceAbility` | `m_pReflectionSourceAbility` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ProgressForQueryID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ProgressForQueryID` | `m_ProgressForQueryID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ProviderType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ProviderType` | `m_ProviderType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_QueryIDForProgress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_QueryIDForProgress` | `m_QueryIDForProgress` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ShopType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ShopType` | `m_ShopType` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_SpeechBubbles` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_SpeechBubbles` | `m_SpeechBubbles` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_steamID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_steamID` | `m_steamID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_strDataString` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_strDataString` | `m_strDataString` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szCurShopEntName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szCurShopEntName` | `m_szCurShopEntName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szInteractAbilityName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szInteractAbilityName` | `m_szInteractAbilityName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szLocation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szLocation` | `m_szLocation` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szOutpostName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szOutpostName` | `m_szOutpostName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szScaleset` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szScaleset` | `m_szScaleset` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szShopString` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szShopString` | `m_szShopString` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szSnapshotFileName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szSnapshotFileName` | `m_szSnapshotFileName` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szTag` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szTag` | `m_szTag` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szTeamname` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szTeamname` | `m_szTeamname` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_szUnitLabel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_szUnitLabel` | `m_szUnitLabel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_takedamage` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_takedamage` | `m_takedamage` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_TempViewerInfo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_TempViewerInfo` | `m_TempViewerInfo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_triggerBloat` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_triggerBloat` | `m_triggerBloat` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_Type` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_Type` | `m_Type` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ubInterpolationFrame` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ubInterpolationFrame` | `m_ubInterpolationFrame` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ulTeamBannerLogo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ulTeamBannerLogo` | `m_ulTeamBannerLogo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ulTeamBaseLogo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ulTeamBaseLogo` | `m_ulTeamBaseLogo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_ulTeamLogo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_ulTeamLogo` | `m_ulTeamLogo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unBestArcanaKillStreak` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unBestArcanaKillStreak` | `m_unBestArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unCoachRating` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCoachRating` | `m_unCoachRating` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unCompendiumLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCompendiumLevel` | `m_unCompendiumLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unCount` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCount` | `m_unCount` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unCurrentArcanaKillStreak` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCurrentArcanaKillStreak` | `m_unCurrentArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unFanfareBadGuys` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFanfareBadGuys` | `m_unFanfareBadGuys` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unFanfareGoodGuys` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFanfareGoodGuys` | `m_unFanfareGoodGuys` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unFavTeamPacked` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFavTeamPacked` | `m_unFavTeamPacked` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unFowTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFowTeam` | `m_unFowTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildFlags` | `m_unGuildFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildID` | `m_unGuildID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildLevel` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildLevel` | `m_unGuildLevel` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildLogo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildLogo` | `m_unGuildLogo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildPattern` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildPattern` | `m_unGuildPattern` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildPrimaryColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildPrimaryColor` | `m_unGuildPrimaryColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildSecondaryColor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildSecondaryColor` | `m_unGuildSecondaryColor` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unGuildTier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildTier` | `m_unGuildTier` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unHeroStickerDefIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unHeroStickerDefIndex` | `m_unHeroStickerDefIndex` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_UnitShareMasks` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_UnitShareMasks` | `m_UnitShareMasks` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unMatchID64` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unMatchID64` | `m_unMatchID64` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unOffsetX` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unOffsetX` | `m_unOffsetX` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unOffsetY` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unOffsetY` | `m_unOffsetY` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unPickOrder` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unPickOrder` | `m_unPickOrder` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
+
+#### `m_unRandomSeed` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unRandomSeed` | `m_unRandomSeed` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unSelectedHeroBadgeXP` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unSelectedHeroBadgeXP` | `m_unSelectedHeroBadgeXP` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_unTournamentTeamID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unTournamentTeamID` | `m_unTournamentTeamID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_uSelectedOverworldID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_uSelectedOverworldID` | `m_uSelectedOverworldID` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_usSolidFlags` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_usSolidFlags` | `m_usSolidFlags` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_Values` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_Values` | `m_Values` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vCapsuleCenter1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vCapsuleCenter1` | `m_vCapsuleCenter1` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vCapsuleCenter2` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vCapsuleCenter2` | `m_vCapsuleCenter2` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vDesiredWardPlacement` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vDesiredWardPlacement` | `m_vDesiredWardPlacement` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecAbilities` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecAbilities` | `m_vecAbilities` | — | yes | — | measured | A hero's ability/item-slot array — 26 slots as a UNION over ten heroes (not a fixed arity; seven stop at 0023, Centaur reaches 0024, only Hoodwink and Techies reach 0025). The RESOLUTION is PROVEN the same way as `m_hItems` (100.0%, 537,028/537,028 handle-vs-GetSerial()), but the OWNERSHIP leg is UNFALSIFIED, not verified: no ability entity carries an owner property of any kind (searched exhaustively across all 170 `CDOTA_Ability_*` classes). A consumer may say "the hero's ability array named this entity"; it may NOT say "the hero owned this ability" as a measured fact. The mechanical classifier's `bitmaskCandidate` suggestion for this field is a shape artifact of aggregating many handle values across 12 classes, not a decoded flag structure. | — | — | — | — |
+
+#### `m_vecBoundsMax` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecBoundsMax` | `m_vecBoundsMax` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecBoundsMin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecBoundsMin` | `m_vecBoundsMin` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecDataTeam` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecDataTeam` | `m_vecDataTeam` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecEventsForDisplay` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecEventsForDisplay` | `m_vecEventsForDisplay` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecHiddenLoadoutSlots` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecHiddenLoadoutSlots` | `m_vecHiddenLoadoutSlots` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecInGameHeroKillBitmask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecInGameHeroKillBitmask` | `m_vecInGameHeroKillBitmask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecInitialHeroKillBitmask` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecInitialHeroKillBitmask` | `m_vecInitialHeroKillBitmask` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecKnownClearCamps` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecKnownClearCamps` | `m_vecKnownClearCamps` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecMaxs` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecMaxs` | `m_vecMaxs` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecMins` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecMins` | `m_vecMins` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecNeutralItemsTierInfo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecNeutralItemsTierInfo` | `m_vecNeutralItemsTierInfo` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecPlayerData` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecPlayerData` | `m_vecPlayerData` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecPlayerTeamData` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecPlayerTeamData` | `m_vecPlayerTeamData` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecRenderAttributes` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecRenderAttributes` | `m_vecRenderAttributes` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecSpecifiedSurroundingMaxs` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecSpecifiedSurroundingMaxs` | `m_vecSpecifiedSurroundingMaxs` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecSpecifiedSurroundingMins` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecSpecifiedSurroundingMins` | `m_vecSpecifiedSurroundingMins` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecTrackedTeleports` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecTrackedTeleports` | `m_vecTrackedTeleports` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecTreeCircleCenter` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecTreeCircleCenter` | `m_vecTreeCircleCenter` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecX` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecX` | `m_vecX` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecY` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecY` | `m_vecY` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecZ` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecZ` | `m_vecZ` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vPosition` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vPosition` | `m_vPosition` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vPossibleWardPlacement` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vPossibleWardPlacement` | `m_vPossibleWardPlacement` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vPossibleWardRadii` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vPossibleWardRadii` | `m_vPossibleWardRadii` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vServerControlPoints` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vServerControlPoints` | `m_vServerControlPoints` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vStartLocation` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vStartLocation` | `m_vStartLocation` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vWeatherWindDirection` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vWeatherWindDirection` | `m_vWeatherWindDirection` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_worldName` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_worldName` | `m_worldName` | — | yes | — | — | — | — | — | — | — |
+
+## Undecidable
+
+69/1009 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
+
+| name | family | rung | referee attempted | number | recorded in |
+| --- | --- | --- | --- | --- | --- |
+| `armor_debuff_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 13.0% (5,205/39,946) TRUE on own witnesses vs a 95% bar; 100.0% (8,428/8,428) FALSE on the no_physical_damage_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `assist_player0` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `assist_player1` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `assist_player2` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `assist_player3` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `attacker_hero_level` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `aura_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 26.3% (200,268/762,600) TRUE on own witnesses vs a 95% bar; 100.0% (4,590/4,590) FALSE on the invisibility_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `building_type` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (same-entry unit-name witness search on the heroDeath population — structurally unbuildable, no query run against a witness) | 0/95,501 heroDeath rows carry a value across the current 1110-match corpus | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `event_location` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (spatial clustering + region-share + coordinate-correlation content test, reusing neutralCampProbe.ts's method, widened to creepDeath+heroDeath) | camp 80,281/2,213,276 (3.6%), region 417,419/2,213,276 (18.9%), neither 1,715,576/2,213,276 (77.5%); r(value,x)=-0.147, r(value,y)=0.193; no shape clears the 80% event-weighted majority | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `gpm` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `hidden_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: no closed witness list could be built for this state) | 0/0 — no witness list buildable from the datafeed | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `invisibility_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 2.9% (134/4,590) TRUE on own witnesses vs a 95% bar; 99.9% (761,716/762,600) FALSE on the aura_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `is_attacker_illusion` | `damage.booleans` | 1 | pnpm probe:damage-booleans (rung 1: same-event witness search — networth is verified target-side only, no attacker-side equivalent exists) | 0/0 (no witness field on the attacker side; no query run) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `is_heal_save` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `is_target_illusion` | `damage.booleans` | 1 | pnpm probe:damage-booleans, rung 1 (networth === 0 hypothesis on the same entry) | TRUE-on-witness 3.8% (69,459/1,817,211), FALSE-on-complement 97.7% (8,179,246/8,369,713) vs 95%/95% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `kill_eater_event` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `long_range_kill` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (killer-victim distance from the position stream, classified against a data-derived threshold) | TRUE-above-threshold 98.9% (270/273), FALSE-below-threshold 93.5% (42,628/45,583) vs 95%/95%; medians 15.7/2.6, derived threshold 9.2 | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `modifier_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 60.3% (1,375,874/2,283,179) vs 95% bar; control 2.4% (55,103/2,283,179); -1 share 22.7% (669,799/2,952,978) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `modifier_elapsed_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 84.9% (1,195,002/1,407,024) vs 95% bar; control 65.1% (916,672/1,407,024); -1 share 0.0% (0/1,407,024) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `modifier_hidden` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) | TRUE on witness 100.0% (154/154), FALSE on complement 0.0% (0/467,691) vs 95%/95%; informational agreement with hidden_modifier 100.0% (467,845/467,845) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `modifier_purged_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 91.7% (13,687/14,919) vs 95% bar; control 67.1% (10,006/14,919); -1 share 0.2% (30/14,949) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `motion_controller_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 63.4% (1,530/2,413) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `neutral_camp_team` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (map-half correlation via mapHalfOf); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.neutralCampTeam occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `neutral_camp_type` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (spatial clustering via neutralCampProbe.ts's own method); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.neutralCampType occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `no_physical_damage_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json desc-text witness list) | 0.0% (0/8,428) TRUE on own witnesses vs a 95% bar; 100.0% (39,946/39,946) FALSE on the armor_debuff_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `obs_wards_placed` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (running item_ward_observer use count from the itemUses stream) | 28.0% (5,803/20,742) vs a 95% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `regenerated_health` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `root_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 0.0% (0/7,296) TRUE on own witnesses vs a 95% bar; 100.0% (5,804/5,804) FALSE on the silence_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `rune_type` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `silence_modifier` | `modifierEvent.stateBooleans` | 1 | pnpm probe:modifier-vocabulary (rung 1: modifier-name substring against a data/mechanics-snapshot.json specialValues-key witness list) | 4.8% (276/5,804) TRUE on own witnesses vs a 95% bar; 100.0% (7,296/7,296) FALSE on the root_modifier counter | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `slow_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 82.7% (449,878/544,307) vs 95% bar; control 1.4% (7,475/544,307); -1 share 2.9% (16,409/560,716) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `spell_evaded` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `stack_count` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (bearer x modifier episode monotonicity) | monotone 75.9% (126,766/167,061) vs 95% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `stun_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 63.7% (61,988/97,271) vs 95% bar; control 2.4% (2,301/97,271); -1 share 3.0% (2,977/100,248) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `target_hero_level` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `target_is_self` | `damage.booleans` | 1 | pnpm probe:damage-booleans, rung 1 (attacker-unit === target-unit string equality on the same entry) | TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481) vs 99%/99% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `timestamp_raw` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (per-match constant-offset self-consistency against timestamp) | 63.6% (8,301/13,043) vs a 99% bar | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `total_unit_death_count` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (running same-timestamp tally); independently re-checked via a direct jsonb_path_exists query against the whole corpus | 0 of 1110 matches carry any heroDeath.totalUnitDeathCount occurrence (95,501 heroDeath entries examined) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `tracked_stat_id` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_AEGIS_TAKEN` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_ALLIED_GOLD` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_ATTACK_EVADE` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_BLOODSTONE_CHARGE` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_BOTTLE_HEAL_ALLY` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_END_KILLSTREAK` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_ENDGAME_STATS` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_HERO_LEVELUP` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_HERO_SAVED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_INTERRUPT_CHANNEL` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_KILL_EATER_EVENT` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_LOCATION` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_MANA_DAMAGE` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_MANA_RESTORED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_NEUTRAL_CAMP_STACK` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_PICKUP_RUNE` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_REVEALED_INVISIBLE` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_SPELL_ABSORB` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_STAT_TRACKER_PLAYER` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_SUCCESSFUL_SCAN` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_TREE_CUT` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_UNIT_SUMMONED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `type:DOTA_COMBATLOG_UNIT_TELEPORTED` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+| `unit_status_label` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (cross-replay dominant-modifier stability) | 15/22 (68.2%) multi-replay integer values disagree on their dominant modifier across replays; 319 replays carry the field | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `uses_charges` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (closed charge-item-name set from data/mechanics-snapshot.json, tested against abilityCast.inflictor) | TRUE-on-witness 0/0 (n/a, no matching population), FALSE-on-complement 95.8% (285,636/298,068) vs 95%/95% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `will_reincarnate` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1 (same-entry witness search — structurally unbuildable, no query run against a witness) | 0.3% (256/95,501) of heroDeath rows carry the flag true (context, not a referee result) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `xp_reason` | `miscellaneous` | 1 | pnpm probe:event-location, rung 1/2 (checked whether this parser banks the field at all, and whether the proto or datafeed names its values — neither does) | 0/0 — not banked by this parser; no corpus population exists to measure | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `xpm` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
+
