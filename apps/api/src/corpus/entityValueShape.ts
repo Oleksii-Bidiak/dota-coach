@@ -35,6 +35,8 @@
  * explicit seed) — `.claude/rules/core-portability.md`.
  */
 
+import type { EntityPropertyBuildObservation } from "./inventoryMerge";
+
 /** One observed value and its occurrence count, on the census's own
  * string-keyed terms (mirrors `ObservedValueCount` in
  * `packages/core/src/domain/fieldShape.ts`, kept as a STRING because a
@@ -443,4 +445,75 @@ export function shuffledEnumerationControl(
   // verdict on OTHER families' data — the classifier is not discriminating.
   const pass = rate < 0.5;
   return { tested, shuffledEnumeratedCount, rate, pass };
+}
+
+// ------------------------------------------------------- census -> profile
+
+/** One family member's census entry, on `inventoryMerge.ts`'s own accumulated
+ * shape (`EntityPropertyInventoryEntry`'s `observed` field) — `observed` is
+ * `null` for a property that was named but never actually sampled. */
+export interface FamilyMember {
+  observed: { byBuild: readonly EntityPropertyBuildObservation[] } | null;
+}
+
+function parseValueSetEntry(entry: string): FamilyValueCount {
+  const separator = entry.lastIndexOf("=");
+  if (separator < 0) return { value: entry, count: 1 };
+  const value = entry.slice(0, separator);
+  const count = Number(entry.slice(separator + 1));
+  return { value, count: Number.isFinite(count) ? count : 1 };
+}
+
+/**
+ * Merges one or more family MEMBERS' own `byBuild` census rows into a single
+ * `FamilyShapeInput`. For a family whose collapse is a no-op (D-02,
+ * `m_pGameRules.*` — every member of this run's own family IS the family),
+ * this reduces to reading that one member's own rows directly. The
+ * multi-member path (summed `presentOn`, max `replays`, counts merged by
+ * value across members) is exercised so `01.7-10`/`01.7-11` can reuse this
+ * function unmodified against a class where the collapse is NOT a no-op.
+ */
+export function mergeFamilyProfile(
+  members: readonly FamilyMember[],
+): FamilyShapeInput {
+  let sampleCount = 0;
+  let replayCount = 0;
+  let truncated = false;
+  let maxDistinctAtLeast = 0;
+  let min: number | undefined;
+  let max: number | undefined;
+  const counts = new Map<string, number>();
+
+  for (const member of members) {
+    for (const row of member.observed?.byBuild ?? []) {
+      sampleCount += row.presentOn;
+      replayCount = Math.max(replayCount, row.replays);
+      if (row.min !== undefined) {
+        min = min === undefined ? row.min : Math.min(min, row.min);
+      }
+      if (row.max !== undefined) {
+        max = max === undefined ? row.max : Math.max(max, row.max);
+      }
+      if (row.distinctAtLeast !== undefined) {
+        truncated = true;
+        maxDistinctAtLeast = Math.max(maxDistinctAtLeast, row.distinctAtLeast);
+      } else if (row.valueSet !== undefined) {
+        for (const entry of row.valueSet) {
+          const { value, count } = parseValueSetEntry(entry);
+          counts.set(value, (counts.get(value) ?? 0) + count);
+        }
+      }
+    }
+  }
+
+  return {
+    sampleCount,
+    replayCount,
+    valueCounts: truncated
+      ? undefined
+      : [...counts.entries()].map(([value, count]) => ({ value, count })),
+    distinctAtLeast: truncated ? maxDistinctAtLeast : undefined,
+    min,
+    max,
+  };
 }

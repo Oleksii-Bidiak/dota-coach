@@ -104,7 +104,8 @@
     "probe:trade-outcome": "tsx src/scripts/tradeOutcomeProbe.ts",
     "probe:death-events": "tsx src/scripts/deathEventsProbe.ts",
     "probe:laning-trade": "tsx src/scripts/laningTradeProbe.ts",
-    "probe:damage-semantics": "tsx src/scripts/damageSemanticsProbe.ts"
+    "probe:damage-semantics": "tsx src/scripts/damageSemanticsProbe.ts",
+    "probe:entity-shapes": "tsx src/scripts/entityValueShapeProbe.ts"
   },
   "dependencies": {
     "@dotacoach/core": "workspace:*",

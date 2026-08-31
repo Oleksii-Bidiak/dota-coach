@@ -105,7 +105,8 @@
     "probe:trade-outcome": "pnpm --filter @dotacoach/api probe:trade-outcome",
     "probe:death-events": "pnpm --filter @dotacoach/api probe:death-events",
     "probe:laning-trade": "pnpm --filter @dotacoach/api probe:laning-trade",
-    "probe:damage-semantics": "pnpm --filter @dotacoach/api probe:damage-semantics"
+    "probe:damage-semantics": "pnpm --filter @dotacoach/api probe:damage-semantics",
+    "probe:entity-shapes": "pnpm --filter @dotacoach/api probe:entity-shapes"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
