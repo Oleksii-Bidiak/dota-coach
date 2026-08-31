@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-10-PLAN.md
-last_updated: "2026-08-31T14:50:21.651Z"
+stopped_at: Completed 01.7-11-PLAN.md
+last_updated: "2026-08-31T15:58:06.886Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 306272c327de5d6bed1ca3a3dd275f64f5cdc749
+state_head: c60feed6951173e5c6873b149f50f6f607f13dd2
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 63
+  completed_plans: 64
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 11 of 15
+Plan: 12 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -152,6 +152,7 @@ _Updated after each plan completion_
 | Phase 01.7 P08 | ~55 min active (checkpoint pause between Task 2 and Task 3) | 3 tasks | 13 files |
 | Phase 01.7 P09 | ~55 min | 3 tasks | 13 files |
 | Phase 01.7 P10 | ~29 min commit span (preceded by substantial investigation) | 3 tasks | 11 files |
+| Phase 01.7 P11 | ~37 min commit span (preceded by substantial investigation) | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -332,6 +333,10 @@ Recent decisions affecting current work:
 - [Phase 01.7]: [Phase 01.7]: 01.7-10: the slot-join referee (SteamID64 minus Valve's public account-id offset, compared against the cached match roster) measured 130/130 (100.0%) with a rotated-index control at 0/130 (0.0%) - the mechanism docs/PRODUCT.md §1's "не лише про себе" goal is built on. Two second-order ties (m_iTeamSlot, m_nSelectedHeroID) also cleared their bar at 100.0%; four stat ties (kills/deaths/assists/level) were attempted and MISSED their 95% bar (75.4-86.2%) - recorded honestly as shape-only, not stretched to fit.
 - [Phase 01.7]: [Phase 01.7]: 01.7-10: subject differentiated across all 87 CDOTA_PlayerResource families - team (identity/side, 6), pair (first-blood, 2), ally (52), enemy (28), neutral (2 residual) - never a blanket player. The by-subject "про інших людей" count moved 34 -> 119 (+85), exactly the 85 per-slot families this plan authored.
 - [Phase 01.7]: [Phase 01.7]: 01.7-10: two dormant bugs found and fixed in shared infrastructure this plan was the first to exercise - fieldAnalysisTable.ts crashed on docs/REPLAY-FIELD-BARS.md's own documented "rule: null" no-rule form (only guarded === undefined); inventoryMeaningAudit.ts's ratchet (already fixed once by 01.7-09 for a no-op collapse) could not recognize a REAL D-02 family collapse, which is what 85 of this plan's own 87 families are.
+- [Phase 01.7]: [Phase 01.7]: 01.7-11: the hero-unit family union (212) is read LIVE from the entities artifact, not familyCensus.ts's hardcoded ten-class list which predates 01.7-04's widening (now 18 hero classes) — confirmed the family SET is byte-identical either way (the eight new hero classes contribute zero new families).
+- [Phase 01.7]: [Phase 01.7]: 01.7-11: all 202 non-already-verified hero-unit families are pre-registered undecidable on the replay-count leg alone — no hero class in the 13-replay entities population was drafted 5+ times (richest: Venomancer at 4), below the inherited 5-replay minimum, despite sample counts in the hundreds of thousands. The shared DEFAULT_SHAPE_BAR was never touched.
+- [Phase 01.7]: [Phase 01.7]: 01.7-11: D-23's own 812/117 census-reach split missed a third, 374-family category discovered by measurement — 01.7-04's widening reached 79 full-signature classes but 01.7-09/10/11 individually scoped only 20; the other 59 classes (couriers, Roshan, towers, wards, spawners, player-controller/pawn/team, world/fog/particle-system singletons) hold 374 unscoped families. Closed via a SECOND, independently-referee'd batch-mint invocation (a scope-coverage check, never reusing the namesOnly-unreachable citation) — required by this plan's own must-have, not scope creep.
+- [Phase 01.7]: [Phase 01.7]: 01.7-11: the entity layer is now COMPLETE — all 929 families in the wide union carry a provenanced record (314 measured/cited, 615 honestly undecidable across three distinct referee attempts); zero unrecorded, confirmed via a corrected completeness check (the plan's own literal col()-regex verify script undercounts on any non-numeric container-of-one prefix like m_pGameRules. — the third instance of this exact check-script defect class this phase).
 
 ### Pending Todos
 
@@ -367,8 +372,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T14:50:20.870Z
-Stopped at: Completed 01.7-10-PLAN.md
+Last session: 2026-08-31T15:58:05.960Z
+Stopped at: Completed 01.7-11-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
