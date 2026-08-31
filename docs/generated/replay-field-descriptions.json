@@ -1066,9 +1066,9 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 205,843 `setOn` across 16/16 replays. Supersedes the four scalar `assist_player0..3` slots.",
+      "description": "The repeated (array) list of assisting player slots — SPEC-0088's own pre-Plan-10 blind spot, now OBSERVED: 1,734,749 setOn across 143/143 replays (restated 2026-08-31 from the 205,843-setOn/16-replay figure this entry was originally minted against, an 8.4x growth as the corpus grew). Supersedes the four scalar assist_player0..3 slots.",
       "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (205,843 setOn, SPEC-0088)"
+      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (1,734,749 setOn, 143/143 replays, restated 2026-08-31 from the original 205,843-setOn/16-replay SPEC-0088 figure)"
     },
     "at_night_time": {
       "layer": "combatLog",
@@ -1209,11 +1209,11 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The `damage_type` sibling, same opaque status. Not even a small enum: 382 distinct values across the corpus, two of which cover 99.79% — the negative precedent SPEC-0090 §C's enum ceiling is set against.",
-      "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md corpse row \"damageCategory\" (382 values, SPEC-0056)",
+      "description": "PARTIAL resolution via the deductive lane (01.7-07): value 0 (ability/item-credited damage) is NAMED — the tiered Dagon family (item_dagon..item_dagon_5), the SAME witness damageType value 2 already verified, clears 459/461 (99.6%) with a clean 0.0% control. Value 1 (uncredited basic-attack damage) was ALSO deductively attempted, against the no-inflictor + already-resolved damageType===1 population, and missed by a hair (98.7% vs the SAME 99% bar, control 1.3%) — a genuine near-miss, not a wrong instrument. The 380-member tail (0.2% of the corpus) was not attempted, per D-09's base-rate clause.",
+      "provenance": "datafeed",
+      "evidence": "docs/DATA-VERDICTS.md Verified row \"damageCategory value 0\" (2026-08-31) / apps/api/src/corpus/damageTypeTable.ts (the tiered Dagon witness) / pnpm probe:damage-category",
       "opaque": true,
-      "opacityEvidence": "382 distinct values, far above any defensible enum ceiling"
+      "opacityEvidence": "value 0 named; value 1 and the 380-member tail remain unresolved — see docs/BACKLOG.md open row for the one deductive attempt already spent on value 1"
     },
     "damage_source_name": {
       "layer": "combatLog",
@@ -1233,9 +1233,9 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A bare `*uint32` in manta's protos with no enum type and no `String()` method — unlike `type`, which prints a real `DOTA_COMBATLOG_*` name. A decode was ATTEMPTED and FAILED: `pnpm probe:damage-enum` over 6,236,597 banked entries put the plain-attack referee's agreement at 98.00%, under the pre-committed 99% bar (BKB grants resistance, not immunity, on 7.41e, so nothing vanished cleanly to bind against).",
-      "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md corpse row \"both damage-type enums\" (SPEC-0056, 98.00%/97.38% vs 99% bar)",
+      "description": "Three of four observed values NAMED via the deductive lane (SPEC-0092/0093, superseding the dead 98%-corpus-percentage-bar framing this entry cited before 2026-08-31): value 0 is pure/reflected (vanishes inside a BKB window, matching item_black_king_bar own immunity clause); value 1 is physical (no named Dota mechanic lets a plain, uncredited attack deal magical or pure damage — a plurality of 97.55% clears the bar outright, 99.77% once already-named type-0 events are excluded); value 2 is magical (the tiered Dagon item family, 86/86 = 100% agreement, corrected 01.4-11 after a literal-tier-1-name witness bug undercounted it). Value 4 stays deliberately unnamed (pudge_meat_hook events split 86.22%/13.78%, under the 99% bar) — see apps/api/src/corpus/damageTypeTable.ts for the full authority per value.",
+      "provenance": "datafeed",
+      "evidence": "apps/api/src/corpus/damageTypeTable.ts (the DAMAGE_TYPE_TABLE authority) / docs/DATA-VERDICTS.md Verified rows damageType value 0/1/2 (2026-08-29)",
       "opaque": true,
       "opacityEvidence": "measured and still numbers — not undecoded because nobody tried, but because the decode was tried and missed its bar"
     },
@@ -1361,9 +1361,9 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the inflictor is a stolen ability (e.g. Rubick's Spell Steal) — OBSERVED, but only on the one replay in the 16-replay corpus that happened to carry a Rubick pick (290 `setOn`, 1/16 replays) — a field this plan's own must-haves did not name in advance.",
+      "description": "Whether the inflictor is a stolen ability (e.g. Rubick's Spell Steal) — OBSERVED on 36/143 replays (restated 2026-08-31 from the original figure, one of the corpus's then-sixteen replays — a RARE-to-COMMON-adjacent reclassification, not a cosmetic restatement: 12,869 setOn today vs 290 setOn as originally minted, 44.4x). A field this plan's own must-haves did not name in advance.",
       "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (290 setOn, 1/16 replays, SPEC-0088)"
+      "evidence": "docs/DATA-VERDICTS.md row \"assist_players / inflictor_is_stolen_ability\" (12,869 setOn, 36/143 replays, restated 2026-08-31 from the original 290-setOn/1-of-16-replays SPEC-0088 figure)"
     },
     "inflictor_name": {
       "layer": "combatLog",
