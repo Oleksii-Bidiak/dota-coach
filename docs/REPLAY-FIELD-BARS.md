@@ -778,8 +778,9 @@ classes"`). Broken down by which UNREACHED tier(s) hold every member of
     mid-tier would AGAIN lose the per-tier timing unless that follow-up
     lands first. Reproduce the tier plan (0 parse cost) with `pnpm
 replay:census-widen -- --dry-run`.
-- **Entity properties carry no declared column, permanently.** Manta
-  v1.5.0 does not export the serializer (`class.go:14`,
+- **Entity properties carry no declared column, permanently, because
+  manta does not export the serializer.** The pinned manta v1.5.0 keeps
+  `class`/`serializer`/`field` unexported (`class.go:14`,
   `apps/api/src/corpus/inventoryMerge.ts`'s own
   `DECLARED_UNAVAILABLE_REASON`) — every entity-layer name in this
   inventory, reached or not, is OBSERVED-ONLY and can never be checked
