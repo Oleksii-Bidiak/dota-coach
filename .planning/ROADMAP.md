@@ -671,7 +671,7 @@ line so it is not mistaken for closed.
 5. What the FROZEN entity inventory caps is stated in numbers rather than skipped: how many `m_*` names the audit could and could not speak to, and what unfreezing would cost. Entity properties carry no declared column at all (manta does not export the serializer), so they stay observed-only.
 6. **The founder reads the analysis table and names the routes worth building.** At least one leaves this phase as a spec or a BACKLOG row with its bar pre-registered. The deliverable is knowledge, so his verdict is the gate — and a «нічого цінного» is a result that redirects Phase 1.5, not a failure to absorb quietly.
 
-**Plans**: 8/15 plans executed, one per wave — the write surface is a single generated artifact plus one
+**Plans**: 9/15 plans executed, one per wave — the write surface is a single generated artifact plus one
 `package.json` pair, so the waves are sequential by construction rather than by choice.
 
 Plans:
@@ -709,7 +709,7 @@ Plans:
 
 **Wave 9** *(blocked on Wave 8 completion)*
 
-- [ ] 01.7-09-PLAN.md — entities: the 139 `m_pGameRules` families, on the entity-layer batch bar
+- [x] 01.7-09-PLAN.md — entities: the 139 `m_pGameRules` families, on the entity-layer batch bar
 
 **Wave 10** *(blocked on Wave 9 completion)*
 
