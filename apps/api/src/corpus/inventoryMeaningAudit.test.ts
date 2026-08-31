@@ -145,6 +145,36 @@ describe("auditMeanings — forward violations", () => {
     ]);
   });
 
+  it("a names-as-own-families group (D-02 no-op collapse, e.g. entities:gameRules) never trips the ratchet on its own members", () => {
+    const NOOP_GROUP: CoveredGroup = {
+      group: "entities:gameRules",
+      layer: "entities",
+      since: "01.7-09",
+      names: ["m_bGamePaused", "m_nGameState"],
+    };
+    const report = auditMeanings({
+      inventoryNames: new Set(["m_bGamePaused", "m_nGameState"]),
+      descriptionFields: {
+        // Each record's OWN family equals its OWN name — never the shared
+        // "gameRules" string a familyKeyOf-only check would expect.
+        m_bGamePaused: {
+          provenance: "measured",
+          evidence: "x",
+          routes: [],
+          family: "m_bGamePaused",
+        },
+        m_nGameState: {
+          provenance: "measured",
+          evidence: "x",
+          routes: [],
+          family: "m_nGameState",
+        },
+      },
+      coveredGroups: [NOOP_GROUP],
+    });
+    expect(report.ratchetViolations).toEqual([]);
+  });
+
   it("a minted-but-undescribed name outside every covered group is never scanned for the ratchet", () => {
     const report = auditMeanings({
       inventoryNames: new Set(["field_a"]),

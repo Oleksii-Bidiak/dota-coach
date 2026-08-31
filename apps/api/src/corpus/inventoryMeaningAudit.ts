@@ -350,8 +350,28 @@ export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
   // The ratchet (D-14): any RECORDED name (carries a provenance tag) whose
   // `family` is not declared by ANY covered group is authored outside the
   // ledger's own coverage — a record cannot be authored around the gate.
+  //
+  // **Bug found and fixed 01.7-09.** A declared family was ONLY ever the
+  // group's own derived key (`familyKeyOf`, e.g. `combatlog:deathHealAbilityCreep`
+  // -> `deathHealAbilityCreep`) — correct for every group so far, because
+  // every one of them covers MULTIPLE members that all share that ONE
+  // family string (D-02's collapse is real work there). It breaks for a
+  // group whose collapse is a NO-OP (D-02's OTHER documented case,
+  // `entities:gameRules` — 139 `m_pGameRules.*` names, each its OWN family,
+  // per the family-collapse rule's own words: "a name with no siblings
+  // still carries a family key equal to its own name"). Every one of those
+  // 139 records' `family` legitimately equals its OWN bare name, never the
+  // shared string `"gameRules"` — so the group's single derived key could
+  // never recognise any of them, and every one tripped a false ratchet
+  // violation. Fixed by ALSO declaring every one of a group's own `names`
+  // as a valid family key — harmless for a shared-family group (no record
+  // there ever sets `family` to an individual member's own name instead of
+  // the shared key), and exactly what a names-as-own-families group needs.
   const declaredFamilies = new Set(
-    input.coveredGroups.map((group) => familyKeyOf(group.group)),
+    input.coveredGroups.flatMap((group) => [
+      familyKeyOf(group.group),
+      ...group.names,
+    ]),
   );
   const namesByUndeclaredFamily = new Map<string, string[]>();
   for (const [name, entry] of Object.entries(input.descriptionFields)) {
