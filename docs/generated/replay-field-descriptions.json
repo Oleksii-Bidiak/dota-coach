@@ -4040,7 +4040,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bAbilityDraftCurrentPlayerHasPicked",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bActivated": {
       "layer": "entities",
@@ -4099,7 +4107,15 @@
             "count": 844
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=2301, true=844}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bAllDraftRadiantFirst",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bAllowOverrideVPK": {
       "layer": "entities",
@@ -4114,7 +4130,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bAllowOverrideVPK",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bAllRequiredPlaytestHeroesPicked": {
       "layer": "entities",
@@ -4129,7 +4153,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bAllRequiredPlaytestHeroesPicked",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bAltCastState": {
       "layer": "entities",
@@ -4155,7 +4187,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bAlternateHeroGridsEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bAnimatedEveryTick": {
       "layer": "entities",
@@ -4505,7 +4545,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCreepSpawningEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameAllowBattleMusic": {
       "layer": "entities",
@@ -4520,7 +4568,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameAllowBattleMusic",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameAllowHeroPickMusic": {
       "layer": "entities",
@@ -4535,7 +4591,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameAllowHeroPickMusic",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameAllowMusicAtGameStart": {
       "layer": "entities",
@@ -4550,7 +4614,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameAllowMusicAtGameStart",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits": {
       "layer": "entities",
@@ -4565,7 +4637,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameDisableIK": {
       "layer": "entities",
@@ -4580,7 +4660,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameDisableIK",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameEnablePickRules": {
       "layer": "entities",
@@ -4595,7 +4683,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameEnablePickRules",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameSetupAutoLaunchEnabled": {
       "layer": "entities",
@@ -4610,7 +4706,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameSetupAutoLaunchEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomGameTeamSelectionLocked": {
       "layer": "entities",
@@ -4625,7 +4729,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bCustomGameTeamSelectionLocked",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bCustomKillEffect": {
       "layer": "entities",
@@ -4712,7 +4824,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bExperimentalGameplay",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bFakeClient": {
       "layer": "entities",
@@ -4785,7 +4905,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bFreeCourierMode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bFrozenCooldown": {
       "layer": "entities",
@@ -4854,7 +4982,15 @@
             "count": 1
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3144, true=1}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bGamePaused",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bGGCalled": {
       "layer": "entities",
@@ -4869,7 +5005,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bGGCalled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bGloballyCombinable": {
       "layer": "entities",
@@ -4983,7 +5127,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bHeroRespawnEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bHeroStatue": {
       "layer": "entities",
@@ -5028,7 +5180,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bHideBlacklistedHeroes",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bHideKillMessageHeaders": {
       "layer": "entities",
@@ -5043,7 +5203,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bHideKillMessageHeaders",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bHideWearableButDrawAdditionalWearables": {
       "layer": "entities",
@@ -5073,7 +5241,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bHUDTimerTutorialMode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIllusionHasTree": {
       "layer": "entities",
@@ -5296,7 +5472,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsInCinematicMode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsItemVisibleOnGeneratedEntity": {
       "layer": "entities",
@@ -5326,7 +5510,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsLoadingScenario",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsLowPriorityHoverItem": {
       "layer": "entities",
@@ -5430,7 +5622,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsNightstalkerNight",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsOutpost": {
       "layer": "entities",
@@ -5507,7 +5707,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsPlayerDraft",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsPlusSubscriber": {
       "layer": "entities",
@@ -5545,7 +5753,15 @@
             "count": 2146
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=999, true=2146}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsRandomingEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsSummoned": {
       "layer": "entities",
@@ -5579,7 +5795,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsTemporaryDay",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsTemporaryNight": {
       "layer": "entities",
@@ -5598,7 +5822,15 @@
             "count": 4
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3141, true=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bIsTemporaryNight",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bIsUpgradeable": {
       "layer": "entities",
@@ -5721,7 +5953,15 @@
             "count": 46
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3099, true=46}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bMatchSignoutComplete",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bMeleeBarracksDestroyed": {
       "layer": "entities",
@@ -5736,7 +5976,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bMeleeBarracksDestroyed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bNeverDisassemble": {
       "layer": "entities",
@@ -5829,7 +6077,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bOfrendaEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bOnlyPlayerHeroPickup": {
       "layer": "entities",
@@ -6004,7 +6260,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bSameHeroSelectionEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bScriptDisableRespawns": {
       "layer": "entities",
@@ -6280,7 +6544,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bTier1TowerDestroyed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bTier2TowerDestroyed": {
       "layer": "entities",
@@ -6295,7 +6567,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bTier2TowerDestroyed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bTier3TowerDestroyed": {
       "layer": "entities",
@@ -6310,7 +6590,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bTier3TowerDestroyed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bToggleState": {
       "layer": "entities",
@@ -6356,7 +6644,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bUseBaseGoldBountyOnHeroes",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bUseCustomHeroXPValue": {
       "layer": "entities",
@@ -6371,7 +6667,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bUseCustomHeroXPValue",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bUseNewLogic": {
       "layer": "entities",
@@ -6416,7 +6720,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bUseUniversalShopMode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bUsingAssistedCameraOperator": {
       "layer": "entities",
@@ -6510,7 +6822,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.matchStateFlags row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_bWhiteListEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value."
     },
     "m_bWorldTreeState": {
       "layer": "entities",
