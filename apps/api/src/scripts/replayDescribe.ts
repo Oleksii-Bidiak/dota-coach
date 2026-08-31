@@ -41,9 +41,19 @@ import { formatCoveragePair } from "../corpus/streamManifest";
  * generated value profile this script itself derives via `describeFieldShape`.
  * Nothing here ever fetches a vendor or opens a `.dem`.
  *
- * Layer 3 (network messages) is EXCLUDED from this run — its own existence
- * census is far behind layers 1/2 (SPEC-0090 Scope) — and the exclusion is
- * written into the artifact's own header so it is never a silent omission.
+ * **Layer 3 (network messages) is IN SCOPE (01.7-13, D-01/D-22).** One entry
+ * is minted per DISTINCT leaf path across every observed callback in
+ * `docs/generated/replay-inventory-messages.json`, namespaced `msg:<path>` so
+ * a message leaf can never collide with a combat-log field name or an entity
+ * property name (the messages layer's own field names are frequently bare
+ * leaves — `stun_duration`, `type`, `value` — that already mean something
+ * different on the other two layers). The 67 leaf paths observed under the
+ * `OnCMsgDOTACombatLogEntry` callback are themselves combat-log field names;
+ * each one INHERITS its full verdict (`provenance`/`description`/`evidence`/
+ * `opaque`/`opacityEvidence`/`family`/`routes`/`tier`/`subject`/`subjectNote`)
+ * from its combat-log sibling at generation time via a resolved
+ * `inheritsFrom` field — never a copy, so a later correction to the
+ * combat-log entry is picked up on the next run automatically.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -57,12 +67,6 @@ const OUTPUT_PATH = join(
   REPO_ROOT,
   "docs/generated/replay-field-descriptions.json",
 );
-
-const LAYER3_EXCLUSION_REASON =
-  "layer 3's own existence census (docs/generated/replay-inventory-messages.json) " +
-  "reads 63 of 282 declared callbacks observed and 0 read — far behind layers " +
-  "1/2's own progress; describing content this repo has not yet confirmed it " +
-  "reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)";
 
 function fail(message: string): never {
   console.error(message);
@@ -115,19 +119,29 @@ function layerFile(layerName: string): string | undefined {
 
 const combatLogFile = layerFile("combatLog");
 const entitiesFile = layerFile("entities");
-if (combatLogFile === undefined || entitiesFile === undefined) {
+const messagesFile = layerFile("messages");
+if (
+  combatLogFile === undefined ||
+  entitiesFile === undefined ||
+  messagesFile === undefined
+) {
   fail(
-    `${indexPath} does not name both a combatLog and an entities layer — ` +
-      "run the inventory generator first.",
+    `${indexPath} does not name a combatLog, an entities and a messages ` +
+      "layer — run the inventory generator first.",
   );
 }
 const combatLogPath = join(repoRoot, combatLogFile);
 const entitiesPath = join(repoRoot, entitiesFile);
-if (!existsSync(combatLogPath) || !existsSync(entitiesPath)) {
+const messagesPath = join(repoRoot, messagesFile);
+if (
+  !existsSync(combatLogPath) ||
+  !existsSync(entitiesPath) ||
+  !existsSync(messagesPath)
+) {
   fail(
     `A layer file the index names is missing on disk (${combatLogPath} / ` +
-      `${entitiesPath}) — the index and the layer files have drifted; re-run ` +
-      "the inventory generator.",
+      `${entitiesPath} / ${messagesPath}) — the index and the layer files ` +
+      "have drifted; re-run the inventory generator.",
   );
 }
 
@@ -160,8 +174,27 @@ const combatLogInventory = JSON.parse(
  */
 const TYPE_NAME_PREFIX = "type:";
 
+/**
+ * 01.7-13 — a message leaf path is namespaced `msg:<path>`, never a bare
+ * name. The messages layer's own field names are frequently bare leaves
+ * (`stun_duration`, `type`, `value`) that already mean something DIFFERENT
+ * on the combat-log or entity layers, so this prefix makes a collision
+ * impossible BY CONSTRUCTION rather than by convention — stated here and in
+ * the artifact's own `$comment` header (SPEC-0090 amended in the same
+ * commit, D-01/D-22).
+ */
+const MESSAGE_NAME_PREFIX = "msg:";
+
+/**
+ * Every leaf path observed under this callback is itself a combat-log field
+ * name (measured at planning time, 01.7-02: all 67) — the one callback whose
+ * own leaf paths INHERIT their full verdict from the combat-log layer rather
+ * than needing a fresh one.
+ */
+const COMBAT_LOG_MESSAGE_CALLBACK = "OnCMsgDOTACombatLogEntry";
+
 interface MintedName {
-  layer: "combatLog" | "entities";
+  layer: "combatLog" | "entities" | "messages";
   /**
    * combat-log fields: total `setOn` observations summed across every
    * banked build. combat-log TYPES: total `entries` count summed across
@@ -173,11 +206,22 @@ interface MintedName {
    * so this substitutes the closest real number the artifact actually
    * supports rather than inventing a count nothing measured (a
    * plan-instrument finding, recorded in the plan's SUMMARY).
+   * messages: total `setOn` summed across every callback this leaf path was
+   * observed under.
    */
   observedOn: number;
   lastSeenBuild?: number;
   observedOnCdotaClass?: boolean;
   profile: FieldValueProfile;
+  /** messages layer only (01.7-13) — every callback this leaf path was
+   * observed under, sorted. A path appearing under two callbacks is one
+   * name, per D-22's own measured collapse. */
+  callbacks?: string[];
+  /** messages layer only (01.7-13) — set when this leaf path was observed
+   * under `OnCMsgDOTACombatLogEntry` AND its bare name matches a combat-log
+   * field name: names that combat-log field's own minted key, so the
+   * generator can resolve this entry's full verdict from it at render time. */
+  inheritsFrom?: string;
 }
 
 const minted = new Map<string, MintedName>();
@@ -446,6 +490,69 @@ for (const name of entityClassCount.keys()) {
   });
 }
 
+// -------------------------------------------------------- layer 3: messages
+
+/** One field's own row inside a callback's `fields{}` object — a single
+ * accumulated occurrence count and one representative example value. No
+ * per-value histogram, no per-instance/per-player keying survives the
+ * census merge (`docs/generated/replay-inventory-messages.json`'s own
+ * `$comment` header — "nothing here is given a MEANING"). */
+interface MessageFieldRow {
+  setOn: number;
+  sample: string;
+}
+interface MessageCallbackRow {
+  fields?: Record<string, MessageFieldRow>;
+}
+interface MessageInventory {
+  messages: Record<string, MessageCallbackRow>;
+}
+const messageInventory = JSON.parse(
+  readFileSync(messagesPath, "utf8"),
+) as MessageInventory;
+
+interface MessagePathAccumulator {
+  callbacks: Set<string>;
+  totalSetOn: number;
+}
+
+const messagePaths = new Map<string, MessagePathAccumulator>();
+for (const [callbackName, callback] of Object.entries(
+  messageInventory.messages ?? {},
+)) {
+  for (const [path, row] of Object.entries(callback.fields ?? {})) {
+    const acc = messagePaths.get(path) ?? {
+      callbacks: new Set<string>(),
+      totalSetOn: 0,
+    };
+    acc.callbacks.add(callbackName);
+    acc.totalSetOn += row.setOn;
+    messagePaths.set(path, acc);
+  }
+}
+
+for (const [path, acc] of messagePaths) {
+  const callbacks = [...acc.callbacks].sort();
+  // The inheritance rule (01.7-13): a leaf path observed under
+  // OnCMsgDOTACombatLogEntry whose bare name is ALSO a combat-log field name
+  // inherits that field's full verdict — scoped to this one callback so a
+  // DIFFERENT callback's own field of the same bare name (a genuine
+  // collision, e.g. `type`/`value`/`timestamp` on other user messages) is
+  // never silently folded in.
+  const inheritsFrom =
+    callbacks.includes(COMBAT_LOG_MESSAGE_CALLBACK) &&
+    combatLogInventory.fields[path] !== undefined
+      ? path
+      : undefined;
+  minted.set(`${MESSAGE_NAME_PREFIX}${path}`, {
+    layer: "messages",
+    observedOn: acc.totalSetOn,
+    profile: {},
+    callbacks,
+    inheritsFrom,
+  });
+}
+
 // -------------------------------------------------------------- shape derive
 
 const shapeByName = new Map<string, FieldShapeVerdict>();
@@ -502,13 +609,12 @@ interface DescribedFields {
   generatedOn: string;
   inventoryIndex: string;
   mantaVersion: string;
-  excludedLayers: Record<string, string>;
   everSeenNames: string[];
   fields: Record<string, DescriptionEntry>;
 }
 
 interface DescriptionEntry {
-  layer: "combatLog" | "entities";
+  layer: "combatLog" | "entities" | "messages";
   observedOn: number;
   lastSeenBuild?: number;
   observedOnCdotaClass?: boolean;
@@ -533,6 +639,13 @@ interface DescriptionEntry {
   subject?: SubjectTag;
   /** D-13 — free text, REQUIRED non-empty whenever `routes` is present. */
   subjectNote?: string;
+  /** messages layer only (01.7-13) — every callback this leaf path was
+   * observed under, refreshed every run from the live inventory. */
+  callbacks?: string[];
+  /** messages layer only (01.7-13) — the combat-log entry (a bare field
+   * name, e.g. `stun_duration`) this entry inherits its full verdict from.
+   * Resolved at generation time, below — never authored by hand. */
+  inheritsFrom?: string;
 }
 
 let existing: DescribedFields | undefined;
@@ -581,6 +694,11 @@ for (const [name, minted_] of minted) {
     tier: priorEntry?.tier,
     subject: priorEntry?.subject,
     subjectNote: priorEntry?.subjectNote,
+    // messages layer only (01.7-13) — MACHINE-DERIVED, refreshed from the
+    // live inventory every run, exactly like `layer`/`observedOn` above.
+    // `undefined` on every combatLog/entities entry.
+    callbacks: minted_.callbacks,
+    inheritsFrom: minted_.inheritsFrom,
   };
 }
 
@@ -592,6 +710,31 @@ if (existing !== undefined) {
     if (minted.has(name)) continue;
     merged[name] = { ...priorEntry, retainedSinceMissingFromInventory: true };
   }
+}
+
+// ---------------------------------------------------- messages: inheritance
+//
+// 01.7-13 (D-01/D-22) — a message leaf path observed under
+// `OnCMsgDOTACombatLogEntry` that matches a combat-log field name INHERITS
+// that field's full verdict — resolved HERE, at generation time, from the
+// (already-merged) combat-log source entry, never copied once and left to
+// drift. Every `pnpm replay:describe` run re-resolves from whatever the
+// source entry currently says, so a later correction to the combat-log
+// entry is inherited automatically on the very next run.
+for (const entry of Object.values(merged)) {
+  if (entry.inheritsFrom === undefined) continue;
+  const source = merged[entry.inheritsFrom];
+  if (source === undefined) continue; // unreachable in practice — every one of the 67 names a real combat-log field
+  entry.provenance = source.provenance;
+  entry.description = source.description;
+  entry.evidence = source.evidence;
+  entry.opaque = source.opaque;
+  entry.opacityEvidence = source.opacityEvidence;
+  entry.family = source.family;
+  entry.routes = source.routes;
+  entry.tier = source.tier;
+  entry.subject = source.subject;
+  entry.subjectNote = source.subjectNote;
 }
 
 // -------------------------------------------------------------- §B validate
@@ -735,17 +878,31 @@ function writeArtifact(): void {
     $comment: [
       "GENERATED + MERGED (SPEC-0090, Plan 16) — `pnpm replay:describe`.",
       "Machine-derived fields (layer, observedOn, lastSeenBuild,",
-      "observedOnCdotaClass, shapeCandidate) are refreshed on every run.",
-      "Authored fields (description, provenance, evidence, opaque,",
-      "opacityEvidence) are preserved byte-for-byte across runs — this tool",
+      "observedOnCdotaClass, shapeCandidate, callbacks, inheritsFrom) are",
+      "refreshed on every run. Authored fields (description, provenance,",
+      "evidence, opaque, opacityEvidence, family, routes, tier, subject,",
+      "subjectNote) are preserved byte-for-byte across runs — this tool",
       "AUTHORS NOTHING. `everSeenNames` accumulates forever (never shrinks) so",
       "a name that leaves the current inventory is RETAINED rather than",
       "silently dropped.",
+      "",
+      "Layer 3 (network messages, 01.7-13, D-01/D-22) is namespaced",
+      "`msg:<path>` — the full dotted leaf path from",
+      "docs/generated/replay-inventory-messages.json, prefixed so it can",
+      "never collide with a combat-log field name or an entity property name",
+      "(the messages layer's own leaves are frequently bare names, e.g.",
+      "`stun_duration`, `type`, `value`, that already mean something",
+      "different elsewhere). A message leaf path observed under the",
+      "`OnCMsgDOTACombatLogEntry` callback whose bare name matches a",
+      "combat-log field INHERITS that field's full verdict — carries",
+      "`inheritsFrom` naming the combat-log entry, and its own provenance/",
+      "description/evidence/opaque/opacityEvidence/family/routes/tier/",
+      "subject/subjectNote are RESOLVED from that entry on every run, never",
+      "authored separately.",
     ],
     generatedOn: new Date().toISOString().slice(0, 10),
     inventoryIndex: "docs/generated/replay-inventory-index.json",
     mantaVersion: index.mantaVersion,
-    excludedLayers: { messages: LAYER3_EXCLUSION_REASON },
     everSeenNames: [...everSeenNames].sort(),
     fields: orderedFields,
   };
@@ -775,7 +932,7 @@ if (values.coverage === true) {
     population: prioritySet.length,
   });
   const totalPair = formatCoveragePair({
-    stream: "all layer 1/2 names",
+    stream: "all layer 1/2/3 names",
     banked: describedCount(allNames),
     bankedAny: describedCount(allNames),
     population: allNames.length,

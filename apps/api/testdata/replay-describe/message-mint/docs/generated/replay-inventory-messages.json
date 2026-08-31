@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "OnCTestScoreboardCallback": {
+      "fields": {
+        "metadata.teams.players.custom_score": { "setOn": 5, "sample": "42" }
+      }
+    }
+  }
+}

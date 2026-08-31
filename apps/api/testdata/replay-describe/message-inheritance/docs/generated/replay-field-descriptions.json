@@ -1,0 +1,27 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "everSeenNames": ["stun_duration"],
+  "fields": {
+    "stun_duration": {
+      "layer": "combatLog",
+      "observedOn": 100,
+      "description": "The original, first-authored description of stun_duration.",
+      "provenance": "measured",
+      "evidence": "cited from a test fixture",
+      "family": "modifierEvent.durations",
+      "routes": [
+        {
+          "id": "per-hero-stun-accounting",
+          "statement": "A candidate route.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Describes an interaction between two units."
+    }
+  }
+}

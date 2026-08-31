@@ -150,14 +150,21 @@ const entityInventory = JSON.parse(
   readFileSync(entitiesPath, "utf8"),
 ) as EntityInventory;
 
+interface MessageFieldRow {
+  setOn: number;
+  sample: string;
+}
 interface MessageInventory {
+  messages?: Record<string, { fields?: Record<string, MessageFieldRow> }>;
   acknowledgements?: InventoryAcknowledgement[];
 }
-// Parsed for its presence and shape (plus D-16's acknowledgements) — no
-// covered group draws on the message layer's own name universe yet
-// (D-22/D-23's message-layer work is a later plan in this phase). Read now
-// so a missing/malformed messages artifact is caught here rather than
-// silently ignored.
+// Read for D-16's acknowledgements AND (01.7-13, D-01/D-22) for the message
+// layer's own distinct leaf-path names — `replayDescribe.ts` now mints one
+// `msg:<path>`-namespaced entry per distinct leaf path across every
+// callback, so this gate's denominator must count that population too, on
+// the SAME "mirror the generator's own minting exactly" discipline the
+// 01.7-12 fix already established for combat-log types and non-`m_` entity
+// leaves.
 const messageInventory = JSON.parse(
   readFileSync(messagesPath, "utf8"),
 ) as MessageInventory;
@@ -176,6 +183,16 @@ const messageInventory = JSON.parse(
  * for the identical reason.
  */
 const TYPE_NAME_PREFIX = "type:";
+
+/**
+ * Mirrors `replayDescribe.ts`'s own `MESSAGE_NAME_PREFIX` (01.7-13) — a
+ * message leaf path is minted `msg:<path>`, never bare, so a message name
+ * can never collide with a combat-log field name or an entity property
+ * name (the messages layer's own leaves are frequently bare names like
+ * `stun_duration`/`type`/`value` that already mean something different on
+ * the other two layers).
+ */
+const MESSAGE_NAME_PREFIX = "msg:";
 
 /**
  * The RIGHTMOST `m_`-prefixed segment of a dotted entity property path, OR —
@@ -220,6 +237,15 @@ for (const entityClass of Object.values(entityInventory.classes)) {
     }
     const terminal = terminalEntityLeafOf(path);
     if (terminal !== undefined) inventoryNames.add(terminal);
+  }
+}
+// 01.7-13 (D-01/D-22) — one `msg:<path>`-namespaced name per DISTINCT leaf
+// path across every callback, mirroring `replayDescribe.ts`'s own minting
+// exactly (a whole path is one name here — never decomposed into
+// dot-segments the way an entity property path is).
+for (const callback of Object.values(messageInventory.messages ?? {})) {
+  for (const path of Object.keys(callback.fields ?? {})) {
+    inventoryNames.add(`${MESSAGE_NAME_PREFIX}${path}`);
   }
 }
 

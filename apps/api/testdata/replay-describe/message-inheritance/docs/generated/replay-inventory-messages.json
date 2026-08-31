@@ -1,0 +1,14 @@
+{
+  "messages": {
+    "OnCMsgDOTACombatLogEntry": {
+      "fields": {
+        "stun_duration": { "setOn": 100, "sample": "12.5" }
+      }
+    },
+    "OnCTestOtherCallback": {
+      "fields": {
+        "metadata.teams.players.custom_score": { "setOn": 5, "sample": "42" }
+      }
+    }
+  }
+}

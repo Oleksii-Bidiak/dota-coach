@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "stun_duration": {
+      "declared": true,
+      "observed": {
+        "byBuild": [{ "build": 1, "setOn": 100 }]
+      }
+    }
+  },
+  "types": {}
+}

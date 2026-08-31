@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -265,6 +272,140 @@ describe("replayDescribe.ts (real process)", () => {
     // The names still in the inventory are ALSO present — retention adds, never replaces.
     expect(written.fields.test_field).toBeDefined();
     expect(written.fields.m_iTestFlags).toBeDefined();
+  });
+
+  it("01.7-13 Task 1: mints a msg: -namespaced entry per distinct message leaf path, carries no excludedLayers, and preserves its authored keys across a re-run", () => {
+    const root = copyFixture("message-mint");
+    const { status } = runDescribeAt(root);
+    expect(status).toBe(0);
+    const written = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as {
+      excludedLayers?: unknown;
+      fields: Record<
+        string,
+        {
+          layer: string;
+          observedOn: number;
+          callbacks?: string[];
+          description?: string;
+          provenance?: string;
+          evidence?: unknown;
+          family?: string;
+          routes?: unknown[];
+          tier?: number | null;
+          subject?: string;
+          subjectNote?: string;
+        }
+      >;
+    };
+    // The layer-3 exclusion is entirely gone from the artifact.
+    expect(written.excludedLayers).toBeUndefined();
+
+    const msgEntry = written.fields["msg:metadata.teams.players.custom_score"];
+    expect(msgEntry).toBeDefined();
+    expect(msgEntry?.layer).toBe("messages");
+    expect(msgEntry?.observedOn).toBe(5);
+    expect(msgEntry?.callbacks).toEqual(["OnCTestScoreboardCallback"]);
+    // The field itself is untouched by the widening.
+    expect(written.fields.test_field).toBeDefined();
+
+    // Authored keys on the message entry survive byte-for-byte, on the SAME
+    // discipline `merge-preserves-authored` already proves for combat-log
+    // fields and `type-mint` proves for combat-log types.
+    expect(msgEntry?.description).toBe(
+      "A test message-layer field, authored by a human.",
+    );
+    expect(msgEntry?.provenance).toBe("measured");
+    expect(msgEntry?.evidence).toBe("cited from a test fixture");
+    expect(msgEntry?.family).toBe("msg:metadata.teams.players.custom_score");
+    expect(msgEntry?.routes).toEqual([]);
+    expect(msgEntry?.tier).toBeNull();
+    expect(msgEntry?.subject).toBe("enemy");
+    expect(msgEntry?.subjectNote).toBe(
+      "A test scoreboard field with no route decided.",
+    );
+
+    // Re-run: byte-identical, proving the message entry survives a SECOND
+    // pass, not just the one that merged it in.
+    const before = readFileSync(descriptionsPath(root), "utf8");
+    const second = runDescribeAt(root);
+    expect(second.status).toBe(0);
+    const after = readFileSync(descriptionsPath(root), "utf8");
+    expect(after).toBe(before);
+  });
+
+  it("01.7-13 Task 1: the 67-inheriting-path rule — a message leaf path under OnCMsgDOTACombatLogEntry inherits its full verdict from the combat-log entry, and re-resolves after the source is corrected", () => {
+    const root = copyFixture("message-inheritance");
+    const { status } = runDescribeAt(root);
+    expect(status).toBe(0);
+    const firstWritten = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as {
+      fields: Record<
+        string,
+        {
+          layer: string;
+          inheritsFrom?: string;
+          description?: string;
+          provenance?: string;
+          evidence?: unknown;
+          family?: string;
+          routes?: unknown[];
+          tier?: number | null;
+          subject?: string;
+          subjectNote?: string;
+        }
+      >;
+    };
+    const inheriting = firstWritten.fields["msg:stun_duration"];
+    expect(inheriting).toBeDefined();
+    expect(inheriting?.layer).toBe("messages");
+    expect(inheriting?.inheritsFrom).toBe("stun_duration");
+    // The full verdict, resolved from the combat-log source entry.
+    expect(inheriting?.description).toBe(
+      "The original, first-authored description of stun_duration.",
+    );
+    expect(inheriting?.provenance).toBe("measured");
+    expect(inheriting?.evidence).toBe("cited from a test fixture");
+    expect(inheriting?.family).toBe("modifierEvent.durations");
+    expect(inheriting?.tier).toBe(3);
+    expect(inheriting?.subject).toBe("pair");
+    expect(inheriting?.subjectNote).toBe(
+      "Describes an interaction between two units.",
+    );
+    expect(inheriting?.routes).toEqual([
+      {
+        id: "per-hero-stun-accounting",
+        statement: "A candidate route.",
+        tier: 3,
+        status: "candidate",
+      },
+    ]);
+    // The non-inheriting message entry sitting alongside it still mints,
+    // proving inheritance does not swallow the general minting path.
+    expect(
+      firstWritten.fields["msg:metadata.teams.players.custom_score"],
+    ).toBeDefined();
+
+    // Now a human corrects the combat-log SOURCE entry's description —
+    // proving the inheriting message entry is RESOLVED at generation time,
+    // never copied once and left to drift.
+    firstWritten.fields.stun_duration!.description =
+      "A CORRECTED description of stun_duration, edited by a human.";
+    writeFileSync(
+      descriptionsPath(root),
+      JSON.stringify(firstWritten, null, 2),
+    );
+
+    const { status: secondStatus } = runDescribeAt(root);
+    expect(secondStatus).toBe(0);
+    const secondWritten = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as { fields: Record<string, { description?: string }> };
+    expect(secondWritten.fields["msg:stun_duration"]?.description).toBe(
+      "A CORRECTED description of stun_duration, edited by a human.",
+    );
   });
 
   it("--coverage prints two counts and does not write the artifact", () => {

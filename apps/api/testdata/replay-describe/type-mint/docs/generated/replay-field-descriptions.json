@@ -2,7 +2,6 @@
   "generatedOn": "2026-08-01",
   "inventoryIndex": "docs/generated/replay-inventory-index.json",
   "mantaVersion": "v1.5.0",
-  "excludedLayers": { "messages": "test fixture" },
   "everSeenNames": ["test_field", "type:TEST_COMBATLOG_TYPE"],
   "fields": {
     "type:TEST_COMBATLOG_TYPE": {

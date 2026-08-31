@@ -1,0 +1,20 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "everSeenNames": ["test_field", "msg:metadata.teams.players.custom_score"],
+  "fields": {
+    "msg:metadata.teams.players.custom_score": {
+      "layer": "messages",
+      "observedOn": 5,
+      "description": "A test message-layer field, authored by a human.",
+      "provenance": "measured",
+      "evidence": "cited from a test fixture",
+      "family": "msg:metadata.teams.players.custom_score",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "A test scoreboard field with no route decided."
+    }
+  }
+}

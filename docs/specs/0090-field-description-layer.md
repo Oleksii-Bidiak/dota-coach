@@ -413,10 +413,12 @@ data.
 ## Non-goals / future
 
 - **Authoring layer-3 (network message) descriptions themselves** — layer 3
-  is now IN SCOPE as of `01.7-02` (see § Scope above), but its records are
-  MINTED by `01.7-13`, not by this spec's original 01.3 authoring pass. This
-  bullet marks that the authoring work is not yet done; it no longer means
-  layer 3 is excluded from scope.
+  is now IN SCOPE as of `01.7-02` (see § Scope above); its records are MINTED
+  and its `OnCDOTAMatchMetadataFile` scoreboard authored by `01.7-13`, not by
+  this spec's original 01.3 authoring pass. This bullet is kept as a marker
+  that the message layer's authoring work started later than layers 1/2's
+  own, not that it is unfinished — `01.7-13`'s own SUMMARY records the actual
+  coverage reached.
 - Any consumer of a description — no report insight, no detector threshold,
   no `LessonSource` member reads this artifact. That is future work, gated on
   its own spec and its own verification protocol, should it ever happen.
@@ -510,3 +512,23 @@ record `apps/api/src/scripts/declaredOnlyRecords.ts` also mints for the 14
 declared-but-never-observed combat-log FIELDS (`family: "declaredOnly"`,
 `provenance: "undecidable"`, `evidence.refereeAttempted: "existence census"`
 — ADR-0025's rule holds: an existence-only record asserts no meaning).
+
+**Amended 2026-08-31, `01.7-13`:** layer-3 minting has LANDED.
+`replayDescribe.ts`'s `LAYER3_EXCLUSION_REASON` constant — the code this
+spec named above as owed a removal — is gone, along with the
+`excludedLayers: { messages: ... }` write it fed; the artifact no longer
+carries an `excludedLayers` key at all. The `layer` union in both
+`MintedName` and `DescriptionEntry` now includes `"messages"`. One entry is
+minted per DISTINCT leaf path across every observed callback in
+`docs/generated/replay-inventory-messages.json`, namespaced `msg:<path>` —
+the full dotted leaf path, prefixed so a message name can never collide with
+a combat-log field name or an entity property name (the messages layer's own
+leaves are frequently bare names — `stun_duration`, `type`, `value` — that
+already mean something different on the other two layers). The 67 leaf
+paths observed under the `OnCMsgDOTACombatLogEntry` callback are themselves
+combat-log field names (measured, `01.7-02`); each carries `inheritsFrom`
+naming that combat-log entry, and the generator RESOLVES its
+`provenance`/`description`/`evidence`/`opaque`/`opacityEvidence`/`family`/
+`routes`/`tier`/`subject`/`subjectNote` from it at generation time, on every
+run — never a copy authored once and left to drift. `replayDescribe.test.ts`
+pins both the minting and the inheritance-tracks-its-source behaviour.
