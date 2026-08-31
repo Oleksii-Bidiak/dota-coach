@@ -79,6 +79,18 @@ of defence on top of that rule, not the mechanism itself.
         "root_modifier",
         "silence_modifier"
       ]
+    },
+    {
+      "group": "combatlog:modifierEvent.durations",
+      "layer": "combatLog",
+      "since": "01.7-05",
+      "names": [
+        "modifier_duration",
+        "modifier_elapsed_duration",
+        "modifier_purged_duration",
+        "stun_duration",
+        "slow_duration"
+      ]
     }
   ]
 }

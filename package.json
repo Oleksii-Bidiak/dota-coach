@@ -64,6 +64,7 @@
     "probe:attribution": "pnpm --filter @dotacoach/api probe:attribution",
     "probe:neutral-camps": "pnpm --filter @dotacoach/api probe:neutral-camps",
     "probe:modifier-vocabulary": "pnpm --filter @dotacoach/api probe:modifier-vocabulary",
+    "probe:modifier-durations": "pnpm --filter @dotacoach/api probe:modifier-durations",
     "probe:neutral-species": "pnpm --filter @dotacoach/api probe:neutral-species",
     "probe:killer-join": "pnpm --filter @dotacoach/api probe:killer-join",
     "probe:ownership-join": "pnpm --filter @dotacoach/api probe:ownership-join",
