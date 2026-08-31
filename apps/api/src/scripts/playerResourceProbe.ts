@@ -169,7 +169,6 @@ interface MatchJoinRow {
     team?: string;
     presentOn: number;
     ofSamples: number;
-    steamAccountId?: bigint;
     inRoster: boolean;
   }[];
 }
@@ -339,7 +338,6 @@ async function runStage1(): Promise<{
           team: modalValue(teamProp),
           presentOn: steamIdProp?.presentOn ?? 0,
           ofSamples: steamIdProp?.ofSamples ?? 0,
-          steamAccountId: candidateAccountId,
           inRoster,
         });
       }
