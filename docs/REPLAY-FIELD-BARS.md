@@ -1331,6 +1331,50 @@ of defence on top of that rule, not the mechanism itself.
         "msg:will_reincarnate",
         "msg:xp_reason"
       ]
+    },
+    {
+      "group": "messages:projectiles",
+      "layer": "messages",
+      "since": "01.7-14",
+      "names": [
+        "msg:ability",
+        "msg:acceleration",
+        "msg:acceleration.x",
+        "msg:acceleration.y",
+        "msg:distance",
+        "msg:dodgeable",
+        "msg:entindex",
+        "msg:expire_time",
+        "msg:fow_radius",
+        "msg:handle",
+        "msg:is_attack",
+        "msg:launch_tick",
+        "msg:max_speed",
+        "msg:maximpacttime",
+        "msg:move_speed",
+        "msg:origin",
+        "msg:origin.x",
+        "msg:origin.y",
+        "msg:origin.z",
+        "msg:original_move_speed",
+        "msg:particle_index",
+        "msg:particle_system_handle",
+        "msg:source",
+        "msg:source_attachment",
+        "msg:source_loc",
+        "msg:source_loc.x",
+        "msg:source_loc.y",
+        "msg:source_loc.z",
+        "msg:sticky_fow_reveal",
+        "msg:target",
+        "msg:target_loc",
+        "msg:target_loc.x",
+        "msg:target_loc.y",
+        "msg:target_loc.z",
+        "msg:velocity",
+        "msg:velocity.x",
+        "msg:velocity.y"
+      ]
     }
   ]
 }

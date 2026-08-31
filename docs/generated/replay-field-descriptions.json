@@ -35420,7 +35420,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22404 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22404 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:ability",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:ability_id": {
       "layer": "messages",
@@ -35460,7 +35480,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:acceleration",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:acceleration.x": {
       "layer": "messages",
@@ -35470,7 +35510,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:acceleration.x",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:acceleration.y": {
       "layer": "messages",
@@ -35480,7 +35540,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:acceleration.y",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:active_spawngroup_handle": {
       "layer": "messages",
@@ -36257,7 +36337,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:distance",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:dodgeable": {
       "layer": "messages",
@@ -36268,7 +36368,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:dodgeable",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:duration": {
       "layer": "messages",
@@ -36341,7 +36461,27 @@
         "OnCDOTAUserMsg_DodgeTrackingProjectiles",
         "OnCDOTAUserMsg_SharedCooldown",
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entindex",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:entity": {
       "layer": "messages",
@@ -36472,7 +36612,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:expire_time",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:fade_gesture": {
       "layer": "messages",
@@ -36514,7 +36674,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:fow_radius",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:fullpackets_version": {
       "layer": "messages",
@@ -36918,7 +37098,27 @@
         "OnCDOTAUserMsg_DestroyLinearProjectile",
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22872 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22872 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:handle",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:heal_from_lifesteal": {
       "layer": "messages",
@@ -37171,7 +37371,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:is_attack",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:is_attacker_hero": {
       "layer": "messages",
@@ -37498,7 +37718,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:launch_tick",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:legacy_is_delta": {
       "layer": "messages",
@@ -37845,7 +38085,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:max_speed",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:maximpacttime": {
       "layer": "messages",
@@ -37855,7 +38115,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22404 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22404 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:maximpacttime",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:message_type": {
       "layer": "messages",
@@ -41108,7 +41388,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:move_speed",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:msg_type": {
       "layer": "messages",
@@ -41346,7 +41646,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile",
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:origin",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:origin.x": {
       "layer": "messages",
@@ -41357,7 +41677,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile",
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:origin.x",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:origin.y": {
       "layer": "messages",
@@ -41368,7 +41708,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile",
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:origin.y",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:origin.z": {
       "layer": "messages",
@@ -41379,7 +41739,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile",
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:origin.z",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:original_move_speed": {
       "layer": "messages",
@@ -41390,7 +41770,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:original_move_speed",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:outpost_entindex": {
       "layer": "messages",
@@ -41471,7 +41871,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:particle_index",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:particle_system_handle": {
       "layer": "messages",
@@ -41482,7 +41902,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22603 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22603 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:particle_system_handle",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:patch_version": {
       "layer": "messages",
@@ -42027,7 +42467,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22404 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22404 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_attachment": {
       "layer": "messages",
@@ -42037,7 +42497,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22404 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22404 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source_attachment",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_entity_index": {
       "layer": "messages",
@@ -42058,7 +42538,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 276 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "276 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source_loc",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_loc.x": {
       "layer": "messages",
@@ -42068,7 +42568,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 276 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "276 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source_loc.x",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_loc.y": {
       "layer": "messages",
@@ -42078,7 +42598,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 276 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "276 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source_loc.y",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_loc.z": {
       "layer": "messages",
@@ -42088,7 +42628,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 276 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "276 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:source_loc.z",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:source_player_entindex": {
       "layer": "messages",
@@ -42416,7 +42976,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:sticky_fow_reveal",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:stop": {
       "layer": "messages",
@@ -42619,7 +43199,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 22680 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "22680 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:target_entindex": {
       "layer": "messages",
@@ -42684,7 +43284,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 352 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "352 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target_loc",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:target_loc.x": {
       "layer": "messages",
@@ -42695,7 +43315,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 352 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "352 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target_loc.x",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:target_loc.y": {
       "layer": "messages",
@@ -42706,7 +43346,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 352 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "352 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target_loc.y",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:target_loc.z": {
       "layer": "messages",
@@ -42717,7 +43377,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_TE_Projectile",
         "OnCDOTAUserMsg_TE_ProjectileLoc"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 352 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "352 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target_loc.z",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:target_name": {
       "layer": "messages",
@@ -43155,7 +43835,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:velocity",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:velocity.x": {
       "layer": "messages",
@@ -43165,7 +43865,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:velocity.x",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:velocity.y": {
       "layer": "messages",
@@ -43175,7 +43895,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CreateLinearProjectile"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 192 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.projectiles group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "192 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:velocity.y",
+      "routes": [
+        {
+          "id": "projectile-flight-view",
+          "statement": "A per-cast projectile flight view (source, target, speed, dodgeability) tying a UserMsg-level cast to the ability/damage streams already banked — reachable once the message census gains real per-instance keying to compute the source-to-damage tie this run found unbuildable.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "A projectile's own source-to-target relationship — pair, per the attacker/inflictor/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes). No rung-1 tie to the banked ability-cast/damage streams is buildable this run (Structural finding 2, § The message-layer bar) — the census carries no per-instance keying to compute a cast<->damage agreement; recorded 0/0."
     },
     "msg:version": {
       "layer": "messages",
