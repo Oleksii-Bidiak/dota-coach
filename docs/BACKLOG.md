@@ -2691,6 +2691,31 @@ archive migration this section's own rule calls for is left to the next
 session that edits this file, per this plan's own scoped-`Edit`-only
 instruction.**
 
+- [x] **[2026-08-31, Phase 1.7 «Replay Field Audit» CLOSED — the standing
+      request this row answers, «а я вже яку сесію прошу перевірити усі
+      ключі і дані, що дає реплей... аудит даних від реплеїв і аналіз, як їх
+      можна обробляти для досягнення мети» (2026-08-30)]** Both obligations
+      the founder named exist now: the audit (1945/1945 names across combat
+      log + entities + messages/game events carry a provenance, enforced as
+      an invariant on every `pnpm lint`, `pnpm docs:meaning-audit`) and the
+      analysis (`docs/generated/replay-field-analysis.md`, `pnpm
+    replay:field-table`/`pnpm replay:fields`, every described name
+      carrying its data tier and WHO it describes — «не лише про себе» now
+      **622/1945 (32.0%)**, up from 0 before this phase). Three founder
+      sittings held (`docs/REPLAY-FIELD-BARS.md` §§ "Sitting 1 — combat
+      log", "Sitting 2 — entity families", "Sitting 3 — messages and game
+      events"): **5 routes** left with a pre-registered bar
+      (`purge-attribution`, `buff-debuff-source-attribution`,
+      `structure-damage-attribution`, `ultimate-kill-attribution`,
+      `playerResource-live-hero-pick`), **19** as a BACKLOG row, **2**
+      killed. Sitting 3 additionally named a PRECONDITION on Phase 1.5's own
+      planning (widening the messages parser from a census to a real banked
+      stream must be its FIRST task) — recorded in `.planning/ROADMAP.md` §
+      Phase 1.5, not smuggled into the D-19 route count. `.planning/ROADMAP.md`
+      § Phase 1.7 carries the full SC1–SC6 disposition. Commits: `cd0b7ad`,
+      `7c69771`, `9ffe970`, `7d6faf9`, `2877e88`, `1581ddc`, `872c052`
+      (`01.7-15`), plus the fourteen plans before it (`01.7-01`…`01.7-14`).
+
 - [x] **[2026-08-25, Phase 1.3 SC5 gap closure — CR-01, found at phase close and
       closed the same day]** The phase-close code review and verification pass
       independently found the same undisclosed regression: SPEC-0085's storage
