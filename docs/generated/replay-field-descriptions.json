@@ -7591,7 +7591,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 37 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=37); an exact median is not computable from a partial set), max 3198.533447265625] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_fBadGlyphCooldown",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_fBadRadarCooldown": {
       "layer": "entities",
@@ -7602,7 +7610,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 33 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 3178.900146484375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_fBadRadarCooldown",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_fCooldown": {
       "layer": "entities",
@@ -7673,7 +7689,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 35 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=35); an exact median is not computable from a partial set), max 3793.43359375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_fGoodGlyphCooldown",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_fGoodRadarCooldown": {
       "layer": "entities",
@@ -7684,7 +7708,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 39 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=39); an exact median is not computable from a partial set), max 3666.400146484375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_fGoodRadarCooldown",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_fHealing": {
       "layer": "entities",
@@ -9135,7 +9167,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flNeutralInitialSpawnOffset",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_flNextSpawnTime": {
       "layer": "entities",
@@ -11422,7 +11462,15 @@
             "count": 664
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 3 distinct values across 3145 banked samples (11 replays): {0=2339, 1=142, 2=664}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iBadRadarCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_iBadTomeCount": {
       "layer": "entities",
@@ -11437,7 +11485,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iBadTomeCount",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_iBarracksKills": {
       "layer": "entities",
@@ -13444,7 +13500,15 @@
             "count": 532
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 3 distinct values across 3145 banked samples (11 replays): {0=2349, 1=264, 2=532}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iGoodRadarCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_iGoodTomeCount": {
       "layer": "entities",
@@ -13459,7 +13523,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iGoodTomeCount",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_iHealth": {
       "layer": "entities",
@@ -20606,7 +20678,15 @@
             "count": 45
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 5 distinct values across 3145 banked samples (11 replays): {-1=2317, 0=317, 1=278, 2=188, 3=45}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.itemRuneSpawnTimers row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nRuneCycle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution."
     },
     "m_nScepterUpgradeID": {
       "layer": "entities",
