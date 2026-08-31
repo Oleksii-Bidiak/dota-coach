@@ -91,6 +91,21 @@ of defence on top of that rule, not the mechanism itself.
         "stun_duration",
         "slow_duration"
       ]
+    },
+    {
+      "group": "combatlog:modifierEvent.purgeAndIdentity",
+      "layer": "combatLog",
+      "since": "01.7-05",
+      "names": [
+        "modifier_ability",
+        "modifier_hidden",
+        "modifier_purge_ability",
+        "modifier_purge_npc",
+        "modifier_purged",
+        "stack_count",
+        "target_name",
+        "unit_status_label"
+      ]
     }
   ]
 }

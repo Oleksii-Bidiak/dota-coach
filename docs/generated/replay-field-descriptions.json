@@ -1504,9 +1504,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A numeric identifier for the ability behind the modifier — banked as a number, present on the modifierEvent stream's optional fields.",
+      "description": "VERIFIED as the internal name of the ability or item that granted this modifier — 96.0% (8,760,564/9,123,358) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set (patch 7.41e). This CORRECTS the prior description, which claimed the field was 'banked as a number' — it is a STRING, and the contract's own `questions` text never claimed otherwise; the wrong claim lived only in this artifact's own prior entry (D-08).",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 96.0% (8,760,564/9,123,358) vs 95% bar",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [
+        {
+          "id": "buff-debuff-source-attribution",
+          "statement": "A report could name which ability/item granted a tracked buff or debuff and which unit carried it, now that modifier_ability and target_name are both verified identity fields.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names the ability/item behind an interaction between the modifier's source and its bearer — a build-choice attribution, not itself a claim about either side alone."
     },
     "modifier_duration": {
       "layer": "combatLog",
@@ -1557,9 +1569,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A second hidden-state flag alongside `hidden_modifier` on the modifierEvent stream — this repo has not measured whether the two are redundant or distinguish a different hidden state.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list (both hiddenModifier and modifierHidden)"
+      "description": "MEASURED and it does NOT clear the pre-registered bar: tested (per the founder's 2026-08-31 ruling — the family's shared witness instrument is not refined mid-phase) against modifier_purge_ability presence, TRUE on 100.0% (154/154) of witness rows but FALSE on only 0.0% (0/467,691) of complement rows — this field is essentially ALWAYS true, unrelated to purge state, so the two-sided bar cannot discriminate it. A striking INFORMATIONAL finding from the same run: modifier_hidden agrees with the SIBLING field hidden_modifier (from the modifierEvent.stateBooleans family, 01.7-01) on 100.0% (467,845/467,845) of rows where both are defined — the two fields may encode the same signal, but per this repo's own guard against merging fields by name similarity, this stays a MEASURED OBSERVATION, not a claim that the two ARE the same field; hidden_modifier keeps its own family and its own (also undecidable) verdict.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence)",
+        "rung": 1,
+        "number": "TRUE on witness 100.0% (154/154), FALSE on complement 0.0% (0/467,691) vs 95%/95%; informational agreement with hidden_modifier 100.0% (467,845/467,845)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Describes a hidden-from-UI state on the interaction between the modifier's source and bearer. No route is proposed while the field's own bar is undecidable (D-11) — the modifier_purge_ability witness does not discriminate it, and the field's near-perfect correlation with hidden_modifier (also undecidable, own family) does not by itself settle either field's meaning."
     },
     "modifier_purge_ability": {
       "layer": "combatLog",
@@ -1568,9 +1590,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A numeric identifier for the ability that purged this modifier, when a purge applies.",
+      "description": "VERIFIED as the internal name of the ability that purged this modifier — 98.8% (21,937/22,213) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.8% (21,937/22,213) vs 95% bar",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [
+        {
+          "id": "purge-attribution",
+          "statement": "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each).",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names the ability that dispelled a modifier — an interaction between the purging unit's ability and the modifier's original bearer."
     },
     "modifier_purge_npc": {
       "layer": "combatLog",
@@ -1579,9 +1613,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A numeric identifier for the unit that purged this modifier, when a purge applies.",
+      "description": "VERIFIED as the internal name of the unit that purged this modifier — 100.0% (22,213/22,213) of non-empty rows resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names observed), an INDEPENDENT stream from modifierEvent. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 100.0% (22,213/22,213) vs 95% bar",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [
+        {
+          "id": "purge-attribution",
+          "statement": "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each).",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names the unit that dispelled a modifier — an interaction between the purger and the modifier's original bearer, alongside modifier_purge_ability."
     },
     "modifier_purged": {
       "layer": "combatLog",
@@ -1590,9 +1636,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this modifier was purged (removed by an external cleanse) rather than expiring or being removed normally.",
+      "description": "VERIFIED as 'was this modifier removed by an external cleanse (dispel) rather than expiring or being removed normally' — the two-sided test against modifier_purge_ability presence passes on BOTH halves: TRUE on 100.0% (22,213/22,213) of rows whose modifier_purge_ability is set, FALSE on 100.0% (3,513,594/3,513,669) of matched rows where it is empty.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream optional-field list"
+      "evidence": "pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) — TRUE on witness 100.0% (22,213/22,213), FALSE on complement 100.0% (3,513,594/3,513,669), both vs 95%/95%",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [
+        {
+          "id": "purge-attribution",
+          "statement": "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each).",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "States whether a purge/dispel happened to this modifier — an interaction between the (unnamed here) purger and the modifier's bearer, alongside the identity fields."
     },
     "modifier_purged_duration": {
       "layer": "combatLog",
@@ -1823,9 +1881,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "How many stacks of the modifier are active as of this entry — the modifierEvent stream's own required field.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream required-field list"
+      "description": "MEASURED and it does NOT clear the pre-registered self-consistency bar: within a bearer x modifier episode (an ADD through its next REMOVE or the next ADD of the same pair), only 75.9% (126,766/167,061) of episodes carrying >=1 STACK event keep stackCount non-decreasing throughout — under the 95% bar. This does not contradict the field's basic definitional meaning ('how many stacks are active', the modifierEvent stream's own required field, unchanged) but DOES show the field is less orderly than a strict monotonic-within-episode reading assumes — a real mechanic (e.g. a stack that can decay independently of new stacks) or an episode-boundary artifact of this probe's own ADD/REMOVE grouping are both plausible, undistinguished readings.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-purge, rung 1 (bearer x modifier episode monotonicity)",
+        "rung": 1,
+        "number": "monotone 75.9% (126,766/167,061) vs 95% bar",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Counts active stacks of a modifier the source applied on the bearer. No route is proposed while the episode-level monotonicity this phase measured is undecidable (D-11) — a route resting on 'stacks only ever increase within one application' would be unsupported by this run's own number."
     },
     "stun_duration": {
       "layer": "combatLog",
@@ -1883,9 +1951,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The combat log's own spelling of the entry's TARGET unit — and which role that target plays SWAPS by entry type: on a DEATH/DAMAGE/HEAL entry it is the victim; on a PURCHASE entry it is the BUYER (the log spells one fact in opposite fields on sibling types); on a MODIFIER_ADD/REMOVE/STACK entry it is the modifier's BEARER.",
+      "description": "VERIFIED as a real unit internal name — 98.0% (9,706,297/9,902,161) of rows (this field equals bearerUnit, a required field, always present) resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names), an INDEPENDENT stream from modifierEvent. Retains the prior entry's role-swap note: on a DEATH/DAMAGE/HEAL entry this WIRE FIELD NAME is the victim; on a PURCHASE entry it is the buyer; on a modifierEvent entry specifically it is the BEARER (this record's own scope) — the log spells one fact in opposite fields on sibling types.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json heroDeath stream $comment (dump field -> json tag table); modifierEvent stream $comment (bearer/source swap)"
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.0% (9,706,297/9,902,161) vs 95% bar",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [
+        {
+          "id": "buff-debuff-source-attribution",
+          "statement": "A report could name which ability/item granted a tracked buff or debuff and which unit carried it, now that modifier_ability and target_name are both verified identity fields.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "On the modifierEvent stream this names the BEARER of the modifier — the receiving side of an interaction with the modifier's source."
     },
     "target_source_name": {
       "layer": "combatLog",
@@ -1970,11 +2050,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Opaque in a second, worse way than the two damage enums: it may be an index into THIS REPLAY's own name table, which would make it replay-local and meaningless compared across replays. Banked because a `.dem` gives no second chance; do not consume before this is measured.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json modifierEvent stream $comment (\"unitStatusLabel is opaque in a second, worse way\")",
+      "description": "MEASURED with a NAMED, CONFIRMED result: the contract's own replay-local-index hypothesis is CONFIRMED. Across 319 replays carrying this field, of the 22 integer values observed in >=2 replays, 15 (68.2%, 15/22) carry a DIFFERENT dominant co-occurring `modifier` name in different replays — a majority disagreement, meaning the same integer does NOT reliably name the same status across replays. This closes the field honestly and permanently, per D-07: a confirmed replay-local index is a RESULT to bank, not a failure to route around.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:modifier-purge, rung 1 (cross-replay dominant-modifier stability)",
+        "rung": 1,
+        "number": "15/22 (68.2%) multi-replay integer values disagree on their dominant modifier across replays; 319 replays carry the field",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
       "opaque": true,
-      "opacityEvidence": "possibly a replay-local name-table index; unmeasured, do not compare across replays"
+      "opacityEvidence": "possibly a replay-local name-table index; unmeasured, do not compare across replays",
+      "family": "modifierEvent.purgeAndIdentity",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Attaches an unnamed status label to the interaction between a modifier's source and its bearer. No route is proposed — the replay-local-index hypothesis is CONFIRMED, so no cross-replay meaning exists to route on (D-11)."
     },
     "uses_charges": {
       "layer": "combatLog",

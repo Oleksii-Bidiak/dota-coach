@@ -66,6 +66,7 @@
     "probe:neutral-camps": "tsx src/scripts/neutralCampProbe.ts",
     "probe:modifier-vocabulary": "tsx src/scripts/modifierVocabularyProbe.ts",
     "probe:modifier-durations": "tsx src/scripts/modifierDurationProbe.ts",
+    "probe:modifier-purge": "tsx src/scripts/modifierPurgeProbe.ts",
     "probe:neutral-species": "tsx src/scripts/neutralSpeciesProbe.ts",
     "probe:killer-join": "tsx src/scripts/killerJoinProbe.ts",
     "probe:ownership-join": "tsx src/scripts/ownershipJoinProbe.ts",
