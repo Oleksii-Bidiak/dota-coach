@@ -666,3 +666,122 @@ because the widened artifact broke `replayInventoryIndex.test.ts`:**
 
 `pnpm lint`, `pnpm typecheck` and `pnpm test` are green (1228/1228 tests,
 96/96 files) after both fixes.
+
+### Catching the replay population up (01.7-04 Task 3, Half A)
+
+`pnpm replay:reparse-local -- --census-only` walked all 16 replays on disk
+(0 vendor calls, 0 transfer). The entities layer's `observed.replays.length`
+did **not** grow — **13 before, 13 after**, beside the combat-log layer's
+own **143** (unchanged) — the pair Task 3 asks this section to print. This
+is not a data gap; it is a MERGE REFUSAL this session's own T1/T2 widening
+introduced, and it is worth naming precisely because it changes what "grow
+the population" means going forward:
+
+- The 13 already-merged replays are untouched (`"already in the ledger"`
+  for both entities and combat-log, for each).
+- The other 3 on-disk replays (`8916185426`, `8916185530`, `8916185554`,
+  all game build 6869) each hit the SAME error:
+  `census observer failed, derived row banked anyway — refusing to merge
+CBaseEntity.CBodyComponent.m_angRotation: existing signatureMode
+"exhaustive" disagrees with incoming "adaptive"`
+  (`apps/api/src/corpus/inventoryMerge.ts:978-988`,
+  `SignatureModeMismatchError` — a per-build, per-property check: merging a
+  fill rate measured under one sampling mode into a fill rate measured
+  under another would silently misstate both, so it throws instead). The
+  combat-log side of the SAME parse still succeeded (`observed 16, failed
+0` in the run's own summary) — only the entities merge is refused.
+- **Why this fires now and did not before:** `replay:reparse-local`'s
+  DEFAULT/ordinary census is always `mode: "adaptive"`
+  (`replayInventory.ts`'s own doc comment on `createInventoryObserver`).
+  This session's T1/T2 tiers (`entityCensusWiden.ts`) are the FIRST thing
+  ever to write `signatureMode: "exhaustive"` rows for shared base
+  properties (`CBaseEntity.CBodyComponent.m_angRotation` sits on nearly
+  every class, so every census — regardless of `focus` — touches it) for
+  game build 6869. Any FURTHER adaptive-mode census for a build-6869 replay
+  now conflicts on that shared property and is refused whole.
+- **Practical consequence:** for as long as build 6869 stays the corpus's
+  dominant build (21 of the 143 combat-log-merged replays carry it, per
+  `pnpm replay:inventory -- --summary`'s own `builds:` table — the single
+  largest build after 6861's 27), the CHEAP path
+  (`replay:reparse-local -- --census-only`) can no longer widen the
+  entities layer's replay population for that build. The only path that
+  still can is `entityCensusWiden.ts`'s own exhaustive-mode merge (it never
+  conflicts with itself), i.e. running MORE of D-23's tiers, or a widening
+  pass targeted at replays with a DIFFERENT build. Not fixed here — whether
+  the merge module should instead SKIP a conflicting property rather than
+  refuse the whole replay is an architectural question (Rule 4) outside
+  this repair's scope; recorded as a finding, not resolved.
+- **On-disk ceiling, stated per Half A's own instruction:** `13 of 143`
+  reachable via any means that does not conflict with data already banked;
+  the other `3` on-disk replays are reachable ONLY via a further
+  exhaustive-mode widening pass, never via the ordinary path, for as long
+  as build 6869 holds this artifact's `signatureMode`; the remaining `127`
+  have expired off disk under ADR-0013's 57-day window and are permanently
+  unreachable, full stop. `13/143` is therefore the honest population
+  every entity-layer verdict rests on today — not `16/143`.
+
+### What the frozen entity inventory caps, in numbers (01.7-04 Task 3, Half B — SC5)
+
+Every figure below is reproducible with the command named beside it; none
+is a snapshot nobody can check.
+
+- **`m_*` family names this audit CAN speak to:** **812 / 929** of the wide
+  union (families with per-property detail in at least one
+  `signatureScope: "full"` class), up from the pre-widening state (12
+  classes) — reproduce with `pnpm replay:families` (reads the row
+  `entities (signatureScope: full, 79 classes) | 4,015 | 812 / 4,015`).
+- **`m_*` family names it CANNOT:** **117 / 929** — families that exist
+  ONLY in `namesOnly` classes, down from D-22's original 491 (`pnpm
+replay:families`'s own note: `"117 / 929 families exist ONLY in namesOnly
+classes"`). Broken down by which UNREACHED tier(s) hold every member of
+  each family (computed against the live artifact, not hand-typed):
+  `T3` (`CDOTA_Item*`) alone **58**, `T4` (`CDOTA_Ability*`) alone **16**,
+  `T3+T4` jointly **35** (a family whose members are split across both) —
+  **109 / 117 (93%)** trace to the two tiers that never ran at all. The
+  remaining **8** are leftovers inside tiers that DID run: T1's own
+  57-of-72 unreached classes hold **2** families found nowhere else; T2's
+  own 11-of-63 hold **6**.
+- **The replay population every entity-layer verdict rests on:**
+  **13 / 143** against the combat-log layer's own population — see Half A
+  above for why this did not grow via the cheap path this session, and why
+  `13/143`, not `16/143`, is the honest ceiling today. Reproduce with
+  `pnpm replay:inventory -- --summary`.
+- **What unfreezing the remainder would cost.** Two figures, not one,
+  because this session's own evidence disagrees with the ledger's
+  PRE-REGISTERED model above, and both must be shown rather than the
+  flattering one picked:
+  - The **original, pre-registered estimate** (before any tier ran): naive
+    linear extrapolation from the 503.07 s / 10-class anchor gives T3
+    (331 classes) ≈ 331 x 50.3 s ≈ **4.6 h**, T4 (535 classes) ≈
+    **7.5 h** — both would exceed the 45-min per-tier ceiling on this
+    model alone. **Labelled `estimate`.**
+  - **What actually happened contradicts that model's shape.** T1 (72
+    classes attempted) and T2 (63 classes attempted) both completed
+    WITHOUT hitting the 45-min per-tier ceiling — no `TIER STOPPED` line
+    exists for either. The naive per-class model predicted T1 alone would
+    need ~60 min (`docs/REPLAY-FIELD-BARS.md`'s own budget section,
+    above) — already past the ceiling — yet it finished. The more likely
+    explanation: the census is a SINGLE linear pass over the replay's
+    entity-update stream, filtered per-event against the `focus` list, so
+    its cost is dominated by REPLAY LENGTH and update VOLUME, not by how
+    many classes sit in the filter — closer to constant-per-pass (on the
+    order of the 503.07 s anchor) than linear-per-class. **This is an
+    INFERENCE from a fact pattern, not a measurement** — T1/T2's own
+    elapsed seconds were never persisted (see the correction entry above)
+    — so it is offered as the more probable shape, not a number to plan a
+    budget on. **Labelled `estimate`, and a weaker one than the figure
+    above, not a stronger one.**
+  - **Not measured, either way:** T3 and T4's TRUE cost. The only honest
+    way to know is to run them — with the index emitter now fixed (this
+    session) so a completed tier's numbers reach disk correctly, and with
+    the durable-logging gap (above) still open, so a session-ending stop
+    mid-tier would AGAIN lose the per-tier timing unless that follow-up
+    lands first. Reproduce the tier plan (0 parse cost) with `pnpm
+replay:census-widen -- --dry-run`.
+- **Entity properties carry no declared column, permanently.** Manta
+  v1.5.0 does not export the serializer (`class.go:14`,
+  `apps/api/src/corpus/inventoryMerge.ts`'s own
+  `DECLARED_UNAVAILABLE_REASON`) — every entity-layer name in this
+  inventory, reached or not, is OBSERVED-ONLY and can never be checked
+  against a declaration the way a combat-log field can. This widening
+  changes how MUCH is observed; it cannot change this ceiling.
