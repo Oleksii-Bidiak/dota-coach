@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-04-PLAN.md
-last_updated: "2026-08-31T08:22:08.439Z"
+stopped_at: Completed 01.7-05-PLAN.md
+last_updated: "2026-08-31T09:13:57.032Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: d49971547c75730acdb3d7903ae570742fee382b
+state_head: f5ad5ac9f6ed0185e81d727fd34588584743bba7
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 57
+  completed_plans: 58
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -146,6 +146,7 @@ _Updated after each plan completion_
 | Phase 01.7 P02 | ~26min (interrupted, resumed) | 3 tasks | 7 files |
 | Phase 01.7 P03 | ~25min | 3 tasks | 15 files |
 | Phase 01.7 P04 | ~39min | 3 tasks | 11 files |
+| Phase 01.7 P05 | ~65min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -311,6 +312,9 @@ Recent decisions affecting current work:
 - [Phase 01.7]: T1/T2's own per-tier elapsed-seconds/bytes were left explicitly "not measured" rather than reconstructed or estimated -- that data genuinely no longer exists (the terminal that printed it is gone); only the reached/attempted counts were reconstructed, since those are a diff against a still-existing prior artifact, not a measurement of a vanished process.
 - [Phase 01.7]: The entityFamilyCollapse.ts heterogeneous-pack finding (m_flMusicOperatorVals) was tracked as a named, open exception rather than resolved by guessing whether its three array indices are semantically interchangeable -- this repo has twice before been burned reading a plausible field name as the thing it suggested.
 - [Phase 01.7]: The replay:reparse-local --census-only SignatureModeMismatchError constraint (entities population stuck at 13/143, not 16/143, for build 6869) was named and recorded, not fixed -- whether the merge should skip a conflicting property instead of refusing the whole replay is an architectural question outside this repair's scope.
+- [Phase 01.7]: 01.7-05: all five modifierEvent.durations fields miss their rung-2 bar (60.3%-91.7% vs 95%) despite a strongly discriminating shuffled control (1.4%-67.1%) — read as a static-datafeed-vs-dynamic-applied-value gap (talents/Scepter), not a meaningless field or a bad instrument.
+- [Phase 01.7]: 01.7-05: modifierEvent.purgeAndIdentity — 5/8 fields VERIFIED (modifier_ability 96.0%, modifier_purge_ability 98.8%, modifier_purge_npc 100.0%, target_name 98.0%, modifier_purged 100.0%/100.0%), correcting a wrong 'banked as a number' claim on three of them. 3 undecidable: modifier_hidden (fails its shared witness but agrees 100.0% with sibling hidden_modifier, recorded as observation only), stack_count (75.9% episode monotonicity vs 95%), unit_status_label (15/22 multi-replay values disagree — CONFIRMS the replay-local-index hypothesis, closed permanently).
+- [Phase 01.7]: 01.7-05: founder's 2026-08-31 ruling honoured literally — the witness-matching instrument from 01.7-01 was not refined mid-phase; modifier_hidden was tested against the same modifier_purge_ability witness as modifier_purged even though it has no causal link, producing an honest FAIL rather than a substituted witness.
 
 ### Pending Todos
 
@@ -346,8 +350,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T08:22:07.678Z
-Stopped at: Completed 01.7-04-PLAN.md
+Last session: 2026-08-31T09:13:41.294Z
+Stopped at: Completed 01.7-05-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
