@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-11-PLAN.md
-last_updated: "2026-08-31T15:58:06.886Z"
+stopped_at: Completed 01.7-12-PLAN.md
+last_updated: "2026-08-31T16:37:18.760Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: c60feed6951173e5c6873b149f50f6f607f13dd2
+state_head: a69d482aaf620a695dbfd9cf58c7ae962063ce94
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 64
+  completed_plans: 65
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 12 of 15
+Plan: 13 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -153,6 +153,7 @@ _Updated after each plan completion_
 | Phase 01.7 P09 | ~55 min | 3 tasks | 13 files |
 | Phase 01.7 P10 | ~29 min commit span (preceded by substantial investigation) | 3 tasks | 11 files |
 | Phase 01.7 P11 | ~37 min commit span (preceded by substantial investigation) | 3 tasks | 9 files |
+| Phase 01.7-replay-field-audit P12 | 25 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -337,6 +338,9 @@ Recent decisions affecting current work:
 - [Phase 01.7]: [Phase 01.7]: 01.7-11: all 202 non-already-verified hero-unit families are pre-registered undecidable on the replay-count leg alone — no hero class in the 13-replay entities population was drafted 5+ times (richest: Venomancer at 4), below the inherited 5-replay minimum, despite sample counts in the hundreds of thousands. The shared DEFAULT_SHAPE_BAR was never touched.
 - [Phase 01.7]: [Phase 01.7]: 01.7-11: D-23's own 812/117 census-reach split missed a third, 374-family category discovered by measurement — 01.7-04's widening reached 79 full-signature classes but 01.7-09/10/11 individually scoped only 20; the other 59 classes (couriers, Roshan, towers, wards, spawners, player-controller/pawn/team, world/fog/particle-system singletons) hold 374 unscoped families. Closed via a SECOND, independently-referee'd batch-mint invocation (a scope-coverage check, never reusing the namesOnly-unreachable citation) — required by this plan's own must-have, not scope creep.
 - [Phase 01.7]: [Phase 01.7]: 01.7-11: the entity layer is now COMPLETE — all 929 families in the wide union carry a provenanced record (314 measured/cited, 615 honestly undecidable across three distinct referee attempts); zero unrecorded, confirmed via a corrected completeness check (the plan's own literal col()-regex verify script undercounts on any non-numeric container-of-one prefix like m_pGameRules. — the third instance of this exact check-script defect class this phase).
+- [Phase 01.7-replay-field-audit]: Fixed docs:meaning-audit's broken denominator (1042/1009 -> 1042/1057) before Sitting 2, rather than presenting the broken pair around it. — The fix was small (mirrored replayDescribe.ts's own minting) and independently cross-validates against 01.7-09's own commit c3d4a8b ("1009 -> 1057 names minted").
+- [Phase 01.7-replay-field-audit]: Sitting 2 verdict: playerResource-live-hero-pick gets a pre-registered bar; hero-resistance-mitigation-view (the 01.2-04 resistance pair) is backlogged for the SECOND time, rung 3 declined; playerResource-first-blood-pair killed; Q1 headline number (217/952) recorded as genuinely unanswered. — Recorded verbatim per D-18's own discipline; the resistance-pair reason is a referee problem (no mechanics-snapshot.json heroes table, replay-count ceiling), not a value judgement.
+- [Phase 01.7-replay-field-audit]: Closed BOTH sittings' outstanding route-bar and BACKLOG-row work in this one plan -- five route bars, six BACKLOG rows -- since 01.7-08 (Sitting 1) had deliberately deferred that work. — The plan's own action text ("the TWO recorded verdicts") and its own file-wide anchored-regex verify script both required it, not just Sitting 2's own single pick.
 
 ### Pending Todos
 
@@ -372,8 +376,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T15:58:05.960Z
-Stopped at: Completed 01.7-11-PLAN.md
+Last session: 2026-08-31T16:37:17.350Z
+Stopped at: Completed 01.7-12-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

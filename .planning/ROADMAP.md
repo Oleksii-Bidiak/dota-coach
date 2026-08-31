@@ -721,7 +721,7 @@ Plans:
 
 **Wave 12** *(blocked on Wave 11 completion)*
 
-- [ ] 01.7-12-PLAN.md — SITTING 2 (entity families) and pre-registered bars for the picked routes only
+- [x] 01.7-12-PLAN.md — SITTING 2 (entity families) and pre-registered bars for the picked routes only
 
 **Wave 13** *(blocked on Wave 12 completion)*
 
