@@ -57,26 +57,30 @@ types: 8916184747 carried 19 types, this one 18 (`GAME_STATE` is the
 difference). The FIELD SETS below were confirmed on a second match; the entity
 half was swept across all 16 replays on disk (see Part 2).
 
-| type                   | entries | read? | what the fields carry                                                                                                                                                                                                                                                                 |
-| ---------------------- | ------: | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DAMAGE`               |  28,098 | ✅    | attacker, target, `value`, `damage_type` + `damage_category` (both enums **still numbers** — decode attempted and failed, see below), target `health` after, `networth`, `inflictor_name` on 18,608 (the rest are attacks), `is_ultimate_ability`, `at_night_time`                    |
-| `MODIFIER_ADD`         |   5,303 | ✅    | `inflictor_name` (the modifier), `modifier_ability`, `modifier_duration` (2,609), `stun_duration` (201), `slow_duration` (290), and typed flags: `silence_modifier`, `root_modifier`, `invisibility_modifier`, `armor_debuff_modifier`, `motion_controller_modifier`, `aura_modifier` |
-| `MODIFIER_REMOVE`      |   5,277 | ✅    | the closing half of the pair above                                                                                                                                                                                                                                                    |
-| `MODIFIER_STACK_EVENT` |   5,276 | ✅    | `stack_count` over time                                                                                                                                                                                                                                                               |
-| `HEAL`                 |   3,418 | —     | healer, target, amount, `inflictor_name`                                                                                                                                                                                                                                              |
-| `XP`                   |   2,636 | —     | recipient, amount, **`location_x/y`**                                                                                                                                                                                                                                                 |
-| `DEATH`                |   2,277 | ✅    | both death streams (SPEC-0037 §F, SPEC-0041)                                                                                                                                                                                                                                          |
-| `GOLD`                 |   1,689 | —     | recipient, amount, `gold_reason` (enum NOT decoded), **`location_x/y`**                                                                                                                                                                                                               |
-| `ABILITY`              |   1,141 | —     | caster, `inflictor_name`, `ability_level`, `target_name` on 406, `is_ability_toggle_off`                                                                                                                                                                                              |
-| `ITEM`                 |     697 | ✅    | SPEC-0044 (shipped 2026-08-11). **Includes attribute TOGGLES, measured 2026-08-12** — see the note below the table                                                                                                                                                                    |
-| `PURCHASE`             |     355 | ✅    | SPEC-0042                                                                                                                                                                                                                                                                             |
-| `PLAYERSTATS`          |     206 | —     | periodic per-player snapshot: `networth`, `last_hits`, `obs_wards_placed`, `stun_duration`, `slow_duration`                                                                                                                                                                           |
-| `ABILITY_TRIGGER`      |      71 | —     | procs                                                                                                                                                                                                                                                                                 |
-| `TEAM_BUILDING_KILL`   |      25 | —     | towers / racks                                                                                                                                                                                                                                                                        |
-| `KILLSTREAK`           |      22 | —     |                                                                                                                                                                                                                                                                                       |
-| `GAME_STATE`           |      10 | —     | phase transitions                                                                                                                                                                                                                                                                     |
-| `MULTIKILL`            |       7 | —     |                                                                                                                                                                                                                                                                                       |
-| `FIRST_BLOOD`          |       1 | —     |                                                                                                                                                                                                                                                                                       |
+Per-field meanings now live in `docs/generated/replay-field-analysis.md`
+(regenerate: `pnpm replay:field-table`; slice: `pnpm replay:fields`) —
+D-20 moved them out; this table keeps only existence, volume and read status.
+
+| type                   | entries | read? |
+| ---------------------- | ------: | ----- |
+| `DAMAGE`               |  28,098 | ✅    |
+| `MODIFIER_ADD`         |   5,303 | ✅    |
+| `MODIFIER_REMOVE`      |   5,277 | ✅    |
+| `MODIFIER_STACK_EVENT` |   5,276 | ✅    |
+| `HEAL`                 |   3,418 | —     |
+| `XP`                   |   2,636 | —     |
+| `DEATH`                |   2,277 | ✅    |
+| `GOLD`                 |   1,689 | —     |
+| `ABILITY`              |   1,141 | —     |
+| `ITEM`                 |     697 | ✅    |
+| `PURCHASE`             |     355 | ✅    |
+| `PLAYERSTATS`          |     206 | —     |
+| `ABILITY_TRIGGER`      |      71 | —     |
+| `TEAM_BUILDING_KILL`   |      25 | —     |
+| `KILLSTREAK`           |      22 | —     |
+| `GAME_STATE`           |      10 | —     |
+| `MULTIKILL`            |       7 | —     |
+| `FIRST_BLOOD`          |       1 | —     |
 
 ### `damage_source_name` is the OWNER, and it is on every entry (2026-08-13)
 
@@ -236,14 +240,17 @@ claimed beyond that until a join is measured.
 **385 entity classes.** Every ability and every item is its own entity (54 and
 101 keys respectively). The classes that matter:
 
-| class                                  |   entities |   keys | note                                               |
-| -------------------------------------- | ---------: | -----: | -------------------------------------------------- |
-| `CDOTA_DataDire` / `CDOTA_DataRadiant` |     1 each | ~1,285 | per-player economy and counters, sampled all match |
-| `CDOTA_PlayerResource`                 |          1 |    856 | identity, rank, per-player match state             |
-| `CDOTA_Unit_Hero_*`                    |     1 each |   ~253 | position, `m_hItems`, mana/health/regen            |
-| `CDOTA_BaseNPC`                        |        138 |    202 |                                                    |
-| `CDOTAPlayerPawn`                      |         11 |    148 |                                                    |
-| `CDOTA_Item_*`                         | 1 per item |    101 | READ since 2026-08-22: cooldown state + its OWNER  |
+| class                                  |   entities |   keys |
+| -------------------------------------- | ---------: | -----: |
+| `CDOTA_DataDire` / `CDOTA_DataRadiant` |     1 each | ~1,285 |
+| `CDOTA_PlayerResource`                 |          1 |    856 |
+| `CDOTA_Unit_Hero_*`                    |     1 each |   ~253 |
+| `CDOTA_BaseNPC`                        |        138 |    202 |
+| `CDOTAPlayerPawn`                      |         11 |    148 |
+| `CDOTA_Item_*`                         | 1 per item |    101 |
+
+Per-field meanings for these keys now live in `docs/generated/replay-field-analysis.md`
+(`pnpm replay:field-table`, `pnpm replay:fields`).
 
 `CDOTA_Item_*` stopped being a blank row on 2026-08-22 (Phase 1.1 Tier B). Six
 keys are read off each item and ability entity — `m_fCooldown`,
@@ -452,28 +459,12 @@ it looks: `CDOTA_Data` also matches `CDOTA_DataCustomTeam` (8 entities) and
 them out of the ownership census costs nothing (verified: the audit is
 byte-identical at 186,792/188,168).
 
-- **gold by source** — `m_iCreepKillGold`, `m_iHeroKillGold`, `m_iNeutralKillGold`,
-  `m_iBountyGold`, `m_iBuildingGold`, `m_iRoshanGold`, `m_iCourierGold`,
-  `m_iSharedGold`, `m_iComebackGold`, `m_iWardKillGold`, `m_iCreepDenyGold`,
-  `m_iAbilityGold`, `m_iSummonKillGold`, `m_iIncomeGold`, `m_iOtherGold`
-- **gold by sink** — `m_iGoldSpentOnItems`, `m_iGoldSpentOnConsumables`,
-  `m_iGoldSpentOnSupport`, `m_iGoldSpentOnBuybacks`, **`m_iGoldLostToDeath`
-  (EXTRACTED and VALIDATED 2026-08-15, SPEC-0067 — the only one of these read)**
-- **totals** — `m_iNetWorth`, `m_iTotalEarnedGold`, `m_iTotalEarnedXP`,
-  `m_iReliableGold`, `m_iUnreliableGold`
-- **actions** — `m_iLastHitCount`, `m_iDenyCount`, `m_iLastHitStreak`,
-  `m_iMissCount`, `m_iClaimedDenyCount`, `m_iClaimedMissCount`,
-  `m_iNearbyCreepDeathCount`, `m_iCommandsIssued`
-- **map objectives** — `m_iCampsStacked`, `m_iCreepsStacked`, `m_iRunePickups`,
-  `m_iLotusesTaken`, `m_iWatchersTaken`, `m_iTowerKills`, `m_iRoshanKills`,
-  `m_iTormentorKills`, `m_iCourierKills`, `m_iNeutralTokensFound`,
-  `m_nCurrentMadstone` / `m_nAcquiredMadstone`
-- **vision** — `m_iObserverWardsPlaced`, `m_iSentryWardsPlaced`,
-  `m_iWardsPurchased`, `m_iWardsDestroyed`
-- **combat** — `m_flHeroDamage`, `m_flTowerDamage`, `m_fHealing`,
-  `m_fRegeneratedHealth`, **`m_fStuns`**
-- **role and items** — **`m_iStartingPosition`**, `m_iTPScrollsPurchased`,
-  `m_iSmokesUsed`, `m_hCourier`, `m_eFSMShop`
+The ~1,285 keys themselves (grouped by gold source/sink, totals, actions, map
+objectives, vision, combat, role/items) are the per-field enumeration D-20
+moved out of this file: see `docs/generated/replay-field-analysis.md`
+(`pnpm replay:field-table`, `pnpm replay:fields`). The one member already
+carrying a measured verdict is narrated above, not repeated as a second home
+for the same fact.
 
 ### Traps measured in the same run, before anyone built on them
 
