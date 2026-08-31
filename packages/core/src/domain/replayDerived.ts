@@ -71,8 +71,13 @@ export type KillerKind =
  * from that file's own doc comment travel here unchanged: `value` is NOT
  * gold (`docs/DATA-VERDICTS.md`, 1.1% agreement on 1,415 aligned events),
  * `networth` is NOT unspent gold (the same mistake in its third costume,
- * SPEC-0067), and `eventLocation` is the combat log's own location field
- * with no measured meaning — never a lane, a region or a coordinate.
+ * SPEC-0067), and `eventLocation` is the combat log's own location field —
+ * MEASURED (01.7-06, `pnpm probe:event-location`) and still `undecidable`:
+ * of 2,213,276 placeable events, only 3.6% sit on a camp-tight value, 18.9%
+ * on a clean single-region value, 77.5% on neither, and the raw value does
+ * not correlate with x/y either. Still never a lane, a region or a
+ * coordinate — now because a content test tried and could not name one,
+ * not because nothing tried.
  * `damageType`/`damageCategory` stay opaque on SPEC-0056's record, on
  * `DerivedDamageEvent`'s own precedent above.
  */
@@ -127,10 +132,11 @@ export interface DerivedHeroDeath {
   /** Opaque, like `damageType`. 382 distinct values measured (SPEC-0056). */
   damageCategory?: number;
   /**
-   * The combat log's own location field. NOTHING in this repo has measured
-   * what it means — `DerivedCreepDeath` already banks it and no verdict
-   * names it. Never a lane, a region or a coordinate until something
-   * measures it.
+   * The combat log's own location field. MEASURED (01.7-06,
+   * `pnpm probe:event-location`) and still `undecidable` — a content test
+   * across every stream carrying it (this one and `DerivedCreepDeath`)
+   * found no single shape (camp, region or coordinate encoding) that
+   * explains a majority of events. Never a lane, a region or a coordinate.
    */
   eventLocation?: number;
   atNightTime?: boolean;

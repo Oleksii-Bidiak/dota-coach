@@ -141,6 +141,22 @@ of defence on top of that rule, not the mechanism itself.
         "last_hits",
         "obs_wards_placed"
       ]
+    },
+    {
+      "group": "combatlog:miscellaneous",
+      "layer": "combatLog",
+      "since": "01.7-06",
+      "names": [
+        "building_type",
+        "event_location",
+        "inflictor_name",
+        "timestamp",
+        "timestamp_raw",
+        "type",
+        "uses_charges",
+        "will_reincarnate",
+        "xp_reason"
+      ]
     }
   ]
 }

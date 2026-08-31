@@ -1186,11 +1186,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Opaque like `damage_type`/`damage_category` — present on only 26 of 4,265 heroDeath entries (a building-kill is rare relative to a hero death) and no decode has been attempted against it.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.buildingType doc comment (\"Opaque, like DerivedDamageEvent.buildingType\")",
+      "description": "UNDECIDABLE — UNBUILDABLE at rung 1 on the heroDeath population: the stream's own target is always the dying HERO, never a building, so no same-entry unit-name witness can discriminate a building-typed reading. Context only: 0/95,501 heroDeath rows carry a value in the current 1110-match corpus (the prior single-match '26/4,265' figure is contract.json's own honestly-scoped measurement on one match, not a corpus-wide rate — one of several such fields (also neutral_camp_team/type, total_unit_death_count) that show zero at corpus scale).",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1 (same-entry unit-name witness search on the heroDeath population — structurally unbuildable, no query run against a witness)",
+        "rung": 1,
+        "number": "0/95,501 heroDeath rows carry a value across the current 1110-match corpus",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
       "opaque": true,
-      "opacityEvidence": "no decode attempted; low presence count (26/4,265) makes any future attempt low-powered"
+      "opacityEvidence": "no decode attempted; low presence count (26/4,265) makes any future attempt low-powered",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Would name a structure's type, an object without a side; unbuildable on this population, so no route is written (D-11)."
     },
     "damage_category": {
       "layer": "combatLog",
@@ -1236,11 +1246,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The combat log's own location field. Present and banked (the creepDeath and heroDeath/damage streams all carry it), but its CONTENT has never been measured by this repo — not a lane, a region or a coordinate until something measures it.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.eventLocation doc comment",
+      "description": "UNDECIDABLE — no single shape names the field. Content test over 2,213,276 placeable events (2,206,378 creepDeath + 6,898 heroDeath) across 15 distinct values: only 3.6% of events sit on a camp-tight value (spread <=15, e.g. values 6/7/8/9/11), 18.9% on a clean single-region value (value 2, mid, 98.4%), and 77.5% on values that are neither (e.g. values 0/1/3/4/5 spread 35-94 across a dominant region share of only 39-89%). Coordinate-encoding correlation is weak (r(value,x)=-0.147, r(value,y)=0.193). Correction: DerivedDamageEvent does NOT carry eventLocation at all, contrary to the prior description's 'creepDeath and heroDeath/damage streams all carry it' claim.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1 (spatial clustering + region-share + coordinate-correlation content test, reusing neutralCampProbe.ts's method, widened to creepDeath+heroDeath)",
+        "rung": 1,
+        "number": "camp 80,281/2,213,276 (3.6%), region 417,419/2,213,276 (18.9%), neither 1,715,576/2,213,276 (77.5%); r(value,x)=-0.147, r(value,y)=0.193; no shape clears the 80% event-weighted majority",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
       "opaque": true,
-      "opacityEvidence": "banked as a uint32; no measurement in this repo names what its values mean"
+      "opacityEvidence": "banked as a uint32; no measurement in this repo names what its values mean",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "An object/area without a side — a mixed enum (some values are camps, some are areas, most localize to neither); undecided, so no route is written (D-11)."
     },
     "gold_reason": {
       "layer": "combatLog",
@@ -1352,9 +1372,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The ability or item that caused the entry, when one applies — absent on a plain attack. Measured on the damage stream: present on 18,608 of 28,098 damage entries carrying it null and the remainder carrying a name (i.e. roughly a third of all damage is ability/item-sourced).",
+      "description": "VERIFIED at 98.9% (7,319/7,401) — the heroDeath stream's own inflictor resolves against data/mechanics-snapshot.json's own ability+item name set, the verified damage_source_name-class identity referee.",
       "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent.inflictor doc comment (18,608/28,098)"
+      "evidence": "pnpm probe:event-location, rung 1 (identity resolution against the datafeed's own ability+item name set) — 98.9% (7,319/7,401) vs a 95% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Names the ability/item behind the kill — an attribution about the interaction, not either side alone."
     },
     "invisibility_modifier": {
       "layer": "combatLog",
@@ -2159,9 +2184,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The combat log's own float match-clock reading for the entry, before horn adjustment — carried NEXT TO the parser's own pause-corrected clock because which one IS the match clock is itself a measurement (max divergence 1.00s on a 124-match corpus, which is flooring since one side is an integer second).",
+      "description": "VERIFIED at 100.0% (2,422,013/2,422,014) — re-confirms the corpus's own two-clock divergence figure (max 1.000s observed) already on record.",
       "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedCreepDeath.clockSeconds doc comment (the two-clocks measurement)"
+      "evidence": "pnpm probe:event-location, rung 1 (creepDeath timeSeconds vs clockSeconds divergence) — 100.0% (2,422,013/2,422,014) within 1.00s vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A match-clock fact about the game state itself, not about either side."
     },
     "timestamp_raw": {
       "layer": "combatLog",
@@ -2170,9 +2200,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The combat log's own UNADJUSTED timestamp, beside the horn-adjusted `timestamp`/clock fields this parser also carries.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedHeroDeath.timestampRaw field comment"
+      "description": "UNDECIDABLE — misses its own 99% bar substantially. Only 63.6% (8,301/13,043) of post-horn heroDeath rows agree with the match's own first-observed timestampRaw-minus-timeSeconds offset within 0.05s.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1 (per-match constant-offset self-consistency against timestamp)",
+        "rung": 1,
+        "number": "63.6% (8,301/13,043) vs a 99% bar",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "The wire's own unadjusted clock reading; undecided at this run's bar, so no route is written (D-11)."
     },
     "total_unit_death_count": {
       "layer": "combatLog",
@@ -2212,9 +2252,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The entry's own `DOTA_COMBATLOG_TYPES` discriminator — which of the combat log's ~45 declared event kinds (DAMAGE, DEATH, PURCHASE, ITEM, ABILITY, HEAL, …) this row is. Our own parser branches on this field before reading any other field on the entry — it is the ONLY field the wire prints as a name (`DOTA_COMBATLOG_DAMAGE`) rather than a bare number, unlike `damage_type`/`damage_category`.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent doc comment (the type-vs-opaque-enum contrast)"
+      "description": "NAMED via a PROTO check, not a corpus decode. manta v1.5.0's own CMsgDOTACombatLogEntry struct declares Type *DOTA_COMBATLOG_TYPES — a genuinely named enum with constants (DOTA_COMBATLOG_DAMAGE=0, and the rest), confirmed by direct inspection of the vendored proto. NOT the same question as damage_type (apps/api/src/corpus/damageTypeTable.ts): type is the entry's own event-kind discriminator, damage_type is the per-hit damage-category enum.",
+      "provenance": "proto",
+      "evidence": "apps/api/src/corpus/damageTypeTable.ts (read FIRST, per this plan's own instruction, before concluding type and damage_type are unrelated questions); github.com/dotabuff/manta v1.5.0 dota/dota_shared_enums.pb.go (CMsgDOTACombatLogEntry.Type *DOTA_COMBATLOG_TYPES, protobuf enum=dota.DOTA_COMBATLOG_TYPES); services/replay-parser/contract.json damage stream $comment (\"unlike type, which prints DOTA_COMBATLOG_DAMAGE\")",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
     },
     "unit_status_label": {
       "layer": "combatLog",
@@ -2246,9 +2291,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the killing ability/item is a charge-based one (e.g. Bottle, Aghanim's Blessing charges) — mirrored field-for-field from the parser's own `herodeaths.go` struct tag.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedHeroDeath doc comment (SPEC-0086 Task 3, field-for-field mirror of herodeaths.go)"
+      "description": "UNDECIDABLE — the pre-registered witness (the closed set of charge-based ITEM names from data/mechanics-snapshot.json) never appears as an inflictor on the abilityCast stream at all (0/0 witness rows) — items route through the separate ITEM/itemUses combat-log type, not the ABILITY type usesCharges lives on. FALSE-on-complement clears at 95.8% (285,636/298,068), but the TRUE side has no population to test, so the two-sided bar cannot be cleared either way. Correction: uses_charges lives on DerivedAbilityCast, not DerivedHeroDeath — the prior 'herodeaths.go field-for-field mirror' claim does not hold for this name.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1 (closed charge-item-name set from data/mechanics-snapshot.json, tested against abilityCast.inflictor)",
+        "rung": 1,
+        "number": "TRUE-on-witness 0/0 (n/a, no matching population), FALSE-on-complement 95.8% (285,636/298,068) vs 95%/95%",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Would mark a charge-consuming ability cast; the pre-registered witness population never intersects the tested stream, so no route is written (D-11)."
     },
     "value": {
       "layer": "combatLog",
@@ -2270,9 +2325,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether Aegis or a Reincarnation-type effect will bring the hero back from this specific death.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.willReincarnate doc comment"
+      "description": "UNDECIDABLE — UNBUILDABLE at rung 1: no same-entry field independently states the victim's own Aegis/Reincarnation availability, and the only source that could (itemStates, per-hero inventory) is prohibitively large to read per match (105.7 MB on the measured replay). Context only: 256/95,501 (0.3%) of heroDeath rows carry will_reincarnate=true.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1 (same-entry witness search — structurally unbuildable, no query run against a witness)",
+        "rung": 1,
+        "number": "0.3% (256/95,501) of heroDeath rows carry the flag true (context, not a referee result)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Describes the dying hero's own reincarnation availability; unbuildable at rung 1, so no route is written (D-11)."
     },
     "xp_reason": {
       "layer": "combatLog",
@@ -2281,11 +2346,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared as a bare `uint32` in `CMsgDOTACombatLogEntry` (field 26) with no enum type attached — the SAME undecoded-enum shape as `gold_reason`, though `xp_reason` has not itself been independently measured; the analogy is structural (same wire type, same lack of a manta enum), not a citation of its own decode attempt.",
-      "provenance": "measured",
-      "evidence": "github.com/dotabuff/manta v1.5.0 dota/dota_shared_enums.proto:815 (optional uint32 xp_reason = 26, no enum type declared)",
+      "description": "UNDECIDABLE — NOT BANKED by this parser at all. Verified directly: no Derived* type in packages/core/src/domain/replayDerived.ts carries xpReason, and no reader in apps/api/src/corpus/readDerivedPlayback.ts parses it. There is no observed value distribution to report; a lowered-bar corpus decode is FORBIDDEN under D-09 and none was opened.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:event-location, rung 1/2 (checked whether this parser banks the field at all, and whether the proto or datafeed names its values — neither does)",
+        "rung": 1,
+        "number": "0/0 — not banked by this parser; no corpus population exists to measure",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
       "opaque": true,
-      "opacityEvidence": "bare uint32 with no enum type; no decode has been attempted specifically against this field"
+      "opacityEvidence": "bare uint32 with no enum type; no decode has been attempted specifically against this field",
+      "family": "miscellaneous",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A bare, undeclared enum on an unbanked field; unmeasurable, so no route is written (D-11)."
     },
     "xpm": {
       "layer": "combatLog",
