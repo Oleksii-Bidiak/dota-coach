@@ -260,8 +260,33 @@ function m_segmentsOf(path: string): string[] {
  * full-signature class's own `properties` entry (keyed by the FULL path)
  * actually describes the VALUE of. An intermediate segment (an array
  * container, e.g. `m_vecDataTeam` in `m_vecDataTeam.0000.m_iGoldLostToDeath`)
- * never receives a value profile from a path it merely contains. */
+ * never receives a value profile from a path it merely contains.
+ *
+ * **Bug found and fixed 01.7-09**: Source 2 does not require a LEAF property
+ * name to start with `m_` — a handful of names across this artifact's own
+ * classes use Hungarian prefixes other than `m_` at the leaf
+ * (`m_pGameRules.nAssassinState`, `m_pGameRules.nVictimHeroID`, and 46 more
+ * spanning quest/fog/skybox/soundscape classes — measured directly against
+ * the live inventory, `apps/api/src/scripts/replayDescribe.ts`'s own git
+ * history for the exact count). The OLD implementation filtered to
+ * `m_`-prefixed segments before taking the last one, so a path whose own
+ * true leaf was NOT `m_`-prefixed fell through to whatever CONTAINER
+ * ancestor segment happened to be `m_`-prefixed instead — silently BLENDING
+ * that container's minted entry with every non-`m_` leaf's own value
+ * profile (`m_pGameRules` itself carried `nAssassinState`'s AND
+ * `nVictimHeroID`'s combined sample counts as if it were one property,
+ * before this fix). Fixed by using the path's own RAW last segment when it
+ * is non-empty and not a bare numeric index (an array-slot container, never
+ * a leaf on its own) — this reproduces the OLD (correct) behaviour for
+ * every `m_`-prefixed leaf unchanged, and additionally mints the ~48
+ * non-`m_` leaf names their own correct entries instead of corrupting their
+ * nearest container's. */
 function terminalM_SegmentOf(path: string): string | undefined {
+  const rawSegments = path.split(".");
+  const lastRaw = rawSegments.at(-1);
+  if (lastRaw !== undefined && lastRaw !== "" && !/^\d+$/.test(lastRaw)) {
+    return lastRaw;
+  }
   const segments = m_segmentsOf(path);
   return segments.at(-1);
 }
@@ -376,6 +401,14 @@ for (const [className, cls] of Object.entries(entityInventory.classes)) {
   const namesOnThisClass = new Set<string>();
   for (const path of cls.propertyNames) {
     for (const segment of m_segmentsOf(path)) namesOnThisClass.add(segment);
+    // 01.7-09 fix: a path's TRUE leaf is not always `m_`-prefixed (Source 2
+    // does not require it — `m_pGameRules.nAssassinState` and 47 more,
+    // measured against the live inventory). The loop above still adds every
+    // `m_`-prefixed segment (containers included, D-04's "named and
+    // counted" even without a value profile); this also adds the path's own
+    // raw terminal so a non-`m_` leaf is named too, never silently dropped.
+    const terminal = terminalM_SegmentOf(path);
+    if (terminal !== undefined) namesOnThisClass.add(terminal);
   }
   for (const name of namesOnThisClass) {
     entityClassCount.set(name, (entityClassCount.get(name) ?? 0) + 1);

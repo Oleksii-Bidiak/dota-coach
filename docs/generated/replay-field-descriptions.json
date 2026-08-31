@@ -16,6 +16,7 @@
     "messages": "layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)"
   },
   "everSeenNames": [
+    "HDRColorScale",
     "ability_level",
     "armor_debuff_modifier",
     "assist_player0",
@@ -29,11 +30,26 @@
     "attacker_name",
     "attacker_team",
     "aura_modifier",
+    "bClip3DSkyBoxNearToWorldFar",
+    "blend",
+    "blendtobackground",
     "building_type",
+    "colorPrimary",
+    "colorPrimaryLerpTo",
+    "colorSecondary",
+    "colorSecondaryLerpTo",
     "damage_category",
     "damage_source_name",
     "damage_type",
+    "dirPrimary",
+    "duration",
+    "enable",
+    "end",
+    "endLerpTo",
     "event_location",
+    "exponent",
+    "farz",
+    "flClip3DSkyBoxNearToWorldFarOffset",
     "gold_reason",
     "gpm",
     "heal_from_lifesteal",
@@ -56,6 +72,9 @@
     "is_visible_radiant",
     "kill_eater_event",
     "last_hits",
+    "lerptime",
+    "localBits",
+    "locallightscale",
     "location_x",
     "location_y",
     "long_range_kill",
@@ -941,6 +960,8 @@
     "m_vecY",
     "m_vecZ",
     "m_worldName",
+    "maxdensity",
+    "maxdensityLerpTo",
     "modifier_ability",
     "modifier_duration",
     "modifier_elapsed_duration",
@@ -950,19 +971,46 @@
     "modifier_purged",
     "modifier_purged_duration",
     "motion_controller_modifier",
+    "nAssassinState",
+    "nCompleted",
+    "nCompletionThreshold",
+    "nEventID",
+    "nParam0",
+    "nParam1",
+    "nPlayerID",
+    "nProgress",
+    "nQueryIndex",
+    "nQuestChallengeID",
+    "nQuestID",
+    "nRank",
+    "nSequenceID",
+    "nSlotID",
+    "nTier",
+    "nType",
+    "nVictimHeroID",
     "networth",
     "neutral_camp_team",
     "neutral_camp_type",
     "no_physical_damage_modifier",
     "obs_wards_placed",
+    "origin",
     "regenerated_health",
     "root_modifier",
     "rune_type",
+    "scale",
+    "scattering",
     "silence_modifier",
+    "skyboxFogFactor",
+    "skyboxFogFactorLerpTo",
     "slow_duration",
+    "soundEventHash",
+    "soundscapeEntityListIndex",
+    "soundscapeIndex",
     "spell_evaded",
     "spell_generated_attack",
     "stack_count",
+    "start",
+    "startLerpTo",
     "stun_duration",
     "target_hero_level",
     "target_is_self",
@@ -3390,6 +3438,403 @@
       "tier": null,
       "subject": "neutral",
       "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "bClip3DSkyBoxNearToWorldFar": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "false",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "blend": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "false",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "blendtobackground": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "colorPrimary": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "4294963093",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "colorPrimaryLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "4294963093",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "colorSecondary": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "4294963093",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "colorSecondaryLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "4294963093",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "dirPrimary": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "[1 0 0]",
+            "count": 3
+          },
+          {
+            "value": "<nil>",
+            "count": 75521
+          }
+        ]
+      }
+    },
+    "duration": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "5",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "enable": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "false",
+            "count": 2
+          },
+          {
+            "value": "true",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "end": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "4500",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "endLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "exponent": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "2",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "farz": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 1
+          },
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "flClip3DSkyBoxNearToWorldFarOffset": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "HDRColorScale": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "1",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "lerptime": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "localBits": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 75523
+          }
+        ]
+      }
+    },
+    "locallightscale": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "1",
+            "count": 3
+          }
+        ]
+      }
     },
     "m_angInitialAngles": {
       "layer": "entities",
@@ -20402,137 +20847,7 @@
       "lastSeenBuild": 6869,
       "observedOnCdotaClass": true,
       "shapeCandidate": {
-        "kind": "bitmaskCandidate",
-        "bits": [
-          {
-            "bit": 0,
-            "count": 150992
-          },
-          {
-            "bit": 1,
-            "count": 112009
-          },
-          {
-            "bit": 2,
-            "count": 75496
-          },
-          {
-            "bit": 3,
-            "count": 75496
-          },
-          {
-            "bit": 4,
-            "count": 75496
-          },
-          {
-            "bit": 5,
-            "count": 75496
-          },
-          {
-            "bit": 6,
-            "count": 75496
-          },
-          {
-            "bit": 7,
-            "count": 75496
-          },
-          {
-            "bit": 8,
-            "count": 75496
-          },
-          {
-            "bit": 9,
-            "count": 75496
-          },
-          {
-            "bit": 10,
-            "count": 75496
-          },
-          {
-            "bit": 11,
-            "count": 75496
-          },
-          {
-            "bit": 12,
-            "count": 75496
-          },
-          {
-            "bit": 13,
-            "count": 75496
-          },
-          {
-            "bit": 14,
-            "count": 75496
-          },
-          {
-            "bit": 15,
-            "count": 75496
-          },
-          {
-            "bit": 16,
-            "count": 75496
-          },
-          {
-            "bit": 17,
-            "count": 75496
-          },
-          {
-            "bit": 18,
-            "count": 75496
-          },
-          {
-            "bit": 19,
-            "count": 75496
-          },
-          {
-            "bit": 20,
-            "count": 75496
-          },
-          {
-            "bit": 21,
-            "count": 75496
-          },
-          {
-            "bit": 22,
-            "count": 75496
-          },
-          {
-            "bit": 23,
-            "count": 75496
-          },
-          {
-            "bit": 24,
-            "count": 75496
-          },
-          {
-            "bit": 25,
-            "count": 75496
-          },
-          {
-            "bit": 26,
-            "count": 75496
-          },
-          {
-            "bit": 27,
-            "count": 75496
-          },
-          {
-            "bit": 28,
-            "count": 75496
-          },
-          {
-            "bit": 29,
-            "count": 75496
-          },
-          {
-            "bit": 30,
-            "count": 75496
-          },
-          {
-            "bit": 31,
-            "count": 75496
-          }
-        ]
+        "kind": "unresolvedOnThisSignature"
       }
     },
     "m_pEntity": {
@@ -20550,13 +20865,7 @@
       "lastSeenBuild": 6869,
       "observedOnCdotaClass": true,
       "shapeCandidate": {
-        "kind": "enumCandidate",
-        "values": [
-          {
-            "value": "0",
-            "count": 6290
-          }
-        ]
+        "kind": "unresolvedOnThisSignature"
       }
     },
     "m_pGraphManager": {
@@ -22940,6 +23249,396 @@
         ]
       }
     },
+    "maxdensity": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "1",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "maxdensityLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "nAssassinState": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 3145
+          }
+        ]
+      }
+    },
+    "nVictimHeroID": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 3145
+          }
+        ]
+      }
+    },
+    "origin": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "[0 0 0]",
+            "count": 2
+          },
+          {
+            "value": "<nil>",
+            "count": 75521
+          }
+        ]
+      }
+    },
+    "scale": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "scattering": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "skyboxFogFactor": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "skyboxFogFactorLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
+    "soundEventHash": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "bitmaskCandidate",
+        "bits": [
+          {
+            "bit": 0,
+            "count": 75496
+          },
+          {
+            "bit": 1,
+            "count": 75496
+          },
+          {
+            "bit": 2,
+            "count": 75496
+          },
+          {
+            "bit": 3,
+            "count": 75496
+          },
+          {
+            "bit": 4,
+            "count": 75496
+          },
+          {
+            "bit": 5,
+            "count": 75496
+          },
+          {
+            "bit": 6,
+            "count": 75496
+          },
+          {
+            "bit": 7,
+            "count": 75496
+          },
+          {
+            "bit": 8,
+            "count": 75496
+          },
+          {
+            "bit": 9,
+            "count": 75496
+          },
+          {
+            "bit": 10,
+            "count": 75496
+          },
+          {
+            "bit": 11,
+            "count": 75496
+          },
+          {
+            "bit": 12,
+            "count": 75496
+          },
+          {
+            "bit": 13,
+            "count": 75496
+          },
+          {
+            "bit": 14,
+            "count": 75496
+          },
+          {
+            "bit": 15,
+            "count": 75496
+          },
+          {
+            "bit": 16,
+            "count": 75496
+          },
+          {
+            "bit": 17,
+            "count": 75496
+          },
+          {
+            "bit": 18,
+            "count": 75496
+          },
+          {
+            "bit": 19,
+            "count": 75496
+          },
+          {
+            "bit": 20,
+            "count": 75496
+          },
+          {
+            "bit": 21,
+            "count": 75496
+          },
+          {
+            "bit": 22,
+            "count": 75496
+          },
+          {
+            "bit": 23,
+            "count": 75496
+          },
+          {
+            "bit": 24,
+            "count": 75496
+          },
+          {
+            "bit": 25,
+            "count": 75496
+          },
+          {
+            "bit": 26,
+            "count": 75496
+          },
+          {
+            "bit": 27,
+            "count": 75496
+          },
+          {
+            "bit": 28,
+            "count": 75496
+          },
+          {
+            "bit": 29,
+            "count": 75496
+          },
+          {
+            "bit": 30,
+            "count": 75496
+          },
+          {
+            "bit": 31,
+            "count": 75496
+          }
+        ]
+      }
+    },
+    "soundscapeEntityListIndex": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 27
+          },
+          {
+            "value": "1",
+            "count": 38983
+          },
+          {
+            "value": "2",
+            "count": 36513
+          }
+        ]
+      }
+    },
+    "soundscapeIndex": {
+      "layer": "entities",
+      "observedOn": 1,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 39010
+          },
+          {
+            "value": "1",
+            "count": 36513
+          }
+        ]
+      }
+    },
+    "start": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 2
+          },
+          {
+            "value": "1250",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "startLerpTo": {
+      "layer": "entities",
+      "observedOn": 2,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": true,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "<nil>",
+            "count": 75521
+          },
+          {
+            "value": "0",
+            "count": 3
+          }
+        ]
+      }
+    },
     "m_bActive": {
       "layer": "entities",
       "observedOn": 1,
@@ -23257,113 +23956,7 @@
       "lastSeenBuild": 6869,
       "observedOnCdotaClass": false,
       "shapeCandidate": {
-        "kind": "enumCandidate",
-        "values": [
-          {
-            "value": "-1",
-            "count": 900
-          },
-          {
-            "value": "-1296732221",
-            "count": 736
-          },
-          {
-            "value": "-1543943477",
-            "count": 734
-          },
-          {
-            "value": "-2046072243",
-            "count": 732
-          },
-          {
-            "value": "-463622378",
-            "count": 1470
-          },
-          {
-            "value": "-514012262",
-            "count": 730
-          },
-          {
-            "value": "0",
-            "count": 74750
-          },
-          {
-            "value": "1",
-            "count": 7340
-          },
-          {
-            "value": "1002",
-            "count": 1468
-          },
-          {
-            "value": "1402",
-            "count": 1476
-          },
-          {
-            "value": "14502",
-            "count": 1462
-          },
-          {
-            "value": "1680319971",
-            "count": 729
-          },
-          {
-            "value": "1892094292",
-            "count": 3
-          },
-          {
-            "value": "19",
-            "count": 7340
-          },
-          {
-            "value": "202",
-            "count": 1464
-          },
-          {
-            "value": "203",
-            "count": 6
-          },
-          {
-            "value": "2142407535",
-            "count": 737
-          },
-          {
-            "value": "259592791",
-            "count": 738
-          },
-          {
-            "value": "2601",
-            "count": 1472
-          },
-          {
-            "value": "3101",
-            "count": 6
-          },
-          {
-            "value": "3102",
-            "count": 1460
-          },
-          {
-            "value": "3601",
-            "count": 1458
-          },
-          {
-            "value": "5401",
-            "count": 1478
-          },
-          {
-            "value": "5501",
-            "count": 1474
-          },
-          {
-            "value": "74048196",
-            "count": 731
-          },
-          {
-            "value": "7503",
-            "count": 1456
-          }
-        ]
+        "kind": "unresolvedOnThisSignature"
       }
     },
     "m_CompendiumChallengePointReward": {
@@ -24692,6 +25285,387 @@
           {
             "value": "dota",
             "count": 6
+          }
+        ]
+      }
+    },
+    "nCompleted": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nCompletionThreshold": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nEventID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nParam0": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "0",
+            "count": 7340
+          }
+        ]
+      }
+    },
+    "nParam1": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "0",
+            "count": 7340
+          }
+        ]
+      }
+    },
+    "nPlayerID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nProgress": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nQueryIndex": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nQuestChallengeID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "1002",
+            "count": 734
+          },
+          {
+            "value": "1402",
+            "count": 738
+          },
+          {
+            "value": "14502",
+            "count": 731
+          },
+          {
+            "value": "202",
+            "count": 732
+          },
+          {
+            "value": "203",
+            "count": 3
+          },
+          {
+            "value": "2601",
+            "count": 736
+          },
+          {
+            "value": "3101",
+            "count": 3
+          },
+          {
+            "value": "3102",
+            "count": 730
+          },
+          {
+            "value": "3601",
+            "count": 729
+          },
+          {
+            "value": "5401",
+            "count": 739
+          },
+          {
+            "value": "5501",
+            "count": 737
+          },
+          {
+            "value": "7503",
+            "count": 728
+          }
+        ]
+      }
+    },
+    "nQuestID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "19",
+            "count": 7340
+          }
+        ]
+      }
+    },
+    "nRank": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nSequenceID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "0",
+            "count": 7490
+          }
+        ]
+      }
+    },
+    "nSlotID": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "bitmaskCandidate",
+        "bits": [
+          {
+            "bit": 0,
+            "count": 3675
+          },
+          {
+            "bit": 1,
+            "count": 4396
+          },
+          {
+            "bit": 2,
+            "count": 2929
+          },
+          {
+            "bit": 3,
+            "count": 5880
+          },
+          {
+            "bit": 4,
+            "count": 3676
+          },
+          {
+            "bit": 5,
+            "count": 3676
+          },
+          {
+            "bit": 6,
+            "count": 3672
+          },
+          {
+            "bit": 7,
+            "count": 2200
+          },
+          {
+            "bit": 8,
+            "count": 3676
+          },
+          {
+            "bit": 9,
+            "count": 2199
+          },
+          {
+            "bit": 10,
+            "count": 4404
+          },
+          {
+            "bit": 11,
+            "count": 3657
+          },
+          {
+            "bit": 12,
+            "count": 2935
+          },
+          {
+            "bit": 13,
+            "count": 731
+          }
+        ]
+      }
+    },
+    "nTier": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "1",
+            "count": 7340
+          }
+        ]
+      }
+    },
+    "nType": {
+      "layer": "entities",
+      "observedOn": 4,
+      "lastSeenBuild": 6869,
+      "observedOnCdotaClass": false,
+      "shapeCandidate": {
+        "kind": "enumCandidate",
+        "values": [
+          {
+            "value": "-1",
+            "count": 150
+          },
+          {
+            "value": "-1296732221",
+            "count": 736
+          },
+          {
+            "value": "-1543943477",
+            "count": 734
+          },
+          {
+            "value": "-2046072243",
+            "count": 732
+          },
+          {
+            "value": "-463622378",
+            "count": 1470
+          },
+          {
+            "value": "-514012262",
+            "count": 730
+          },
+          {
+            "value": "1680319971",
+            "count": 729
+          },
+          {
+            "value": "1892094292",
+            "count": 3
+          },
+          {
+            "value": "2142407535",
+            "count": 737
+          },
+          {
+            "value": "259592791",
+            "count": 738
+          },
+          {
+            "value": "74048196",
+            "count": 731
           }
         ]
       }
