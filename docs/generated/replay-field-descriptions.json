@@ -35570,7 +35570,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:active_spawngroup_handle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:activity": {
       "layer": "messages",
@@ -35800,7 +35813,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:addon_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:addons": {
       "layer": "messages",
@@ -35810,7 +35836,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:addons",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:allow_clientside_entities": {
       "layer": "messages",
@@ -35820,7 +35859,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:allow_clientside_entities",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:allow_clientside_particles": {
       "layer": "messages",
@@ -35830,7 +35882,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:allow_clientside_particles",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:armor_debuff_modifier": {
       "layer": "messages",
@@ -36007,7 +36072,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:baseline",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:build_num": {
       "layer": "messages",
@@ -36017,7 +36095,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:build_num",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:building_type": {
       "layer": "messages",
@@ -36053,7 +36144,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:c_os",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:caster_ent_index": {
       "layer": "messages",
@@ -36173,7 +36277,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:client_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:clients": {
       "layer": "messages",
@@ -36284,7 +36401,20 @@
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load",
         "OnCNETMsg_SpawnGroup_SetCreationTick"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:creationsequence",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:damage_category": {
       "layer": "messages",
@@ -36367,7 +36497,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:data_compressed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:delta_from": {
       "layer": "messages",
@@ -36377,7 +36520,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48076 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48076 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:delta_from",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:demo_file_stamp": {
       "layer": "messages",
@@ -36387,7 +36543,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:demo_file_stamp",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:demo_version_guid": {
       "layer": "messages",
@@ -36397,7 +36566,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:demo_version_guid",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:demo_version_name": {
       "layer": "messages",
@@ -36407,7 +36589,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:demo_version_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:descriptors": {
       "layer": "messages",
@@ -36643,7 +36838,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entity_data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:entity_handle": {
       "layer": "messages",
@@ -36694,7 +36902,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entityfiltername",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:entitylumpname": {
       "layer": "messages",
@@ -36704,7 +36925,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entitylumpname",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:event_id": {
       "layer": "messages",
@@ -36864,7 +37098,20 @@
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders",
         "OnCNETMsg_SpawnGroup_Load",
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 158 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "158 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:flags",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:fow_radius": {
       "layer": "messages",
@@ -36904,7 +37151,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:fullpackets_version",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_dir": {
       "layer": "messages",
@@ -36914,7 +37174,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_dir",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_directory": {
       "layer": "messages",
@@ -36924,7 +37197,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_directory",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info": {
       "layer": "messages",
@@ -36934,7 +37220,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota": {
       "layer": "messages",
@@ -36944,7 +37243,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.end_time": {
       "layer": "messages",
@@ -36954,7 +37266,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.end_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.game_mode": {
       "layer": "messages",
@@ -36964,7 +37289,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.game_mode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.game_winner": {
       "layer": "messages",
@@ -36974,7 +37312,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.game_winner",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.leagueid": {
       "layer": "messages",
@@ -36984,7 +37335,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.leagueid",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.match_id": {
       "layer": "messages",
@@ -36994,7 +37358,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.match_id",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_info.dota.player_info": {
       "layer": "messages",
@@ -37004,7 +37381,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_info.dota.player_info.game_team": {
       "layer": "messages",
@@ -37014,7 +37404,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info.game_team",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_info.dota.player_info.hero_name": {
       "layer": "messages",
@@ -37024,7 +37427,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info.hero_name",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_info.dota.player_info.is_fake_client": {
       "layer": "messages",
@@ -37034,7 +37450,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info.is_fake_client",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_info.dota.player_info.player_name": {
       "layer": "messages",
@@ -37044,7 +37473,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info.player_name",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_info.dota.player_info.steamid": {
       "layer": "messages",
@@ -37054,7 +37496,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_info.dota.player_info.steamid",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Identifies one specific player's own identity/hero/team slot, embedded in the demo's own server-info header — no performance signal, so routes stays empty even though the subject is a specific player."
     },
     "msg:game_session_config": {
       "layer": "messages",
@@ -37064,7 +37519,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.data": {
       "layer": "messages",
@@ -37074,7 +37542,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.gamemode": {
       "layer": "messages",
@@ -37084,7 +37565,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.gamemode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_background_map": {
       "layer": "messages",
@@ -37094,7 +37588,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_background_map",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_headless": {
       "layer": "messages",
@@ -37104,7 +37611,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_headless",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_loadsavegame": {
       "layer": "messages",
@@ -37114,7 +37634,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_loadsavegame",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_localonly": {
       "layer": "messages",
@@ -37124,7 +37657,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_localonly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_multiplayer": {
       "layer": "messages",
@@ -37134,7 +37680,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_multiplayer",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.is_transition": {
       "layer": "messages",
@@ -37144,7 +37703,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.is_transition",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.max_client_limit": {
       "layer": "messages",
@@ -37154,7 +37726,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.max_client_limit",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.max_clients": {
       "layer": "messages",
@@ -37164,7 +37749,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.max_clients",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.min_client_limit": {
       "layer": "messages",
@@ -37174,7 +37772,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.min_client_limit",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.no_steam_server": {
       "layer": "messages",
@@ -37184,7 +37795,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.no_steam_server",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.s1_mapname": {
       "layer": "messages",
@@ -37194,7 +37818,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.s1_mapname",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.savegamename": {
       "layer": "messages",
@@ -37204,7 +37841,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.savegamename",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.server_ip_address": {
       "layer": "messages",
@@ -37214,7 +37864,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.server_ip_address",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_config.tick_interval": {
       "layer": "messages",
@@ -37224,7 +37887,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_config.tick_interval",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:game_session_manifest": {
       "layer": "messages",
@@ -37234,7 +37910,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:game_session_manifest",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:gametime": {
       "layer": "messages",
@@ -37439,7 +38128,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:host_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:host_unfiltered_frametime": {
       "layer": "messages",
@@ -37644,7 +38346,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:is_dedicated",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:is_hltv": {
       "layer": "messages",
@@ -37654,7 +38369,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:is_hltv",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:is_target_building": {
       "layer": "messages",
@@ -37878,7 +38606,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:last_cmd_number_executed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:last_hits": {
       "layer": "messages",
@@ -37948,7 +38689,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:legacy_is_delta",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:localnamefixup": {
       "layer": "messages",
@@ -37958,7 +38712,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:localnamefixup",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:location_ping": {
       "layer": "messages",
@@ -38171,7 +38938,20 @@
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load",
         "OnCNETMsg_SpawnGroup_ManifestUpdate"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:manifestincomplete",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:manifestloadpriority": {
       "layer": "messages",
@@ -38181,7 +38961,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:manifestloadpriority",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:map_name": {
       "layer": "messages",
@@ -38192,7 +38985,20 @@
       "callbacks": [
         "OnCDemoFileHeader",
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:map_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:mapname": {
       "layer": "messages",
@@ -38245,7 +39051,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:max_classes",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:max_clients": {
       "layer": "messages",
@@ -38255,7 +39074,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:max_clients",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:max_entries": {
       "layer": "messages",
@@ -38265,7 +39097,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:max_entries",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:max_spawngroup_creationsequence": {
       "layer": "messages",
@@ -38275,7 +39120,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:max_spawngroup_creationsequence",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:max_speed": {
       "layer": "messages",
@@ -41658,7 +42516,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:name_index": {
       "layer": "messages",
@@ -41771,7 +42642,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:non_transmitted_entities",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:non_transmitted_entities.data": {
       "layer": "messages",
@@ -41781,7 +42665,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:non_transmitted_entities.data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:non_transmitted_entities.header_count": {
       "layer": "messages",
@@ -41791,7 +42688,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:non_transmitted_entities.header_count",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:num_changed_entries": {
       "layer": "messages",
@@ -41811,7 +42721,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:num_entries",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:num_server_players": {
       "layer": "messages",
@@ -42051,7 +42974,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 54 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "54 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:packet",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:packet.data": {
       "layer": "messages",
@@ -42061,7 +42997,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 54 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "54 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:packet.data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:param_hero_id": {
       "layer": "messages",
@@ -42081,7 +43030,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:parentnamefixup",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:particle_index": {
       "layer": "messages",
@@ -42152,7 +43114,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:patch_version",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:ping": {
       "layer": "messages",
@@ -42172,7 +43147,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playback_frames",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:playback_ticks": {
       "layer": "messages",
@@ -42182,7 +43170,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playback_ticks",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:playback_time": {
       "layer": "messages",
@@ -42192,7 +43193,20 @@
       },
       "callbacks": [
         "OnCDemoFileInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playback_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:playbackrate": {
       "layer": "messages",
@@ -42275,7 +43289,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:player_slot",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:playerid_1": {
       "layer": "messages",
@@ -42385,7 +43412,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:protocol",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:proxies": {
       "layer": "messages",
@@ -42559,7 +43599,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:serialized_entities",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:server_count": {
       "layer": "messages",
@@ -42569,7 +43622,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:server_count",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:server_name": {
       "layer": "messages",
@@ -42579,7 +43645,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:server_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:server_start_tick": {
       "layer": "messages",
@@ -42589,7 +43668,20 @@
       },
       "callbacks": [
         "OnCDemoFileHeader"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:server_start_tick",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:server_tick": {
       "layer": "messages",
@@ -42599,7 +43691,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:server_tick",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:signon_state": {
       "layer": "messages",
@@ -42950,7 +44055,20 @@
         "OnCNETMsg_SpawnGroup_Load",
         "OnCNETMsg_SpawnGroup_ManifestUpdate",
         "OnCNETMsg_SpawnGroup_SetCreationTick"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:spawngrouphandle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:spawngroupmanifest": {
       "layer": "messages",
@@ -42961,7 +44079,20 @@
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load",
         "OnCNETMsg_SpawnGroup_ManifestUpdate"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:spawngroupmanifest",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:spawngroupownerhandle": {
       "layer": "messages",
@@ -42971,7 +44102,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:spawngroupownerhandle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:spawngroupparenthandle": {
       "layer": "messages",
@@ -42981,7 +44125,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:spawngroupparenthandle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:special_high_five": {
       "layer": "messages",
@@ -43637,7 +44794,20 @@
       "callbacks": [
         "OnCSVCMsg_CreateStringTable",
         "OnCSVCMsg_UpdateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table": {
       "layer": "messages",
@@ -43647,7 +44817,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 54 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "54 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables": {
       "layer": "messages",
@@ -43657,7 +44840,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables.items": {
       "layer": "messages",
@@ -43667,7 +44863,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables.items",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables.items.data": {
       "layer": "messages",
@@ -43677,7 +44886,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables.items.data",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables.items.str": {
       "layer": "messages",
@@ -43687,7 +44909,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables.items.str",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables.table_flags": {
       "layer": "messages",
@@ -43697,7 +44932,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables.table_flags",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:string_table.tables.table_name": {
       "layer": "messages",
@@ -43707,7 +44955,20 @@
       },
       "callbacks": [
         "OnCDemoFullPacket"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 52 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "52 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:string_table.tables.table_name",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:stun_duration": {
       "layer": "messages",
@@ -44132,7 +45393,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_ServerInfo"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:tick_interval",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:tickcount": {
       "layer": "messages",
@@ -44143,7 +45417,20 @@
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load",
         "OnCNETMsg_SpawnGroup_SetCreationTick"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:tickcount",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:time": {
       "layer": "messages",
@@ -44272,7 +45559,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 5 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "5 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:uncompressed_size",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:unit_status_label": {
       "layer": "messages",
@@ -44318,7 +45618,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:update_baseline",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:updated_entries": {
       "layer": "messages",
@@ -44328,7 +45641,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_PacketEntities"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 48131 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "48131 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:updated_entries",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:user_data_fixed_size": {
       "layer": "messages",
@@ -44338,7 +45664,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:user_data_fixed_size",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:user_data_size": {
       "layer": "messages",
@@ -44348,7 +45687,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:user_data_size",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:user_data_size_bits": {
       "layer": "messages",
@@ -44358,7 +45710,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:user_data_size_bits",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:uses_charges": {
       "layer": "messages",
@@ -44392,7 +45757,20 @@
       },
       "callbacks": [
         "OnCSVCMsg_CreateStringTable"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 19 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "19 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:using_varint_bitcounts",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:value": {
       "layer": "messages",
@@ -44603,7 +45981,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_angle",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_angle.x": {
       "layer": "messages",
@@ -44613,7 +46004,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_angle.x",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_angle.y": {
       "layer": "messages",
@@ -44623,7 +46027,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_angle.y",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_angle.z": {
       "layer": "messages",
@@ -44633,7 +46050,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_angle.z",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_pos": {
       "layer": "messages",
@@ -44643,7 +46073,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_pos",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_pos.x": {
       "layer": "messages",
@@ -44653,7 +46096,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_pos.x",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_pos.y": {
       "layer": "messages",
@@ -44663,7 +46119,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_pos.y",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:world_offset_pos.z": {
       "layer": "messages",
@@ -44673,7 +46142,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:world_offset_pos.z",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:worldgroupid": {
       "layer": "messages",
@@ -44683,7 +46165,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:worldgroupid",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:worldgroupname": {
       "layer": "messages",
@@ -44693,7 +46188,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:worldgroupname",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:worldname": {
       "layer": "messages",
@@ -44703,7 +46211,20 @@
       },
       "callbacks": [
         "OnCNETMsg_SpawnGroup_Load"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 139 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.serverAndDemo group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "139 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:worldname",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Transport/container fact describing the demo file or server/session state itself, not a game outcome — a shape-only record with no coaching route is the expected and correct outcome for this group (docs/REPLAY-FIELD-BARS.md § The message-layer bar, messages.serverAndDemo row)."
     },
     "msg:x": {
       "layer": "messages",
