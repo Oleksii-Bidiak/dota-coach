@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-08-PLAN.md
-last_updated: "2026-08-31T13:02:37.340Z"
+stopped_at: Completed 01.7-09-PLAN.md
+last_updated: "2026-08-31T13:56:10.978Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: c74551f9d3a558f0d2ede9bb41c8b8147edecb69
+state_head: 052d9f33598a3c77a7a1673a91ef2808bff916c6
 progress:
   total_phases: 13
   completed_phases: 4
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 9 of 15
+Plan: 10 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -150,6 +150,7 @@ _Updated after each plan completion_
 | Phase 01.7 P06 | ~70 min | 3 tasks | 8 files |
 | Phase 01.7 P07 | ~85 min | 3 tasks | 30 files |
 | Phase 01.7 P08 | ~55 min active (checkpoint pause between Task 2 and Task 3) | 3 tasks | 13 files |
+| Phase 01.7 P09 | ~55 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -324,6 +325,9 @@ Recent decisions affecting current work:
 - [Phase 01.7]: [Phase 01.7]: 01.7-07: D-03's whole 51-name weak-class partition proven CLOSED by a dedicated test (weakClassPartition.test.ts, not the meaning-audit gate, which cannot ask this question) -- denominator unmoved since the freezing commit, 51 names no duplicates, a complete disjoint 8/13/30 permutation across 01.7-01/01.7-05/01.7-06, every citation RESOLVED (not merely read) against a real DATA-VERDICTS.md row or REPLAY-FIELD-BARS.md heading. Found and fixed a real citation gap: 5 of 01.7-05's own entries carried a correct measurement but never cited DATA-VERDICTS.md in their own evidence string.
 - [Phase 01.7]: 01.7-08: Sitting 1 (combat log, D-18) recorded -- founder picked a four-route bundle (purge-attribution, buff-debuff-source-attribution, structure-damage-attribution, ultimate-kill-attribution, all VERIFIED >=96%) to pre-register a bar now; five remaining candidates -> BACKLOG row; xp-reason-decode recorded dead on data (0/0, not banked by this parser). Rung-3 custom lab deferred (nothing now); sitting order for entities/messages unchanged. — He asked what each decision actually meant and cost before ruling on Q2/Q3 rather than answering as first posed -- rung 3 means a scripted Lua lab under ADR-0021 (trigger already fired), settling a RULE question a talent/Scepter/Shard-modified duration needs that no corpus volume can; reordering sittings is a five-plan depends_on replan, not a wave swap.
 - [Phase 01.7]: 01.7-08: A methodology gap was found and corrected while writing the Sitting 1 ledger record -- the checkpoint's own route-candidate scan had filtered to non-undecidable entries and missed two real routes (per-hero-stun-accounting, per-hero-slow-accounting) already sitting on the undecidable modifierEvent.durations fields, which fed an inaccurate premise into the rung-3 reasoning presented to the founder. Corrected in the ledger; his DEFER decision stands unchanged.
+- [Phase 01.7]: [Phase 01.7] 01.7-09: all 139 m_pGameRules.* families resolve to constant/enumerated/continuous shapes via pnpm probe:entity-shapes, provenance measured (shape only, no independent rung-1/rung-2 referee exists for internal engine/config state) — zero undecidable, zero counter/clock-coupled (pre-registered unreachable from the census's marginal, no-timestamp histogram).
+- [Phase 01.7]: [Phase 01.7] 01.7-09: two pre-existing bugs found and fixed (Rule 1) — replayDescribe.ts's terminalM_SegmentOf silently blended non-m_-prefixed entity leaf names (nAssassinState, nVictimHeroID, and 46 more across other classes) into their nearest m_-prefixed container's placeholder entry; and inventoryMeaningAudit.ts's ratchet only recognized shared-family coverage groups, false-flagging all 139 gamerules records (each its own family per D-02's no-op-collapse rule) as unlisted. Both fixed narrowly, both pinned by new tests.
+- [Phase 01.7]: [Phase 01.7] 01.7-09: Task 3's own literal acceptance-check scripts assume entity records are keyed by the FULL dotted property path (d.fields[fullPath]); the established, shipped schema (01.3/01.7-01) keys entities by the bare terminal leaf segment instead. The literal checks were run and shown to fail (139/139 'incomplete') for this reason alone; corrected checks using the actual bare-leaf key convention confirm all 139 records are genuinely complete. Documented as a discovered plan-verify-script bug, not a defect in the authored artifact.
 
 ### Pending Todos
 
@@ -359,8 +363,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T13:02:36.530Z
-Stopped at: Completed 01.7-08-PLAN.md
+Last session: 2026-08-31T13:56:10.200Z
+Stopped at: Completed 01.7-09-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
