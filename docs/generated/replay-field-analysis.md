@@ -12,7 +12,7 @@
 | layer | names | described | undecidable | no route (with reason) |
 | --- | ---: | ---: | ---: | ---: |
 | combatLog | 127 | 127/127 | 69/127 | 97/127 |
-| entities | 930 | 309/930 | 0/930 | 222/930 |
+| entities | 930 | 511/930 | 202/930 | 432/930 |
 | messages (excluded) | 0 | — | — | — |
 
 > `messages` is excluded from this table: layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)
@@ -25,11 +25,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | ---: |
 | player | 8/1057 |
 | ally | 52/1057 |
-| enemy | 28/1057 |
+| enemy | 114/1057 |
 | pair | 33/1057 |
-| team | 6/1057 |
-| neutral | 209/1057 |
-| not yet graded | 721/1057 |
+| team | 18/1057 |
+| neutral | 323/1057 |
+| not yet graded | 509/1057 |
 
 ### By tier
 
@@ -37,7 +37,7 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | ---: |
 | 1 | 2/1057 |
 | 2 | 2/1057 |
-| 3 | 13/1057 |
+| 3 | 15/1057 |
 | 4 | 0/1057 |
 | tier-4 routes carrying a named rule | 0/0 |
 
@@ -317,6 +317,174 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `blendtobackground` | `blendtobackground` | — | no | — | — | — | — | — | — | — |
 
+#### `CBodyComponent.m_angRotation` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_angRotation` | `CBodyComponent.m_angRotation` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_bClientClothCreationSuppressed` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bClientClothCreationSuppressed` | `CBodyComponent.m_bClientClothCreationSuppressed` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_bUseParentRenderBounds` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bUseParentRenderBounds` | `CBodyComponent.m_bUseParentRenderBounds` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_cellX` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellX` | `CBodyComponent.m_cellX` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_cellY` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellY` | `CBodyComponent.m_cellY` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_cellZ` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_cellZ` | `CBodyComponent.m_cellZ` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flPlaybackRate` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flPlaybackRate` | `CBodyComponent.m_flPlaybackRate` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flRootBoneOffset_x` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_x` | `CBodyComponent.m_flRootBoneOffset_x` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flRootBoneOffset_y` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_y` | `CBodyComponent.m_flRootBoneOffset_y` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flRootBoneOffset_z` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flRootBoneOffset_z` | `CBodyComponent.m_flRootBoneOffset_z` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flScale` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flScale` | `CBodyComponent.m_flScale` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_flWeight` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flWeight` | `CBodyComponent.m_flWeight` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_hierarchyAttachName` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hierarchyAttachName` | `CBodyComponent.m_hierarchyAttachName` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_hModel` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hModel` | `CBodyComponent.m_hModel` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_hParent` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hParent` | `CBodyComponent.m_hParent` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_materialGroup` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_materialGroup` | `CBodyComponent.m_materialGroup` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_MeshGroupMask` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_MeshGroupMask` | `CBodyComponent.m_MeshGroupMask` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_name` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_name` | `CBodyComponent.m_name` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nAnimLoopMode` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAnimLoopMode` | `CBodyComponent.m_nAnimLoopMode` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nAnimStateNoInterpSerialNumber` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAnimStateNoInterpSerialNumber` | `CBodyComponent.m_nAnimStateNoInterpSerialNumber` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nIdealMotionType` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nIdealMotionType` | `CBodyComponent.m_nIdealMotionType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nNewSequenceParity` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nNewSequenceParity` | `CBodyComponent.m_nNewSequenceParity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nOutsideWorld` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nOutsideWorld` | `CBodyComponent.m_nOutsideWorld` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nResetEventsParity` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nResetEventsParity` | `CBodyComponent.m_nResetEventsParity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_nRootBoneOffsetResetSerialNumber` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRootBoneOffsetResetSerialNumber` | `CBodyComponent.m_nRootBoneOffsetResetSerialNumber` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_vecX` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecX` | `CBodyComponent.m_vecX` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_vecY` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecY` | `CBodyComponent.m_vecY` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
+#### `CBodyComponent.m_vecZ` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecZ` | `CBodyComponent.m_vecZ` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a rendering/animation-state fact (position, rotation, model handle, bone offset). | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. | — | neutral | Rendering/animation-state machinery, not a fact about the controlling player's performance — matching `gameRules`'s own precedent for engine-internal data. |
+
 #### `colorPrimary` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -419,17 +587,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_angInitialAngles` | `m_angInitialAngles` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_anglediff` — 1 member
+#### `m_anglediff` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_anglediff` | `m_anglediff` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_angRotation` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_angRotation` | `m_angRotation` | — | yes | — | — | — | — | — | — | — |
+| `m_anglediff` | `m_anglediff` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_aPawns` — 1 member
 
@@ -497,11 +659,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bAlternateHeroGridsEnabled` | `m_bAlternateHeroGridsEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bAnimatedEveryTick` — 1 member
+#### `m_bAnimatedEveryTick` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAnimatedEveryTick` | `m_bAnimatedEveryTick` | — | yes | — | — | — | — | — | — | — |
+| `m_bAnimatedEveryTick` | `m_bAnimatedEveryTick` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bAnimateDuringGameplayPause` — 1 member
 
@@ -509,11 +671,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bAnimateDuringGameplayPause` | `m_bAnimateDuringGameplayPause` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bArcanaKillstreakRecordBroken` — 1 member
+#### `m_bArcanaKillstreakRecordBroken` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bArcanaKillstreakRecordBroken` | `m_bArcanaKillstreakRecordBroken` | — | yes | — | — | — | — | — | — | — |
+| `m_bArcanaKillstreakRecordBroken` | `m_bArcanaKillstreakRecordBroken` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 556 samples across 2 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bAutoCastState` — 1 member
 
@@ -563,11 +725,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCanBeConsumed` | `m_bCanBeConsumed` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bCanBeDominated` — 1 member
+#### `m_bCanBeDominated` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanBeDominated` | `m_bCanBeDominated` | — | yes | — | — | — | — | — | — | — |
+| `m_bCanBeDominated` | `m_bCanBeDominated` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_bCanBeUsedOutOfInventory` — 1 member
 
@@ -575,35 +737,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCanBeUsedOutOfInventory` | `m_bCanBeUsedOutOfInventory` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bCanRespawn` — 1 member
+#### `m_bCanRespawn` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanRespawn` | `m_bCanRespawn` | — | yes | — | — | — | — | — | — | — |
+| `m_bCanRespawn` | `m_bCanRespawn` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_bCanUseAllItems` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanUseAllItems` | `m_bCanUseAllItems` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCanUseWards` — 1 member
+#### `m_bCanUseAllItems` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanUseWards` | `m_bCanUseWards` | — | yes | — | — | — | — | — | — | — |
+| `m_bCanUseAllItems` | `m_bCanUseAllItems` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
+
+#### `m_bCanUseWards` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanUseWards` | `m_bCanUseWards` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bCastOnPickup` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCastOnPickup` | `m_bCastOnPickup` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bClientClothCreationSuppressed` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bClientClothCreationSuppressed` | `m_bClientClothCreationSuppressed` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bCombinable` — 1 member
 
@@ -677,11 +833,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCustomGameTeamSelectionLocked` | `m_bCustomGameTeamSelectionLocked` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bCustomKillEffect` — 1 member
+#### `m_bCustomKillEffect` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomKillEffect` | `m_bCustomKillEffect` | — | yes | — | — | — | — | — | — | — |
+| `m_bCustomKillEffect` | `m_bCustomKillEffect` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bDataStringLocalized` — 1 member
 
@@ -701,11 +857,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bDisabled` | `m_bDisabled` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bDisableWearables` — 1 member
+#### `m_bDisableWearables` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bDisableWearables` | `m_bDisableWearables` | — | yes | — | — | — | — | — | — | — |
+| `m_bDisableWearables` | `m_bDisableWearables` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bDisassemblable` — 1 member
 
@@ -737,11 +893,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bExperimentalGameplay` | `m_bExperimentalGameplay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bFlashing` — 1 member
+#### `m_bFlashing` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bFlashing` | `m_bFlashing` | — | yes | — | — | — | — | — | — | — |
+| `m_bFlashing` | `m_bFlashing` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bFlyingCourier` — 1 member
 
@@ -809,17 +965,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bGrantedByFacet` | `m_bGrantedByFacet` | — | yes | — | inferred | The field's name suggests whether this ability was granted by the hero's selected facet rather than being present on every facet. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
 
-#### `m_bGravityDisabled` — 1 member
+#### `m_bGravityDisabled` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bGravityDisabled` | `m_bGravityDisabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bGravityDisabled` | `m_bGravityDisabled` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_bHasUpgradeableAbilities` — 1 member
+#### `m_bHasUpgradeableAbilities` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHasUpgradeableAbilities` | `m_bHasUpgradeableAbilities` | — | yes | — | — | — | — | — | — | — |
+| `m_bHasUpgradeableAbilities` | `m_bHasUpgradeableAbilities` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bHeroRespawnEnabled` — 1 member — covered since `01.7-09`
 
@@ -887,11 +1043,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bInitialized` | `m_bInitialized` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bInitiallyPopulateInterpHistory` — 1 member
+#### `m_bInitiallyPopulateInterpHistory` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bInitiallyPopulateInterpHistory` | `m_bInitiallyPopulateInterpHistory` | — | yes | — | — | — | — | — | — | — |
+| `m_bInitiallyPopulateInterpHistory` | `m_bInitiallyPopulateInterpHistory` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bInitiallySellable` — 1 member
 
@@ -905,23 +1061,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bInShowCaseMode` | `m_bInShowCaseMode` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsAncient` — 1 member
+#### `m_bIsAncient` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsAncient` | `m_bIsAncient` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsAncient` | `m_bIsAncient` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_bIsBossCreature` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsBossCreature` | `m_bIsBossCreature` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bIsClone` — 1 member
+#### `m_bIsBossCreature` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsClone` | `m_bIsClone` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsBossCreature` | `m_bIsBossCreature` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
+
+#### `m_bIsClone` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsClone` | `m_bIsClone` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bIsGeneratingEconItem` — 1 member
 
@@ -965,11 +1121,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsMangoTree` | `m_bIsMangoTree` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsMoving` — 1 member
+#### `m_bIsMoving` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsMoving` | `m_bIsMoving` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsMoving` | `m_bIsMoving` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bIsNeutralActiveDrop` — 1 member
 
@@ -983,11 +1139,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsNeutralPassiveDrop` | `m_bIsNeutralPassiveDrop` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsNeutralUnitType` — 1 member
+#### `m_bIsNeutralUnitType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsNeutralUnitType` | `m_bIsNeutralUnitType` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsNeutralUnitType` | `m_bIsNeutralUnitType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bIsNewPlayer` — 1 member
 
@@ -1013,11 +1169,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsPartOfFowSystem` | `m_bIsPartOfFowSystem` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsPhantom` — 1 member
+#### `m_bIsPhantom` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsPhantom` | `m_bIsPhantom` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsPhantom` | `m_bIsPhantom` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bIsPlayerDraft` — 1 member — covered since `01.7-09`
 
@@ -1031,11 +1187,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsRandomingEnabled` | `m_bIsRandomingEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=999, true=2146}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bIsSummoned` — 1 member
+#### `m_bIsSummoned` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsSummoned` | `m_bIsSummoned` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsSummoned` | `m_bIsSummoned` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bIsTemporaryDay` — 1 member — covered since `01.7-09`
 
@@ -1055,11 +1211,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsUpgradeable` | `m_bIsUpgradeable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsWaitingToSpawn` — 1 member
+#### `m_bIsWaitingToSpawn` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsWaitingToSpawn` | `m_bIsWaitingToSpawn` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsWaitingToSpawn` | `m_bIsWaitingToSpawn` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bItemEnabled` — 1 member
 
@@ -1127,11 +1283,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bNoFreeze` | `m_bNoFreeze` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bNoInterpolate` — 1 member
+#### `m_bNoInterpolate` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bNoInterpolate` | `m_bNoInterpolate` | — | yes | — | — | — | — | — | — | — |
+| `m_bNoInterpolate` | `m_bNoInterpolate` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bNoRamp` — 1 member
 
@@ -1217,17 +1373,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bReflection` | `m_bReflection` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bReincarnating` — 1 member
+#### `m_bReincarnating` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bReincarnating` | `m_bReincarnating` | — | yes | — | — | — | — | — | — | — |
+| `m_bReincarnating` | `m_bReincarnating` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_bRenderToCubemaps` — 1 member
+#### `m_bRenderToCubemaps` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bRenderToCubemaps` | `m_bRenderToCubemaps` | — | yes | — | — | — | — | — | — | — |
+| `m_bRenderToCubemaps` | `m_bRenderToCubemaps` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bReplicated` — 1 member
 
@@ -1247,17 +1403,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bSameHeroSelectionEnabled` | `m_bSameHeroSelectionEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bScriptDisableRespawns` — 1 member
+#### `m_bScriptDisableRespawns` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bScriptDisableRespawns` | `m_bScriptDisableRespawns` | — | yes | — | — | — | — | — | — | — |
+| `m_bScriptDisableRespawns` | `m_bScriptDisableRespawns` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_bSelectionRingVisible` — 1 member
+#### `m_bSelectionRingVisible` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bSelectionRingVisible` | `m_bSelectionRingVisible` | — | yes | — | — | — | — | — | — | — |
+| `m_bSelectionRingVisible` | `m_bSelectionRingVisible` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bSellable` — 1 member
 
@@ -1265,17 +1421,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bSellable` | `m_bSellable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bShouldAnimateDuringGameplayPause` — 1 member
+#### `m_bShouldAnimateDuringGameplayPause` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bShouldAnimateDuringGameplayPause` | `m_bShouldAnimateDuringGameplayPause` | — | yes | — | — | — | — | — | — | — |
+| `m_bShouldAnimateDuringGameplayPause` | `m_bShouldAnimateDuringGameplayPause` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_bShouldDoFlyHeightVisual` — 1 member
+#### `m_bShouldDoFlyHeightVisual` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bShouldDoFlyHeightVisual` | `m_bShouldDoFlyHeightVisual` | — | yes | — | — | — | — | — | — | — |
+| `m_bShouldDoFlyHeightVisual` | `m_bShouldDoFlyHeightVisual` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_bShowDroppedItemTooltip` — 1 member
 
@@ -1295,11 +1451,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bStackable` | `m_bStackable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bStashEnabled` — 1 member
+#### `m_bStashEnabled` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bStashEnabled` | `m_bStashEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bStashEnabled` | `m_bStashEnabled` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_bStealable` — 1 member
 
@@ -1313,11 +1469,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bStolen` | `m_bStolen` | — | yes | — | inferred | The field's name suggests whether this ability was acquired via a steal effect (e.g. Rubick's Spell Steal) rather than being the unit's own native ability. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
 
-#### `m_bStolenScepter` — 1 member
+#### `m_bStolenScepter` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bStolenScepter` | `m_bStolenScepter` | — | yes | — | — | — | — | — | — | — |
+| `m_bStolenScepter` | `m_bStolenScepter` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_bSuggestedLaneJungle` — 1 member
 
@@ -1331,11 +1487,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bSuggestedLaneRoam` | `m_bSuggestedLaneRoam` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bTakesDamage` — 1 member
+#### `m_bTakesDamage` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bTakesDamage` | `m_bTakesDamage` | — | yes | — | — | — | — | — | — | — |
+| `m_bTakesDamage` | `m_bTakesDamage` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_bTeamCanSeeExactRoshanTimer` — 1 member
 
@@ -1427,12 +1583,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bUseNewLogic` | `m_bUseNewLogic` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bUseParentRenderBounds` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bUseParentRenderBounds` | `m_bUseParentRenderBounds` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bUseUniversalShopMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -1457,11 +1607,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bValid` | `m_bValid` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bvDisabledHitGroups` — 1 member
+#### `m_bvDisabledHitGroups.N` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bvDisabledHitGroups` | `m_bvDisabledHitGroups` | — | yes | — | — | — | — | — | — | — |
+| `m_bvDisabledHitGroups` | `m_bvDisabledHitGroups.N` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_bWhiteListEnabled` — 1 member — covered since `01.7-09`
 
@@ -1481,35 +1631,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bWorldTreeState` | `m_bWorldTreeState` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_cellX` — 1 member
+#### `m_clrRender` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_cellX` | `m_cellX` | — | yes | — | — | — | — | — | — | — |
+| `m_clrRender` | `m_clrRender` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_cellY` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_cellY` | `m_cellY` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_cellZ` — 1 member
+#### `m_CollisionGroup` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_cellZ` | `m_cellZ` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_clrRender` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_clrRender` | `m_clrRender` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_CollisionGroup` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_CollisionGroup` | `m_CollisionGroup` | — | yes | — | — | — | — | — | — | — |
+| `m_CollisionGroup` | `m_CollisionGroup` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_CompendiumChallengeCoinReward` — 1 member
 
@@ -1601,17 +1733,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_CustomHealthbarColor` | `m_CustomHealthbarColor` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_CustomHealthLabel` — 1 member
+#### `m_CustomHealthLabel` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_CustomHealthLabel` | `m_CustomHealthLabel` | — | yes | — | — | — | — | — | — | — |
+| `m_CustomHealthLabel` | `m_CustomHealthLabel` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_CustomHealthLabelColor` — 1 member
+#### `m_CustomHealthLabelColor` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_CustomHealthLabelColor` | `m_CustomHealthLabelColor` | — | yes | — | — | — | — | — | — | — |
+| `m_CustomHealthLabelColor` | `m_CustomHealthLabelColor` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_CustomVictoryMessage` — 1 member — covered since `01.7-09`
 
@@ -1667,17 +1799,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fAbilityChargeRestoreTimeRemaining` | `m_fAbilityChargeRestoreTimeRemaining` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_fadeMaxDist` — 1 member
+#### `m_fadeMaxDist` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fadeMaxDist` | `m_fadeMaxDist` | — | yes | — | — | — | — | — | — | — |
+| `m_fadeMaxDist` | `m_fadeMaxDist` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_fadeMinDist` — 1 member
+#### `m_fadeMinDist` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fadeMinDist` | `m_fadeMinDist` | — | yes | — | — | — | — | — | — | — |
+| `m_fadeMinDist` | `m_fadeMinDist` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_fBadGlyphCooldown` — 1 member — covered since `01.7-09`
 
@@ -1697,17 +1829,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fCooldown` | `m_fCooldown` | — | yes | — | measured | One of six keys read off every item and ability entity. VERIFIED as seconds REMAINING (SPEC-0080 §A): 96.6% agreement (2,604/2,696) against a ready-tick referee where the two named alternatives (absolute-ready-tick, elapsed-since-use) are dead at ZERO agreement. Recorded OPAQUE here per SPEC-0090 §D regardless of that verified reading, as the pair's retirement path: `m_flCooldownLength`'s own meaning is NOT settled the same way, and describing the pair together risks the pair being read as equally solved. `m_fCooldown`'s own reading may be cited from the SPEC-0080 verdict directly. | — | — | — | — |
 
-#### `m_fEffects` — 1 member
+#### `m_fEffects` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fEffects` | `m_fEffects` | — | yes | — | — | — | — | — | — | — |
+| `m_fEffects` | `m_fEffects` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_fFlags` — 1 member
+#### `m_fFlags` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fFlags` | `m_fFlags` | — | yes | — | — | — | — | — | — | — |
+| `m_fFlags` | `m_fFlags` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_fGoodGlyphCooldown` — 1 member — covered since `01.7-09`
 
@@ -1739,17 +1871,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flAbilityMuteDuration` | `m_flAbilityMuteDuration` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flAgility` — 1 member
+#### `m_flAgility` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flAgility` | `m_flAgility` | — | yes | — | — | — | — | — | — | — |
+| `m_flAgility` | `m_flAgility` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_flAgilityTotal` — 1 member
+#### `m_flAgilityTotal` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flAgilityTotal` | `m_flAgilityTotal` | — | yes | — | — | — | — | — | — | — |
+| `m_flAgilityTotal` | `m_flAgilityTotal` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_flAim` — 1 member
 
@@ -1757,11 +1889,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flAim` | `m_flAim` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flAnimTime` — 1 member
+#### `m_flAnimTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flAnimTime` | `m_flAnimTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flAnimTime` | `m_flAnimTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_flAspectRatio` — 1 member
 
@@ -1787,11 +1919,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flAutoExposureMin` | `m_flAutoExposureMin` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flBaseAttackTime` — 1 member
+#### `m_flBaseAttackTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flBaseAttackTime` | `m_flBaseAttackTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flBaseAttackTime` | `m_flBaseAttackTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_flBuybackCooldownTime` — 1 member
 
@@ -1817,11 +1949,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCameraZoomAmount` | `m_flCameraZoomAmount` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flCapsuleRadius` — 1 member
+#### `m_flCapsuleRadius` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCapsuleRadius` | `m_flCapsuleRadius` | — | yes | — | — | — | — | — | — | — |
+| `m_flCapsuleRadius` | `m_flCapsuleRadius` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flCastStartTime` — 1 member
 
@@ -1841,11 +1973,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCooldownLength` | `m_flCooldownLength` | — | yes | — | measured | The cooldown's total duration — but a wire `0` here is a READING, never "no cooldown": SPEC-0080 §A2b measured that 98.5% of its ceiling misses sat against a wire-0 length, and this build's own parse found 64 slot-seconds carrying a literal `cooldownLength: 0` while `cooldown` (the REMAINING side) was above 50 s. §A2b's own reading MISSED its 0.99 threshold at 94.0% (6,684,278/7,108,050). The BKB-specific referee anchors it at 95 s (`data/mechanics-snapshot.json`, patch 7.41e, 2026-07-30) — the retirement path this pair still owes: whether the value is remaining-time, absolute-ready-time or last-started must be refereed against that known case before either of this pair enters any future spec as a settled meaning. | — | — | — | — |
 
-#### `m_flCreateTime` — 1 member
+#### `m_flCreateTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCreateTime` | `m_flCreateTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flCreateTime` | `m_flCreateTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flCreepMinimapIconScale` — 1 member — covered since `01.7-09`
 
@@ -1901,11 +2033,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flDaytimeStart` | `m_flDaytimeStart` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0.25` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flDeathTime` — 1 member
+#### `m_flDeathTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flDeathTime` | `m_flDeathTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flDeathTime` | `m_flDeathTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flDuration` — 1 member
 
@@ -1913,11 +2045,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flDuration` | `m_flDuration` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flElasticity` — 1 member
+#### `m_flElasticity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flElasticity` | `m_flElasticity` | — | yes | — | — | — | — | — | — | — |
+| `m_flElasticity` | `m_flElasticity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flEnableTime` — 1 member
 
@@ -1937,11 +2069,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flExposureAdaptationSpeedUp` | `m_flExposureAdaptationSpeedUp` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flFadeScale` — 1 member
+#### `m_flFadeScale` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flFadeScale` | `m_flFadeScale` | — | yes | — | — | — | — | — | — | — |
+| `m_flFadeScale` | `m_flFadeScale` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flFreezeTransitionDuration` — 1 member
 
@@ -1979,41 +2111,41 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flGGEndsAtTime` | `m_flGGEndsAtTime` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flGlowBackfaceMult` — 1 member
+#### `m_flGlowBackfaceMult` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGlowBackfaceMult` | `m_flGlowBackfaceMult` | — | yes | — | — | — | — | — | — | — |
+| `m_flGlowBackfaceMult` | `m_flGlowBackfaceMult` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_flGlowStartTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGlowStartTime` | `m_flGlowStartTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flGlowTime` — 1 member
+#### `m_flGlowStartTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGlowTime` | `m_flGlowTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flGlowStartTime` | `m_flGlowStartTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_flGravityScale` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGravityScale` | `m_flGravityScale` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flHealthRegen` — 1 member
+#### `m_flGlowTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flHealthRegen` | `m_flHealthRegen` | — | yes | — | — | — | — | — | — | — |
+| `m_flGlowTime` | `m_flGlowTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_flHealthThinkRegen` — 1 member
+#### `m_flGravityScale` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flHealthThinkRegen` | `m_flHealthThinkRegen` | — | yes | — | — | — | — | — | — | — |
+| `m_flGravityScale` | `m_flGravityScale` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
+
+#### `m_flHealthRegen` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHealthRegen` | `m_flHealthRegen` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
+
+#### `m_flHealthThinkRegen` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHealthThinkRegen` | `m_flHealthThinkRegen` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
 #### `m_flHeroDamage` — 1 member
 
@@ -2039,41 +2171,41 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flHeroSelectPenaltyTime` | `m_flHeroSelectPenaltyTime` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `30` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flIntellect` — 1 member
+#### `m_flIntellect` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flIntellect` | `m_flIntellect` | — | yes | — | — | — | — | — | — | — |
+| `m_flIntellect` | `m_flIntellect` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_flIntellectTotal` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flIntellectTotal` | `m_flIntellectTotal` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flLastAttackTime` — 1 member
+#### `m_flIntellectTotal` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastAttackTime` | `m_flLastAttackTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flIntellectTotal` | `m_flIntellectTotal` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_flLastDamageTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastDamageTime` | `m_flLastDamageTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flLastDealtDamageTime` — 1 member
+#### `m_flLastAttackTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastDealtDamageTime` | `m_flLastDealtDamageTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flLastAttackTime` | `m_flLastAttackTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_flLastDispellTime` — 1 member
+#### `m_flLastDamageTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastDispellTime` | `m_flLastDispellTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flLastDamageTime` | `m_flLastDamageTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_flLastDealtDamageTime` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastDealtDamageTime` | `m_flLastDealtDamageTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_flLastDispellTime` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastDispellTime` | `m_flLastDispellTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_flLastReportedMissedSnapshotRate` — 1 member
 
@@ -2099,35 +2231,35 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flLongestShackleDuration` | `m_flLongestShackleDuration` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flMagicalResistanceValue` — 1 member
+#### `m_flMagicalResistanceValue` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flMagicalResistanceValue` | `m_flMagicalResistanceValue` | — | yes | — | — | — | — | — | — | — |
+| `m_flMagicalResistanceValue` | `m_flMagicalResistanceValue` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. The pair `01.2-04` deferred and «хто і як резистив» needs. How the value moves across a match is NOT measurable from this artifact (no per-tick timestamp axis survives the merge). No rung-2 tie is buildable: `data/mechanics-snapshot.json` carries exactly two top-level data groups (`abilities`, `items`) and no per-hero base-stat table. No rung-1 tie is buildable either (no joint co-occurrence with a damage event at the same tick survives the census merge). | hero-resistance-mitigation-view (tier 3) | 3 | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_flMana` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flMana` | `m_flMana` | — | yes | — | measured | The hero's own current mana, sampled once per second while alive. In bounds on 100.0% of 373,119 rows (`mana == 0` a real reading on 1.7%), but a CORPSE for the one job it was wanted for: as a referee for a KNOWN item-use expenditure it fired its own pre-registered kill rule — the mana drop after a logged use only clears its datafeed cost on 64.8% (1,962/3,026) of qualifying uses against a 0.75 bar. By SPEC-0080's silence rule this closes the whole "he had a stun, it was up, and he had the mana" shape, not just the mana half. | — | — | — | — |
-
-#### `m_flManaRegen` — 1 member
+#### `m_flMana` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flManaRegen` | `m_flManaRegen` | — | yes | — | — | — | — | — | — | — |
+| `m_flMana` | `m_flMana` | — | yes | — | measured | The hero's own current mana, sampled once per second while alive. In bounds on 100.0% of 373,119 rows (`mana == 0` a real reading on 1.7%), but a CORPSE for the one job it was wanted for: as a referee for a KNOWN item-use expenditure it fired its own pre-registered kill rule — the mana drop after a logged use only clears its datafeed cost on 64.8% (1,962/3,026) of qualifying uses against a 0.75 bar. By SPEC-0080's silence rule this closes the whole "he had a stun, it was up, and he had the mana" shape, not just the mana half. | Describes the hero's own live mana state — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cited as a CORPSE for the mana-expenditure referee job (64.8% vs a 0.75 bar) — the citation carries that limit forward, never softened. | — | enemy | Describes the hero's own live mana state — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cited as a CORPSE for the mana-expenditure referee job (64.8% vs a 0.75 bar) — the citation carries that limit forward, never softened. |
 
-#### `m_flManaThinkRegen` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flManaThinkRegen` | `m_flManaThinkRegen` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flMaxMana` — 1 member
+#### `m_flManaRegen` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flMaxMana` | `m_flMaxMana` | — | yes | — | measured | The hero's own maximum mana at the sampled second — the denominator for `m_flMana`, same 100.0% in-bounds standing over 373,119 rows. | — | — | — | — |
+| `m_flManaRegen` | `m_flManaRegen` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
+
+#### `m_flManaThinkRegen` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flManaThinkRegen` | `m_flManaThinkRegen` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
+
+#### `m_flMaxMana` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flMaxMana` | `m_flMaxMana` | — | yes | — | measured | The hero's own maximum mana at the sampled second — the denominator for `m_flMana`, same 100.0% in-bounds standing over 373,119 rows. | The denominator for `m_flMana`'s fraction — same subject reasoning as `m_flMana`. | — | enemy | The denominator for `m_flMana`'s fraction — same subject reasoning as `m_flMana`. |
 
 #### `m_flMaxspeed` — 1 member
 
@@ -2147,11 +2279,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flMusicOperatorVals` | `m_flMusicOperatorVals` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flNavIgnoreUntilTime` — 1 member
+#### `m_flNavIgnoreUntilTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flNavIgnoreUntilTime` | `m_flNavIgnoreUntilTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flNavIgnoreUntilTime` | `m_flNavIgnoreUntilTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flNeutralInitialSpawnOffset` — 1 member — covered since `01.7-09`
 
@@ -2213,17 +2345,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flOverrideCastPoint` | `m_flOverrideCastPoint` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flPhysicalArmorValue` — 1 member
+#### `m_flPhysicalArmorValue` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flPhysicalArmorValue` | `m_flPhysicalArmorValue` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flPlaybackRate` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flPlaybackRate` | `m_flPlaybackRate` | — | yes | — | — | — | — | — | — | — |
+| `m_flPhysicalArmorValue` | `m_flPhysicalArmorValue` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. The pair `01.2-04` deferred and «хто і як резистив» needs. How the value moves across a match is NOT measurable from this artifact (no per-tick timestamp axis survives the merge). No rung-2 tie is buildable: `data/mechanics-snapshot.json` carries exactly two top-level data groups (`abilities`, `items`) and no per-hero base-stat table. No rung-1 tie is buildable either (no joint co-occurrence with a damage event at the same tick survives the census merge). | hero-resistance-mitigation-view (tier 3) | 3 | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_flPlayerBountyTimestamp` — 1 member
 
@@ -2261,47 +2387,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flReclaimTime` | `m_flReclaimTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flRefresherLastCooldown` — 1 member
+#### `m_flRefresherLastCooldown` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRefresherLastCooldown` | `m_flRefresherLastCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_flRefresherLastCooldown` | `m_flRefresherLastCooldown` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_flRefresherUseTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRefresherUseTime` | `m_flRefresherUseTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flRespawnTime` — 1 member
+#### `m_flRefresherUseTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRespawnTime` | `m_flRespawnTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flRefresherUseTime` | `m_flRefresherUseTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_flRespawnTimePenalty` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRespawnTimePenalty` | `m_flRespawnTimePenalty` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flRootBoneOffset_x` — 1 member
+#### `m_flRespawnTime` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRootBoneOffset_x` | `m_flRootBoneOffset_x` | — | yes | — | — | — | — | — | — | — |
+| `m_flRespawnTime` | `m_flRespawnTime` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_flRootBoneOffset_y` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRootBoneOffset_y` | `m_flRootBoneOffset_y` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flRootBoneOffset_z` — 1 member
+#### `m_flRespawnTimePenalty` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRootBoneOffset_z` | `m_flRootBoneOffset_z` | — | yes | — | — | — | — | — | — | — |
+| `m_flRespawnTimePenalty` | `m_flRespawnTimePenalty` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_flRoshanPhaseEndTime` — 1 member
 
@@ -2327,17 +2435,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flRuneTime` | `m_flRuneTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flScale` — 1 member
+#### `m_flShadowStrength` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flScale` | `m_flScale` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flShadowStrength` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flShadowStrength` | `m_flShadowStrength` | — | yes | — | — | — | — | — | — | — |
+| `m_flShadowStrength` | `m_flShadowStrength` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flSimulationTime` — 1 member
 
@@ -2345,17 +2447,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flSimulationTime` | `m_flSimulationTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flSpawnedAt` — 1 member
+#### `m_flSpawnedAt` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flSpawnedAt` | `m_flSpawnedAt` | — | yes | — | — | — | — | — | — | — |
+| `m_flSpawnedAt` | `m_flSpawnedAt` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_flStartSequenceCycle` — 1 member
+#### `m_flStartSequenceCycle` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flStartSequenceCycle` | `m_flStartSequenceCycle` | — | yes | — | — | — | — | — | — | — |
+| `m_flStartSequenceCycle` | `m_flStartSequenceCycle` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_flStartTime` — 1 member
 
@@ -2369,17 +2471,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flStateTransitionTime` | `m_flStateTransitionTime` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 1, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 3891.06689453125] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flStrength` — 1 member
+#### `m_flStrength` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flStrength` | `m_flStrength` | — | yes | — | — | — | — | — | — | — |
+| `m_flStrength` | `m_flStrength` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_flStrengthTotal` — 1 member
+#### `m_flStrengthTotal` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flStrengthTotal` | `m_flStrengthTotal` | — | yes | — | — | — | — | — | — | — |
+| `m_flStrengthTotal` | `m_flStrengthTotal` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_flSuggestedWardWeights` — 1 member
 
@@ -2387,17 +2489,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flSuggestedWardWeights` | `m_flSuggestedWardWeights` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flTauntCooldown` — 1 member
+#### `m_flTauntCooldown` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTauntCooldown` | `m_flTauntCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_flTauntCooldown` | `m_flTauntCooldown` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_flTauntCooldown2` — 1 member
+#### `m_flTauntCooldown2` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTauntCooldown2` | `m_flTauntCooldown2` | — | yes | — | — | — | — | — | — | — |
+| `m_flTauntCooldown2` | `m_flTauntCooldown2` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_flTime` — 1 member
 
@@ -2477,12 +2579,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flWaterLevel` | `m_flWaterLevel` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flWeight` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flWeight` | `m_flWeight` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_FoWTempViewerVersion` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -2501,11 +2597,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fRegeneratedHealth` | `m_fRegeneratedHealth` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_fRevealRadius` — 1 member
+#### `m_fRevealRadius` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fRevealRadius` | `m_fRevealRadius` | — | yes | — | — | — | — | — | — | — |
+| `m_fRevealRadius` | `m_fRevealRadius` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_fStuns` — 1 member
 
@@ -2513,11 +2609,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fStuns` | `m_fStuns` | — | yes | — | measured | A per-player stun-duration accumulator on CDOTA_DataRadiant/Dire — confirmed PRESENT on all five sampled players across all 16 replays on disk, but its content beyond presence has not been independently measured against a known stun total. | — | — | — | — |
 
-#### `m_glowColorOverride` — 1 member
+#### `m_glowColorOverride` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_glowColorOverride` | `m_glowColorOverride` | — | yes | — | — | — | — | — | — | — |
+| `m_glowColorOverride` | `m_glowColorOverride` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_GoalForQueryID` — 1 member
 
@@ -2669,11 +2765,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hDoubles` | `m_hDoubles` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hEffectEntity` — 1 member
+#### `m_hEffectEntity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hEffectEntity` | `m_hEffectEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hEffectEntity` | `m_hEffectEntity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hEndGameCinematicEntity` — 1 member — covered since `01.7-09`
 
@@ -2699,11 +2795,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hGameModeEntity` | `m_hGameModeEntity` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_hGoalEntity` — 1 member
+#### `m_hGoalEntity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hGoalEntity` | `m_hGoalEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hGoalEntity` | `m_hGoalEntity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hGroundEntity` — 1 member
 
@@ -2723,12 +2819,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hHiddenAbilityForDisplay` | `m_hHiddenAbilityForDisplay` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hierarchyAttachName` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hierarchyAttachName` | `m_hierarchyAttachName` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_hIllusionOwner` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -2741,11 +2831,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hItem` | `m_hItem` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hItems` — 1 member
+#### `m_hItems.N` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hItems` | `m_hItems` | — | yes | — | measured | A hero's item inventory as 25 handle slots (`m_hItems.0000`..`0024`, fixed arity across all ten hero classes of the probe replay). PROVEN (not merely resolved) as a possession join: the handle's resolution agrees with the item entity's own `GetSerial()` on 100.0% (537,028/537,028), AND the item entity's own `m_iPlayerOwnerID` independently agrees with the hero slot on 99.8% (137,284/137,556) — two derivations sharing no arithmetic, unlike SPEC-0055's control. `16777215` marks an empty slot. | — | — | — | — |
+| `m_hItems` | `m_hItems.N` | — | yes | — | measured | A hero's item inventory as 25 handle slots (`m_hItems.0000`..`0024`, fixed arity across all ten hero classes of the probe replay). PROVEN (not merely resolved) as a possession join: the handle's resolution agrees with the item entity's own `GetSerial()` on 100.0% (537,028/537,028), AND the item entity's own `m_iPlayerOwnerID` independently agrees with the hero slot on 99.8% (137,284/137,556) — two derivations sharing no arithmetic, unlike SPEC-0055's control. `16777215` marks an empty slot. | A hero's own item inventory — `enemy` per the individual-identity default (never a blanket `player`, D-13); build/loadout awareness about an opponent is a coaching-relevant read. The PROVEN possession join is cited, never re-measured. | — | enemy | A hero's own item inventory — `enemy` per the individual-identity default (never a blanket `player`, D-13); build/loadout awareness about an opponent is a coaching-relevant read. The PROVEN possession join is cited, never re-measured. |
 
 #### `m_hKillCamUnit` — 1 member
 
@@ -2753,23 +2843,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hKillCamUnit` | `m_hKillCamUnit` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hModel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hModel` | `m_hModel` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_hMyWearables` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hMyWearables` | `m_hMyWearables` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hNeutralSpawner` — 1 member
+#### `m_hNeutralSpawner` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hNeutralSpawner` | `m_hNeutralSpawner` | — | yes | — | — | — | — | — | — | — |
+| `m_hNeutralSpawner` | `m_hNeutralSpawner` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hNPC` — 1 member
 
@@ -2789,23 +2873,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hOverrideSelectionEntity` | `m_hOverrideSelectionEntity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hOwnerEntity` — 1 member
+#### `m_hOwnerEntity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hOwnerEntity` | `m_hOwnerEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hOwnerEntity` | `m_hOwnerEntity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
-#### `m_hOwnerNPC` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hOwnerNPC` | `m_hOwnerNPC` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_hParent` — 1 member
+#### `m_hOwnerNPC` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hParent` | `m_hParent` | — | yes | — | — | — | — | — | — | — |
+| `m_hOwnerNPC` | `m_hOwnerNPC` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hPawn` — 1 member
 
@@ -2825,11 +2903,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hPowerupRune_2` | `m_hPowerupRune_2` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hReplicatingOtherHeroModel` — 1 member
+#### `m_hReplicatingOtherHeroModel` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hReplicatingOtherHeroModel` | `m_hReplicatingOtherHeroModel` | — | yes | — | — | — | — | — | — | — |
+| `m_hReplicatingOtherHeroModel` | `m_hReplicatingOtherHeroModel` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hRoshan` — 1 member
 
@@ -2909,11 +2987,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hTowerHighFiveTarget` | `m_hTowerHighFiveTarget` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hTransientCastItem` — 1 member
+#### `m_hTransientCastItem` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hTransientCastItem` | `m_hTransientCastItem` | — | yes | — | — | — | — | — | — | — |
+| `m_hTransientCastItem` | `m_hTransientCastItem` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. | — | neutral | Pure entity-graph wiring — a reference to another entity the engine needs to render/simulate this one, never a player-facing fact. |
 
 #### `m_hVictim` — 1 member
 
@@ -2951,11 +3029,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iAbilityGold` | `m_iAbilityGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iAbilityPoints` — 1 member
+#### `m_iAbilityPoints` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAbilityPoints` | `m_iAbilityPoints` | — | yes | — | measured | Skill points EARNED and not yet SPENT — the one field in the level group that is a CHOICE rather than a proxy for match state. It separates a death from a random alive second of the same victim by 6.1 pp (19.4% vs 13.3%, re-measured on 742 evaluable deaths). Licensed to be measured and reported as a fact; NOT licensed as a prescription (the level group's own control is unreadable). | — | — | — | — |
+| `m_iAbilityPoints` | `m_iAbilityPoints` | — | yes | — | measured | Skill points EARNED and not yet SPENT — the one field in the level group that is a CHOICE rather than a proxy for match state. It separates a death from a random alive second of the same victim by 6.1 pp (19.4% vs 13.3%, re-measured on 742 evaluable deaths). Licensed to be measured and reported as a fact; NOT licensed as a prescription (the level group's own control is unreadable). | Skill points earned and not yet spent — `enemy` per the individual-identity default (never a blanket `player`, D-13); the cited 6.1 pp separation was measured on the VICTIM side of a death. | — | enemy | Skill points earned and not yet spent — `enemy` per the individual-identity default (never a blanket `player`, D-13); the cited 6.1 pp separation was measured on the VICTIM side of a death. |
 
 #### `m_iAccountID` — 1 member
 
@@ -2969,29 +3047,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iActiveTeam` | `m_iActiveTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_iAeonChargesUsed` — 1 member
+#### `m_iAeonChargesUsed` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAeonChargesUsed` | `m_iAeonChargesUsed` | — | yes | — | — | — | — | — | — | — |
+| `m_iAeonChargesUsed` | `m_iAeonChargesUsed` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_iAghanimsAbilityPoints` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAghanimsAbilityPoints` | `m_iAghanimsAbilityPoints` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iAttackCapabilities` — 1 member
+#### `m_iAghanimsAbilityPoints` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAttackCapabilities` | `m_iAttackCapabilities` | — | yes | — | — | — | — | — | — | — |
+| `m_iAghanimsAbilityPoints` | `m_iAghanimsAbilityPoints` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
-#### `m_iAttackRange` — 1 member
+#### `m_iAttackCapabilities` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAttackRange` | `m_iAttackRange` | — | yes | — | — | — | — | — | — | — |
+| `m_iAttackCapabilities` | `m_iAttackCapabilities` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_iAttackRange` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAttackRange` | `m_iAttackRange` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_iBadRadarCharges` — 1 member — covered since `01.7-09`
 
@@ -3011,29 +3089,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iBarracksKills` | `m_iBarracksKills` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iBaseDamageMax` — 1 member
+#### `m_iBaseDamageMax` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBaseDamageMax` | `m_iBaseDamageMax` | — | yes | — | — | — | — | — | — | — |
+| `m_iBaseDamageMax` | `m_iBaseDamageMax` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_iBaseDamageMin` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBaseDamageMin` | `m_iBaseDamageMin` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBKBChargesUsed` — 1 member
+#### `m_iBaseDamageMin` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBKBChargesUsed` | `m_iBKBChargesUsed` | — | yes | — | — | — | — | — | — | — |
+| `m_iBaseDamageMin` | `m_iBaseDamageMin` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_iBotDebugData` — 1 member
+#### `m_iBKBChargesUsed` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBotDebugData` | `m_iBotDebugData` | — | yes | — | — | — | — | — | — | — |
+| `m_iBKBChargesUsed` | `m_iBKBChargesUsed` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_iBotDebugData` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBotDebugData` | `m_iBotDebugData` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_iBountyGold` — 1 member
 
@@ -3131,11 +3209,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iCurrentCharges` | `m_iCurrentCharges` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iCurrentLevel` — 1 member
+#### `m_iCurrentLevel` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCurrentLevel` | `m_iCurrentLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Unit_Hero_*` class it is the hero's current EXPERIENCE LEVEL, VERIFIED on the one axis that could have falsified it cheaply: within a hero, a level never drops (372,959/372,959, 100.0%, over consecutive same-hero pairs; range 1-30, 0 of 25,778 rows carry level 0). What this verdict does NOT license is a lesson — the control that would referee "outlevelled by the enemy" could not be read at all (0/742 in either stratum, D3 unreadable). | — | — | — | — |
+| `m_iCurrentLevel` | `m_iCurrentLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Unit_Hero_*` class it is the hero's current EXPERIENCE LEVEL, VERIFIED on the one axis that could have falsified it cheaply: within a hero, a level never drops (372,959/372,959, 100.0%, over consecutive same-hero pairs; range 1-30, 0 of 25,778 rows carry level 0). What this verdict does NOT license is a lesson — the control that would referee "outlevelled by the enemy" could not be read at all (0/742 in either stratum, D3 unreadable). | Describes the hero's own current experience level — `enemy` per the individual-identity default (never a blanket `player`, D-13). The cited verdict does NOT license a lesson (the level-investment control could not be read) — the citation carries that limit forward. | — | enemy | Describes the hero's own current experience level — `enemy` per the individual-identity default (never a blanket `player`, D-13). The cited verdict does NOT license a lesson (the level-investment control could not be read) — the citation carries that limit forward. |
 
 #### `m_iCurrentMaxRagdollCount` — 1 member
 
@@ -3143,17 +3221,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iCurrentMaxRagdollCount` | `m_iCurrentMaxRagdollCount` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iCurrentXP` — 1 member
+#### `m_iCurrentXP` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCurrentXP` | `m_iCurrentXP` | — | yes | — | measured | The hero's current experience total, sampled alongside `m_iCurrentLevel`. VERIFIED the same way: experience never falls within a hero (372,959/372,959, 100.0%); range 0-64,400 on the probe replay. | — | — | — | — |
+| `m_iCurrentXP` | `m_iCurrentXP` | — | yes | — | measured | The hero's current experience total, sampled alongside `m_iCurrentLevel`. VERIFIED the same way: experience never falls within a hero (372,959/372,959, 100.0%); range 0-64,400 on the probe replay. | Sampled alongside `m_iCurrentLevel` — same subject reasoning and the same non-lesson limit. | — | enemy | Sampled alongside `m_iCurrentLevel` — same subject reasoning and the same non-lesson limit. |
 
-#### `m_iCurShop` — 1 member
+#### `m_iCurShop` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCurShop` | `m_iCurShop` | — | yes | — | — | — | — | — | — | — |
+| `m_iCurShop` | `m_iCurShop` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iCursor` — 1 member
 
@@ -3167,11 +3245,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_ID` | `m_ID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iDamageBonus` — 1 member
+#### `m_iDamageBonus` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iDamageBonus` | `m_iDamageBonus` | — | yes | — | — | — | — | — | — | — |
+| `m_iDamageBonus` | `m_iDamageBonus` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_iDamageLevel` — 1 member
 
@@ -3179,23 +3257,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iDamageLevel` | `m_iDamageLevel` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iDamageMax` — 1 member
+#### `m_iDamageMax` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iDamageMax` | `m_iDamageMax` | — | yes | — | — | — | — | — | — | — |
+| `m_iDamageMax` | `m_iDamageMax` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_iDamageMin` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iDamageMin` | `m_iDamageMin` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iDayTimeVisionRange` — 1 member
+#### `m_iDamageMin` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iDayTimeVisionRange` | `m_iDayTimeVisionRange` | — | yes | — | — | — | — | — | — | — |
+| `m_iDamageMin` | `m_iDamageMin` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_iDayTimeVisionRange` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDayTimeVisionRange` | `m_iDayTimeVisionRange` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iDenyCount` — 1 member
 
@@ -3215,11 +3293,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iDirtyButtons` | `m_iDirtyButtons` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iEconSpecifyingPlayerID` — 1 member
+#### `m_iEconSpecifyingPlayerID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iEconSpecifyingPlayerID` | `m_iEconSpecifyingPlayerID` | — | yes | — | — | — | — | — | — | — |
+| `m_iEconSpecifyingPlayerID` | `m_iEconSpecifyingPlayerID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_iEffectIndex` — 1 member
 
@@ -3269,29 +3347,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iGameMode` | `m_iGameMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `22` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_iGlowTeam` — 1 member
+#### `m_iGlowTeam` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGlowTeam` | `m_iGlowTeam` | — | yes | — | — | — | — | — | — | — |
+| `m_iGlowTeam` | `m_iGlowTeam` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_iGlowType` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGlowType` | `m_iGlowType` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iGoldBountyMax` — 1 member
+#### `m_iGlowType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGoldBountyMax` | `m_iGoldBountyMax` | — | yes | — | — | — | — | — | — | — |
+| `m_iGlowType` | `m_iGlowType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_iGoldBountyMin` — 1 member
+#### `m_iGoldBountyMax` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGoldBountyMin` | `m_iGoldBountyMin` | — | yes | — | — | — | — | — | — | — |
+| `m_iGoldBountyMax` | `m_iGoldBountyMax` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
+
+#### `m_iGoldBountyMin` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iGoldBountyMin` | `m_iGoldBountyMin` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
 #### `m_iGoldLostToDeath` — 1 member
 
@@ -3335,17 +3413,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iGoodTomeCount` | `m_iGoodTomeCount` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_iHealth` — 1 member
+#### `m_iHealth` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iHealth` | `m_iHealth` | — | yes | — | measured | The hero's own current health, sampled once per second while the hero is alive. VERIFIED (SPEC-0080 §B): every one of 373,119 banked rows satisfies 0 <= health <= maxHealth (100.0%), and the health fraction at a victim's last living sample separates from a randomly drawn ALIVE second of the same hero in the same match by 88.0 pp ±1.1 pp — a strong death-STATE signal. That SAME near-constancy also DISQUALIFIES it as a between-deaths discriminator: 96.3% of deaths sit at or under half the bar, so it separates "dead" from "alive" far better than it separates one death from another. | — | — | — | — |
+| `m_iHealth` | `m_iHealth` | — | yes | — | measured | The hero's own current health, sampled once per second while the hero is alive. VERIFIED (SPEC-0080 §B): every one of 373,119 banked rows satisfies 0 <= health <= maxHealth (100.0%), and the health fraction at a victim's last living sample separates from a randomly drawn ALIVE second of the same hero in the same match by 88.0 pp ±1.1 pp — a strong death-STATE signal. That SAME near-constancy also DISQUALIFIES it as a between-deaths discriminator: 96.3% of deaths sit at or under half the bar, so it separates "dead" from "alive" far better than it separates one death from another. | Describes the hero's own live health state — `enemy` per the individual-identity default (never a blanket `player`, D-13): most coaching-relevant checked about an opponent, and the DATA-VERDICTS row this record cites was itself measured on the VICTIM (an opponent's own death state). | — | enemy | Describes the hero's own live health state — `enemy` per the individual-identity default (never a blanket `player`, D-13): most coaching-relevant checked about an opponent, and the DATA-VERDICTS row this record cites was itself measured on the VICTIM (an opponent's own death state). |
 
-#### `m_iHeroFacetKey` — 1 member
+#### `m_iHeroFacetKey` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iHeroFacetKey` | `m_iHeroFacetKey` | — | yes | — | measured | Present on all ten hero classes, one distinct value per hero, banked as the decimal DIGITS of the uint64 (never as a JS number — SPEC-0066's BigInt lesson applied before it cost anything). **It names NOTHING**: the 7.41e datafeed carries zero `special_bonus_*` entries and the dump's twelve `CDOTA_Ability_Special_Bonus_*` classes are all generic, so no key->facet-name correspondence exists to write down, and a hand-written one is banned (ADR-0015). The mechanical shape classifier's `bitmaskCandidate` suggestion for this field is a KNOWN misfire on this small a corpus — a handful of large, essentially arbitrary uint64 keys will often show SOME bit co-occurrence by chance; this entry's real content is OPAQUE-by-design, not a decoded flag structure. | — | — | — | — |
+| `m_iHeroFacetKey` | `m_iHeroFacetKey` | — | yes | — | measured | Present on all ten hero classes, one distinct value per hero, banked as the decimal DIGITS of the uint64 (never as a JS number — SPEC-0066's BigInt lesson applied before it cost anything). **It names NOTHING**: the 7.41e datafeed carries zero `special_bonus_*` entries and the dump's twelve `CDOTA_Ability_Special_Bonus_*` classes are all generic, so no key->facet-name correspondence exists to write down, and a hand-written one is banned (ADR-0015). The mechanical shape classifier's `bitmaskCandidate` suggestion for this field is a KNOWN misfire on this small a corpus — a handful of large, essentially arbitrary uint64 keys will often show SOME bit co-occurrence by chance; this entry's real content is OPAQUE-by-design, not a decoded flag structure. | Present on every hero class, one distinct value per hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cited as naming NOTHING (no key-to-facet-name correspondence exists at 7.41e) — the citation carries that limit forward. | — | enemy | Present on every hero class, one distinct value per hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cited as naming NOTHING (no key-to-facet-name correspondence exists at 7.41e) — the citation carries that limit forward. |
 
 #### `m_iHeroKillGold` — 1 member
 
@@ -3395,11 +3473,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iInitialCharges` | `m_iInitialCharges` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iIsControllableByPlayer64` — 1 member
+#### `m_iIsControllableByPlayer64` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iIsControllableByPlayer64` | `m_iIsControllableByPlayer64` | — | yes | — | — | — | — | — | — | — |
+| `m_iIsControllableByPlayer64` | `m_iIsControllableByPlayer64` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_iItemDefinitionIndex` — 1 member
 
@@ -3455,11 +3533,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iManaCost` | `m_iManaCost` | — | yes | — | measured | An ability/item entity's own mana cost — one of the six keys read off every item and ability entity. | — | — | — | — |
 
-#### `m_iMaxHealth` — 1 member
+#### `m_iMaxHealth` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iMaxHealth` | `m_iMaxHealth` | — | yes | — | measured | The hero's own maximum health at the sampled second — the denominator `m_iHealth`'s fraction is read against. Same VERIFIED standing as `m_iHealth` (100.0% in-bounds over 373,119 rows). | — | — | — | — |
+| `m_iMaxHealth` | `m_iMaxHealth` | — | yes | — | measured | The hero's own maximum health at the sampled second — the denominator `m_iHealth`'s fraction is read against. Same VERIFIED standing as `m_iHealth` (100.0% in-bounds over 373,119 rows). | The denominator for `m_iHealth`'s fraction — same subject reasoning as `m_iHealth`. | — | enemy | The denominator for `m_iHealth`'s fraction — same subject reasoning as `m_iHealth`. |
 
 #### `m_iMinimapDebugGridState` — 1 member — covered since `01.7-09`
 
@@ -3485,11 +3563,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iMostConnected` | `m_iMostConnected` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iMoveSpeed` — 1 member
+#### `m_iMoveSpeed` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iMoveSpeed` | `m_iMoveSpeed` | — | yes | — | — | — | — | — | — | — |
+| `m_iMoveSpeed` | `m_iMoveSpeed` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iMusicOperatorVals` — 1 member
 
@@ -3533,11 +3611,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iNeutralTokensFound` | `m_iNeutralTokensFound` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iNightTimeVisionRange` — 1 member
+#### `m_iNightTimeVisionRange` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iNightTimeVisionRange` | `m_iNightTimeVisionRange` | — | yes | — | — | — | — | — | — | — |
+| `m_iNightTimeVisionRange` | `m_iNightTimeVisionRange` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iObserverWardsPlaced` — 1 member
 
@@ -3551,11 +3629,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iOtherGold` | `m_iOtherGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iParity` — 1 member
+#### `m_iParity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iParity` | `m_iParity` | — | yes | — | — | — | — | — | — | — |
+| `m_iParity` | `m_iParity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_iPenaltyLevelDire` — 1 member — covered since `01.7-09`
 
@@ -3569,11 +3647,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iPenaltyLevelRadiant` | `m_iPenaltyLevelRadiant` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_iPlayerID` — 1 member
+#### `m_iPlayerID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPlayerID` | `m_iPlayerID` | — | yes | — | — | — | — | — | — | — |
+| `m_iPlayerID` | `m_iPlayerID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_iPlayerIDsInControl` — 1 member — covered since `01.7-09`
 
@@ -3587,11 +3665,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iPlayerOwnerID` | `m_iPlayerOwnerID` | — | yes | — | measured | An item entity's own owner-slot encoding — present on 174 of 178 item classes (the 4 without it are ground drops, runes and rune spawners, not inventory). This build publishes it as TWICE the hero slot (0=slot0, 2=slot1, ..., 18=slot9), one-to-one across all ten slots — measured off the data, never assumed. Agrees with the hero's own `m_hItems` slot on 99.8% (137,284/137,556) — the SECOND, independent derivation that PROVES the item-possession join rather than merely resolving a handle. | — | — | — | — |
 
-#### `m_iPrimaryAttribute` — 1 member
+#### `m_iPrimaryAttribute` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPrimaryAttribute` | `m_iPrimaryAttribute` | — | yes | — | — | — | — | — | — | — |
+| `m_iPrimaryAttribute` | `m_iPrimaryAttribute` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iReapplyProvisionParity` — 1 member
 
@@ -3599,17 +3677,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iReapplyProvisionParity` | `m_iReapplyProvisionParity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iRecentDamage` — 1 member
+#### `m_iRecentDamage` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iRecentDamage` | `m_iRecentDamage` | — | yes | — | — | — | — | — | — | — |
+| `m_iRecentDamage` | `m_iRecentDamage` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
-#### `m_iRefresherChargesUsed` — 1 member
+#### `m_iRefresherChargesUsed` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iRefresherChargesUsed` | `m_iRefresherChargesUsed` | — | yes | — | — | — | — | — | — | — |
+| `m_iRefresherChargesUsed` | `m_iRefresherChargesUsed` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_iReliableGold` — 1 member
 
@@ -3701,11 +3779,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iSmokesUsed` | `m_iSmokesUsed` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's role-and-items keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iSpecialAbility` — 1 member
+#### `m_iSpecialAbility` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iSpecialAbility` | `m_iSpecialAbility` | — | yes | — | — | — | — | — | — | — |
+| `m_iSpecialAbility` | `m_iSpecialAbility` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_iSpectatorClickBehavior` — 1 member
 
@@ -3779,11 +3857,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iSummonKillGold` | `m_iSummonKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iTeamNum` — 1 member
+#### `m_iTeamNum` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iTeamNum` | `m_iTeamNum` | — | yes | — | — | — | — | — | — | — |
+| `m_iTeamNum` | `m_iTeamNum` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_iThirdPlayer` — 1 member
 
@@ -3797,17 +3875,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iTormentorKills` | `m_iTormentorKills` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iTotalAbilityPoints` — 1 member
+#### `m_iTotalAbilityPoints` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iTotalAbilityPoints` | `m_iTotalAbilityPoints` | — | yes | — | — | — | — | — | — | — |
+| `m_iTotalAbilityPoints` | `m_iTotalAbilityPoints` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
-#### `m_iTotalAghanimsAbilityPoints` — 1 member
+#### `m_iTotalAghanimsAbilityPoints` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iTotalAghanimsAbilityPoints` | `m_iTotalAghanimsAbilityPoints` | — | yes | — | — | — | — | — | — | — |
+| `m_iTotalAghanimsAbilityPoints` | `m_iTotalAghanimsAbilityPoints` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
 #### `m_iTotalEarnedGold` — 1 member
 
@@ -3833,17 +3911,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iTPScrollsPurchased` | `m_iTPScrollsPurchased` | — | yes | — | measured | **Does NOT count TP-scroll purchases.** On match 8916184791 the combat log records 16 scroll purchases by 8 different heroes, and this counter reads 0 for all ten players. Whatever it counts, it is not that — TP-purchase questions must come from the combat log's own PURCHASE stream (SPEC-0042), never from this field. | — | — | — | — |
 
-#### `m_iUnitNameIndex` — 1 member
+#### `m_iUnitNameIndex` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iUnitNameIndex` | `m_iUnitNameIndex` | — | yes | — | — | — | — | — | — | — |
+| `m_iUnitNameIndex` | `m_iUnitNameIndex` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
-#### `m_iUnitType` — 1 member
+#### `m_iUnitType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iUnitType` | `m_iUnitType` | — | yes | — | — | — | — | — | — | — |
+| `m_iUnitType` | `m_iUnitType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_iUnreliableGold` — 1 member
 
@@ -3887,17 +3965,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iWatchersTaken` | `m_iWatchersTaken` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iXPBounty` — 1 member
+#### `m_iXPBounty` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iXPBounty` | `m_iXPBounty` | — | yes | — | — | — | — | — | — | — |
+| `m_iXPBounty` | `m_iXPBounty` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
-#### `m_iXPBountyExtra` — 1 member
+#### `m_iXPBountyExtra` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iXPBountyExtra` | `m_iXPBountyExtra` | — | yes | — | — | — | — | — | — | — |
+| `m_iXPBountyExtra` | `m_iXPBountyExtra` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a health/mana-regen or gold/XP/ability-point-total resource fact. | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. | — | enemy | Resource-management fact about this hero (health/mana regen or gold/XP/ability-point value) — `enemy` per the individual-identity default (never a blanket `player`, D-13, `playerResource`'s own precedent, `01.7-10`): most coaching-relevant when checked about an opponent's build. |
 
 #### `m_layerName` — 1 member
 
@@ -3905,11 +3983,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_layerName` | `m_layerName` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_lifeState` — 1 member
+#### `m_lifeState` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_lifeState` | `m_lifeState` | — | yes | — | — | — | — | — | — | — |
+| `m_lifeState` | `m_lifeState` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_lobbyGameName` — 1 member — covered since `01.7-09`
 
@@ -3935,29 +4013,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_LocalizationStr` | `m_LocalizationStr` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_materialGroup` — 1 member
+#### `m_MoveCollide` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_materialGroup` | `m_materialGroup` | — | yes | — | — | — | — | — | — | — |
+| `m_MoveCollide` | `m_MoveCollide` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_MeshGroupMask` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_MeshGroupMask` | `m_MeshGroupMask` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_MoveCollide` — 1 member
+#### `m_MoveType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_MoveCollide` | `m_MoveCollide` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_MoveType` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_MoveType` | `m_MoveType` | — | yes | — | — | — | — | — | — | — |
+| `m_MoveType` | `m_MoveType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nAbilityBarType` — 1 member
 
@@ -4013,35 +4079,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nAllDraftPhase` | `m_nAllDraftPhase` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct values across 3145 banked samples (11 replays): {0=1, 1=2175, 2=50, 3=919}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_name` — 1 member
+#### `m_nBloodType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_name` | `m_name` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nameStringTableIndex` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nameStringTableIndex` | `m_nameStringTableIndex` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nAnimLoopMode` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAnimLoopMode` | `m_nAnimLoopMode` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nAnimStateNoInterpSerialNumber` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAnimStateNoInterpSerialNumber` | `m_nAnimStateNoInterpSerialNumber` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nBloodType` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nBloodType` | `m_nBloodType` | — | yes | — | — | — | — | — | — | — |
+| `m_nBloodType` | `m_nBloodType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nCachedCoachedTeam` — 1 member
 
@@ -4055,17 +4097,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nCaptainInspectedHeroID` | `m_nCaptainInspectedHeroID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nCollisionFunctionMask` — 1 member
+#### `m_nCollisionFunctionMask` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nCollisionFunctionMask` | `m_nCollisionFunctionMask` | — | yes | — | — | — | — | — | — | — |
+| `m_nCollisionFunctionMask` | `m_nCollisionFunctionMask` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nCollisionGroup` — 1 member
+#### `m_nCollisionGroup` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nCollisionGroup` | `m_nCollisionGroup` | — | yes | — | — | — | — | — | — | — |
+| `m_nCollisionGroup` | `m_nCollisionGroup` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nConsecutiveHits` — 1 member
 
@@ -4091,17 +4133,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nCustomGameDifficulty` | `m_nCustomGameDifficulty` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_nDetailLayerMask` — 1 member
+#### `m_nDetailLayerMask` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nDetailLayerMask` | `m_nDetailLayerMask` | — | yes | — | — | — | — | — | — | — |
+| `m_nDetailLayerMask` | `m_nDetailLayerMask` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nDetailLayerMaskType` — 1 member
+#### `m_nDetailLayerMaskType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nDetailLayerMaskType` | `m_nDetailLayerMaskType` | — | yes | — | — | — | — | — | — | — |
+| `m_nDetailLayerMaskType` | `m_nDetailLayerMaskType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nDireSeriesWins` — 1 member — covered since `01.7-09`
 
@@ -4109,11 +4151,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nDireSeriesWins` | `m_nDireSeriesWins` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nEnablePhysics` — 1 member
+#### `m_nEnablePhysics` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nEnablePhysics` | `m_nEnablePhysics` | — | yes | — | — | — | — | — | — | — |
+| `m_nEnablePhysics` | `m_nEnablePhysics` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nEnemyStartingPosition` — 1 member
 
@@ -4121,23 +4163,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nEnemyStartingPosition` | `m_nEnemyStartingPosition` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nEntityId` — 1 member
+#### `m_nEntityId` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nEntityId` | `m_nEntityId` | — | yes | — | — | — | — | — | — | — |
+| `m_nEntityId` | `m_nEntityId` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_NetworkActivity` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_NetworkActivity` | `m_NetworkActivity` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_NetworkSequenceIndex` — 1 member
+#### `m_NetworkActivity` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_NetworkSequenceIndex` | `m_NetworkSequenceIndex` | — | yes | — | — | — | — | — | — | — |
+| `m_NetworkActivity` | `m_NetworkActivity` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
+
+#### `m_NetworkSequenceIndex` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_NetworkSequenceIndex` | `m_NetworkSequenceIndex` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nExpectedPlayers` — 1 member — covered since `01.7-09`
 
@@ -4181,17 +4223,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nGGTeam` | `m_nGGTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nGlowRange` — 1 member
+#### `m_nGlowRange` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nGlowRange` | `m_nGlowRange` | — | yes | — | — | — | — | — | — | — |
+| `m_nGlowRange` | `m_nGlowRange` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nGlowRangeMin` — 1 member
+#### `m_nGlowRangeMin` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nGlowRangeMin` | `m_nGlowRangeMin` | — | yes | — | — | — | — | — | — | — |
+| `m_nGlowRangeMin` | `m_nGlowRangeMin` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nGoldGraphVersion` — 1 member
 
@@ -4217,11 +4259,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nGroundBodyIndex` | `m_nGroundBodyIndex` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nHealthBarOffsetOverride` — 1 member
+#### `m_nHealthBarOffsetOverride` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nHealthBarOffsetOverride` | `m_nHealthBarOffsetOverride` | — | yes | — | — | — | — | — | — | — |
+| `m_nHealthBarOffsetOverride` | `m_nHealthBarOffsetOverride` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nHeroFacetKey` — 1 member
 
@@ -4235,11 +4277,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nHeroPickState` | `m_nHeroPickState` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `57` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nHierarchyId` — 1 member
+#### `m_nHierarchyId` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nHierarchyId` | `m_nHierarchyId` | — | yes | — | — | — | — | — | — | — |
+| `m_nHierarchyId` | `m_nHierarchyId` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nHitboxSet` — 1 member
 
@@ -4247,41 +4289,35 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nHitboxSet` | `m_nHitboxSet` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nIdealMotionType` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nIdealMotionType` | `m_nIdealMotionType` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nImbuedAbility` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nImbuedAbility` | `m_nImbuedAbility` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nInteractsAs` — 1 member
+#### `m_nInteractsAs` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nInteractsAs` | `m_nInteractsAs` | — | yes | — | — | — | — | — | — | — |
+| `m_nInteractsAs` | `m_nInteractsAs` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nInteractsExclude` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nInteractsExclude` | `m_nInteractsExclude` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nInteractsWith` — 1 member
+#### `m_nInteractsExclude` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nInteractsWith` | `m_nInteractsWith` | — | yes | — | — | — | — | — | — | — |
+| `m_nInteractsExclude` | `m_nInteractsExclude` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nIsOriginalModel` — 1 member
+#### `m_nInteractsWith` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nIsOriginalModel` | `m_nIsOriginalModel` | — | yes | — | — | — | — | — | — | — |
+| `m_nInteractsWith` | `m_nInteractsWith` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
+
+#### `m_nIsOriginalModel` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nIsOriginalModel` | `m_nIsOriginalModel` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nLastHitUIMode` — 1 member — covered since `01.7-09`
 
@@ -4307,11 +4343,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nLoadedPlayers` | `m_nLoadedPlayers` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `10` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_nLod` — 1 member
+#### `m_nLod` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nLod` | `m_nLod` | — | yes | — | — | — | — | — | — | — |
+| `m_nLod` | `m_nLod` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nMapLocationTeam` — 1 member
 
@@ -4337,12 +4373,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nNeutralDropTeam` | `m_nNeutralDropTeam` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nNewSequenceParity` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nNewSequenceParity` | `m_nNewSequenceParity` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nNextPowerRuneSpawnIndex` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4361,17 +4391,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nNextThinkTick` | `m_nNextThinkTick` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nObjectCulling` — 1 member
+#### `m_nObjectCulling` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nObjectCulling` | `m_nObjectCulling` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nOutsideWorld` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nOutsideWorld` | `m_nOutsideWorld` | — | yes | — | — | — | — | — | — | — |
+| `m_nObjectCulling` | `m_nObjectCulling` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nOverlayHealthBarType` — 1 member — covered since `01.7-09`
 
@@ -4385,11 +4409,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nOverrideStyle` | `m_nOverrideStyle` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nOwnerId` — 1 member
+#### `m_nOwnerId` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nOwnerId` | `m_nOwnerId` | — | yes | — | — | — | — | — | — | — |
+| `m_nOwnerId` | `m_nOwnerId` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_nPauseStartTick` — 1 member — covered since `01.7-09`
 
@@ -4397,11 +4421,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPauseStartTick` | `m_nPauseStartTick` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=3144, 80844=1}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nPlatformType` — 1 member
+#### `m_nPlatformType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlatformType` | `m_nPlatformType` | — | yes | — | — | — | — | — | — | — |
+| `m_nPlatformType` | `m_nPlatformType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nPlayerAssistFlags` — 1 member
 
@@ -4427,11 +4451,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPlayerID` | `m_nPlayerID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nPlayerOwnerID` — 1 member
+#### `m_nPlayerOwnerID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerOwnerID` | `m_nPlayerOwnerID` | — | yes | — | — | — | — | — | — | — |
+| `m_nPlayerOwnerID` | `m_nPlayerOwnerID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_nPossibleHeroFacetSelection` — 1 member
 
@@ -4481,17 +4505,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRadius` | `m_nRadius` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nRenderFX` — 1 member
+#### `m_nRenderFX` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRenderFX` | `m_nRenderFX` | — | yes | — | — | — | — | — | — | — |
+| `m_nRenderFX` | `m_nRenderFX` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nRenderMode` — 1 member
+#### `m_nRenderMode` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRenderMode` | `m_nRenderMode` | — | yes | — | — | — | — | — | — | — |
+| `m_nRenderMode` | `m_nRenderMode` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nRequiredLevelOverride` — 1 member
 
@@ -4499,23 +4523,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRequiredLevelOverride` | `m_nRequiredLevelOverride` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nResetEventsParity` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nResetEventsParity` | `m_nResetEventsParity` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nRiverType` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRiverType` | `m_nRiverType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
-
-#### `m_nRootBoneOffsetResetSerialNumber` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRootBoneOffsetResetSerialNumber` | `m_nRootBoneOffsetResetSerialNumber` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_nRuneCycle` — 1 member — covered since `01.7-09`
 
@@ -4523,11 +4535,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRuneCycle` | `m_nRuneCycle` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct values across 3145 banked samples (11 replays): {-1=2317, 0=317, 1=278, 2=188, 3=45}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_nScepterUpgradeID` — 1 member
+#### `m_nScepterUpgradeID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nScepterUpgradeID` | `m_nScepterUpgradeID` | — | yes | — | — | — | — | — | — | — |
+| `m_nScepterUpgradeID` | `m_nScepterUpgradeID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_nSelectedBlessing` — 1 member
 
@@ -4547,11 +4559,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nServerOrderSequenceNumber` | `m_nServerOrderSequenceNumber` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nShardUpgradeID` — 1 member
+#### `m_nShardUpgradeID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nShardUpgradeID` | `m_nShardUpgradeID` | — | yes | — | — | — | — | — | — | — |
+| `m_nShardUpgradeID` | `m_nShardUpgradeID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_nSoleControllingPlayer` — 1 member
 
@@ -4559,11 +4571,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nSoleControllingPlayer` | `m_nSoleControllingPlayer` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nSolidType` — 1 member
+#### `m_nSolidType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSolidType` | `m_nSolidType` | — | yes | — | — | — | — | — | — | — |
+| `m_nSolidType` | `m_nSolidType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nStopType` — 1 member
 
@@ -4571,11 +4583,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nStopType` | `m_nStopType` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nSubclassID` — 1 member
+#### `m_nSubclassID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSubclassID` | `m_nSubclassID` | — | yes | — | — | — | — | — | — | — |
+| `m_nSubclassID` | `m_nSubclassID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nSuggestedWardIndexes` — 1 member
 
@@ -4583,23 +4595,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nSuggestedWardIndexes` | `m_nSuggestedWardIndexes` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nSurroundType` — 1 member
+#### `m_nSurroundType` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSurroundType` | `m_nSurroundType` | — | yes | — | — | — | — | — | — | — |
+| `m_nSurroundType` | `m_nSurroundType` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_nTakeDamageFlags` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nTakeDamageFlags` | `m_nTakeDamageFlags` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nTargetDetailLayer` — 1 member
+#### `m_nTakeDamageFlags` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nTargetDetailLayer` | `m_nTargetDetailLayer` | — | yes | — | — | — | — | — | — | — |
+| `m_nTakeDamageFlags` | `m_nTakeDamageFlags` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
+
+#### `m_nTargetDetailLayer` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nTargetDetailLayer` | `m_nTargetDetailLayer` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nTargetFlags` — 1 member
 
@@ -4631,11 +4643,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nToggleButtonDownMask` | `m_nToggleButtonDownMask` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nTotalDamageTaken` — 1 member
+#### `m_nTotalDamageTaken` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nTotalDamageTaken` | `m_nTotalDamageTaken` | — | yes | — | — | — | — | — | — | — |
+| `m_nTotalDamageTaken` | `m_nTotalDamageTaken` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_nTotalPausedTicks` — 1 member — covered since `01.7-09`
 
@@ -4649,23 +4661,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nTotalSlotCountIncludingOverflow` | `m_nTotalSlotCountIncludingOverflow` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nUnitLabelIndex` — 1 member
+#### `m_nUnitLabelIndex` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nUnitLabelIndex` | `m_nUnitLabelIndex` | — | yes | — | — | — | — | — | — | — |
+| `m_nUnitLabelIndex` | `m_nUnitLabelIndex` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
-#### `m_nUnitModelVariant` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nUnitModelVariant` | `m_nUnitModelVariant` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nUnitState64` — 1 member
+#### `m_nUnitModelVariant` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nUnitState64` | `m_nUnitState64` | — | yes | — | — | — | — | — | — | — |
+| `m_nUnitModelVariant` | `m_nUnitModelVariant` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
+
+#### `m_nUnitState64` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nUnitState64` | `m_nUnitState64` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_nUpgradeGoal` — 1 member
 
@@ -4679,11 +4691,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nUpgradeProgress` | `m_nUpgradeProgress` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nVictimPlayerID` — 1 member
+#### `m_nVictimPlayerID` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nVictimPlayerID` | `m_nVictimPlayerID` | — | yes | — | — | — | — | — | — | — |
+| `m_nVictimPlayerID` | `m_nVictimPlayerID` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 556 samples across 2 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names the controlling player id for this hero entity — identity/membership rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_nViewerType` — 1 member
 
@@ -4720,6 +4732,12 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_pEntity` | `m_pEntity` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_pEntity.m_nameStringTableIndex` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nameStringTableIndex` | `m_pEntity.m_nameStringTableIndex` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
 #### `m_pGameRules` — 1 member
 
@@ -4817,11 +4835,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_strDataString` | `m_strDataString` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_szCurShopEntName` — 1 member
+#### `m_szCurShopEntName` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_szCurShopEntName` | `m_szCurShopEntName` | — | yes | — | — | — | — | — | — | — |
+| `m_szCurShopEntName` | `m_szCurShopEntName` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_szInteractAbilityName` — 1 member
 
@@ -4841,11 +4859,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_szOutpostName` | `m_szOutpostName` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_szScaleset` — 1 member
+#### `m_szScaleset` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_szScaleset` | `m_szScaleset` | — | yes | — | — | — | — | — | — | — |
+| `m_szScaleset` | `m_szScaleset` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_szShopString` — 1 member
 
@@ -4871,17 +4889,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_szTeamname` | `m_szTeamname` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_szUnitLabel` — 1 member
+#### `m_szUnitLabel` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_szUnitLabel` | `m_szUnitLabel` | — | yes | — | — | — | — | — | — | — |
+| `m_szUnitLabel` | `m_szUnitLabel` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). | — | team | Names WHICH hero (or side) this entity is — identity rather than personal performance, matching the `m_iPlayerSteamID` precedent (`01.7-10`). |
 
-#### `m_takedamage` — 1 member
+#### `m_takedamage` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_takedamage` | `m_takedamage` | — | yes | — | — | — | — | — | — | — |
+| `m_takedamage` | `m_takedamage` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an armor/resistance, damage, attack-timing or disable/cooldown fact. | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. | — | enemy | Combat-performance fact about this hero (damage, armor/resistance, attack timing, or disable/cooldown state) — `enemy` per the individual-identity default (never a blanket `player`, D-13): the «хто і як резистив» framing this pair sits under is precisely about assessing an opponent. |
 
 #### `m_TempViewerInfo` — 1 member
 
@@ -4889,11 +4907,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_TempViewerInfo` | `m_TempViewerInfo` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_triggerBloat` — 1 member
+#### `m_triggerBloat` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_triggerBloat` | `m_triggerBloat` | — | yes | — | — | — | — | — | — | — |
+| `m_triggerBloat` | `m_triggerBloat` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_Type` — 1 member
 
@@ -4901,11 +4919,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_Type` | `m_Type` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_ubInterpolationFrame` — 1 member
+#### `m_ubInterpolationFrame` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_ubInterpolationFrame` | `m_ubInterpolationFrame` | — | yes | — | — | — | — | — | — | — |
+| `m_ubInterpolationFrame` | `m_ubInterpolationFrame` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_ulTeamBannerLogo` — 1 member
 
@@ -4925,11 +4943,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_ulTeamLogo` | `m_ulTeamLogo` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unBestArcanaKillStreak` — 1 member
+#### `m_unBestArcanaKillStreak` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unBestArcanaKillStreak` | `m_unBestArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
+| `m_unBestArcanaKillStreak` | `m_unBestArcanaKillStreak` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 556 samples across 2 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_unCount` — 1 member
 
@@ -4937,11 +4955,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unCount` | `m_unCount` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unCurrentArcanaKillStreak` — 1 member
+#### `m_unCurrentArcanaKillStreak` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unCurrentArcanaKillStreak` | `m_unCurrentArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
+| `m_unCurrentArcanaKillStreak` | `m_unCurrentArcanaKillStreak` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 556 samples across 2 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_unFanfareBadGuys` — 1 member — covered since `01.7-09`
 
@@ -4991,11 +5009,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_uSelectedOverworldID` | `m_uSelectedOverworldID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_usSolidFlags` — 1 member
+#### `m_usSolidFlags` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_usSolidFlags` | `m_usSolidFlags` | — | yes | — | — | — | — | — | — | — |
+| `m_usSolidFlags` | `m_usSolidFlags` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_Values` — 1 member
 
@@ -5003,17 +5021,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_Values` | `m_Values` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_vCapsuleCenter1` — 1 member
+#### `m_vCapsuleCenter1` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vCapsuleCenter1` | `m_vCapsuleCenter1` | — | yes | — | — | — | — | — | — | — |
+| `m_vCapsuleCenter1` | `m_vCapsuleCenter1` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
-#### `m_vCapsuleCenter2` — 1 member
+#### `m_vCapsuleCenter2` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vCapsuleCenter2` | `m_vCapsuleCenter2` | — | yes | — | — | — | — | — | — | — |
+| `m_vCapsuleCenter2` | `m_vCapsuleCenter2` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 361771 samples across 4 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. | — | neutral | Pure rendering/engine/geometry/networking internals — not a fact about the controlling player's performance. |
 
 #### `m_vDesiredWardPlacement` — 1 member
 
@@ -5021,11 +5039,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vDesiredWardPlacement` | `m_vDesiredWardPlacement` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_vecAbilities` — 1 member
+#### `m_vecAbilities.N` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecAbilities` | `m_vecAbilities` | — | yes | — | measured | A hero's ability/item-slot array — 26 slots as a UNION over ten heroes (not a fixed arity; seven stop at 0023, Centaur reaches 0024, only Hoodwink and Techies reach 0025). The RESOLUTION is PROVEN the same way as `m_hItems` (100.0%, 537,028/537,028 handle-vs-GetSerial()), but the OWNERSHIP leg is UNFALSIFIED, not verified: no ability entity carries an owner property of any kind (searched exhaustively across all 170 `CDOTA_Ability_*` classes). A consumer may say "the hero's ability array named this entity"; it may NOT say "the hero owned this ability" as a measured fact. The mechanical classifier's `bitmaskCandidate` suggestion for this field is a shape artifact of aggregating many handle values across 12 classes, not a decoded flag structure. | — | — | — | — |
+| `m_vecAbilities` | `m_vecAbilities.N` | — | yes | — | measured | A hero's ability/item-slot array — 26 slots as a UNION over ten heroes (not a fixed arity; seven stop at 0023, Centaur reaches 0024, only Hoodwink and Techies reach 0025). The RESOLUTION is PROVEN the same way as `m_hItems` (100.0%, 537,028/537,028 handle-vs-GetSerial()), but the OWNERSHIP leg is UNFALSIFIED, not verified: no ability entity carries an owner property of any kind (searched exhaustively across all 170 `CDOTA_Ability_*` classes). A consumer may say "the hero's ability array named this entity"; it may NOT say "the hero owned this ability" as a measured fact. The mechanical classifier's `bitmaskCandidate` suggestion for this field is a shape artifact of aggregating many handle values across 12 classes, not a decoded flag structure. | A hero's own ability/item-slot array — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cites the RESOLUTION as PROVEN (100.0%) and the OWNERSHIP leg as UNFALSIFIED (0 of 170 ability classes carry an owner property) — no record claims ownership. | — | enemy | A hero's own ability/item-slot array — `enemy` per the individual-identity default (never a blanket `player`, D-13). Cites the RESOLUTION as PROVEN (100.0%) and the OWNERSHIP leg as UNFALSIFIED (0 of 170 ability classes carry an owner property) — no record claims ownership. |
 
 #### `m_vecBoundsMax` — 1 member
 
@@ -5051,23 +5069,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vecEventsForDisplay` | `m_vecEventsForDisplay.N` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {19=2888, 26=2888, 39=2888, 54=2888, 57=2888} across 14440 banked samples (11 replays, CDOTA_PlayerResource, m_vecEventsForDisplay.N). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. A 5-member fixed-size ring buffer of recent match events for UI presentation — its own entries reference players indirectly, but the FAMILY is about the buffer, not a person. | About the class's own kill-feed display buffer, not about any player, ally, enemy, pair or team. | — | neutral | About the class's own kill-feed display buffer, not about any player, ally, enemy, pair or team. |
 
-#### `m_vecHiddenLoadoutSlots` — 1 member
+#### `m_vecHiddenLoadoutSlots.N` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecHiddenLoadoutSlots` | `m_vecHiddenLoadoutSlots` | — | yes | — | — | — | — | — | — | — |
+| `m_vecHiddenLoadoutSlots` | `m_vecHiddenLoadoutSlots.N` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1616 samples across 3 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). an entity-handle/slot fact. Handle/slot fact: ownership is UNFALSIFIED for this class (01.1-04, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record describes the handle's own shape only, never a resolved owning hero. | Loadout/slot fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Loadout/slot fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
-#### `m_vecInGameHeroKillBitmask` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecInGameHeroKillBitmask` | `m_vecInGameHeroKillBitmask` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_vecInitialHeroKillBitmask` — 1 member
+#### `m_vecInGameHeroKillBitmask.N` — 1 member — covered since `01.7-11`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecInitialHeroKillBitmask` | `m_vecInitialHeroKillBitmask` | — | yes | — | — | — | — | — | — | — |
+| `m_vecInGameHeroKillBitmask` | `m_vecInGameHeroKillBitmask.N` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1686 samples across 1 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
+
+#### `m_vecInitialHeroKillBitmask.N` — 1 member — covered since `01.7-11`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_vecInitialHeroKillBitmask` | `m_vecInitialHeroKillBitmask.N` | — | yes | — | undecidable | MEASURED ATTEMPT, UNDECIDABLE: 1686 samples across 1 replay(s) (merged across every full-signature hero class this family appears on, mergeFamilyProfile's cross-class path) — below the pre-registered minimum of 100 samples / 5 replays. The ceiling is REPLAYS, not samples: no single hero class in this 13-replay entities population was drafted 5+ times (the richest, `CDOTA_Unit_Hero_Venomancer`, reaches 4) — a structural fact about the corpus's own draft distribution, pre-registered before this family was classified (docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11)). a movement/vision/attribute/render/geometry/identity fact. | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). | — | enemy | Gameplay-relevant build/stat fact about this hero — `enemy` per the individual-identity default (never a blanket `player`, D-13). |
 
 #### `m_vecKnownClearCamps` — 1 member
 
@@ -5645,24 +5663,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vecTreeCircleCenter` | `m_vecTreeCircleCenter` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_vecX` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecX` | `m_vecX` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_vecY` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecY` | `m_vecY` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_vecZ` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecZ` | `m_vecZ` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_vPosition` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -5881,7 +5881,7 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 
 ## Undecidable
 
-69/1057 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
+271/1057 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
 
 | name | family | rung | referee attempted | number | recorded in |
 | --- | --- | --- | --- | --- | --- |
@@ -5902,6 +5902,208 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | `is_target_illusion` | `damage.booleans` | 1 | pnpm probe:damage-booleans, rung 1 (networth === 0 hypothesis on the same entry) | TRUE-on-witness 3.8% (69,459/1,817,211), FALSE-on-complement 97.7% (8,179,246/8,369,713) vs 95%/95% | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `kill_eater_event` | `declaredOnly` | 1 | existence census | 0/143 replays | docs/generated/replay-inventory-combatlog.json |
 | `long_range_kill` | `deathHealAbilityCreep` | 1 | pnpm probe:death-heal-ability, rung 1 (killer-victim distance from the position stream, classified against a data-derived threshold) | TRUE-above-threshold 98.9% (270/273), FALSE-below-threshold 93.5% (42,628/45,583) vs 95%/95%; medians 15.7/2.6, derived threshold 9.2 | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
+| `m_anglediff` | `m_anglediff` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_angRotation` | `CBodyComponent.m_angRotation` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bAnimatedEveryTick` | `m_bAnimatedEveryTick` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bArcanaKillstreakRecordBroken` | `m_bArcanaKillstreakRecordBroken` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 556 samples / 2 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bCanBeDominated` | `m_bCanBeDominated` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bCanRespawn` | `m_bCanRespawn` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bCanUseAllItems` | `m_bCanUseAllItems` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bCanUseWards` | `m_bCanUseWards` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bClientClothCreationSuppressed` | `CBodyComponent.m_bClientClothCreationSuppressed` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bCustomKillEffect` | `m_bCustomKillEffect` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bDisableWearables` | `m_bDisableWearables` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bFlashing` | `m_bFlashing` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bGravityDisabled` | `m_bGravityDisabled` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bHasUpgradeableAbilities` | `m_bHasUpgradeableAbilities` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bInitiallyPopulateInterpHistory` | `m_bInitiallyPopulateInterpHistory` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsAncient` | `m_bIsAncient` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsBossCreature` | `m_bIsBossCreature` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsClone` | `m_bIsClone` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsMoving` | `m_bIsMoving` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsNeutralUnitType` | `m_bIsNeutralUnitType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsPhantom` | `m_bIsPhantom` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsSummoned` | `m_bIsSummoned` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bIsWaitingToSpawn` | `m_bIsWaitingToSpawn` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bNoInterpolate` | `m_bNoInterpolate` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bReincarnating` | `m_bReincarnating` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bRenderToCubemaps` | `m_bRenderToCubemaps` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bScriptDisableRespawns` | `m_bScriptDisableRespawns` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bSelectionRingVisible` | `m_bSelectionRingVisible` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bShouldAnimateDuringGameplayPause` | `m_bShouldAnimateDuringGameplayPause` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bShouldDoFlyHeightVisual` | `m_bShouldDoFlyHeightVisual` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bStashEnabled` | `m_bStashEnabled` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bStolenScepter` | `m_bStolenScepter` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bTakesDamage` | `m_bTakesDamage` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bUseParentRenderBounds` | `CBodyComponent.m_bUseParentRenderBounds` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_bvDisabledHitGroups` | `m_bvDisabledHitGroups.N` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_cellX` | `CBodyComponent.m_cellX` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_cellY` | `CBodyComponent.m_cellY` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_cellZ` | `CBodyComponent.m_cellZ` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_clrRender` | `m_clrRender` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_CollisionGroup` | `m_CollisionGroup` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_CustomHealthLabel` | `m_CustomHealthLabel` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_CustomHealthLabelColor` | `m_CustomHealthLabelColor` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_fadeMaxDist` | `m_fadeMaxDist` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_fadeMinDist` | `m_fadeMinDist` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_fEffects` | `m_fEffects` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_fFlags` | `m_fFlags` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flAgility` | `m_flAgility` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flAgilityTotal` | `m_flAgilityTotal` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flAnimTime` | `m_flAnimTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flBaseAttackTime` | `m_flBaseAttackTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flCapsuleRadius` | `m_flCapsuleRadius` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flCreateTime` | `m_flCreateTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flDeathTime` | `m_flDeathTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flElasticity` | `m_flElasticity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flFadeScale` | `m_flFadeScale` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flGlowBackfaceMult` | `m_flGlowBackfaceMult` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flGlowStartTime` | `m_flGlowStartTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flGlowTime` | `m_flGlowTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flGravityScale` | `m_flGravityScale` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flHealthRegen` | `m_flHealthRegen` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flHealthThinkRegen` | `m_flHealthThinkRegen` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flIntellect` | `m_flIntellect` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flIntellectTotal` | `m_flIntellectTotal` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flLastAttackTime` | `m_flLastAttackTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flLastDamageTime` | `m_flLastDamageTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flLastDealtDamageTime` | `m_flLastDealtDamageTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flLastDispellTime` | `m_flLastDispellTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flMagicalResistanceValue` | `m_flMagicalResistanceValue` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flManaRegen` | `m_flManaRegen` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flManaThinkRegen` | `m_flManaThinkRegen` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flNavIgnoreUntilTime` | `m_flNavIgnoreUntilTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flPhysicalArmorValue` | `m_flPhysicalArmorValue` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flPlaybackRate` | `CBodyComponent.m_flPlaybackRate` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRefresherLastCooldown` | `m_flRefresherLastCooldown` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRefresherUseTime` | `m_flRefresherUseTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRespawnTime` | `m_flRespawnTime` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRespawnTimePenalty` | `m_flRespawnTimePenalty` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRootBoneOffset_x` | `CBodyComponent.m_flRootBoneOffset_x` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRootBoneOffset_y` | `CBodyComponent.m_flRootBoneOffset_y` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flRootBoneOffset_z` | `CBodyComponent.m_flRootBoneOffset_z` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flScale` | `CBodyComponent.m_flScale` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flShadowStrength` | `m_flShadowStrength` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flSpawnedAt` | `m_flSpawnedAt` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flStartSequenceCycle` | `m_flStartSequenceCycle` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flStrength` | `m_flStrength` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flStrengthTotal` | `m_flStrengthTotal` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flTauntCooldown` | `m_flTauntCooldown` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flTauntCooldown2` | `m_flTauntCooldown2` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_flWeight` | `CBodyComponent.m_flWeight` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_fRevealRadius` | `m_fRevealRadius` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_glowColorOverride` | `m_glowColorOverride` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hEffectEntity` | `m_hEffectEntity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hGoalEntity` | `m_hGoalEntity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hierarchyAttachName` | `CBodyComponent.m_hierarchyAttachName` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hModel` | `CBodyComponent.m_hModel` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hNeutralSpawner` | `m_hNeutralSpawner` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hOwnerEntity` | `m_hOwnerEntity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hOwnerNPC` | `m_hOwnerNPC` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hParent` | `CBodyComponent.m_hParent` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hReplicatingOtherHeroModel` | `m_hReplicatingOtherHeroModel` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_hTransientCastItem` | `m_hTransientCastItem` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iAeonChargesUsed` | `m_iAeonChargesUsed` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iAghanimsAbilityPoints` | `m_iAghanimsAbilityPoints` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iAttackCapabilities` | `m_iAttackCapabilities` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iAttackRange` | `m_iAttackRange` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iBaseDamageMax` | `m_iBaseDamageMax` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iBaseDamageMin` | `m_iBaseDamageMin` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iBKBChargesUsed` | `m_iBKBChargesUsed` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iBotDebugData` | `m_iBotDebugData` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iCurShop` | `m_iCurShop` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iDamageBonus` | `m_iDamageBonus` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iDamageMax` | `m_iDamageMax` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iDamageMin` | `m_iDamageMin` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iDayTimeVisionRange` | `m_iDayTimeVisionRange` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iEconSpecifyingPlayerID` | `m_iEconSpecifyingPlayerID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iGlowTeam` | `m_iGlowTeam` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iGlowType` | `m_iGlowType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iGoldBountyMax` | `m_iGoldBountyMax` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iGoldBountyMin` | `m_iGoldBountyMin` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iIsControllableByPlayer64` | `m_iIsControllableByPlayer64` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iMoveSpeed` | `m_iMoveSpeed` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iNightTimeVisionRange` | `m_iNightTimeVisionRange` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iParity` | `m_iParity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iPlayerID` | `m_iPlayerID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iPrimaryAttribute` | `m_iPrimaryAttribute` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iRecentDamage` | `m_iRecentDamage` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iRefresherChargesUsed` | `m_iRefresherChargesUsed` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iSpecialAbility` | `m_iSpecialAbility` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iTeamNum` | `m_iTeamNum` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iTotalAbilityPoints` | `m_iTotalAbilityPoints` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iTotalAghanimsAbilityPoints` | `m_iTotalAghanimsAbilityPoints` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iUnitNameIndex` | `m_iUnitNameIndex` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iUnitType` | `m_iUnitType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iXPBounty` | `m_iXPBounty` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_iXPBountyExtra` | `m_iXPBountyExtra` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_lifeState` | `m_lifeState` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_materialGroup` | `CBodyComponent.m_materialGroup` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_MeshGroupMask` | `CBodyComponent.m_MeshGroupMask` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_MoveCollide` | `m_MoveCollide` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_MoveType` | `m_MoveType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_name` | `CBodyComponent.m_name` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nameStringTableIndex` | `m_pEntity.m_nameStringTableIndex` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nAnimLoopMode` | `CBodyComponent.m_nAnimLoopMode` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nAnimStateNoInterpSerialNumber` | `CBodyComponent.m_nAnimStateNoInterpSerialNumber` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nBloodType` | `m_nBloodType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nCollisionFunctionMask` | `m_nCollisionFunctionMask` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nCollisionGroup` | `m_nCollisionGroup` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nDetailLayerMask` | `m_nDetailLayerMask` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nDetailLayerMaskType` | `m_nDetailLayerMaskType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nEnablePhysics` | `m_nEnablePhysics` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nEntityId` | `m_nEntityId` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_NetworkActivity` | `m_NetworkActivity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_NetworkSequenceIndex` | `m_NetworkSequenceIndex` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nGlowRange` | `m_nGlowRange` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nGlowRangeMin` | `m_nGlowRangeMin` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nHealthBarOffsetOverride` | `m_nHealthBarOffsetOverride` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nHierarchyId` | `m_nHierarchyId` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nIdealMotionType` | `CBodyComponent.m_nIdealMotionType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nInteractsAs` | `m_nInteractsAs` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nInteractsExclude` | `m_nInteractsExclude` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nInteractsWith` | `m_nInteractsWith` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nIsOriginalModel` | `m_nIsOriginalModel` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nLod` | `m_nLod` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nNewSequenceParity` | `CBodyComponent.m_nNewSequenceParity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nObjectCulling` | `m_nObjectCulling` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nOutsideWorld` | `CBodyComponent.m_nOutsideWorld` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nOwnerId` | `m_nOwnerId` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nPlatformType` | `m_nPlatformType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nPlayerOwnerID` | `m_nPlayerOwnerID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nRenderFX` | `m_nRenderFX` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nRenderMode` | `m_nRenderMode` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nResetEventsParity` | `CBodyComponent.m_nResetEventsParity` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nRootBoneOffsetResetSerialNumber` | `CBodyComponent.m_nRootBoneOffsetResetSerialNumber` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nScepterUpgradeID` | `m_nScepterUpgradeID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nShardUpgradeID` | `m_nShardUpgradeID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nSolidType` | `m_nSolidType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nSubclassID` | `m_nSubclassID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nSurroundType` | `m_nSurroundType` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nTakeDamageFlags` | `m_nTakeDamageFlags` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nTargetDetailLayer` | `m_nTargetDetailLayer` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nTotalDamageTaken` | `m_nTotalDamageTaken` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nUnitLabelIndex` | `m_nUnitLabelIndex` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nUnitModelVariant` | `m_nUnitModelVariant` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nUnitState64` | `m_nUnitState64` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_nVictimPlayerID` | `m_nVictimPlayerID` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 556 samples / 2 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_szCurShopEntName` | `m_szCurShopEntName` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_szScaleset` | `m_szScaleset` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_szUnitLabel` | `m_szUnitLabel` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_takedamage` | `m_takedamage` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_triggerBloat` | `m_triggerBloat` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_ubInterpolationFrame` | `m_ubInterpolationFrame` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_unBestArcanaKillStreak` | `m_unBestArcanaKillStreak` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 556 samples / 2 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_unCurrentArcanaKillStreak` | `m_unCurrentArcanaKillStreak` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 556 samples / 2 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_usSolidFlags` | `m_usSolidFlags` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vCapsuleCenter1` | `m_vCapsuleCenter1` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vCapsuleCenter2` | `m_vCapsuleCenter2` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecHiddenLoadoutSlots` | `m_vecHiddenLoadoutSlots.N` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 1616 samples / 3 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)); ownership is UNFALSIFIED for handle/slot fields on this class (01.1-04: the handle-serial check falsified the RESOLUTION only, 0 of 170 CDOTA_Ability_* classes carry an owner property) — this record never claims ownership. | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecInGameHeroKillBitmask` | `m_vecInGameHeroKillBitmask.N` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 1686 samples / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecInitialHeroKillBitmask` | `m_vecInitialHeroKillBitmask.N` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 1686 samples / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecX` | `CBodyComponent.m_vecX` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecY` | `CBodyComponent.m_vecY` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
+| `m_vecZ` | `CBodyComponent.m_vecZ` | 1 | pnpm probe:hero-entity, rung 1 (entities census value-count histogram, docs/generated/replay-inventory-entities.json, cross-class merge via mergeFamilyProfile) | 361771 samples / 4 replay(s) vs the pre-registered 100-sample/5-replay minimum (docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar (01.7-09)) | docs/REPLAY-FIELD-BARS.md § The hero-family sub-bars (01.7-11) |
 | `modifier_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement 60.3% (1,375,874/2,283,179) vs 95% bar; control 2.4% (55,103/2,283,179); -1 share 22.7% (669,799/2,952,978) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `modifier_elapsed_duration` | `modifierEvent.durations` | 2 | pnpm probe:modifier-durations, rung 2 (data/mechanics-snapshot.json patch 7.41e, closed witness list of abilities/items carrying >=1 duration-named specialValues key, longest-token-prefix match on `modifier`, +/-0.05s tolerance, shuffled-assignment control) | agreement (<=max+0.05s) 84.9% (1,195,002/1,407,024) vs 95% bar; control 65.1% (916,672/1,407,024); -1 share 0.0% (0/1,407,024) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
 | `modifier_hidden` | `modifierEvent.purgeAndIdentity` | 1 | pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) | TRUE on witness 100.0% (154/154), FALSE on complement 0.0% (0/467,691) vs 95%/95%; informational agreement with hidden_modifier 100.0% (467,845/467,845) | docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused |
