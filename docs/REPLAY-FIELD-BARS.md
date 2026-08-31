@@ -2193,6 +2193,28 @@ of defence on top of that rule, not the mechanism itself.
         "m_iWatchersTaken",
         "m_nHeroFacetKey"
       ]
+    },
+    {
+      "group": "entities:containerSegments",
+      "layer": "entities",
+      "since": "01.7-14",
+      "names": [
+        "m_pEntity",
+        "m_TempViewerInfo",
+        "m_pGameRules",
+        "m_pCameraServices",
+        "m_pMovementServices",
+        "m_pGraphManager",
+        "m_vecNeutralItemsTierInfo",
+        "m_vecDataTeam",
+        "m_vecTrackedTeleports",
+        "m_vecPlayerData",
+        "m_vecPlayerTeamData",
+        "m_vecRenderAttributes",
+        "m_CompendiumChallengeInfo",
+        "m_PlayerQueryIDs",
+        "m_SpeechBubbles"
+      ]
     }
   ]
 }

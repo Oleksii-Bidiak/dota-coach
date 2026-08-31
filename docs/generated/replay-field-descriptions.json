@@ -29930,7 +29930,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_pCameraServices",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_pEntity": {
       "layer": "entities",
@@ -29939,7 +29952,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_pEntity",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_pGameRules": {
       "layer": "entities",
@@ -29948,7 +29974,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_pGameRules",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_pGraphManager": {
       "layer": "entities",
@@ -29957,7 +29996,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_pGraphManager",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_pMovementServices": {
       "layer": "entities",
@@ -29966,7 +30018,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_pMovementServices",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_pReflectionSourceAbility": {
       "layer": "entities",
@@ -30555,7 +30620,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_TempViewerInfo",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_triggerBloat": {
       "layer": "entities",
@@ -32478,7 +32556,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecDataTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vecEventsForDisplay": {
       "layer": "entities",
@@ -32814,7 +32905,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecNeutralItemsTierInfo",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vecPlayerData": {
       "layer": "entities",
@@ -32823,7 +32927,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecPlayerData",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vecPlayerTeamData": {
       "layer": "entities",
@@ -32832,7 +32949,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecPlayerTeamData",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vecSpecifiedSurroundingMaxs": {
       "layer": "entities",
@@ -32897,7 +33027,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecTrackedTeleports",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vecTreeCircleCenter": {
       "layer": "entities",
@@ -41500,7 +41643,20 @@
       "observedOnCdotaClass": false,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_CompendiumChallengeInfo",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_CompendiumChallengePointReward": {
       "layer": "entities",
@@ -43059,7 +43215,20 @@
       "observedOnCdotaClass": false,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_PlayerQueryIDs",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_PlayerQuestRankCompleted": {
       "layer": "entities",
@@ -43196,7 +43365,20 @@
       "observedOnCdotaClass": false,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_SpeechBubbles",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_strDataString": {
       "layer": "entities",
@@ -43377,7 +43559,20 @@
       "observedOnCdotaClass": false,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this name has no individually-attempted measurement. structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)'s own measured stopping point (0 own value samples across every entity class this segment appears on) is this name's number — never a fresh, per-name measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "structural-position check (never a class's own terminal leaf property, only an intermediate container/pointer segment)",
+        "rung": 1,
+        "number": "0 own value samples across every entity class this segment appears on",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md"
+      },
+      "family": "m_vecRenderAttributes",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A pure container/pointer segment naming an intermediate step in a longer dotted property path — never a class's own terminal leaf, so no value profile exists in this artifact to classify or route. See the segment's own child leaf properties (already covered elsewhere) for real data."
     },
     "m_vServerControlPoints": {
       "layer": "entities",
