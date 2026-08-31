@@ -273,12 +273,17 @@ export function resolveNamesOnlyUnreachableFamilies(
   return result.sort();
 }
 
-/** `--scope` accepts the named live selector `namesOnly-unreachable` or a
+/** `--scope` accepts: the named live selector `namesOnly-unreachable`; a
  * literal comma-separated family list (whitespace trimmed, empty entries
- * dropped — a trailing comma is harmless). */
+ * dropped — a trailing comma is harmless); or `@<path>`, a newline-separated
+ * family list read from a file (blank lines dropped) — for a scope too long
+ * to survive a single shell argument (Windows' ~8191-char command-line
+ * ceiling). `readFile` is injected so this stays pure and testable; the real
+ * CLI passes `readFileSync(path, "utf8")`. */
 export function resolveScope(
   scope: string,
   inventory: EntityInventory | undefined,
+  readFile?: (path: string) => string,
 ): string[] {
   if (scope === "namesOnly-unreachable") {
     if (inventory === undefined) {
@@ -288,6 +293,18 @@ export function resolveScope(
       );
     }
     return resolveNamesOnlyUnreachableFamilies(inventory);
+  }
+  if (scope.startsWith("@")) {
+    if (readFile === undefined) {
+      throw new Error(
+        `--scope ${scope} names a file, but no file reader was supplied.`,
+      );
+    }
+    const contents = readFile(scope.slice(1));
+    return contents
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
   }
   return scope
     .split(",")
@@ -373,7 +390,9 @@ async function main(): Promise<number> {
 
   let scopeFamilies: string[];
   try {
-    scopeFamilies = resolveScope(flags.scope!, inventory);
+    scopeFamilies = resolveScope(flags.scope!, inventory, (path) =>
+      readFileSync(resolve(repoRoot, path), "utf8"),
+    );
   } catch (error) {
     console.error(`--scope could not be resolved: ${(error as Error).message}`);
     return 1;

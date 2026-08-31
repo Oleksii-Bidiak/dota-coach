@@ -240,4 +240,20 @@ describe("resolveScope", () => {
   it("throws for the namesOnly-unreachable selector without an inventory", () => {
     expect(() => resolveScope("namesOnly-unreachable", undefined)).toThrow();
   });
+
+  it("reads a newline-separated family list from a file when scope starts with @", () => {
+    const fakeRead = (path: string) => {
+      expect(path).toBe("families.txt");
+      return "fam_a\nfam_b\n\nfam_c\n";
+    };
+    expect(resolveScope("@families.txt", undefined, fakeRead)).toEqual([
+      "fam_a",
+      "fam_b",
+      "fam_c",
+    ]);
+  });
+
+  it("throws for an @file scope without a file reader supplied", () => {
+    expect(() => resolveScope("@families.txt", undefined)).toThrow();
+  });
 });
