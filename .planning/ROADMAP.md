@@ -326,18 +326,18 @@ this ROADMAP happened to cite before.
 - [ ] `01.2-06-PLAN.md` — wave 3 · rebuild the report to SPEC-0083: bands, findings that open in place, a phone-first base layout, scroll reset on a view change
 - [ ] `01.2-07-PLAN.md` — wave 4 · founder-scoped `packages/ui` extraction, «Хронологія» verified end to end, every REPORT id's disposition read from its own body
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [x] 01.2-02-PLAN.md
 - [x] 01.2-04-PLAN.md
 - [x] 01.2-05-PLAN.md
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 01.2-03-PLAN.md
 - [x] 01.2-06-PLAN.md
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 4** _(blocked on Wave 3 completion)_
 
 - [x] 01.2-07-PLAN.md
 
@@ -606,6 +606,8 @@ line so it is not mistaken for closed.
 
 **Depends on**: Phase 1.4 (without it the surface renders someone else's matches).
 
+**Precondition (added 2026-08-31, founder ruling at Phase 1.7 Sitting 3, D-18 — `docs/REPLAY-FIELD-BARS.md` § "Sitting 3 — messages and game events (D-18)", Q4): widening the messages parser from a census to a real banked per-instance stream — the same shape of work Phase 1.3 did for HEAL/ABILITY/PLAYERSTATS — MUST be this phase's FIRST task, not one item among many.** Phase 1.7 audited the messages layer (524 names) and the game-events layer (364 names) but could grade neither: the census artifact holds one replay with no per-player/per-match keying, so none of the 13 candidate routes it surfaced (client-scoreboard: `role-balance-view`, `support-utility-view`, `relative-performance-view`, `mvp-accolade-view`; decisions/communication: `ping-communication-view`, `unit-order-decision-view`, `chat-announcement-view`, `courier-death-view`, `gesture-speech-view`, `projection-ability-cast-view`, `projectile-flight-view`, `hero-chase-callout-view`, `misc-gameplay-event-log-view` — all `docs/BACKLOG.md` § "Phase 1.7 sittings") can be measured today. The founder was asked whether Phase 1.7's output was enough to plan this phase from and answered **NO** — this precondition, not "planning can start anywhere," is his ruling. It does **NOT** retract the five routes Phase 1.7 already pre-registered with a bar (`purge-attribution`, `buff-debuff-source-attribution`, `structure-damage-attribution`, `ultimate-kill-attribution`, `playerResource-live-hero-pick`, `docs/REPLAY-FIELD-BARS.md` § "Route bar — …") — those remain ready to implement on VERIFIED fields, independent of this precondition.
+
 **Requirements**: TBD
 
 **Visible**: YES — the table the founder wants to poke at after a game (founder ruling, 2026-08-25, recorded in ADR-0027 §5a: «і там, і там»).
@@ -671,80 +673,90 @@ line so it is not mistaken for closed.
 5. What the FROZEN entity inventory caps is stated in numbers rather than skipped: how many `m_*` names the audit could and could not speak to, and what unfreezing would cost. Entity properties carry no declared column at all (manta does not export the serializer), so they stay observed-only.
 6. **The founder reads the analysis table and names the routes worth building.** At least one leaves this phase as a spec or a BACKLOG row with its bar pre-registered. The deliverable is knowledge, so his verdict is the gate — and a «нічого цінного» is a result that redirects Phase 1.5, not a failure to absorb quietly.
 
-**Plans**: 14/15 plans executed, one per wave — the write surface is a single generated artifact plus one
-`package.json` pair, so the waves are sequential by construction rather than by choice.
+**Plans**: 15/15 plans executed, one per wave — the write surface is a single generated artifact plus one
+`package.json` pair, so the waves are sequential by construction rather than by choice. Phase CLOSED
+2026-08-31.
 
 Plans:
 **Wave 1**
 
 - [x] 01.7-01-PLAN.md — TRACER: the bars ledger, one combat-log family measured end to end, and the new gate
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [x] 01.7-02-PLAN.md — the FAMILY as the unit: the collapse module + pinning test, `pnpm replay:families`, SPEC-0090 amended, the `subject` enum ruled
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 01.7-03-PLAN.md — the gate hardened (new-build drift, acknowledgement reuse) and wired into `pnpm lint` with a measured cost
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 4** _(blocked on Wave 3 completion)_
 
 - [x] 01.7-04-PLAN.md — the entity census widened in named tiers under a pre-registered budget, printing what each tier cost
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 5** _(blocked on Wave 4 completion)_
 
 - [x] 01.7-05-PLAN.md — combat log: the `modifierEvent` duration and purge/identity families re-refereed
 
-**Wave 6** *(blocked on Wave 5 completion)*
+**Wave 6** _(blocked on Wave 5 completion)_
 
 - [x] 01.7-06-PLAN.md — combat log: the damage booleans, the death/heal/ability/creep group, and `event_location` measured on its content
 
-**Wave 7** *(blocked on Wave 6 completion)*
+**Wave 7** _(blocked on Wave 6 completion)_
 
 - [x] 01.7-07-PLAN.md — SC3's raw-payload pin, the population restatement, the `damage_type` correction and one deductive attempt on `damage_category`
 
-**Wave 8** *(blocked on Wave 7 completion)*
+**Wave 8** _(blocked on Wave 7 completion)_
 
 - [x] 01.7-08-PLAN.md — the generated analysis table + filtering CLI, then SITTING 1 (combat log)
 
-**Wave 9** *(blocked on Wave 8 completion)*
+**Wave 9** _(blocked on Wave 8 completion)_
 
 - [x] 01.7-09-PLAN.md — entities: the 139 `m_pGameRules` families, on the entity-layer batch bar
 
-**Wave 10** *(blocked on Wave 9 completion)*
+**Wave 10** _(blocked on Wave 9 completion)_
 
 - [x] 01.7-10-PLAN.md — entities: the 87 `CDOTA_PlayerResource` families, behind a measured slot→player join
 
-**Wave 11** *(blocked on Wave 10 completion)*
+**Wave 11** _(blocked on Wave 10 completion)_
 
 - [x] 01.7-11-PLAN.md — entities: the hero-unit families, and the guarded batch close of everything the census could not reach
 
-**Wave 12** *(blocked on Wave 11 completion)*
+**Wave 12** _(blocked on Wave 11 completion)_
 
 - [x] 01.7-12-PLAN.md — SITTING 2 (entity families) and pre-registered bars for the picked routes only
 
-**Wave 13** *(blocked on Wave 12 completion)*
+**Wave 13** _(blocked on Wave 12 completion)_
 
 - [x] 01.7-13-PLAN.md — messages: layer-3 minting, the inherited 67, and the client's own post-match scoreboard payload
 
-**Wave 14** *(blocked on Wave 13 completion)*
+**Wave 14** _(blocked on Wave 13 completion)_
 
 - [x] 01.7-14-PLAN.md — messages: the remaining callbacks, the game-events layer, and total gate coverage
 
-**Wave 15** *(blocked on Wave 14 completion)*
+**Wave 15** _(blocked on Wave 14 completion)_
 
-- [ ] 01.7-15-PLAN.md — `REPLAY-INVENTORY.md` trimmed to narrative, SITTING 3, D-19's output and the closing numbers
+- [x] 01.7-15-PLAN.md — `REPLAY-INVENTORY.md` trimmed to narrative, SITTING 3, D-19's output and the closing numbers
 
 **Success criteria coverage** (no `AUDIT-*` requirement IDs exist on disk; plans map to the six criteria above):
 
-| Criterion | Plans that satisfy it |
-| --------- | --------------------- |
+| Criterion                                                                                  | Plans that satisfy it                  |
+| ------------------------------------------------------------------------------------------ | -------------------------------------- |
 | 1 — every name resolves to a meaning or a numbered `undecidable`, enforced as an invariant | 01, 03, 05, 06, 07, 09, 10, 11, 13, 14 |
-| 2 — every meaning traces to a measurement, never to the field's name | 01, 05, 06, 07, 09, 10, 11, 13, 14 |
-| 3 — the audit half reads the RAW payload, pinned by test | 07 |
-| 4 — each described field carries its processing route, data tier and subject | 01, 02, 08, and every authoring plan |
-| 5 — the frozen entity inventory's cap stated in numbers | 04, 11, 12 |
-| 6 — the founder reads the table and names the routes worth building | 08, 12, 15 |
+| 2 — every meaning traces to a measurement, never to the field's name                       | 01, 05, 06, 07, 09, 10, 11, 13, 14     |
+| 3 — the audit half reads the RAW payload, pinned by test                                   | 07                                     |
+| 4 — each described field carries its processing route, data tier and subject               | 01, 02, 08, and every authoring plan   |
+| 5 — the frozen entity inventory's cap stated in numbers                                    | 04, 11, 12                             |
+| 6 — the founder reads the table and names the routes worth building                        | 08, 12, 15                             |
+
+**Success criteria dispositions** (each disposed against the artifact or command that shows it, at phase close 2026-08-31):
+
+- **SC1 — SATISFIED.** Every name across the three generated inventories resolves to a described meaning or a numbered `undecidable` record, enforced as an INVARIANT on every `pnpm lint` run (not a one-off count). Shown by: `pnpm docs:meaning-audit` — `meaning: 1945/1945 of the whole inventory carry a meaning`, 26 covered groups, 0 forward violations, 0 ratchet violations.
+- **SC2 — SATISFIED.** Every `undecidable` record carries a mandatory four-field evidence object (`refereeAttempted`, `rung`, `number`, `recordedIn`) naming the actual measurement run, never the field's own name — enforced structurally by `apps/api/src/scripts/inventoryMeaningAudit.ts`, which fails a record missing any of the four fields. Shown by: `docs/generated/replay-field-descriptions.json`'s own schema plus the `docs:field-audit` third fatal mode (an `inferred` reading cited in an evidence position).
+- **SC3 — SATISFIED.** The raw-payload pin landed at `01.7-07`. Shown by: `apps/api/src/corpus/rawPayloadReach.test.ts` and `discoverLeafNames`/`AUDIT_PATH_MODULES` (`apps/api/src/corpus/rawPayloadReach.ts`).
+- **SC4 — SATISFIED.** Every described name's route, tier and subject is readable in one generated document; an empty `routes: []` is a stated finding with a required non-empty `subjectNote`, never a silent omission. Shown by: `docs/generated/replay-field-analysis.md` (`pnpm replay:field-table`), 239/1945 names carrying at least one route, `pnpm replay:fields`'s by-tier and by-subject summaries.
+- **SC5 — SATISFIED.** The frozen entity census cap is stated in numbers with a reproducing command. Shown by: `docs/REPLAY-FIELD-BARS.md` § "The unscoped full-signature classes (01.7-11)" — **812/929** families the widened census could speak to, **117/929** it could not, closed `undecidable` naming the census itself as referee.
+- **SC6 — SATISFIED.** All three sittings held (`docs/REPLAY-FIELD-BARS.md` §§ "Sitting 1 — combat log", "Sitting 2 — entity families", "Sitting 3 — messages and game events"); the founder named the routes worth building at every one. D-19's count is **5** routes with a pre-registered bar (well past "at least one") plus **19** BACKLOG rows and **2** killed — stated honestly, not a manufactured «нічого цінного». Sitting 3 additionally produced a named PRECONDITION on Phase 1.5's own planning (see that phase's entry above), recorded as its own kind of result rather than folded into the D-19 count.
 
 ### Phase 2: Deploy & Security Readiness
 
