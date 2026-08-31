@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-13-PLAN.md
-last_updated: "2026-08-31T17:24:44.207Z"
+stopped_at: Completed 01.7-14-PLAN.md
+last_updated: "2026-08-31T21:28:01.282Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 2ca86936e46d3a446f67d2ec8c6acaa514eb52bb
+state_head: 860a4ba435df04520a43661c2ce9cf9a375ea311
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 66
+  completed_plans: 67
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 14 of 15
+Plan: 15 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -155,6 +155,7 @@ _Updated after each plan completion_
 | Phase 01.7 P11 | ~37 min commit span (preceded by substantial investigation) | 3 tasks | 9 files |
 | Phase 01.7-replay-field-audit P12 | 25 min | 3 tasks | 3 files |
 | Phase 01.7 P13 | ~14 min commit span (preceded by substantial investigation) | 3 tasks | 22 files |
+| Phase 01.7 P14 | ~28 min original commit span + close-out session | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -345,6 +346,8 @@ Recent decisions affecting current work:
 - [Phase 01.7]: 01.7-13: message-layer entries are namespaced msg:<path> uniformly (collision-proof by construction); the 67-path inheritance rule is scoped to the CALLBACK (OnCMsgDOTACombatLogEntry) not the bare name.
 - [Phase 01.7]: 01.7-13: the message census's own row shape (1 replay, no per-player/per-match keying) makes every proposed rung-1 tie (net_worth_rank, camps_stacked, stun_duration, avg_gpm_x16) honestly UNBUILDABLE this run -- all 187 message names authored undecidable, pre-registered before classification, no bar loosened.
 - [Phase 01.7]: 01.7-13: 16 pre-existing combat-log fields (assist_players, damage_category, damage_source_name, damage_type, gold_reason, is_ability_toggle_off/on, is_target_hero, is_visible_dire/radiant, location_x/y, networth, spell_generated_attack, target_source_name, value) completed with family/routes/tier/subject/subjectNote for the first time -- Rule 2, exposed by the new messages:inheritedCombatLog coverage group.
+- [Phase 01.7]: Total gate coverage reached: 1945/1945 names across all three generated inventories carry a provenance inside one of 26 covered groups (01.7-14) — SC1 is now checkable as an invariant, not a count -- pnpm docs:meaning-audit -- --json reports zero forward and zero ratchet violations
+- [Phase 01.7]: The delete-a-record structural check (Task 3's own acceptance criterion) was performed during 01.7-14's close-out, not evidenced in the interrupted executing session — No commit or SUMMARY existed to confirm it had run; performed fresh -- lint/meaning-audit went red naming the deleted record, green and byte-identical to HEAD after restore
 
 ### Pending Todos
 
@@ -380,8 +383,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T17:24:43.409Z
-Stopped at: Completed 01.7-13-PLAN.md
+Last session: 2026-08-31T21:28:00.441Z
+Stopped at: Completed 01.7-14-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
