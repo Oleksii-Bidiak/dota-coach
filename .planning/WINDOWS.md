@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 5
+open_count: 9
 waived_count: 0
 fixed_count: 9
-total_count: 14
-last_updated: 2026-08-31T08:18:41.173Z
+total_count: 18
+last_updated: 2026-08-31T22:59:51.046Z
 ---
 
 # Broken Windows Ledger
@@ -29,6 +29,10 @@ last_updated: 2026-08-31T08:18:41.173Z
 | 12 | 01.4 | unmet-truth | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-07-PLAN.md |  | must_haves truth 6 unmet: 8879647795/8879735392 not re-banked at 0 vendor calls — a separate stream-column-mapping bug (fixed, PARSER_VERSION bumped) consumed both .dem via a non-throwing but incomplete putDerived before it was found; both .dem now gone; completing the landing requires a fresh download, explicitly not triggered per this plan's own STOP-and-report gate. Window closes ~2026-08-29T19:12Z/20:17Z. | fixed |  | 2026-08-29T11:26:52.860Z | 2026-08-29T11:42:01.697Z |
 | 13 | 01.7 | deviation | apps/api/src/corpus/entityFamilyCollapse.ts |  | Widening surfaced a genuine 3-member heterogeneous-pack family (CDOTAPlayerController.m_flMusicOperatorVals) the module's own doc comment said didn't occur; tracked as a named, open exception (entityFamilyCollapse.test.ts) rather than resolved -- whether collapseToFamily needs a fixed-arity carve-out is unresolved | open |  | 2026-08-31T08:18:40.796Z |  |
 | 14 | 01.7 | todo | apps/api/src/scripts/entityCensusWiden.ts |  | Per-tier five figures (elapsed seconds, classes reached/attempted, bytes) are only durably logged to the ledger on a STOP, not on a successful tier -- a session that ends between tiers (as happened 2026-08-31) loses that timing data permanently; should log on success too | open |  | 2026-08-31T08:18:41.173Z |  |
+| 15 | 01.7 | fixme | apps/api/src/scripts/replayFieldQuery.ts |  | replay:fields --layer validator (VALID_LAYERS) never widened for the gameEvents layer 01.7-14 minted; filed as a BACKLOG row | open |  | 2026-08-31T22:59:33.626Z |  |
+| 16 | 01.7 | deviation | docs/generated/replay-field-descriptions.json |  | The 5 routes carrying a docs/REPLAY-FIELD-BARS.md Route bar section still read status:candidate in the JSON, never updated to pre-registered (pre-existing gap from 01.7-12, left as-is per scope boundary) | open |  | 2026-08-31T22:59:42.270Z |  |
+| 17 | 01.7 | unrun-verify |  |  | pnpm report:candidates could not complete this session -- hit the pre-existing derivedPayload() OOM (docker logs confirmed, WAL auto-recovery, zero data lost); last confirmed coaching/mechanism figures cited with an expected-not-confirmed ZERO delta | open |  | 2026-08-31T22:59:42.756Z |  |
+| 18 | 01.7 | deviation | docs/DATA-VERDICTS.md |  | No row for the game-events layer or the container/pointer-segment group, despite 01.7-11's own precedent of one row per batch-mint action; recorded as a deliberate, documented omission at phase close rather than un-requested scope growth | open |  | 2026-08-31T22:59:51.046Z |  |
 
 ````json
 [
@@ -198,6 +202,54 @@ last_updated: 2026-08-31T08:18:41.173Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-31T08:18:41.173Z",
+    "resolved_at": null
+  },
+  {
+    "id": 15,
+    "kind": "fixme",
+    "phase": "01.7",
+    "file": "apps/api/src/scripts/replayFieldQuery.ts",
+    "line": null,
+    "description": "replay:fields --layer validator (VALID_LAYERS) never widened for the gameEvents layer 01.7-14 minted; filed as a BACKLOG row",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T22:59:33.626Z",
+    "resolved_at": null
+  },
+  {
+    "id": 16,
+    "kind": "deviation",
+    "phase": "01.7",
+    "file": "docs/generated/replay-field-descriptions.json",
+    "line": null,
+    "description": "The 5 routes carrying a docs/REPLAY-FIELD-BARS.md Route bar section still read status:candidate in the JSON, never updated to pre-registered (pre-existing gap from 01.7-12, left as-is per scope boundary)",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T22:59:42.270Z",
+    "resolved_at": null
+  },
+  {
+    "id": 17,
+    "kind": "unrun-verify",
+    "phase": "01.7",
+    "file": "",
+    "line": null,
+    "description": "pnpm report:candidates could not complete this session -- hit the pre-existing derivedPayload() OOM (docker logs confirmed, WAL auto-recovery, zero data lost); last confirmed coaching/mechanism figures cited with an expected-not-confirmed ZERO delta",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T22:59:42.756Z",
+    "resolved_at": null
+  },
+  {
+    "id": 18,
+    "kind": "deviation",
+    "phase": "01.7",
+    "file": "docs/DATA-VERDICTS.md",
+    "line": null,
+    "description": "No row for the game-events layer or the container/pointer-segment group, despite 01.7-11's own precedent of one row per batch-mint action; recorded as a deliberate, documented omission at phase close rather than un-requested scope growth",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T22:59:51.046Z",
     "resolved_at": null
   }
 ]

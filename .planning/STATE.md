@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
-status: executing
-stopped_at: Completed 01.7-14-PLAN.md
-last_updated: "2026-08-31T21:28:01.282Z"
+status: verifying
+stopped_at: Completed 01.7-15-PLAN.md -- Phase 01.7 CLOSED (15/15 plans)
+last_updated: "2026-08-31T23:03:46.837Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 860a4ba435df04520a43661c2ce9cf9a375ea311
+state_head: d497a8bc315be78c390b06996ff78e52924b0b84
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 67
+  completed_plans: 68
   percent: 31
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
 Plan: 15 of 15
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -156,6 +156,7 @@ _Updated after each plan completion_
 | Phase 01.7-replay-field-audit P12 | 25 min | 3 tasks | 3 files |
 | Phase 01.7 P13 | ~14 min commit span (preceded by substantial investigation) | 3 tasks | 22 files |
 | Phase 01.7 P14 | ~28 min original commit span + close-out session | 3 tasks | 11 files |
+| Phase 01.7 P15 | ~20.5 min active (checkpoint-split) | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -348,6 +349,8 @@ Recent decisions affecting current work:
 - [Phase 01.7]: 01.7-13: 16 pre-existing combat-log fields (assist_players, damage_category, damage_source_name, damage_type, gold_reason, is_ability_toggle_off/on, is_target_hero, is_visible_dire/radiant, location_x/y, networth, spell_generated_attack, target_source_name, value) completed with family/routes/tier/subject/subjectNote for the first time -- Rule 2, exposed by the new messages:inheritedCombatLog coverage group.
 - [Phase 01.7]: Total gate coverage reached: 1945/1945 names across all three generated inventories carry a provenance inside one of 26 covered groups (01.7-14) — SC1 is now checkable as an invariant, not a count -- pnpm docs:meaning-audit -- --json reports zero forward and zero ratchet violations
 - [Phase 01.7]: The delete-a-record structural check (Task 3's own acceptance criterion) was performed during 01.7-14's close-out, not evidenced in the interrupted executing session — No commit or SUMMARY existed to confirm it had run; performed fresh -- lint/meaning-audit went red naming the deleted record, green and byte-identical to HEAD after restore
+- [Phase 01.7]: 01.7-15: Sitting 3 (D-18, last of three) closed with two founder rejections -- BACKLOG all 13 messages/game-events routes at equal priority (rejected a 3-way split), and a named PRECONDITION on Phase 1.5's planning requiring the messages parser to be widened from a census to a real banked stream FIRST -- does not retract D-19 or the 5 bars already earned — Recorded verbatim per D-19/D-18 discipline; his own selected-option text quoted for both rejections, no priority ordering smuggled back in
+- [Phase 01.7]: 01.7-15: Phase 01.7 CLOSED (15/15 plans, all six success criteria satisfied). docs/REPLAY-INVENTORY.md trimmed to pointers per D-20; docs/BACKLOG.md standing replay-audit request row moved to Done — 1945/1945 names carry a provenance across 26 covered groups, enforced as an invariant on pnpm lint; ROADMAP Phase 1.7 carries the full SC1-SC6 disposition
 
 ### Pending Todos
 
@@ -368,6 +371,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - OPEN (01.4-07, orchestrator 2026-08-29): the `PARSER_VERSION` bump to `2026-08-29.stream-column-mapping` was made to force a corrective re-bank of rows that the table shows were never corrupted (see the corrected 01.4-07 decision entry above). Its live cost is that all 16 healthy public rows now read STALE, so `--refresh-stale`, Plan 04's counts and Plan 06's `replay:horizon` will treat a healthy corpus as needing re-acquisition. Not data loss; it inflates this phase's own numbers and buys a 16-replay re-parse (0 vendor calls — the `.dem` are on disk). Founder chose 2026-08-29 to keep the bump and correct the record rather than revert it. Decide before quoting any staleness count from this phase.
 - OPEN (orchestrator, 2026-08-29 11:47Z): `pnpm damage:summary -- --match <id>` OOM-killed the Postgres backend (signal 9, auto-recovered via WAL redo, no data loss) on a fully-populated row. The query reassembles the whole payload by concatenating every jsonb column, and rows are materially larger now that the streams land. This is `STATE.md`'s own "Broken window 2" reaching a second consumer. Plan 05's `replay:streams` must read per-column, never via a payload re-join, or it will kill the database in front of the founder.
 - 01.4-04 is PARTIAL (batch 1 of 2, status: halted). Batch 2 -- deriving the thirty most recent in-window account matches from criterion 2's own SQL, acquiring them, and closing landed+terminal=30 from that same query -- is still outstanding and must be dispatched separately before Plan 05/06 or SC2 can be treated as satisfied. Measured throughput this batch (~64s/match) suggests batch 2 prices far cheaper in wall-clock than the RUNBOOK's ~10 min/match estimate.
+- pnpm report:candidates cannot complete against the founder's own 1,633-match cohort -- hits the pre-existing derivedPayload() OOM (docker logs confirm signal-9 kills, WAL auto-recovery, zero data lost). match_replay_derived is now 2,435 MB. This blocks any future coaching-rate/mechanism-rate re-run until docs/BACKLOG.md's 'Storage & operations' P0-for-beta row is addressed.
 
 ### Roadmap Evolution
 
@@ -383,8 +387,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T21:28:00.441Z
-Stopped at: Completed 01.7-14-PLAN.md
+Last session: 2026-08-31T23:03:45.876Z
+Stopped at: Completed 01.7-15-PLAN.md -- Phase 01.7 CLOSED (15/15 plans)
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
