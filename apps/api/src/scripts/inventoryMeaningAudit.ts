@@ -162,18 +162,64 @@ const messageInventory = JSON.parse(
   readFileSync(messagesPath, "utf8"),
 ) as MessageInventory;
 
+/**
+ * Fixed 01.7-12 (blocking Sitting 2 — see `docs/REPLAY-FIELD-BARS.md` §
+ * "Sitting 2 — entity families (D-18)"). Mirrors `replayDescribe.ts`'s own
+ * `TYPE_NAME_PREFIX` — a combat-log TYPE name is minted into
+ * `replay-field-descriptions.json` under this namespace (the combat log
+ * already carries a field literally named `type`, so a bare type name would
+ * collide). Copied rather than imported: `replayDescribe.ts` executes its
+ * full read/mint/write pipeline as a side effect of module load (no
+ * `isMainModule` guard), so importing it here would run that pipeline as a
+ * side effect of running THIS gate — the same copy-not-import tension
+ * `fieldAnalysisTable.ts`'s own `TYPE_NAME_PREFIX` comment already states,
+ * for the identical reason.
+ */
+const TYPE_NAME_PREFIX = "type:";
+
+/**
+ * The RIGHTMOST `m_`-prefixed segment of a dotted entity property path, OR —
+ * when the path's own raw terminal segment is non-blank and not a bare
+ * numeric array index — that raw terminal segment itself. Mirrors
+ * `replayDescribe.ts`'s own `terminalM_SegmentOf` (01.7-09's fix for the ~48
+ * non-`m_`-prefixed entity leaf names Source 2 allows, e.g.
+ * `m_pGameRules.nAssassinState`), so THIS gate's denominator recognises
+ * every name that generator actually mints a `replay-field-descriptions.json`
+ * entry for — not just the `m_`-prefixed subset.
+ *
+ * **Bug found and fixed 01.7-12.** Before this fix, `inventoryNames` (the
+ * denominator for the whole-artifact "meaning: X/Y" pair `formatMeaningReport`
+ * prints) omitted both the `type:` prefix on combat-log types AND every
+ * non-`m_` entity leaf name, while `overallDescribedCount` (the numerator)
+ * counted both — so the printed pair (`1042/1009`) had a numerator
+ * EXCEEDING its denominator, which is not a rate at all: the two sides were
+ * counting different populations. Found while assembling the Sitting 2
+ * reading pack, whose entire purpose is a founder verdict read off pairs
+ * with denominators (`.claude/rules/analysis-quality.md`).
+ */
+function terminalEntityLeafOf(path: string): string | undefined {
+  const rawSegments = path.split(".");
+  const lastRaw = rawSegments.at(-1);
+  if (lastRaw !== undefined && lastRaw !== "" && !/^\d+$/.test(lastRaw)) {
+    return lastRaw;
+  }
+  return rawSegments.filter((segment) => segment.startsWith("m_")).at(-1);
+}
+
 const inventoryNames = new Set<string>();
 for (const name of Object.keys(combatLogInventory.fields)) {
   inventoryNames.add(name);
 }
 for (const name of Object.keys(combatLogInventory.types)) {
-  inventoryNames.add(name);
+  inventoryNames.add(`${TYPE_NAME_PREFIX}${name}`);
 }
 for (const entityClass of Object.values(entityInventory.classes)) {
   for (const path of entityClass.propertyNames) {
     for (const segment of path.split(".")) {
       if (segment.startsWith("m_")) inventoryNames.add(segment);
     }
+    const terminal = terminalEntityLeafOf(path);
+    if (terminal !== undefined) inventoryNames.add(terminal);
   }
 }
 
