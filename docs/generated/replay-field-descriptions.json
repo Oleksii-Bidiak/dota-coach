@@ -21235,7 +21235,15 @@
             "count": 2888
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `3` across all 2888 banked samples (11 replays, CDOTA_PlayerResource, m_nPrimaryEventIndex). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. A scalar cursor into the class's own kill-feed display buffer — about the DISPLAY STATE, not about any one player.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `3` across all 2888 banked samples",
+      "family": "m_nPrimaryEventIndex",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "About the class's own kill-feed cursor state, not about any player, ally, enemy, pair or team — the buffer/cursor framing the founder's neutral catch-all exists for."
     },
     "m_nPrimaryIngameEventIndex": {
       "layer": "entities",
@@ -24594,7 +24602,15 @@
             "count": 8664
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {19=2888, 26=2888, 39=2888, 54=2888, 57=2888} across 14440 banked samples (11 replays, CDOTA_PlayerResource, m_vecEventsForDisplay.N). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. A 5-member fixed-size ring buffer of recent match events for UI presentation — its own entries reference players indirectly, but the FAMILY is about the buffer, not a person.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 5 distinct value(s) {19=2888, 26=2888, 39=2888, 54=2888, 57=2888} across 14440 banked samples",
+      "family": "m_vecEventsForDisplay.N",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "About the class's own kill-feed display buffer, not about any player, ally, enemy, pair or team."
     },
     "m_vecHiddenLoadoutSlots": {
       "layer": "entities",
