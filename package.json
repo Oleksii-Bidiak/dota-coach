@@ -107,7 +107,8 @@
     "probe:laning-trade": "pnpm --filter @dotacoach/api probe:laning-trade",
     "probe:damage-semantics": "pnpm --filter @dotacoach/api probe:damage-semantics",
     "probe:entity-shapes": "pnpm --filter @dotacoach/api probe:entity-shapes",
-    "probe:player-resource": "pnpm --filter @dotacoach/api probe:player-resource"
+    "probe:player-resource": "pnpm --filter @dotacoach/api probe:player-resource",
+    "probe:hero-entity": "pnpm --filter @dotacoach/api probe:hero-entity"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
