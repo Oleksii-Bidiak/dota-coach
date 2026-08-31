@@ -7143,7 +7143,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_CustomVictoryMessage",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_eCoachTeam": {
       "layer": "entities",
@@ -8048,7 +8056,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flCreepMinimapIconScale",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flCustomBuybackCooldown": {
       "layer": "entities",
@@ -8078,7 +8094,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flCustomGameEndDelay",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flCustomGameSetupAutoLaunchDelay": {
       "layer": "entities",
@@ -8093,7 +8117,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `30` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flCustomGameSetupAutoLaunchDelay",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flCustomGameSetupTimeout": {
       "layer": "entities",
@@ -8146,7 +8178,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flCustomVictoryMessageDuration",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flCycle": {
       "layer": "entities",
@@ -8606,7 +8646,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flHeroMinimapIconScale",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flHeroPickStateTransitionTime": {
       "layer": "entities",
@@ -9222,7 +9270,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_hero_selection_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverride_dota_postgame_time": {
       "layer": "entities",
@@ -9237,7 +9293,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_postgame_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverride_dota_pregame_time": {
       "layer": "entities",
@@ -9252,7 +9316,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_pregame_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverride_dota_rune_spawn_time": {
       "layer": "entities",
@@ -9267,7 +9339,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_rune_spawn_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverride_dota_strategy_time": {
       "layer": "entities",
@@ -9282,7 +9362,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_strategy_time",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverride_dota_team_showcase_duration": {
       "layer": "entities",
@@ -9297,7 +9385,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flOverride_dota_team_showcase_duration",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flOverrideCastPoint": {
       "layer": "entities",
@@ -9726,7 +9822,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_flRuneMinimapIconScale",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_flRuneTime": {
       "layer": "entities",
@@ -10338,7 +10442,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 10 distinct values across 3145 banked samples (11 replays): {11976859=294, 12140699=275, 14647451=265, 15696027=288, 16580763=294, 2293915=309, 2982043=297, 409755=277, 6406299=581, 7159963=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerBad",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAnnouncerBad_KillingSpree": {
       "layer": "entities",
@@ -10348,7 +10460,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11501726=297, 14024862=309, 2506910=294, 2605214=309, 3162270=277, 3227806=288, 4423838=294, 5177502=265, 8061086=275, 835742=272, 8405150=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerBad_KillingSpree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAnnouncerGood": {
       "layer": "entities",
@@ -10358,7 +10478,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {10633370=272, 13123738=265, 15827098=309, 16203930=277, 2556058=294, 295066=309, 3211418=288, 4341914=275, 622746=265, 802970=297, 8503450=294}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerGood",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAnnouncerGood_KillingSpree": {
       "layer": "entities",
@@ -10368,7 +10496,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11026589=275, 11092125=288, 11174045=294, 1376413=309, 15532189=265, 1556637=309, 15958173=297, 2441373=272, 5243037=265, 5800093=277, 8503453=294}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerGood_KillingSpree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAnnouncerSpectator": {
       "layer": "entities",
@@ -10378,7 +10514,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11731100=275, 16760988=297, 1736860=277, 3244188=272, 3866780=294, 4604060=309, 5177500=265, 5537948=265, 5603484=309, 6848668=294, 9175196=288}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerSpectator",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAnnouncerSpectator_KillingSpree": {
       "layer": "entities",
@@ -10388,7 +10532,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11878559=265, 11944095=297, 12599455=272, 2195615=309, 376991=277, 4194463=288, 5013663=294, 5406879=309, 852127=275, 8945823=294, 934047=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hAnnouncerSpectator_KillingSpree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hAssignedHero": {
       "layer": "entities",
@@ -10523,7 +10675,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hCustomHeroPickRulesEntity",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hDefaultController": {
       "layer": "entities",
@@ -10563,7 +10723,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {1032892=4, 10961590=4, 11715255=4, 15401657=4, 15663798=4, 16777215=3099, 3244721=4, 5636786=4, 5685944=5, 5997242=4, 7570112=5, 9568947=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hEndGameCinematicEntity",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_HeroStatueInscription": {
       "layer": "entities",
@@ -10857,7 +11025,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hOverlayHealthBarUnit",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hOverrideSelectionEntity": {
       "layer": "entities",
@@ -10967,7 +11143,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {10224634=83, 13845502=105, 14582781=61, 16777215=2249, 17412=91, 2868228=61, 5784575=73, 6226939=67, 8307706=90, 8324085=105, 9929728=71, 9995258=89}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hSecretShop1",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hSecretShop2": {
       "layer": "entities",
@@ -10977,7 +11161,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {10912769=83, 11076610=67, 13435910=73, 15254533=105, 15320060=105, 16303111=71, 16368641=90, 16777215=2249, 2180100=61, 410625=89, 5407755=61, 6767627=91}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hSecretShop2",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hSelectedHero": {
       "layer": "entities",
@@ -11007,7 +11199,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hSideShop1",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hSideShop2": {
       "layer": "entities",
@@ -11017,7 +11217,15 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_hSideShop2",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_hSpectatorQueryUnit": {
       "layer": "entities",
@@ -11303,7 +11511,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iActiveTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iAeonChargesUsed": {
       "layer": "entities",
@@ -11978,7 +12194,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iCDModePickBanOrder",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iClaimedDenyCount": {
       "layer": "entities",
@@ -12041,7 +12265,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `11` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iCMModePickBanOrder",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iComebackGold": {
       "layer": "entities",
@@ -13088,7 +13320,15 @@
             "count": 250
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median 8, max 15] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iFoWFrameNumber",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iGameMode": {
       "layer": "entities",
@@ -14563,7 +14803,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iMiscHeroPickCounter",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iMissCount": {
       "layer": "entities",
@@ -15167,7 +15415,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iPenaltyLevelDire",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iPenaltyLevelRadiant": {
       "layer": "entities",
@@ -15182,7 +15438,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iPenaltyLevelRadiant",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iPlayerID": {
       "layer": "entities",
@@ -15248,7 +15512,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 33 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 1023] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iPlayerIDsInControl",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iPlayerOwnerID": {
       "layer": "entities",
@@ -16162,7 +16434,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_iStartingTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_iStat": {
       "layer": "entities",
@@ -17417,7 +17697,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_lobbyGameName",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_lobbyLeagueID": {
       "layer": "entities",
@@ -17432,7 +17720,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_lobbyLeagueID",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_lobbyType": {
       "layer": "entities",
@@ -17447,7 +17743,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `7` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_lobbyType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_materialGroup": {
       "layer": "entities",
@@ -18445,7 +18749,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nCustomGameDifficulty",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nDetailLayerMask": {
       "layer": "entities",
@@ -18624,7 +18936,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `10` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nExpectedPlayers",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nFoWTeam": {
       "layer": "entities",
@@ -19597,7 +19917,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nLastHitUIMode",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nLastPlaytestPickPhase": {
       "layer": "entities",
@@ -19667,7 +19995,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `10` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nLoadedPlayers",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nLod": {
       "layer": "entities",
@@ -19846,7 +20182,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nOverlayHealthBarType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nOverrideStyle": {
       "layer": "entities",
@@ -20632,7 +20976,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_nRiverType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_nRootBoneOffsetResetSerialNumber": {
       "layer": "entities",
@@ -22216,7 +22568,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_unFanfareBadGuys",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_unFanfareGoodGuys": {
       "layer": "entities",
@@ -22231,7 +22591,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_unFanfareGoodGuys",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_unFavTeamPacked": {
       "layer": "entities",
@@ -23246,7 +23614,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {326250155=297, 326250199=265, 326250206=272, 326250252=309, 326250312=288, 326250316=277, 326250444=309, 326250462=294, 326250478=275, 326250496=294, 326250539=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_unMatchID64",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "m_unPickOrder": {
       "layer": "entities",
@@ -23959,7 +24335,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `[0 0 0]` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "m_vWeatherWindDirection",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "maxdensity": {
       "layer": "entities",
@@ -24039,7 +24423,15 @@
             "count": 3145
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:entity-shapes -- --class CDOTAGamerulesProxy, rung 1 (census value-count histogram, docs/generated/replay-inventory-entities.json); 3145/3145 samples, 11 replays, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — gameRules.residual row; docs/REPLAY-FIELD-BARS.md § The entity-layer batch bar",
+      "family": "nVictimHeroID",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision."
     },
     "origin": {
       "layer": "entities",
