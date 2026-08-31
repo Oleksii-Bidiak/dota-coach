@@ -11669,11 +11669,14 @@
         "reason": "cardinalityAboveCeiling",
         "evidence": "35 distinct values observed, above the 32-value ceiling (SPEC-0090 §C) — the damageCategory-shaped case (382 values, SPEC-0056)"
       },
-      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "description": "MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match assists against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 98/130 (75.4%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 40] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
-      "opaque": true,
-      "opacityEvidence": "listed in the census, never independently measured"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie ATTEMPTED: 98/130 (75.4%) vs 95% bar — MISSED",
+      "family": "m_vecPlayerTeamData.N.m_iAssists",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot."
     },
     "m_iAttackCapabilities": {
       "layer": "entities",
@@ -13059,11 +13062,14 @@
           }
         ]
       },
-      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "description": "MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match deaths against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 107/130 (82.3%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 21] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
-      "opaque": true,
-      "opacityEvidence": "listed in the census, never independently measured"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie ATTEMPTED: 107/130 (82.3%) vs 95% bar — MISSED",
+      "family": "m_vecPlayerTeamData.N.m_iDeaths",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot."
     },
     "m_iDenyCount": {
       "layer": "entities",
@@ -13337,7 +13343,23 @@
             "count": 2171
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iFirstBloodClaimed). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Inherently RELATIONAL between two specific players (a claim is always against a specific victim) — no numeric tie was attempted against the roster (the roster carries no per-player first-blood field to tie against), but the structural argument alone licenses the pair subject.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples",
+      "family": "m_vecPlayerTeamData.N.m_iFirstBloodClaimed",
+      "routes": [
+        {
+          "id": "playerResource-first-blood-pair",
+          "statement": "Which two players' first-blood exchange this was is already answerable from the combat-log heroDeath stream's own attacker/victim fields with a real referee (01.7-06's attacker_name verdict) — this family would only duplicate that with a WEAKER (unread) source, so no fresh route is opened here.",
+          "tier": 1,
+          "rule": null,
+          "status": "candidate"
+        }
+      ],
+      "tier": 1,
+      "subject": "pair",
+      "subjectNote": "A first-blood CLAIM is always against a specific opposing player — inherently about a PAIR, never about one player alone, independent of whether a numeric tie was attempted."
     },
     "m_iFirstBloodGiven": {
       "layer": "entities",
@@ -13356,7 +13378,23 @@
             "count": 2171
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iFirstBloodGiven). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. The complement of m_iFirstBloodClaimed above — inherently relational between two specific players (being given first blood is always against a specific killer).",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples",
+      "family": "m_vecPlayerTeamData.N.m_iFirstBloodGiven",
+      "routes": [
+        {
+          "id": "playerResource-first-blood-pair",
+          "statement": "Same as m_iFirstBloodClaimed's own route — already answerable, with a real referee, from the combat-log heroDeath stream.",
+          "tier": 1,
+          "rule": null,
+          "status": "candidate"
+        }
+      ],
+      "tier": 1,
+      "subject": "pair",
+      "subjectNote": "Being given first blood is always against a specific opposing player — inherently about a PAIR, the complement of m_iFirstBloodClaimed's own reasoning."
     },
     "m_iFirstPlayer": {
       "layer": "entities",
@@ -14349,11 +14387,14 @@
           }
         ]
       },
-      "description": "Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content.",
+      "description": "MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match kills against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 112/130 (86.2%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 36] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)",
-      "opaque": true,
-      "opacityEvidence": "listed in the census, never independently measured"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie ATTEMPTED: 112/130 (86.2%) vs 95% bar — MISSED",
+      "family": "m_vecPlayerTeamData.N.m_iKills",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot."
     },
     "m_iLastHitCount": {
       "layer": "entities",
@@ -14818,9 +14859,14 @@
           }
         ]
       },
-      "description": "**Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (one of the six keys read off every item/ability entity, REPLAY-INVENTORY Part 2). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's hero level — a second, unread copy of the same fact `resourceSample`'s own `m_iCurrentLevel` already carries and independently verifies. Neither reading is banked from this leaf name today; the ability/item reading is banked from the FULL PATH, and the player-level reading is unread.",
+      "description": "**Ambiguous by class — this leaf name means TWO different things, unchanged from the prior record.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (banked from the FULL PATH). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's own hero level, a second unread copy of `resourceSample`'s own `m_iCurrentLevel`. This record's `family`/`provenance`/`routes`/`subject` below describe ONLY the PlayerResource reading. MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match level against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 108/130 (83.1%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 3, 30] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md Part 2 table (\"READ since 2026-08-22\"); docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (m_vecPlayerTeamData key list)"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie ATTEMPTED: 108/130 (83.1%) vs 95% bar — MISSED",
+      "family": "m_vecPlayerTeamData.N.m_iLevel",
+      "routes": [],
+      "tier": null,
+      "subject": "enemy",
+      "subjectNote": "Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot."
     },
     "m_iLotusesTaken": {
       "layer": "entities",
@@ -17082,7 +17128,15 @@
             "count": 5776
           }
         ]
-      }
+      },
+      "description": "MEASURED, WITH MEANING: equals index mod 5 against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 130/130 (100.0%) — bar >=95.0% — PASS.  Shape: enumerated — 5 distinct value(s) {0=5776, 1=5776, 2=5776, 3=5776, 4=5776} across 28880 banked samples.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie: 130/130 (100.0%) vs 95% bar",
+      "family": "m_vecPlayerTeamData.N.m_iTeamSlot",
+      "routes": [],
+      "tier": null,
+      "subject": "team",
+      "subjectNote": "States the player's own within-team position (0-4), not personal performance — same structural basis as m_iPlayerTeam. Also the field that CONTRASTS with m_nPlayerSlot's own unresolved encoding: this one is the clean team-relative slot the name would suggest for the OTHER field."
     },
     "m_iThirdPlayer": {
       "layer": "entities",
@@ -21362,7 +21416,23 @@
             "count": 189
           }
         ]
-      }
+      },
+      "description": "MEASURED, WITH MEANING: MODAL (highest-count) observed value equals the roster's own heroId for that slot against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 130/130 (100.0%) — bar >=95.0% — PASS.  Shape: continuous — range [0, 43, 1000000] across 28880 banked samples. Transient draft-phase values (0, or Valve's own 1000000 'still randoming' sentinel) are outweighed by the final pick's own high sample count.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); tie: 130/130 (100.0%) vs 95% bar",
+      "family": "m_vecPlayerTeamData.N.m_nSelectedHeroID",
+      "routes": [
+        {
+          "id": "playerResource-live-hero-pick",
+          "statement": "A per-slot hero-pick series (draft-phase transients + final selection, all timestamped) could reconstruct WHEN each player's pick locked in relative to the draft phase, without a vendor call.",
+          "tier": 3,
+          "rule": null,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes whichever player occupies the slot — the hero they play. Tagged enemy as the default individual-performance/identity reading (scouting an opponent's hero); ally when read for a teammate, player for the reader's own slot."
     },
     "m_nSeriesType": {
       "layer": "entities",
