@@ -989,9 +989,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The ability or item's current level at the moment of the cast/use — a required field on the abilityCast/abilityTrigger streams.",
+      "description": "VERIFIED at 100.0% (273,218/273,219) monotone non-decrease within one hero-times-ability episode. The single decrease found does NOT coincide with a Scepter/Shard purchase within 60s, printed separately per the pre-registered clause rather than folded into the violation count.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json abilityCast/abilityTrigger streams required-field lists"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (episode monotonicity, abilityCast/abilityTrigger, scepter/shard exceptions printed separately) — 100.0% (273,218/273,219) vs a 95% bar, 1 decrease (0 scepter/shard-coincident, 1 genuine); docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "The acting hero's own ability progression; a self-consistency floor rather than a route."
     },
     "armor_debuff_modifier": {
       "layer": "combatLog",
@@ -1072,9 +1077,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether it was night in-game at the instant of the entry — one of the booleans the damage stream always sends (28,098/28,098).",
+      "description": "VERIFIED against the match's own 600-second day/night cycle (day first, night the second half), computed from the entry's own clockSeconds: TRUE-on-witness 98.9% (4,837,932/4,891,536), FALSE-on-complement 98.6% (5,219,193/5,295,388), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when the value is FALSE (DerivedDamageEvent's own doc comment).",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (600s day/night cycle cross-check against the entry's own clockSeconds) — TRUE-on-witness 98.9% (4,837,932/4,891,536), FALSE-on-complement 98.6% (5,219,193/5,295,388) vs 95%/95%; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [
+        {
+          "id": "environmental-context-at-death",
+          "statement": "A report could note that a death happened at night, since vision and reaction time differ from day fights.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "neutral",
+      "subjectNote": "A match-clock fact about the game state itself, not about either side of the interaction."
     },
     "attacker_has_scepter": {
       "layer": "combatLog",
@@ -1083,9 +1100,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the attacking hero possessed Aghanim's Scepter at the instant of the entry — one of the booleans the damage stream always sends (28,098/28,098).",
+      "description": "VERIFIED against the SAME match's own Aghanim's Scepter purchase timestamp (itemPurchases stream): TRUE-on-witness 98.6% (1,270,507/1,288,318), FALSE-on-complement 100.0% (2,094,037/2,094,037), both clearing a 95% bar. CORRECTS the prior 'the wire always sends this boolean' framing — the wire OMITS the key when FALSE.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (before/after the attacking hero's own resolved Scepter purchase timestamp) — TRUE-on-witness 98.6% (1,270,507/1,288,318), FALSE-on-complement 100.0% (2,094,037/2,094,037) vs 95%/95%; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [
+        {
+          "id": "scepter-timing-in-fight",
+          "statement": "A report could attribute a fight's outcome to a hero's Scepter-upgraded ability once their own purchase timestamp confirms they had it.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "player",
+      "subjectNote": "Describes the attacking hero's own build/item state at the instant of the hit."
     },
     "attacker_hero_level": {
       "layer": "combatLog",
@@ -1104,9 +1133,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The combat log's own spelling of the entry's ATTACKER/SOURCE unit — on a DEATH entry, `attacker_name` is the killing unit; on an ITEM (use) entry it is the USER, the mirror of a purchase's buyer, which sits in `target_name` instead.",
+      "description": "VERIFIED at 100.0% (95,501/95,501) — the heroDeath stream's own killerUnit resolves against the corpus's OWN observed DAMAGE-stream unit-name vocabulary (312 distinct names), the SAME identity-field referee class already VERIFIED for damage_source_name/target_name.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json heroDeath stream $comment (attacker_name -> killerUnit); itemUse stream $comment"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (identity resolution against the corpus's own DAMAGE-stream unit-name vocabulary) — 100.0% (95,501/95,501) vs a 95% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Names the killing/using unit — an identity fact about the interaction, not itself a claim about either side alone."
     },
     "attacker_team": {
       "layer": "combatLog",
@@ -1115,9 +1149,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The attacking unit's team id, as the wire's own required field on the damage/creepDeath/teamBuildingKill/firstBlood streams.",
+      "description": "VERIFIED at 100.0% (8,017,391/8,017,391) against an INDEPENDENT hero-to-team map built from the modifierEvent stream (a different combat-log type from damage) — a genuine identity cross-check, not a heuristic.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage/teamBuildingKill/firstBlood streams' required-field lists"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (identity join against an independent modifierEvent-derived hero-to-team map) — 100.0% (8,017,391/8,017,391) vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "team",
+      "subjectNote": "A structural identity field used to join team-scoped facts; it carries no insight route of its own."
     },
     "aura_modifier": {
       "layer": "combatLog",
@@ -1233,9 +1272,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this HEAL entry's health came from lifesteal — one of three named heal sources (lifesteal, regen, an active) the heal stream exists to distinguish.",
+      "description": "VERIFIED at 100.0% (571,869/571,869 rows carrying at least one heal-source flag carry exactly one, 0 both true) — mutual-exclusivity self-consistency against its sibling heal_from_regen on the SAME heal entry.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json heal stream questions.healFromLifesteal"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (mutual exclusivity against heal_from_regen on the same heal entry) — 100.0% (571,869/571,869), 0 rows both true, vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Names one of the heal's two mutually-exclusive named sources; the interaction between the healer and the healed."
     },
     "heal_from_regen": {
       "layer": "combatLog",
@@ -1244,9 +1288,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether this HEAL entry's health came from passive regeneration — the regen-source mirror of `heal_from_lifesteal`.",
+      "description": "VERIFIED at 100.0% (571,869/571,869) — the regen-source mirror of heal_from_lifesteal, on the SAME mutual-exclusivity self-consistency test.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json heal stream questions.healFromRegen"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (mutual exclusivity against heal_from_lifesteal on the same heal entry) — 100.0% (571,869/571,869), 0 rows both true, vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Names the other of the heal's two mutually-exclusive named sources."
     },
     "health": {
       "layer": "combatLog",
@@ -1255,9 +1304,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The target's health AFTER the entry was applied.",
+      "description": "VERIFIED at 100.0% (585,055/585,055) non-negative across heroDeath.health and heal.health — a self-consistency floor, never a claim about maximum health.",
       "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDamageEvent.health doc comment"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (non-negativity self-consistency across heroDeath.health and heal.health) — 100.0% (585,055/585,055) vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "The credited unit's own state at the entry; a floor check, not itself a route."
     },
     "hidden_modifier": {
       "layer": "combatLog",
@@ -1352,9 +1406,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the wire considers the attacking unit a hero. **Known trap: trusting this as a filter cost 76 hero-matches their summon last-hits** — the flag is banked as data and consulted NOWHERE in the parser for exactly that reason (a hero's summon killing a creep reads `is_attacker_hero: false`, which a naive filter would drop).",
+      "description": "VERIFIED against the SAME entry's own attacker-unit-name prefix (npc_dota_hero_*): TRUE-on-witness 100.0% (8,023,721/8,023,721), FALSE-on-complement 99.7% (2,156,874/2,163,203), both clearing a 95% bar. The known trap stands unchanged: a hero's own summon killing something reads is_attacker_hero:false, so this flag is banked as data and consulted NOWHERE in the parser as a filter (cost 76 hero-matches their summon last-hits when it once was).",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (\"the first cost 76 hero-matches their summon last-hits\")"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (attacker-unit-name prefix cross-check) — TRUE-on-witness 100.0% (8,023,721/8,023,721), FALSE-on-complement 99.7% (2,156,874/2,163,203) vs 95%/95%; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Classifies the attacker's own unit type; never used as a filter in this parser (the known summon-last-hit trap)."
     },
     "is_attacker_illusion": {
       "layer": "combatLog",
@@ -1363,9 +1422,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the attacking unit is an illusion rather than the real hero — measured on 28,098 of 28,098 damage entries (a plain boolean the wire always sends, never absent).",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
+      "description": "UNDECIDABLE — UNBUILDABLE at rung 1, no query run. The only illusion-adjacent field on this stream, networth, is verified TARGET-side only (DerivedDamageEvent, contract.json) — no attacker-side same-event witness exists to build. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE, so 'never absent' does not hold.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:damage-booleans (rung 1: same-event witness search — networth is verified target-side only, no attacker-side equivalent exists)",
+        "rung": 1,
+        "number": "0/0 (no witness field on the attacker side; no query run)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Would classify the attacker's own identity (real hero vs illusion); undecided, so no route is written (D-11)."
     },
     "is_heal_save": {
       "layer": "combatLog",
@@ -1384,9 +1453,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the target is a building (tower, barracks, ancient) rather than a unit — one of the booleans the wire always sends on the damage stream (28,098/28,098).",
+      "description": "VERIFIED against the SAME entry's own target-unit-name pattern (tower/rax/fort naming): TRUE-on-witness 100.0% (693,834/693,834), FALSE-on-complement 99.2% (9,421,085/9,493,090), both clearing a 95% bar.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (target-unit-name pattern cross-check) — TRUE-on-witness 100.0% (693,834/693,834), FALSE-on-complement 99.2% (9,421,085/9,493,090) vs 95%/95%; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [
+        {
+          "id": "structure-damage-attribution",
+          "statement": "A report could separate hero damage from structure damage in a fight or push summary using this flag.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names whose structure the attacker hit — an interaction between attacker and target."
     },
     "is_target_hero": {
       "layer": "combatLog",
@@ -1406,9 +1487,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the target unit is an illusion rather than the real hero — the target-side mirror of `is_attacker_illusion`, same measured presence (28,098/28,098 on the damage stream).",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment (booleans measured 28,098/28,098)"
+      "description": "UNDECIDABLE. Hypothesis (an illusion's networth reads exactly 0, since illusions hold no items or gold of their own) is REFUTED: TRUE-on-witness only 3.8% (69,459/1,817,211) against a 95% bar. networth on this stream is most likely player-slot-scoped rather than per-entity, crediting the owning hero's real net worth to their own illusion. CORRECTS the prior 'measured...never absent' framing — the wire OMITS this key when FALSE.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:damage-booleans, rung 1 (networth === 0 hypothesis on the same entry)",
+        "rung": 1,
+        "number": "TRUE-on-witness 3.8% (69,459/1,817,211), FALSE-on-complement 97.7% (8,179,246/8,369,713) vs 95%/95%",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Would describe what the attacker's hit found on the other side; undecided, so no route is written (D-11)."
     },
     "is_ultimate_ability": {
       "layer": "combatLog",
@@ -1417,9 +1508,21 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the inflictor (when one applies) is the acting hero's ultimate ability.",
+      "description": "VERIFIED — TRUE-on-witness 96.2% (1,824/1,896), FALSE-on-complement 99.6% (5,481/5,505), against the closed set of ability names cast/triggered ONLY at hero level >=6 corpus-wide. data/mechanics-snapshot.json names NO is-ultimate property at all (resolving Assumptions Log A3), so this is rung 1 against a corpus-derived closed set, cross-referenced with the hero-resource stream's own level field.",
       "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.isUltimateAbility field; services/replay-parser/contract.json abilityCast stream required-field list"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (closed set of level->=6-only ability names, cross-referenced with resourceSamples) — TRUE-on-witness 96.2% (1,824/1,896), FALSE-on-complement 99.6% (5,481/5,505) vs 95%/95%; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [
+        {
+          "id": "ultimate-kill-attribution",
+          "statement": "A report could attribute a death to the killer's ultimate ability rather than a basic spell.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names what killed the victim, an interaction between the killer's build and the death."
     },
     "is_visible_dire": {
       "layer": "combatLog",
@@ -1460,9 +1563,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The credited unit's running last-hit counter AT this entry — Valve's own accumulator, read verbatim rather than re-derived from raw kills.",
+      "description": "VERIFIED at 100.0% (2,423,060/2,423,693) monotone non-decreasing across one hero's own credited kills (creepDeath + heroDeath), sorted by time, within the same match.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json creepDeath stream questions.lastHits"
+      "evidence": "pnpm probe:death-heal-ability, rung 1 (monotonicity across one hero's own credited kills in time order) — 100.0% (2,423,060/2,423,693) vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Valve's own running counter for the credited unit; a self-consistency floor rather than a route."
     },
     "location_x": {
       "layer": "combatLog",
@@ -1493,9 +1601,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "A positioning-failure signature distinct from an ordinary close-range trade — present on 236 of 4,265 heroDeath entries.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.longRangeKill doc comment; services/replay-parser/contract.json heroDeath stream measured pointer counts (236/4,265)"
+      "description": "UNDECIDABLE — misses its own derived-threshold bar. TRUE median killer-victim distance 15.7 (n=273), FALSE median 2.6 (n=45,583), derived threshold 9.2: TRUE-above-threshold 98.9% (270/273) clears, but FALSE-below-threshold only 93.5% (42,628/45,583) — short of the 95% bar by 1.5pp. A real but incomplete separation between the two populations, not evidence the flag is meaningless.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:death-heal-ability, rung 1 (killer-victim distance from the position stream, classified against a data-derived threshold)",
+        "rung": 1,
+        "number": "TRUE-above-threshold 98.9% (270/273), FALSE-below-threshold 93.5% (42,628/45,583) vs 95%/95%; medians 15.7/2.6, derived threshold 9.2",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "A positioning-failure signature between killer and victim; undecided at the derived threshold, so no route is written (D-11)."
     },
     "modifier_ability": {
       "layer": "combatLog",
@@ -1714,9 +1832,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Which team's jungle the neutral camp (when the entry involves one) belongs to — a pointer field, present on 459 of 4,265 heroDeath entries (a hero dying to/near a jungle camp is the minority case).",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.neutralCampTeam field; services/replay-parser/contract.json heroDeath stream measured pointer counts (459/4,265)"
+      "description": "UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus (bypassing this probe's own read path) confirms ZERO heroDeath entries anywhere carry neutralCampTeam. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate — that one match is an outlier relative to this corpus, not a wrong prior claim.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:death-heal-ability, rung 1 (map-half correlation via mapHalfOf); independently re-checked via a direct jsonb_path_exists query against the whole corpus",
+        "rung": 1,
+        "number": "0 of 1110 matches carry any heroDeath.neutralCampTeam occurrence (95,501 heroDeath entries examined)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "team",
+      "subjectNote": "Would name which side's jungle a camp belongs to; unmeasurable on the current corpus, so no route is written (D-11)."
     },
     "neutral_camp_type": {
       "layer": "combatLog",
@@ -1725,9 +1853,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Which neutral camp, when the entry involves one, the identity a jungle-farming or camp-stacking analysis needs — present at the same rate as `neutral_camp_team` (459/4,265 heroDeath entries).",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json creepDeath stream questions.neutralCampType; heroDeath stream measured pointer counts (459/4,265)"
+      "description": "UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry neutralCampType. Does NOT contradict contract.json's own 459/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:death-heal-ability, rung 1 (spatial clustering via neutralCampProbe.ts's own method); independently re-checked via a direct jsonb_path_exists query against the whole corpus",
+        "rung": 1,
+        "number": "0 of 1110 matches carry any heroDeath.neutralCampType occurrence (95,501 heroDeath entries examined)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Would name which specific camp, an object without a side; unmeasurable on the current corpus, so no route is written (D-11)."
     },
     "no_physical_damage_modifier": {
       "layer": "combatLog",
@@ -1757,9 +1895,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "How many observer wards the credited hero had placed as of this entry — the playerStats stream's own required field, set on all 315 PLAYERSTATS entries (the raw source behind Dota Plus's ЕФЕКТИ tab, presently unread anywhere in this codebase beyond the bank).",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json playerStats stream questions.obsWardsPlaced (315/315 entries)"
+      "description": "UNDECIDABLE — misses its bar substantially. Only 28.0% (5,803/20,742) of playerStats rows agree with the running item_ward_observer use count from the same match's itemUses stream.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:death-heal-ability, rung 1 (running item_ward_observer use count from the itemUses stream)",
+        "rung": 1,
+        "number": "28.0% (5,803/20,742) vs a 95% bar",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "player",
+      "subjectNote": "Would count observer wards the credited hero placed; undecided at this run's bar, so no route is written (D-11)."
     },
     "regenerated_health": {
       "layer": "combatLog",
@@ -1940,9 +2088,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Whether the entry's target is the same unit as its attacker/source — a self-cast or self-heal flag, banked on the damage/heal/modifier streams as one of the always-sent booleans.",
-      "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage stream $comment; heal stream required-field shape"
+      "description": "UNDECIDABLE, missing its own 99% bar by a hair. Against the SAME entry's own attacker/target name equality: TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481). CORRECTS the prior 'one of the always-sent booleans' framing — the wire OMITS this key when FALSE.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:damage-booleans, rung 1 (attacker-unit === target-unit string equality on the same entry)",
+        "rung": 1,
+        "number": "TRUE-on-witness 98.3% (402,437/409,443), FALSE-on-complement 100.0% (9,777,481/9,777,481) vs 99%/99%",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "pair",
+      "subjectNote": "Inherently relational (self vs not-self); undecided at the pre-registered 99% bar, so no route is written (D-11)."
     },
     "target_name": {
       "layer": "combatLog",
@@ -1985,9 +2143,14 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The target unit's team id, the wire's own required field on the damage/heroDeath streams.",
+      "description": "VERIFIED at 100.0% (3,723,364/3,723,364) against the SAME independent modifierEvent-derived hero-to-team map target_team's own sibling attacker_team clears against.",
       "provenance": "measured",
-      "evidence": "services/replay-parser/contract.json damage/heroDeath streams' required-field lists"
+      "evidence": "pnpm probe:damage-booleans, rung 1 (identity join against an independent modifierEvent-derived hero-to-team map) — 100.0% (3,723,364/3,723,364) vs a 99% bar; docs/DATA-VERDICTS.md § Verified",
+      "family": "damage.booleans",
+      "routes": [],
+      "tier": null,
+      "subject": "team",
+      "subjectNote": "A structural identity field used to join team-scoped facts; it carries no insight route of its own."
     },
     "timestamp": {
       "layer": "combatLog",
@@ -2018,9 +2181,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "How many units, not just the credited hero, died in this same event — rare: present on only 17 of 4,265 heroDeath entries.",
-      "provenance": "measured",
-      "evidence": "packages/core/src/domain/replayDerived.ts DerivedDeathEvent.totalUnitDeathCount doc comment; services/replay-parser/contract.json heroDeath stream measured pointer counts (17/4,265)"
+      "description": "UNDECIDABLE — UNMEASURABLE on the current corpus. A direct jsonb_path_exists query against the WHOLE 1110-match corpus confirms ZERO heroDeath entries anywhere carry totalUnitDeathCount. Does NOT contradict contract.json's own 17/4,265 single-match (8916184747) figure, which never claimed a corpus-wide rate.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:death-heal-ability, rung 1 (running same-timestamp tally); independently re-checked via a direct jsonb_path_exists query against the whole corpus",
+        "rung": 1,
+        "number": "0 of 1110 matches carry any heroDeath.totalUnitDeathCount occurrence (95,501 heroDeath entries examined)",
+        "recordedIn": "docs/DATA-VERDICTS.md § Corpses — the name promised, the measurement refused"
+      },
+      "family": "deathHealAbilityCreep",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "Would count units beyond the credited hero in the same event; unmeasurable on the current corpus, so no route is written (D-11)."
     },
     "tracked_stat_id": {
       "layer": "combatLog",

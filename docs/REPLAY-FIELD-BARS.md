@@ -106,6 +106,41 @@ of defence on top of that rule, not the mechanism itself.
         "target_name",
         "unit_status_label"
       ]
+    },
+    {
+      "group": "combatlog:damage.booleans",
+      "layer": "combatLog",
+      "since": "01.7-06",
+      "names": [
+        "at_night_time",
+        "attacker_has_scepter",
+        "attacker_team",
+        "is_attacker_hero",
+        "is_attacker_illusion",
+        "is_target_building",
+        "is_target_illusion",
+        "target_is_self",
+        "target_team"
+      ]
+    },
+    {
+      "group": "combatlog:deathHealAbilityCreep",
+      "layer": "combatLog",
+      "since": "01.7-06",
+      "names": [
+        "attacker_name",
+        "long_range_kill",
+        "neutral_camp_team",
+        "neutral_camp_type",
+        "total_unit_death_count",
+        "heal_from_lifesteal",
+        "heal_from_regen",
+        "health",
+        "ability_level",
+        "is_ultimate_ability",
+        "last_hits",
+        "obs_wards_placed"
+      ]
     }
   ]
 }
