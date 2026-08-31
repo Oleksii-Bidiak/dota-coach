@@ -175,6 +175,42 @@ describe("auditMeanings — forward violations", () => {
     expect(report.ratchetViolations).toEqual([]);
   });
 
+  it("a REAL collapse group (D-02, e.g. entities:playerResource's per-slot families) never trips the ratchet — 01.7-10 regression", () => {
+    const REAL_COLLAPSE_GROUP: CoveredGroup = {
+      group: "entities:playerResource",
+      layer: "entities",
+      since: "01.7-10",
+      // The ledger declares the BARE leaf names, matching the artifact's
+      // own JSON keys (replayDescribe.ts's terminalM_SegmentOf) — never the
+      // collapsed family string itself.
+      names: ["m_unFowTeam", "m_vecEventsForDisplay"],
+    };
+    const report = auditMeanings({
+      inventoryNames: new Set(["m_unFowTeam", "m_vecEventsForDisplay"]),
+      descriptionFields: {
+        // A CONTAINER-index family: the collapsed family carries a shared
+        // prefix + placeholder + the bare leaf as its OWN last segment.
+        m_unFowTeam: {
+          provenance: "measured",
+          evidence: "x",
+          routes: [],
+          family: "m_vecPlayerTeamData.N.m_unFowTeam",
+        },
+        // A LEAF-index family: the placeholder ITSELF is the last segment,
+        // so the bare leaf must be recovered after stripping it, not by
+        // taking the raw last segment ("N").
+        m_vecEventsForDisplay: {
+          provenance: "measured",
+          evidence: "x",
+          routes: [],
+          family: "m_vecEventsForDisplay.N",
+        },
+      },
+      coveredGroups: [REAL_COLLAPSE_GROUP],
+    });
+    expect(report.ratchetViolations).toEqual([]);
+  });
+
   it("a minted-but-undescribed name outside every covered group is never scanned for the ratchet", () => {
     const report = auditMeanings({
       inventoryNames: new Set(["field_a"]),

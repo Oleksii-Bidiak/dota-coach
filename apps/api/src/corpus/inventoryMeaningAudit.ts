@@ -207,6 +207,37 @@ function familyKeyOf(group: string): string {
   return separator === -1 ? group : group.slice(separator + 1);
 }
 
+/**
+ * The bare terminal NAME a collapsed `family` value ultimately describes —
+ * `entityFamilyCollapse.ts`'s own `FAMILY_INDEX_PLACEHOLDER` (`.N`) stripped
+ * out, then the last remaining dot-segment. `"m_bGamePaused"` (a no-op
+ * collapse, no placeholder) -> `"m_bGamePaused"` unchanged. `"m_vecPlayerTeamData.N.m_iKills"`
+ * (a CONTAINER-index family, D-02's real collapse) -> `"m_iKills"`.
+ * `"m_vecEventsForDisplay.N"` (a LEAF-index family, the placeholder IS the
+ * last segment) -> `"m_vecEventsForDisplay"`.
+ *
+ * **Bug found and fixed 01.7-10.** `01.7-09`'s own ratchet fix declared
+ * every covered group's bare `names[]` as valid family keys, alongside the
+ * group's derived key — correct for a NO-OP collapse (`entities:gameRules`,
+ * where `family` legitimately equals the bare name) but not yet exercised
+ * against a REAL collapse: `entities:playerResource`'s 85 per-slot families
+ * carry a `family` value like `m_vecPlayerTeamData.N.m_unFowTeam` — D-02's
+ * own documented convention ("equal to the name itself when the name is its
+ * own family... never when it is not") — which matched neither the group's
+ * derived key (`"playerResource"`) nor any bare declared name exactly, and
+ * every one of them tripped a false ratchet violation. This function is the
+ * fix: a family is declared when THIS reduces to a declared bare name,
+ * whether the collapse was a no-op or a real one.
+ */
+function terminalFamilySegment(family: string): string {
+  const withoutPlaceholder = family
+    .split(".")
+    .filter((segment) => segment !== "N")
+    .join(".");
+  const segments = withoutPlaceholder.split(".");
+  return segments.at(-1) ?? withoutPlaceholder;
+}
+
 function isBlank(value: unknown): boolean {
   return (
     value === undefined ||
@@ -378,6 +409,7 @@ export function auditMeanings(input: AuditMeaningsInput): MeaningAuditReport {
     if (entry.provenance === undefined) continue;
     if (entry.family === undefined) continue;
     if (declaredFamilies.has(entry.family)) continue;
+    if (declaredFamilies.has(terminalFamilySegment(entry.family))) continue;
     const names = namesByUndeclaredFamily.get(entry.family) ?? [];
     names.push(name);
     namesByUndeclaredFamily.set(entry.family, names);
