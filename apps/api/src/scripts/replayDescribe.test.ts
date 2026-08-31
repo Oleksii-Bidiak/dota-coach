@@ -127,6 +127,68 @@ describe("replayDescribe.ts (real process)", () => {
     });
   });
 
+  it("01.7-07 Task 3 Part A: mints a type: -namespaced entry per combat-log event type, alongside fields, and preserves its authored keys across a re-run", () => {
+    const root = copyFixture("type-mint");
+    const { status, output } = runDescribeAt(root);
+    expect(status).toBe(0);
+    // Two named types (one observed, one declared-but-never-observed) plus
+    // the one field — three names total, matching the fixture's own count.
+    expect(output).toContain("3 names minted");
+    const written = JSON.parse(
+      readFileSync(descriptionsPath(root), "utf8"),
+    ) as {
+      fields: Record<
+        string,
+        {
+          layer: string;
+          observedOn: number;
+          description?: string;
+          provenance?: string;
+          evidence?: unknown;
+          family?: string;
+          routes?: unknown[];
+          tier?: number | null;
+          subject?: string;
+          subjectNote?: string;
+        }
+      >;
+    };
+    // Namespaced — never colliding with the field literally named `type`
+    // that a real combat-log inventory also carries.
+    const observedType = written.fields["type:TEST_COMBATLOG_TYPE"];
+    expect(observedType).toBeDefined();
+    expect(observedType?.layer).toBe("combatLog");
+    expect(observedType?.observedOn).toBe(99); // sum of `entries` across builds
+    const unseenType = written.fields["type:TEST_COMBATLOG_UNSEEN_TYPE"];
+    expect(unseenType).toBeDefined();
+    expect(unseenType?.observedOn).toBe(0);
+    // The field itself is untouched by the widening.
+    expect(written.fields.test_field).toBeDefined();
+
+    // Authored keys on the type entry survive byte-for-byte, on the SAME
+    // discipline `merge-preserves-authored` already proves for fields.
+    expect(observedType?.description).toBe(
+      "A test combat-log type, authored by a human.",
+    );
+    expect(observedType?.provenance).toBe("measured");
+    expect(observedType?.evidence).toBe("cited from a test fixture");
+    expect(observedType?.family).toBe("types");
+    expect(observedType?.routes).toEqual([]);
+    expect(observedType?.tier).toBeNull();
+    expect(observedType?.subject).toBe("neutral");
+    expect(observedType?.subjectNote).toBe(
+      "A structural discriminator; carries no claim about either side.",
+    );
+
+    // Re-run: byte-identical, proving the type entries survive a SECOND
+    // pass, not just the one that merged them in.
+    const before = readFileSync(descriptionsPath(root), "utf8");
+    const second = runDescribeAt(root);
+    expect(second.status).toBe(0);
+    const after = readFileSync(descriptionsPath(root), "utf8");
+    expect(after).toBe(before);
+  });
+
   it("an undecidable entry with no evidence object halts non-zero, naming the entry", () => {
     const root = copyFixture("undecidable-without-evidence-halts");
     const { status, output } = runDescribeAt(root);

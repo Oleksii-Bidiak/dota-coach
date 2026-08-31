@@ -492,3 +492,21 @@ members — `player | ally | enemy | pair | team | neutral`) is recorded in
 `docs/REPLAY-FIELD-BARS.md` § "The record shapes" and cited from the new
 authored-keys subsection above. No description was authored by this plan —
 Task 3 is a census and a scope/schema amendment, not an authoring pass.
+
+**Amended 2026-08-31, `01.7-07` Task 3:** `replayDescribe.ts` now MINTS an
+entry per combat-log event TYPE alongside every field name — the 20/45
+observed-vs-declared split `01.7-02` already censused above finally gets its
+own artifact entries. A type is namespaced `type:<NAME>` (e.g.
+`type:DOTA_COMBATLOG_DAMAGE`) so it can never collide with the combat-log
+field literally named `type`, and the artifact's own `$comment` header
+states the convention. The `layer` union is NOT widened for this — a type
+entry carries `layer: "combatLog"`, the same value its sibling field entries
+carry, since both are graded, routed and ledgered by the identical schema
+(`family`/`routes`/`tier`/`subject`/`subjectNote`) and nothing downstream
+needs to tell them apart by layer value alone. All 45 types are authored:
+the 20 observed ones individually (`family: "types"`), and the 25
+declared-but-never-observed ones by the SAME generated declared-only
+record `apps/api/src/scripts/declaredOnlyRecords.ts` also mints for the 14
+declared-but-never-observed combat-log FIELDS (`family: "declaredOnly"`,
+`provenance: "undecidable"`, `evidence.refereeAttempted: "existence census"`
+— ADR-0025's rule holds: an existence-only record asserts no meaning).

@@ -2,7 +2,15 @@
   "fields": {
     "test_field": {
       "declared": true,
-      "observed": { "byBuild": [{ "build": 1, "setOn": 42 }] }
+      "observed": {
+        "byBuild": [
+          {
+            "build": 1,
+            "setOn": 42
+          }
+        ]
+      }
     }
-  }
+  },
+  "types": {}
 }

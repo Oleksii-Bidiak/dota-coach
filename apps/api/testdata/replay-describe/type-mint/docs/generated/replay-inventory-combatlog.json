@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "test_field": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 1,
+            "setOn": 42
+          }
+        ]
+      }
+    }
+  },
+  "types": {
+    "TEST_COMBATLOG_TYPE": {
+      "declared": true,
+      "observed": {
+        "byBuild": [
+          {
+            "build": 1,
+            "replays": 3,
+            "entries": 99
+          }
+        ]
+      }
+    },
+    "TEST_COMBATLOG_UNSEEN_TYPE": {
+      "declared": true,
+      "observed": null
+    }
+  }
+}

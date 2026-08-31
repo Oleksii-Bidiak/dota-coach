@@ -27,6 +27,7 @@
     "replay:families": "tsx src/scripts/familyCensus.ts",
     "replay:census-widen": "tsx src/scripts/entityCensusWiden.ts",
     "replay:restate-populations": "tsx src/scripts/descriptionPopulationRestate.ts",
+    "replay:declared-only": "tsx src/scripts/declaredOnlyRecords.ts",
     "docs:field-audit": "tsx src/scripts/docsFieldAudit.ts",
     "docs:meaning-audit": "tsx src/scripts/inventoryMeaningAudit.ts",
     "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",

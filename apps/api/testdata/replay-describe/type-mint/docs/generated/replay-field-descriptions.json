@@ -1,0 +1,21 @@
+{
+  "generatedOn": "2026-08-01",
+  "inventoryIndex": "docs/generated/replay-inventory-index.json",
+  "mantaVersion": "v1.5.0",
+  "excludedLayers": { "messages": "test fixture" },
+  "everSeenNames": ["test_field", "type:TEST_COMBATLOG_TYPE"],
+  "fields": {
+    "type:TEST_COMBATLOG_TYPE": {
+      "layer": "combatLog",
+      "observedOn": 99,
+      "description": "A test combat-log type, authored by a human.",
+      "provenance": "measured",
+      "evidence": "cited from a test fixture",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator; carries no claim about either side."
+    }
+  }
+}

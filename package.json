@@ -31,6 +31,7 @@
     "replay:families": "pnpm --filter @dotacoach/api replay:families",
     "replay:census-widen": "pnpm --filter @dotacoach/api replay:census-widen",
     "replay:restate-populations": "pnpm --filter @dotacoach/api replay:restate-populations",
+    "replay:declared-only": "pnpm --filter @dotacoach/api replay:declared-only",
     "docs:field-audit": "pnpm --filter @dotacoach/api docs:field-audit",
     "docs:meaning-audit": "pnpm --filter @dotacoach/api docs:meaning-audit",
     "docs:path-audit": "pnpm --filter @dotacoach/api docs:path-audit",

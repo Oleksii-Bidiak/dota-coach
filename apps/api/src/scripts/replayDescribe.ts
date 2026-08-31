@@ -137,24 +137,42 @@ interface CombatLogFieldRow {
   declared: boolean;
   observed: { byBuild: { build: number; setOn: number }[] } | null;
 }
+interface CombatLogTypeRow {
+  declared: boolean;
+  observed: {
+    byBuild: { build: number; replays: number; entries: number }[];
+  } | null;
+}
 interface CombatLogInventory {
   fields: Record<string, CombatLogFieldRow>;
+  types: Record<string, CombatLogTypeRow>;
 }
 const combatLogInventory = JSON.parse(
   readFileSync(combatLogPath, "utf8"),
 ) as CombatLogInventory;
 
+/**
+ * 01.7-07 Task 3 Part A — event TYPES are minted alongside field names, but
+ * a type can never collide with a field name (e.g. a field literally named
+ * `type` already exists on the combat log). Namespaced with this prefix,
+ * stated in the artifact's own `$comment` header (SPEC-0090 amended in the
+ * same commit).
+ */
+const TYPE_NAME_PREFIX = "type:";
+
 interface MintedName {
   layer: "combatLog" | "entities";
   /**
    * combat-log fields: total `setOn` observations summed across every
-   * banked build. entity properties: the number of DISTINCT entity classes
-   * this name was observed on. The plan's own authoring text asked for
-   * "the number of combat-log TYPES a field appears on" — the layer-1
-   * artifact carries no per-type breakdown for fields today (only a
-   * cross-type `setOn` total), so this substitutes the closest real number
-   * the artifact actually supports rather than inventing a count nothing
-   * measured (a plan-instrument finding, recorded in the plan's SUMMARY).
+   * banked build. combat-log TYPES: total `entries` count summed across
+   * every banked build (the layer-1 types artifact's own per-build shape).
+   * entity properties: the number of DISTINCT entity classes this name was
+   * observed on. The plan's own authoring text asked for "the number of
+   * combat-log TYPES a field appears on" — the layer-1 artifact carries no
+   * per-type breakdown for fields today (only a cross-type `setOn` total),
+   * so this substitutes the closest real number the artifact actually
+   * supports rather than inventing a count nothing measured (a
+   * plan-instrument finding, recorded in the plan's SUMMARY).
    */
   observedOn: number;
   lastSeenBuild?: number;
@@ -176,6 +194,24 @@ for (const [name, row] of Object.entries(combatLogInventory.fields)) {
   // every combat-log field, a designed outcome per SPEC-0090 §C refusal
   // branch 2, not a bug in this generator.
   minted.set(name, {
+    layer: "combatLog",
+    observedOn,
+    lastSeenBuild,
+    profile: {},
+  });
+}
+
+// 01.7-07 Task 3 Part A — the 45 combat-log event TYPES, namespaced so a
+// type can never collide with a field name (the combat log carries a field
+// literally named `type`, the entry's own kind discriminator).
+for (const [name, row] of Object.entries(combatLogInventory.types)) {
+  const byBuild = row.observed?.byBuild ?? [];
+  const observedOn = byBuild.reduce((sum, b) => sum + b.entries, 0);
+  const lastSeenBuild = byBuild.reduce<number | undefined>(
+    (max, b) => (max === undefined || b.build > max ? b.build : max),
+    undefined,
+  );
+  minted.set(`${TYPE_NAME_PREFIX}${name}`, {
     layer: "combatLog",
     observedOn,
     lastSeenBuild,

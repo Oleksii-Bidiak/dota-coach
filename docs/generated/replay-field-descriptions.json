@@ -974,6 +974,51 @@
     "total_unit_death_count",
     "tracked_stat_id",
     "type",
+    "type:DOTA_COMBATLOG_ABILITY",
+    "type:DOTA_COMBATLOG_ABILITY_TRIGGER",
+    "type:DOTA_COMBATLOG_AEGIS_TAKEN",
+    "type:DOTA_COMBATLOG_ALLIED_GOLD",
+    "type:DOTA_COMBATLOG_ATTACK_EVADE",
+    "type:DOTA_COMBATLOG_BLOODSTONE_CHARGE",
+    "type:DOTA_COMBATLOG_BOTTLE_HEAL_ALLY",
+    "type:DOTA_COMBATLOG_BUYBACK",
+    "type:DOTA_COMBATLOG_CRITICAL_DAMAGE",
+    "type:DOTA_COMBATLOG_DAMAGE",
+    "type:DOTA_COMBATLOG_DEATH",
+    "type:DOTA_COMBATLOG_ENDGAME_STATS",
+    "type:DOTA_COMBATLOG_END_KILLSTREAK",
+    "type:DOTA_COMBATLOG_FIRST_BLOOD",
+    "type:DOTA_COMBATLOG_GAME_STATE",
+    "type:DOTA_COMBATLOG_GOLD",
+    "type:DOTA_COMBATLOG_HEAL",
+    "type:DOTA_COMBATLOG_HERO_LEVELUP",
+    "type:DOTA_COMBATLOG_HERO_SAVED",
+    "type:DOTA_COMBATLOG_INTERRUPT_CHANNEL",
+    "type:DOTA_COMBATLOG_ITEM",
+    "type:DOTA_COMBATLOG_KILLSTREAK",
+    "type:DOTA_COMBATLOG_KILL_EATER_EVENT",
+    "type:DOTA_COMBATLOG_LOCATION",
+    "type:DOTA_COMBATLOG_MANA_DAMAGE",
+    "type:DOTA_COMBATLOG_MANA_RESTORED",
+    "type:DOTA_COMBATLOG_MODIFIER_ADD",
+    "type:DOTA_COMBATLOG_MODIFIER_REMOVE",
+    "type:DOTA_COMBATLOG_MODIFIER_STACK_EVENT",
+    "type:DOTA_COMBATLOG_MULTIKILL",
+    "type:DOTA_COMBATLOG_NEUTRAL_CAMP_STACK",
+    "type:DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED",
+    "type:DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED",
+    "type:DOTA_COMBATLOG_PICKUP_RUNE",
+    "type:DOTA_COMBATLOG_PLAYERSTATS",
+    "type:DOTA_COMBATLOG_PURCHASE",
+    "type:DOTA_COMBATLOG_REVEALED_INVISIBLE",
+    "type:DOTA_COMBATLOG_SPELL_ABSORB",
+    "type:DOTA_COMBATLOG_STAT_TRACKER_PLAYER",
+    "type:DOTA_COMBATLOG_SUCCESSFUL_SCAN",
+    "type:DOTA_COMBATLOG_TEAM_BUILDING_KILL",
+    "type:DOTA_COMBATLOG_TREE_CUT",
+    "type:DOTA_COMBATLOG_UNIT_SUMMONED",
+    "type:DOTA_COMBATLOG_UNIT_TELEPORTED",
+    "type:DOTA_COMBATLOG_XP",
     "unit_status_label",
     "uses_charges",
     "value",
@@ -1025,9 +1070,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player0` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). Superseded in this proto generation by the repeated `assist_players` field (field 40), which IS observed (205,843 setOn, 16/16 replays) — the four scalar slots below are the OLDER shape. No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player0 (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player0` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "assist_player1": {
       "layer": "combatLog",
@@ -1035,9 +1090,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player1` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player1 (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player1` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "assist_player2": {
       "layer": "combatLog",
@@ -1045,9 +1110,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player2` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player2 (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player2` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "assist_player3": {
       "layer": "combatLog",
@@ -1055,9 +1130,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `assist_player3` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.assist_player3 (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `assist_player3` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "assist_players": {
       "layer": "combatLog",
@@ -1122,9 +1207,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "RARE-classified declared field (SPEC-0088 §Results); its witness — any hero-vs-hero `damage` row carrying an attacker hero id — is trivially available and clears the pre-registered opportunity bar by five orders of magnitude (408,718 opportunities, 16/16 replays), yet the field itself is 0/16: declared and not sent by build 6869.",
-      "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md row \"attacker_hero_level / target_hero_level\" (408,718 opportunities, SPEC-0088)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `attacker_hero_level` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "attacker_name": {
       "layer": "combatLog",
@@ -1281,9 +1376,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `gpm` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.gpm (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `gpm` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "heal_from_lifesteal": {
       "layer": "combatLog",
@@ -1467,9 +1572,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `is_heal_save` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.is_heal_save (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `is_heal_save` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "is_target_building": {
       "layer": "combatLog",
@@ -1577,9 +1692,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `kill_eater_event` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.kill_eater_event (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `kill_eater_event` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "last_hits": {
       "layer": "combatLog",
@@ -1649,7 +1774,7 @@
       },
       "description": "VERIFIED as the internal name of the ability or item that granted this modifier — 96.0% (8,760,564/9,123,358) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set (patch 7.41e). This CORRECTS the prior description, which claimed the field was 'banked as a number' — it is a STRING, and the contract's own `questions` text never claimed otherwise; the wrong claim lived only in this artifact's own prior entry (D-08).",
       "provenance": "measured",
-      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 96.0% (8,760,564/9,123,358) vs 95% bar",
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 96.0% (8,760,564/9,123,358) vs 95% bar; docs/DATA-VERDICTS.md § Verified — modifierEvent.purgeAndIdentity row",
       "family": "modifierEvent.purgeAndIdentity",
       "routes": [
         {
@@ -1735,7 +1860,7 @@
       },
       "description": "VERIFIED as the internal name of the ability that purged this modifier — 98.8% (21,937/22,213) of non-empty rows resolve to a real name in data/mechanics-snapshot.json's own ability+item set. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim.",
       "provenance": "measured",
-      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.8% (21,937/22,213) vs 95% bar",
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.8% (21,937/22,213) vs 95% bar; docs/DATA-VERDICTS.md § Verified — modifierEvent.purgeAndIdentity row",
       "family": "modifierEvent.purgeAndIdentity",
       "routes": [
         {
@@ -1758,7 +1883,7 @@
       },
       "description": "VERIFIED as the internal name of the unit that purged this modifier — 100.0% (22,213/22,213) of non-empty rows resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names observed), an INDEPENDENT stream from modifierEvent. This CORRECTS the prior description, which claimed the field was 'banked as a number' (D-08) — the contract's own `questions` text never made that claim.",
       "provenance": "measured",
-      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 100.0% (22,213/22,213) vs 95% bar",
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 100.0% (22,213/22,213) vs 95% bar; docs/DATA-VERDICTS.md § Verified — modifierEvent.purgeAndIdentity row",
       "family": "modifierEvent.purgeAndIdentity",
       "routes": [
         {
@@ -1781,7 +1906,7 @@
       },
       "description": "VERIFIED as 'was this modifier removed by an external cleanse (dispel) rather than expiring or being removed normally' — the two-sided test against modifier_purge_ability presence passes on BOTH halves: TRUE on 100.0% (22,213/22,213) of rows whose modifier_purge_ability is set, FALSE on 100.0% (3,513,594/3,513,669) of matched rows where it is empty.",
       "provenance": "measured",
-      "evidence": "pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) — TRUE on witness 100.0% (22,213/22,213), FALSE on complement 100.0% (3,513,594/3,513,669), both vs 95%/95%",
+      "evidence": "pnpm probe:modifier-purge, rung 1 (two-sided test against modifier_purge_ability presence) — TRUE on witness 100.0% (22,213/22,213), FALSE on complement 100.0% (3,513,594/3,513,669), both vs 95%/95%; docs/DATA-VERDICTS.md § Verified — modifierEvent.purgeAndIdentity row",
       "family": "modifierEvent.purgeAndIdentity",
       "routes": [
         {
@@ -1940,9 +2065,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `regenerated_health` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.regenerated_health (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `regenerated_health` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "root_modifier": {
       "layer": "combatLog",
@@ -1971,9 +2106,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `rune_type` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.rune_type (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `rune_type` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "silence_modifier": {
       "layer": "combatLog",
@@ -2030,9 +2175,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `spell_evaded` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.spell_evaded (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `spell_evaded` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "spell_generated_attack": {
       "layer": "combatLog",
@@ -2102,9 +2257,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "The target-side mirror of `attacker_hero_level` — same RARE classification and verdict, 202,985 opportunities, 0/16.",
-      "provenance": "measured",
-      "evidence": "docs/DATA-VERDICTS.md row \"attacker_hero_level / target_hero_level\" (202,985 opportunities, SPEC-0088)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `target_hero_level` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "target_is_self": {
       "layer": "combatLog",
@@ -2136,7 +2301,7 @@
       },
       "description": "VERIFIED as a real unit internal name — 98.0% (9,706,297/9,902,161) of rows (this field equals bearerUnit, a required field, always present) resolve against the corpus's own DAMAGE-stream unit-name vocabulary (312 distinct unit names), an INDEPENDENT stream from modifierEvent. Retains the prior entry's role-swap note: on a DEATH/DAMAGE/HEAL entry this WIRE FIELD NAME is the victim; on a PURCHASE entry it is the buyer; on a modifierEvent entry specifically it is the BEARER (this record's own scope) — the log spells one fact in opposite fields on sibling types.",
       "provenance": "measured",
-      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.0% (9,706,297/9,902,161) vs 95% bar",
+      "evidence": "pnpm probe:modifier-purge, rung 1 (identity resolution against data/mechanics-snapshot.json's own name set, or against the corpus's own DAMAGE-stream unit-name vocabulary — an independent cross-field check) — resolution 98.0% (9,706,297/9,902,161) vs 95% bar; docs/DATA-VERDICTS.md § Verified — modifierEvent.purgeAndIdentity row",
       "family": "modifierEvent.purgeAndIdentity",
       "routes": [
         {
@@ -2241,9 +2406,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `tracked_stat_id` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.tracked_stat_id (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `tracked_stat_id` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "type": {
       "layer": "combatLog",
@@ -2260,6 +2435,840 @@
       "tier": null,
       "subject": "neutral",
       "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_ABILITY": {
+      "layer": "combatLog",
+      "observedOn": 298068,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the abilityCasts stream — an ability being cast. The banked stream IS the measurement for a type this parser already reads: 298,068 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_ABILITY (298,068 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_ABILITY_TRIGGER": {
+      "layer": "combatLog",
+      "observedOn": 6593,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the abilityTriggers stream — a passive/triggered ability firing. The banked stream IS the measurement for a type this parser already reads: 6,593 entries observed across 92/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_ABILITY_TRIGGER (6,593 entries, 92/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_AEGIS_TAKEN": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_AEGIS_TAKEN`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_ALLIED_GOLD": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ALLIED_GOLD`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_ATTACK_EVADE": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ATTACK_EVADE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_BLOODSTONE_CHARGE": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_BLOODSTONE_CHARGE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_BOTTLE_HEAL_ALLY": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_BOTTLE_HEAL_ALLY`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_BUYBACK": {
+      "layer": "combatLog",
+      "observedOn": 629,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the buybacks stream — a hero buying back. The banked stream IS the measurement for a type this parser already reads: 629 entries observed across 131/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_BUYBACK (629 entries, 131/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_CRITICAL_DAMAGE": {
+      "layer": "combatLog",
+      "observedOn": 6076,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the criticalDamage stream — a critical-strike damage instance. The banked stream IS the measurement for a type this parser already reads: 6,076 entries observed across 134/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_CRITICAL_DAMAGE (6,076 entries, 134/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_DAMAGE": {
+      "layer": "combatLog",
+      "observedOn": 4463290,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the damage stream — every damage instance of the match, unfiltered (SPEC-0045 §A.1). The banked stream IS the measurement for a type this parser already reads: 4,463,290 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_DAMAGE (4,463,290 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_DEATH": {
+      "layer": "combatLog",
+      "observedOn": 534807,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the heroDeaths, creepDeaths and the ownedUnit census stream — a unit's death — discriminated internally by which reader consumes it (hero-death, creep-death or ownership bookkeeping), never a separate combat-log type per victim kind. The banked stream IS the measurement for a type this parser already reads: 534,807 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_DEATH (534,807 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_END_KILLSTREAK": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_END_KILLSTREAK`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_ENDGAME_STATS": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_ENDGAME_STATS`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_FIRST_BLOOD": {
+      "layer": "combatLog",
+      "observedOn": 143,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the firstBloods stream — the match's own first blood. The banked stream IS the measurement for a type this parser already reads: 143 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_FIRST_BLOOD (143 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_GAME_STATE": {
+      "layer": "combatLog",
+      "observedOn": 1317,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the gameStates stream — a game-state transition (e.g. pre-game to in-progress). The banked stream IS the measurement for a type this parser already reads: 1,317 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_GAME_STATE (1,317 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_GOLD": {
+      "layer": "combatLog",
+      "observedOn": 393473,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "NAMED, present in the corpus, and NOTHING reads it — this type does not appear in services/replay-parser/contract.json's reads.combatLogTypes list. 393,473 entries observed across 143/143 replays; the wire carries it, the parser has never consumed it.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_GOLD (393,473 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes (absent)",
+      "family": "types",
+      "routes": [
+        {
+          "id": "gold-reason-decode",
+          "statement": "A named gold_reason decode (rung 2, if Valve's own datafeed or proto ever names the enum) would let a report attribute gold swings to their SOURCE (kill, creep, buyback tax, item) rather than only the net total the API already exposes.",
+          "tier": 2,
+          "status": "candidate"
+        }
+      ],
+      "tier": 2,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; observed but unread, so no claim about either side is possible yet."
+    },
+    "type:DOTA_COMBATLOG_HEAL": {
+      "layer": "combatLog",
+      "observedOn": 1005370,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the heals stream — a healing instance. The banked stream IS the measurement for a type this parser already reads: 1,005,370 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_HEAL (1,005,370 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_HERO_LEVELUP": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_HERO_LEVELUP`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_HERO_SAVED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_HERO_SAVED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_INTERRUPT_CHANNEL": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_INTERRUPT_CHANNEL`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_ITEM": {
+      "layer": "combatLog",
+      "observedOn": 158232,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the itemUses stream — an item being used (SPEC-0044 §A) — distinct from a purchase. The banked stream IS the measurement for a type this parser already reads: 158,232 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_ITEM (158,232 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_KILL_EATER_EVENT": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_KILL_EATER_EVENT`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_KILLSTREAK": {
+      "layer": "combatLog",
+      "observedOn": 4083,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the killStreaks stream — a hero killstreak announcement. The banked stream IS the measurement for a type this parser already reads: 4,083 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_KILLSTREAK (4,083 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_LOCATION": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_LOCATION`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_MANA_DAMAGE": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_MANA_DAMAGE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_MANA_RESTORED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_MANA_RESTORED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_MODIFIER_ADD": {
+      "layer": "combatLog",
+      "observedOn": 1593352,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the modifiers (event: \"add\") stream — a modifier being applied. The banked stream IS the measurement for a type this parser already reads: 1,593,352 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_MODIFIER_ADD (1,593,352 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_MODIFIER_REMOVE": {
+      "layer": "combatLog",
+      "observedOn": 1584956,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the modifiers (event: \"remove\") stream — a modifier being removed. The banked stream IS the measurement for a type this parser already reads: 1,584,956 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_MODIFIER_REMOVE (1,584,956 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_MODIFIER_STACK_EVENT": {
+      "layer": "combatLog",
+      "observedOn": 1193676,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the modifiers (event: \"stack\") stream — a stackable modifier's stack count changing. The banked stream IS the measurement for a type this parser already reads: 1,193,676 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_MODIFIER_STACK_EVENT (1,193,676 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_MULTIKILL": {
+      "layer": "combatLog",
+      "observedOn": 2006,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the multiKills stream — a hero multi-kill announcement. The banked stream IS the measurement for a type this parser already reads: 2,006 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_MULTIKILL (2,006 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_NEUTRAL_CAMP_STACK": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_NEUTRAL_CAMP_STACK`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_NEUTRAL_ITEM_EARNED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_PICKUP_RUNE": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_PICKUP_RUNE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_PLAYERSTATS": {
+      "layer": "combatLog",
+      "observedOn": 55912,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the playerStats stream — a periodic player-stats snapshot (obsWardsPlaced, stunDuration, slowDuration). The banked stream IS the measurement for a type this parser already reads: 55,912 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_PLAYERSTATS (55,912 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_PURCHASE": {
+      "layer": "combatLog",
+      "observedOn": 68912,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the itemPurchases stream — an item purchase (SPEC-0042 §A) — distinct from a use. The banked stream IS the measurement for a type this parser already reads: 68,912 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_PURCHASE (68,912 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_REVEALED_INVISIBLE": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_REVEALED_INVISIBLE`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_SPELL_ABSORB": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_SPELL_ABSORB`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_STAT_TRACKER_PLAYER": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_STAT_TRACKER_PLAYER`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_SUCCESSFUL_SCAN": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_SUCCESSFUL_SCAN`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_TEAM_BUILDING_KILL": {
+      "layer": "combatLog",
+      "observedOn": 3777,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Feeds the teamBuildingKills stream — a tower/rax/ancient kill credited to a team. The banked stream IS the measurement for a type this parser already reads: 3,777 entries observed across 143/143 replays.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_TEAM_BUILDING_KILL (3,777 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes",
+      "family": "types",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; carries no claim about either side."
+    },
+    "type:DOTA_COMBATLOG_TREE_CUT": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_TREE_CUT`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_UNIT_SUMMONED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_UNIT_SUMMONED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_UNIT_TELEPORTED": {
+      "layer": "combatLog",
+      "observedOn": 0,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "Declared in the `DOTA_COMBATLOG_TYPES` enum as `DOTA_COMBATLOG_UNIT_TELEPORTED`; never observed by this repo's census — 0 of 143 replays in the current corpus carry an entry of this kind. No content can be described because this event kind has never fired.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
+    },
+    "type:DOTA_COMBATLOG_XP": {
+      "layer": "combatLog",
+      "observedOn": 590980,
+      "lastSeenBuild": 6907,
+      "shapeCandidate": {
+        "kind": "unresolvedOnThisSignature"
+      },
+      "description": "NAMED, present in the corpus, and NOTHING reads it — this type does not appear in services/replay-parser/contract.json's reads.combatLogTypes list. 590,980 entries observed across 143/143 replays; the wire carries it, the parser has never consumed it.",
+      "provenance": "measured",
+      "evidence": "docs/generated/replay-inventory-combatlog.json types.DOTA_COMBATLOG_XP (590,980 entries, 143/143 replays) / services/replay-parser/contract.json reads.combatLogTypes (absent)",
+      "family": "types",
+      "routes": [
+        {
+          "id": "xp-reason-decode",
+          "statement": "A named xp_reason decode (rung 2, same authority ladder as gold_reason) would let a report attribute experience swings to their SOURCE (last hit, deny, ability, kill) rather than only the net total the API already exposes.",
+          "tier": 2,
+          "status": "candidate"
+        }
+      ],
+      "tier": 2,
+      "subject": "neutral",
+      "subjectNote": "A structural discriminator naming which combat-log entry kind this row is; observed but unread, so no claim about either side is possible yet."
     },
     "unit_status_label": {
       "layer": "combatLog",
@@ -2368,9 +3377,19 @@
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
       },
-      "description": "Declared in `CMsgDOTACombatLogEntry` (the pinned manta v1.5.0 proto); never observed by this repo's census — 0 of 16 replays carry a `xpm` reading (SPEC-0090 §A input #4, the generated value profile: absence itself is the measurement). No content is described because none has ever been seen.",
-      "provenance": "measured",
-      "evidence": "docs/generated/replay-inventory-combatlog.json fields.xpm (declared: true, observed: null)"
+      "description": "Declared in the combat-log wire format; never observed by this repo's census — 0 of 143 replays in the current corpus carry a `xpm` reading. No content can be described because none has ever been seen.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "existence census",
+        "rung": 1,
+        "number": "0/143 replays",
+        "recordedIn": "docs/generated/replay-inventory-combatlog.json"
+      },
+      "family": "declaredOnly",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "A name nobody has seen cannot be routed — declared-only existence carries no claim about who or what it would describe (D-11)."
     },
     "m_angInitialAngles": {
       "layer": "entities",
