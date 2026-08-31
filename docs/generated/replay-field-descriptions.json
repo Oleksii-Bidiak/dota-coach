@@ -4117,7 +4117,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bAlertable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bAllDraftRadiantFirst": {
       "layer": "entities",
@@ -4418,7 +4431,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCanApplyTreeCostume",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCanBeConsumed": {
       "layer": "entities",
@@ -4427,7 +4453,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCanBeConsumed",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCanBeDominated": {
       "layer": "entities",
@@ -4468,7 +4507,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCanBeUsedOutOfInventory",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCanEarnRewards": {
       "layer": "entities",
@@ -4619,7 +4671,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCastOnPickup",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bClientClothCreationSuppressed": {
       "layer": "entities",
@@ -4656,7 +4721,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCombinable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCombineLocked": {
       "layer": "entities",
@@ -4665,7 +4743,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCombineLocked",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCreepHeroPickup": {
       "layer": "entities",
@@ -4674,7 +4765,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bCreepHeroPickup",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bCreepSpawningEnabled": {
       "layer": "entities",
@@ -4961,7 +5065,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bDisassemblable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bDisplayOwnership": {
       "layer": "entities",
@@ -4970,7 +5087,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bDisplayOwnership",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bDroppable": {
       "layer": "entities",
@@ -4979,7 +5109,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bDroppable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bExperimentalGameplay": {
       "layer": "entities",
@@ -5081,7 +5224,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bForceUnsellable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bFreeCourierMode": {
       "layer": "entities",
@@ -5221,7 +5377,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bGloballyCombinable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bGoldenRoshan": {
       "layer": "entities",
@@ -5499,7 +5668,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIllusionHasTree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bInAbilityPhase": {
       "layer": "entities",
@@ -5508,7 +5690,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bInAbilityPhase",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bInIndefiniteCooldown": {
       "layer": "entities",
@@ -5572,7 +5767,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bInitiallySellable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bInShowCaseMode": {
       "layer": "entities",
@@ -5844,7 +6052,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsLowPriorityHoverItem",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsMangoTree": {
       "layer": "entities",
@@ -5853,7 +6074,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsMangoTree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsMoving": {
       "layer": "entities",
@@ -5894,7 +6128,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsNeutralActiveDrop",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsNeutralPassiveDrop": {
       "layer": "entities",
@@ -5903,7 +6150,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsNeutralPassiveDrop",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsNeutralUnitType": {
       "layer": "entities",
@@ -6001,7 +6261,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsPartOfFowSystem",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsPartyGuild": {
       "layer": "entities",
@@ -6224,7 +6497,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bIsUpgradeable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bIsValid": {
       "layer": "entities",
@@ -6288,7 +6574,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bItemEnabled",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bKillable": {
       "layer": "entities",
@@ -6297,7 +6596,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bKillable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bKnownTeamMismatch": {
       "layer": "entities",
@@ -6340,7 +6652,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bMarkForSell",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bMatchSignoutComplete": {
       "layer": "entities",
@@ -6399,7 +6724,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bNeverDisassemble",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bNextRuneIsWater": {
       "layer": "entities",
@@ -6408,7 +6746,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bNextRuneIsWater",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bNoClipEnabled": {
       "layer": "entities",
@@ -6513,7 +6864,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bOnlyPlayerHeroPickup",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bOwnerModelChanged": {
       "layer": "entities",
@@ -6537,7 +6901,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bPermanent",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bPurchasable": {
       "layer": "entities",
@@ -6546,7 +6923,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bPurchasable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bPurchasedWhileDead": {
       "layer": "entities",
@@ -6555,7 +6945,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bPurchasedWhileDead",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bQualifiesForPAContractReward": {
       "layer": "entities",
@@ -6598,7 +7001,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bRecipeConsumesCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bRefCountsModifiers": {
       "layer": "entities",
@@ -6607,7 +7023,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bRefCountsModifiers",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bReflection": {
       "layer": "entities",
@@ -6616,7 +7045,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bReflection",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bReincarnating": {
       "layer": "entities",
@@ -6689,7 +7131,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bReplicated",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bRequiresCharges": {
       "layer": "entities",
@@ -6698,7 +7153,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bRequiresCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bSameHeroSelectionEnabled": {
       "layer": "entities",
@@ -6786,7 +7254,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bSellable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bShouldAnimateDuringGameplayPause": {
       "layer": "entities",
@@ -6855,7 +7336,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bShowDroppedItemTooltip",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bShowOnMinimap": {
       "layer": "entities",
@@ -6864,7 +7358,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bShowOnMinimap",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bStackable": {
       "layer": "entities",
@@ -6873,7 +7380,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bStackable",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bStashEnabled": {
       "layer": "entities",
@@ -7173,7 +7693,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_bUpgradeRecommended",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_bUseBaseGoldBountyOnHeroes": {
       "layer": "entities",
@@ -8266,7 +8799,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_fAbilityChargeRestoreTimeRemaining",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_fadeMaxDist": {
       "layer": "entities",
@@ -8528,7 +9074,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flAbilityMuteDuration",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flAgility": {
       "layer": "entities",
@@ -8651,7 +9210,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flAssembledTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flBaseAttackTime": {
       "layer": "entities",
@@ -8836,7 +9408,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flCastStartTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flChannelStartTime": {
       "layer": "entities",
@@ -8845,7 +9430,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flChannelStartTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flCooldownLength": {
       "layer": "entities",
@@ -9127,7 +9725,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flEnableTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flFadeScale": {
       "layer": "entities",
@@ -10061,7 +10672,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flLastSpawnTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flLongestGazeDuration": {
       "layer": "entities",
@@ -10070,7 +10694,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flLongestGazeDuration",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flLongestShackleDuration": {
       "layer": "entities",
@@ -10079,7 +10716,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flLongestShackleDuration",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flMagicalResistanceValue": {
       "layer": "entities",
@@ -10279,7 +10929,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flMinimapIconSize",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flMusicOperatorVals": {
       "layer": "entities",
@@ -10350,7 +11013,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flNextSpawnTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flNighttimeStart": {
       "layer": "entities",
@@ -10520,7 +11196,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flOverrideCastPoint",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flPhysicalArmorValue": {
       "layer": "entities",
@@ -10755,7 +11444,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flPurchaseTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flReclaimTime": {
       "layer": "entities",
@@ -10764,7 +11466,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flReclaimTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flRefresherLastCooldown": {
       "layer": "entities",
@@ -11082,7 +11797,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flRuneTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flScale": {
       "layer": "entities",
@@ -11599,7 +12327,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_flTotalExtendedChannelTime",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_flTowerDamage": {
       "layer": "entities",
@@ -11819,7 +12560,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hAbilitySoulEntity",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hAdditionalWearable": {
       "layer": "entities",
@@ -12100,7 +12854,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hDoubles",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hEffectEntity": {
       "layer": "entities",
@@ -12238,7 +13005,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hHiddenAbilityForDisplay",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hierarchyAttachName": {
       "layer": "entities",
@@ -12384,7 +13164,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hIllusionOwner",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hItem": {
       "layer": "entities",
@@ -12394,7 +13187,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hItem",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hItems": {
       "layer": "entities",
@@ -12652,7 +13458,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hScepterIllusion",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hSecretShop1": {
       "layer": "entities",
@@ -12773,7 +13592,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hTarget",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hThinker": {
       "layer": "entities",
@@ -12783,7 +13615,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hThinker",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hTonemapController": {
       "layer": "entities",
@@ -12847,7 +13692,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hVictim",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hViewEntity": {
       "layer": "entities",
@@ -12867,7 +13725,20 @@
       "shapeCandidate": {
         "kind": "referenceCandidate",
         "reason": "property name follows Source 2's CHandle<T> naming convention (m_h prefix) — names the shape (a handle), never what it points at"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_hWard",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_hXPRune_1": {
       "layer": "entities",
@@ -14243,7 +15114,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iCurrentCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iCurrentLevel": {
       "layer": "entities",
@@ -14912,7 +15796,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iDirtyButtons",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iEconSpecifyingPlayerID": {
       "layer": "entities",
@@ -15119,7 +16016,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iFirstPlayer",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iFoWFrameNumber": {
       "layer": "entities",
@@ -15925,7 +16835,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iInitialCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iIsControllableByPlayer64": {
       "layer": "entities",
@@ -18169,7 +19092,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iRuneType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iScore": {
       "layer": "entities",
@@ -18193,7 +19129,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iSecondaryCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iSecondPlayer": {
       "layer": "entities",
@@ -18202,7 +19151,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iSecondPlayer",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iSentryWardsPlaced": {
       "layer": "entities",
@@ -18315,7 +19277,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iSharability",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iSharedGold": {
       "layer": "entities",
@@ -18493,7 +19468,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iStackableMax",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iStartingPosition": {
       "layer": "entities",
@@ -18557,7 +19545,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iStat",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iStatsDropdownCategory": {
       "layer": "entities",
@@ -18639,7 +19640,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iStoredRuneType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iStreak": {
       "layer": "entities",
@@ -19075,7 +20089,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iThirdPlayer",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iTitle": {
       "layer": "entities",
@@ -19535,7 +20562,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iUproarStatus",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iValuelessCharges": {
       "layer": "entities",
@@ -19544,7 +20584,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_iValuelessCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_iWardKillGold": {
       "layer": "entities",
@@ -20501,7 +21554,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nAbilityBarType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nAbilityCurrentCharges": {
       "layer": "entities",
@@ -20510,7 +21576,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nAbilityCurrentCharges",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nAbilityDraftAdvanceSteps": {
       "layer": "entities",
@@ -20611,7 +21690,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nAcornTree",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nAcquiredMadstone": {
       "layer": "entities",
@@ -21060,7 +22152,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nConsecutiveHits",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nCourierState": {
       "layer": "entities",
@@ -22349,7 +23454,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nImbuedAbility",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nInteractsAs": {
       "layer": "entities",
@@ -22572,7 +23690,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nLevelsBetweenUpgradesOverride",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nLiveSpectatorSpectatedHeroIndex": {
       "layer": "entities",
@@ -22663,7 +23794,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nMapLocationTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nMaxLevelOverride": {
       "layer": "entities",
@@ -22672,7 +23816,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nMaxLevelOverride",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nNeutralDropTeam": {
       "layer": "entities",
@@ -22681,7 +23838,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nNeutralDropTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nNewSequenceParity": {
       "layer": "entities",
@@ -23698,7 +24868,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nRequiredLevelOverride",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nResetEventsParity": {
       "layer": "entities",
@@ -24294,7 +25477,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nTargetFlags",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nTargetType": {
       "layer": "entities",
@@ -24303,7 +25499,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nTargetType",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nTemporaryDayNightSource": {
       "layer": "entities",
@@ -24623,7 +25832,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nUpgradeGoal",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nUpgradeProgress": {
       "layer": "entities",
@@ -24632,7 +25854,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_nUpgradeProgress",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_nVictimPlayerID": {
       "layer": "entities",
@@ -24938,7 +26173,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_pReflectionSourceAbility",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_ProviderType": {
       "layer": "entities",
@@ -25171,7 +26419,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_szLocation",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_szOutpostName": {
       "layer": "entities",
@@ -27544,7 +28805,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_vecTreeCircleCenter",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_vecX": {
       "layer": "entities",
@@ -27658,7 +28932,20 @@
       "observedOnCdotaClass": true,
       "shapeCandidate": {
         "kind": "unresolvedOnThisSignature"
-      }
+      },
+      "description": "MASS-CLOSE, UNDECIDABLE: this family has no per-property detail banked by the entities census (still a `namesOnly` class). entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen's own measured stopping point (117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)) is this family's number — never a fresh, per-family measurement.",
+      "provenance": "undecidable",
+      "evidence": {
+        "refereeAttempted": "entity census widening (D-23), tiers T1-T4 — pnpm replay:census-widen",
+        "rung": 1,
+        "number": "117 / 929 families exist ONLY in namesOnly classes (down from D-22's original 491) — T3 (CDOTA_Item*) alone 58, T4 (CDOTA_Ability*) alone 16, T3+T4 jointly 35 (109/117, 93%, trace to the two tiers that never ran); T1's own 57-of-72 unreached classes hold 2 families found nowhere else, T2's own 11-of-63 hold 6 (8/117 leftovers)",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § What the frozen entity inventory caps, in numbers"
+      },
+      "family": "m_vStartLocation",
+      "routes": [],
+      "tier": null,
+      "subject": "neutral",
+      "subjectNote": "This family has no per-property detail banked in any signatureScope: full class — the entity census widening (T1-T4) never reached a class carrying it, so no shape, rung-1 tie or rung-2 tie is buildable. Neutral: a family with no banked detail cannot be routed to a side of the match."
     },
     "m_vWeatherWindDirection": {
       "layer": "entities",
