@@ -170,19 +170,7 @@ function shapeFigure(shape: FamilyShape): string {
   }
 }
 
-if (asJson) {
-  console.log(
-    JSON.stringify(
-      {
-        class: targetClass,
-        entitiesReplayPopulation,
-        families: results,
-      },
-      null,
-      2,
-    ),
-  );
-} else {
+if (!asJson) {
   console.log(`# Entity value-shape probe — ${targetClass} (0 vendor calls)\n`);
   console.log(
     `Entities layer replay population: **${entitiesReplayPopulation} / 143** ` +
@@ -326,20 +314,22 @@ function reportIrregularity(
 
 const FAMILY_PLACEHOLDER = ".N";
 
-console.log("## Irregularities\n");
-console.log(
-  "The two flagged asymmetries (`01.7-RESEARCH.md` § Obligation 1), read " +
-    "directly from this artifact every run — never copied from the bar's own prose:\n",
-);
-reportIrregularity("hero-kill bitmasks", "CDOTA_Unit_Hero_SkeletonKing", [
-  "m_vecInGameHeroKillBitmask.",
-  "m_vecInitialHeroKillBitmask.",
-]);
-reportIrregularity("player roster arrays", "CDOTA_PlayerResource", [
-  "m_vecPlayerData.",
-  "m_vecPlayerTeamData.",
-]);
-console.log("");
+if (!asJson) {
+  console.log("## Irregularities\n");
+  console.log(
+    "The two flagged asymmetries (`01.7-RESEARCH.md` § Obligation 1), read " +
+      "directly from this artifact every run — never copied from the bar's own prose:\n",
+  );
+  reportIrregularity("hero-kill bitmasks", "CDOTA_Unit_Hero_SkeletonKing", [
+    "m_vecInGameHeroKillBitmask.",
+    "m_vecInitialHeroKillBitmask.",
+  ]);
+  reportIrregularity("player roster arrays", "CDOTA_PlayerResource", [
+    "m_vecPlayerData.",
+    "m_vecPlayerTeamData.",
+  ]);
+  console.log("");
+}
 
 // -------------------------------------------------------------------- control
 
@@ -358,12 +348,32 @@ const enumeratedSamples: EnumeratedFamilySample[] = results
   }));
 
 const control = shuffledEnumerationControl(enumeratedSamples);
-console.log(
-  `CONTROL — shuffled-enumeration: ${control.shuffledEnumeratedCount}/${control.tested} ` +
-    `(${(control.rate * 100).toFixed(1)}%) of families classified \`enumerated\` also look ` +
-    `enumerated under a shuffled draw from every OTHER sampled family's own observations ` +
-    `— kill threshold 50.0% — ${control.pass ? "PASS" : "FAILED"}.`,
-);
+
+if (!asJson) {
+  console.log(
+    `CONTROL — shuffled-enumeration: ${control.shuffledEnumeratedCount}/${control.tested} ` +
+      `(${(control.rate * 100).toFixed(1)}%) of families classified \`enumerated\` also look ` +
+      `enumerated under a shuffled draw from every OTHER sampled family's own observations ` +
+      `— kill threshold 50.0% — ${control.pass ? "PASS" : "FAILED"}.`,
+  );
+}
+
+if (asJson) {
+  // Printed LAST and ALONE — the record-authoring step parses stdout as one
+  // JSON document, so nothing else may share stdout in --json mode.
+  console.log(
+    JSON.stringify(
+      {
+        class: targetClass,
+        entitiesReplayPopulation,
+        families: results,
+        shuffledEnumerationControl: control,
+      },
+      null,
+      2,
+    ),
+  );
+}
 
 if (!control.pass) {
   console.error(
