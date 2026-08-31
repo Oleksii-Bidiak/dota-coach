@@ -118,6 +118,54 @@ one migration-bearing item per wave.**
       1.7 only because 1.5 and 1.6 were already reserved). This row stays as the source of the
       requirement and closes when that phase does.
 
+## Phase 1.7 sittings — routes backlogged, not built, not killed (D-18/D-19)
+
+Six routes the founder marked `BACKLOG row` across Sitting 1 (combat log,
+2026-08-31) and Sitting 2 (entity families, 2026-08-31) — worth remembering
+without committing a bar now. Full verdict text, his own words, and every
+route he instead picked for `pre-register a bar now` or `not worth building`
+live in `docs/REPLAY-FIELD-BARS.md` § "Sitting 1 — combat log (D-18)" and §
+"Sitting 2 — entity families (D-18)".
+
+- [ ] **`scepter-timing-in-fight`** — attribute a fight's outcome to a hero's
+      Scepter-upgraded ability once their own purchase timestamp confirms
+      they had it. Field: `attacker_has_scepter` (family `damage.booleans`,
+      combat-log, tier 3), already `measured`. Backlogged at Sitting 1
+      (`docs/REPLAY-FIELD-BARS.md` § "Sitting 1 — combat log (D-18)").
+- [ ] **`environmental-context-at-death`** — note that a death happened at
+      night, since vision and reaction time differ from day fights. Field:
+      `at_night_time` (family `damage.booleans`, combat-log, tier 3),
+      already `measured`. Backlogged at Sitting 1.
+- [ ] **`gold-reason-decode`** — attribute a gold swing to its SOURCE (kill,
+      creep, buyback tax, item) instead of only the net total the API
+      already exposes, reachable ONLY if Valve's own datafeed or proto ever
+      names the `gold_reason` enum (rung 2). Field: `type:DOTA_COMBATLOG_GOLD`
+      (combat-log, tier 2), currently `measured` as a type but the reason
+      enum itself is unnamed. Backlogged at Sitting 1.
+- [ ] **`per-hero-stun-accounting`** — sum a hero's own banked `stun_duration`
+      entries into a per-hero "time disabled by stun" figure, the ЕФЕКТІ-style
+      accounting the founder named. Field: `stun_duration` (family
+      `modifierEvent.durations`, combat-log, tier 3), currently `undecidable`
+      — reachable only once this field's own agreement with a trustworthy
+      referee (rung 2 datafeed, a talent/Scepter-aware widening of it, or a
+      rung-3 lab measurement) clears a bar. Backlogged at Sitting 1.
+- [ ] **`per-hero-slow-accounting`** — the same ЕФЕКТІ-style accounting for
+      `slow_duration` (same family, combat-log, tier 3), also `undecidable`
+      today for the same reason. Backlogged at Sitting 1.
+- [ ] **`hero-resistance-mitigation-view`** — the armor/magic-resistance
+      mitigation view («ШКОДУ ЗНИЖЕНО» / «хто і як резистив») — how much of a
+      hit an opponent's own defenses shave off. Fields:
+      `m_flPhysicalArmorValue` / `m_flMagicalResistanceValue` (hero-unit
+      entity families, tier 3), currently `undecidable`: no rung-1/rung-2
+      referee exists (`data/mechanics-snapshot.json` carries no per-hero
+      base-stat table — verified directly, not assumed) and the replay-count
+      ceiling (4-of-13 replays for the richest hero class) blocks the corpus
+      path. **The SECOND deferral of this exact pair** — the first was the
+      founder's own `defer` in `01.2-04`. Rung 3 (the scripted custom-game
+      lab, ADR-0021) is the only door left open; he declined to fund it at
+      Sitting 2 (`docs/REPLAY-FIELD-BARS.md` § "Sitting 2 — entity families
+      (D-18)", Q3+Q4).
+
 ## Storage & operations — open (raised 2026-08-30, after the 125/125 run)
 
 - [ ] **⚠ P0-for-beta — storage does not scale past a handful of accounts. Needs an ADR, not a patch.**
@@ -159,7 +207,7 @@ one migration-bearing item per wave.**
       since 2026-08-25 14:56, against `ENTITY_ARTIFACT_BYTE_BOUND` = 6,291,456 — it landed
       at **99.1% of its own ceiling**, so every replay since has been correctly refused by
       the size gate. All 84 matches of the 2026-08-30 run logged `census observer failed,
-  derived row banked anyway` (the non-fatal guard from 01.4-07 working as designed).
+derived row banked anyway` (the non-fatal guard from 01.4-07 working as designed).
       Under D-06 the inventory is the authority on «is field X in the replay?», and for
       ENTITIES that answer now describes the corpus as of 2026-08-25 while the bank has
       grown by 84 matches. **The combat-log half is healthy** and updated 2026-08-29.

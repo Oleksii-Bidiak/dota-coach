@@ -2718,3 +2718,167 @@ left-alone fact, not an unnoticed one.
 
 None beyond the declined option recorded under Q5 above (which is not a
 redirection — he declined it, so sitting 3 proceeds exactly as planned).
+
+## Route bars — pre-registered for the picked routes only (01.7-12)
+
+**Both recorded verdicts (Sitting 1 and Sitting 2) are closed here, together,
+in one task.** `01.7-08` (Sitting 1's own plan) deliberately recorded only
+the verdict and did NOT pre-register a bar for any picked route — its own
+Task 2 text is explicit: "Do NOT pre-register a bar for a route he did not
+pick." Neither sitting's `pre-register a bar now` routes had a `## Route
+bar —` section anywhere in this file before this commit (checked directly).
+`01.7-12`'s own Task 3 action text says "turn the TWO recorded verdicts into
+pre-registered work" — so this section closes both sittings' outstanding
+`pre-register a bar now` routes at once: four from Sitting 1
+(`purge-attribution`, `buff-debuff-source-attribution`,
+`structure-damage-attribution`, `ultimate-kill-attribution`) plus one from
+Sitting 2 (`playerResource-live-hero-pick`). Five sections, five picks —
+D-11's own count discipline: no more, no fewer.
+
+None of the five is a DEDUCTIVE claim (`.claude/rules/analysis-quality.md` §
+"Deductive lane") — every one is refereed by a rung-1 population measurement
+against an independent cross-field witness, already run and already
+committed to `docs/DATA-VERDICTS.md`. None of the five extra deductive-lane
+obligations (fire rate, feasibility enumeration, discrimination case) apply.
+
+## Route bar — purge-attribution
+
+**The claim.** A report can name which ability purged a tracked buff or
+debuff, which unit did the purging, and whether a purge happened at all.
+
+**Reads.** `modifier_purged`, `modifier_purge_ability`, `modifier_purge_npc`
+— family `modifierEvent.purgeAndIdentity`, combat-log layer, tier 3
+(candidate; no counterfactual is asserted, so tier 4's named-rule
+requirement does not apply).
+
+**The bar.** All three fields already clear the phase's own two-sided
+
+> =95% bar, committed to `docs/DATA-VERDICTS.md` § Verified —
+> `modifierEvent.purgeAndIdentity` row: `modifier_purged` TRUE-on-witness
+> 100.0% (22,213/22,213), FALSE-on-complement 100.0% (3,513,594/3,513,669);
+> `modifier_purge_ability` 98.8% (21,937/22,213); `modifier_purge_npc` 100.0%
+> (22,213/22,213). This route's own bar is that ALL THREE stay at or above
+> 95% — the route is buildable today on evidence already committed; this
+> pre-registration is the DECISION to spend a future plan's budget assembling
+> them into one report-facing attribution, not a new corpus run.
+
+**The kill rule.** If any of the three fields' own `docs/DATA-VERDICTS.md`
+row is ever superseded below its 95% bar (e.g. a future patch changes
+internal ability naming and resolution regresses), the route reopens as
+`undecidable` and may not ship until re-verified.
+
+**The control.** Reuses each field's own already-run rung-1 cross-field
+control, never re-derived: `modifier_purge_ability`/`modifier_purge_npc`
+resolve against `data/mechanics-snapshot.json`'s own name set or the
+corpus's own INDEPENDENT DAMAGE-stream unit-name vocabulary (a
+cross-stream check, not a self-referential one); `modifier_purged` is a
+two-sided TRUE-on-witness/FALSE-on-complement test against
+`modifier_purge_ability`'s own presence — a one-sided pass alone would not
+have cleared it, the exact trap `is_target_hero` fell into.
+
+## Route bar — buff-debuff-source-attribution
+
+**The claim.** A report can name which ability or item granted a tracked
+buff/debuff and which unit carried it.
+
+**Reads.** `modifier_ability`, `target_name` — family
+`modifierEvent.purgeAndIdentity`, combat-log layer, tier 3.
+
+**The bar.** `modifier_ability` resolves 96.0% (8,760,564/9,123,358) against
+`data/mechanics-snapshot.json`'s own ability+item set; `target_name`
+resolves 98.0% (9,706,297/9,902,161) against the corpus's own INDEPENDENT
+DAMAGE-stream unit-name vocabulary — both already clear the 95% bar
+(`docs/DATA-VERDICTS.md` § Verified — `modifierEvent.purgeAndIdentity` row).
+Both fields staying at or above 95% is this route's own bar.
+
+**The kill rule.** A regression below 95% on either field's own
+re-measurement reopens the route as `undecidable`.
+
+**The control.** `modifier_ability` resolves against Valve's own named
+ability/item set (patch 7.41e) — a rung-2-style identity check inside a
+rung-1-labeled probe; `target_name` resolves against the SAME independent
+DAMAGE-stream vocabulary a genuinely SEPARATE stream carries — the
+cross-stream agreement between two independently-sourced fields IS the
+control, never a self-check against the same stream the claim reads from.
+
+## Route bar — structure-damage-attribution
+
+**The claim.** A report can separate hero damage from structure damage in a
+fight or push summary.
+
+**Reads.** `is_target_building` — family `damage.booleans`, combat-log
+layer, tier 3.
+
+**The bar.** TRUE-on-witness 100.0% (693,834/693,834), FALSE-on-complement
+99.2% (9,421,085/9,493,090), both against the SAME entry's own independent
+target-unit-name pattern (tower/rax/fort naming) — both halves clear 95%
+(`docs/DATA-VERDICTS.md` § Verified). Both halves staying at or above 95% is
+this route's own bar.
+
+**The kill rule.** Reopens as `undecidable` if either half drops below 95%
+on re-measurement.
+
+**The control.** The two-sided TRUE-on-witness/FALSE-on-complement test
+against an independent naming-pattern witness IS the control — a one-sided
+pass alone (the exact shape `is_target_hero` cleared and was still wrong,
+per this file's own `Bars` table) would not have cleared this bar.
+
+## Route bar — ultimate-kill-attribution
+
+**The claim.** A report can attribute a death to the killer's ultimate
+ability rather than a basic spell.
+
+**Reads.** `is_ultimate_ability` — family `deathHealAbilityCreep`,
+combat-log layer, tier 3.
+
+**The bar.** TRUE-on-witness 96.2% (1,824/1,896), FALSE-on-complement 99.6%
+(5,481/5,505), against a closed set of ability names cast/triggered ONLY at
+hero level >=6 corpus-wide, cross-referenced with the hero-resource
+stream's own INDEPENDENT level field (`docs/DATA-VERDICTS.md` § Verified).
+No datafeed is-ultimate flag exists at all (resolves Assumptions Log A3) —
+this is rung 1, not rung 2. Both halves staying at or above 95% is this
+route's own bar.
+
+**The kill rule.** Reopens as `undecidable` if either half drops below 95%
+on re-measurement, or if a future patch adds a non-ultimate ability only
+reachable at hero level >=6 — the closed set's own load-bearing
+precondition.
+
+**The control.** Cross-referencing against the hero-resource stream's own
+INDEPENDENT level field is the control — a name-only heuristic (matching
+"ultimate-sounding" ability names) would not have been falsifiable the same
+way, since it would have no independent witness to disagree with it.
+
+## Route bar — playerResource-live-hero-pick
+
+**The claim.** A per-slot hero-pick timeline (draft-phase transients plus
+final selection, all timestamped) can reconstruct when each player's pick
+locked in relative to the draft phase.
+
+**Reads.** `m_nSelectedHeroID` — family
+`m_vecPlayerTeamData.N.m_nSelectedHeroID`, entities layer, tier 3.
+
+**The bar.** The MODAL (highest-count) observed value equals the roster's
+own `heroId` for that slot, against the match's own cached roster
+(`matches.raw.players`, ADR-0006, the same census run the slot-join reads) —
+130/130 (100.0%) against the 95% bar
+(`docs/REPLAY-FIELD-BARS.md` § "The slot-join referee (01.7-10)";
+`docs/DATA-VERDICTS.md` § "Measured shape, no meaning claimed" —
+playerResource rows).
+
+**The kill rule.** The bar above covers only the FINAL pick (the modal-value
+tie). A future plan that ships the DRAFT-PHASE TRANSIENT half of this
+route's own claim ("when each pick locked in relative to draft phase") must
+separately verify that the transient values (`0`, or Valve's own `1000000`
+"still randoming" sentinel) are ORDERED and correctly TIMESTAMPED before
+shipping a timing claim — the modal-value verdict does not cover that half,
+and shipping the timing half on the strength of the final-pick verdict alone
+would be the "value assumed true because a NEARBY thing was true" trap this
+phase exists to catch. Absent that separate verification, the timing half
+of this route stays unbuilt even though the final-pick half clears its bar.
+
+**The control.** The slot-join's own rotated-index control (`01.7-10`) —
+comparing slot `i`'s converted identity against the roster's own slot
+`(i+1) mod 10` rather than its own slot — is the control this route
+inherits; it already showed 0/130 (0.0%) agreement, ruling out a
+position-invariant false match before this route was ever proposed.
