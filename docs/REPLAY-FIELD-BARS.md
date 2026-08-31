@@ -990,48 +990,51 @@ text he chose:
 > покриття бою (пуш + файти), але розмазує фокус і кожен маршрут потребує
 > власного бара й контролю.»
 
-Four routes, picked as one bundle:
+Four routes, picked as one bundle. Each route/teaching/disposition triplet
+below is written as flat, column-0 list items on purpose — `01.7-12`/`01.7-15`
+count `Disposition:` lines with an anchored `^-` regex, so a disposition
+line nested under its route as a sub-bullet would silently fail that count.
 
 - Route: `purge-attribution` (fields: `modifier_purge_ability`, `modifier_purge_npc`, `modifier_purged`)
-  - What it would teach (pre-existing candidate text, not his own words): "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each)."
-  - Disposition: pre-register a bar now
+- What it would teach (pre-existing candidate text, not his own words): "A report could name which ability and which unit purged a key buff or debuff, and whether a purge happened at all — modifier_purged, modifier_purge_ability and modifier_purge_npc are all independently verified identity/boolean fields (>=95% agreement each)."
+- Disposition: pre-register a bar now
 
 - Route: `buff-debuff-source-attribution` (fields: `modifier_ability`, `target_name`)
-  - What it would teach (pre-existing candidate text, not his own words): "A report could name which ability/item granted a tracked buff or debuff and which unit carried it, now that modifier_ability and target_name are both verified identity fields."
-  - Disposition: pre-register a bar now
+- What it would teach (pre-existing candidate text, not his own words): "A report could name which ability/item granted a tracked buff or debuff and which unit carried it, now that modifier_ability and target_name are both verified identity fields."
+- Disposition: pre-register a bar now
 
 - Route: `structure-damage-attribution` (field: `is_target_building`)
-  - What it would teach (pre-existing candidate text, not his own words): "A report could separate hero damage from structure damage in a fight or push summary using this flag."
-  - Disposition: pre-register a bar now
+- What it would teach (pre-existing candidate text, not his own words): "A report could separate hero damage from structure damage in a fight or push summary using this flag."
+- Disposition: pre-register a bar now
 
 - Route: `ultimate-kill-attribution` (field: `is_ultimate_ability`)
-  - What it would teach (pre-existing candidate text, not his own words): "A report could attribute a death to the killer's ultimate ability rather than a basic spell."
-  - Disposition: pre-register a bar now
+- What it would teach (pre-existing candidate text, not his own words): "A report could attribute a death to the killer's ultimate ability rather than a basic spell."
+- Disposition: pre-register a bar now
 
 **The remaining candidates — his ruling's own complement ("чотири вибрано,
 решта — бэклог"), applied to every candidate not in the four above:**
 
 - Route: `scepter-timing-in-fight` (field: `attacker_has_scepter`)
-  - Disposition: BACKLOG row
+- Disposition: BACKLOG row
 
 - Route: `environmental-context-at-death` (field: `at_night_time`)
-  - Disposition: BACKLOG row
+- Disposition: BACKLOG row
 
 - Route: `gold-reason-decode` (field: `type:DOTA_COMBATLOG_GOLD`)
-  - Disposition: BACKLOG row
+- Disposition: BACKLOG row
 
 - Route: `per-hero-stun-accounting` (field: `stun_duration`)
-  - Disposition: BACKLOG row
+- Disposition: BACKLOG row
 
 - Route: `per-hero-slow-accounting` (field: `slow_duration`)
-  - Disposition: BACKLOG row
+- Disposition: BACKLOG row
 
 - Route: `xp-reason-decode` (field: `type:DOTA_COMBATLOG_XP`)
-  - Reason: `xp_reason` carries 0/0 — not banked by this parser at all (this
-    file's own `miscellaneous` bar row: "not banked by this parser; no
-    corpus population exists to measure"), and a lowered-bar re-decode is
-    forbidden regardless (D-09). Dead on the DATA, not merely deprioritized.
-  - Disposition: not worth building
+- Reason: `xp_reason` carries 0/0 — not banked by this parser at all (this
+  file's own `miscellaneous` bar row: "not banked by this parser; no
+  corpus population exists to measure"), and a lowered-bar re-decode is
+  forbidden regardless (D-09). Dead on the DATA, not merely deprioritized.
+- Disposition: not worth building
 
 **Methodology correction, found while writing this record and recorded
 honestly rather than absorbed silently.** This executor's own checkpoint
