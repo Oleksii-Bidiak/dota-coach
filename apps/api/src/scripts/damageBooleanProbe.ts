@@ -30,9 +30,22 @@ import { loadEnv, loadEnvFiles } from "../env";
  * (`docs/DATA-VERDICTS.md` § Corpses: `is_target_hero` reads false on a
  * purchase whose target IS the buying hero). A one-sided "it is true where
  * we expect true" pass is exactly the shape that corpse cleared and was
- * still wrong, so every member below is TWO-SIDED and carries an
+ * still wrong, so every BOOLEAN member below is TWO-SIDED and carries an
  * INVERTED-expectation control that must score comparably LOW, or the
  * member is VOID rather than a pass.
+ *
+ * **`attacker_team`/`target_team` are the one pre-registered exception**
+ * (`docs/REPLAY-FIELD-BARS.md` § Bars, `damage.booleans`): the field is a
+ * TEAM ID, not a boolean, so there is no independent witness-false
+ * population to serve as a two-sided complement — the bar for these two is
+ * a plain, honestly ONE-SIDED identity-join agreement rate against the
+ * independent map below, and `record()`/`TwoSidedTally` is deliberately NOT
+ * used for them (a prior version forced the identity comparison through
+ * that helper by passing a hardcoded literal `true` as `actual`, which made
+ * the reported rate mathematically guaranteed to read ~100% regardless of
+ * the real data — CR-01, `01.7-REVIEW.md`, corrected 2026-09-01; see
+ * `docs/REPLAY-FIELD-BARS.md` § "Correction — attacker_team/target_team
+ * instrument defect").
  *
  * Nine differently-shaped referees, one per member — never a blended rate:
  *
@@ -201,8 +214,10 @@ if (env.DATABASE_URL === undefined) {
 console.log(
   "# damage.booleans — rung 1, 0 vendor calls. This family shares `is_target_hero`'s " +
     "own field shape (docs/DATA-VERDICTS.md Corpses: false on a purchase whose target " +
-    "IS the buying hero) — every bar below is two-sided and carries an inverted-expectation " +
-    "control.\n",
+    "IS the buying hero) — every BOOLEAN member below is two-sided and carries an " +
+    "inverted-expectation control; attacker_team/target_team are the one pre-registered " +
+    "exception, an honestly one-sided identity-join agreement rate (CR-01, corrected " +
+    "2026-09-01, see docs/REPLAY-FIELD-BARS.md).\n",
 );
 
 const db = createDb(env.DATABASE_URL);
@@ -220,8 +235,15 @@ try {
   const targetBuilding = newTwoSided();
   const targetIllusion = newTwoSided();
   const targetIsSelf = newTwoSided();
-  const attackerTeamTally = newTwoSided();
-  const targetTeamTally = newTwoSided();
+  // attacker_team / target_team — NOT two-sided witness/complement tests
+  // (see the top-of-file doc comment's CR-01 note): the field carries a
+  // team id, so these are plain judged/agree counters for an honest
+  // one-sided identity-join agreement rate, never routed through
+  // record()/TwoSidedTally.
+  let attackerTeamJudged = 0;
+  let attackerTeamAgreeCount = 0;
+  let targetTeamJudged = 0;
+  let targetTeamAgreeCount = 0;
 
   let matchesRead = 0;
   let totalDamageRows = 0;
@@ -363,17 +385,26 @@ try {
         event.targetIsSelf === true,
       );
 
-      // attacker_team / target_team, against the independent modifierEvent map
+      // attacker_team / target_team — direct identity-join agreement against
+      // the independent modifierEvent hero->team map. CR-01 correction
+      // (2026-09-01): record()/TwoSidedTally is deliberately NOT used here
+      // — there is no independent witness-false population for a team-id
+      // field to serve as a two-sided complement, and the prior version's
+      // attempt to force one through record() (passing a hardcoded literal
+      // `true` as `actual`) made the reported rate mathematically
+      // guaranteed regardless of the real data.
       if (event.attackerHeroId !== undefined) {
         const modal = modalTeamByHero.get(event.attackerHeroId);
         if (modal !== undefined) {
-          record(attackerTeamTally, event.attackerTeam === modal, true);
+          attackerTeamJudged += 1;
+          if (event.attackerTeam === modal) attackerTeamAgreeCount += 1;
         }
       }
       if (event.targetHeroId !== undefined) {
         const modal = modalTeamByHero.get(event.targetHeroId);
         if (modal !== undefined) {
-          record(targetTeamTally, event.targetTeam === modal, true);
+          targetTeamJudged += 1;
+          if (event.targetTeam === modal) targetTeamAgreeCount += 1;
         }
       }
     }
@@ -403,31 +434,31 @@ try {
   const selfV = verdictFor("target_is_self", BAR_99, targetIsSelf);
   printVerdict(selfV);
 
-  // attacker_team/target_team are identity-join agreement rates, not
-  // two-sided witness/complement tests — printed on their own terms.
-  const attackerTeamAgree =
-    attackerTeamTally.witnessTrueRows === 0
-      ? 0
-      : attackerTeamTally.witnessTrueActualTrue /
-        attackerTeamTally.witnessTrueRows;
-  const attackerTeamPass =
-    attackerTeamTally.witnessTrueRows > 0 && attackerTeamAgree >= BAR_99;
+  // attacker_team/target_team — ONE-SIDED identity-join agreement rates,
+  // never a two-sided witness/complement test (CR-01 correction,
+  // 2026-09-01): a team id has no independent witness-false population to
+  // serve as a two-sided complement, so record()/TwoSidedTally is not used
+  // here at all. The prior version's attempt to force this identity
+  // comparison through record() (a hardcoded literal `true` as `actual`)
+  // made the printed rate mathematically guaranteed to read ~100%
+  // regardless of the real data — see docs/REPLAY-FIELD-BARS.md §
+  // "Correction — attacker_team/target_team instrument defect".
+  const attackerTeamRate =
+    attackerTeamJudged === 0 ? 0 : attackerTeamAgreeCount / attackerTeamJudged;
+  const attackerTeamPass = attackerTeamJudged > 0 && attackerTeamRate >= BAR_99;
   console.log(
-    `- **attacker_team**: agrees with the independent modifierEvent hero->team map ` +
-      `${pct(attackerTeamTally.witnessTrueActualTrue, attackerTeamTally.witnessTrueRows)} ` +
-      `— bar >=99% — ${attackerTeamPass ? "PASS" : "FAIL"}. CONTROL (swapped team labels, informational): ` +
-      "a swap makes agreement and disagreement trade places by construction, so the control is the " +
-      "complement of the rate above rather than a second query.",
+    `- **attacker_team**: ONE-SIDED identity-join agreement (not a two-sided witness/complement test) with ` +
+      `the independent modifierEvent hero->team map ${pct(attackerTeamAgreeCount, attackerTeamJudged)} ` +
+      `— bar >=99% — ${attackerTeamPass ? "PASS" : "FAIL"}. CONTROL (swapped team labels, informational only): ` +
+      "a swap makes agreement and disagreement trade places by construction, so this control can never " +
+      "diverge from the complement of the rate above — it confirms the arithmetic, not the field.",
   );
-  const targetTeamAgree =
-    targetTeamTally.witnessTrueRows === 0
-      ? 0
-      : targetTeamTally.witnessTrueActualTrue / targetTeamTally.witnessTrueRows;
-  const targetTeamPass =
-    targetTeamTally.witnessTrueRows > 0 && targetTeamAgree >= BAR_99;
+  const targetTeamRate =
+    targetTeamJudged === 0 ? 0 : targetTeamAgreeCount / targetTeamJudged;
+  const targetTeamPass = targetTeamJudged > 0 && targetTeamRate >= BAR_99;
   console.log(
-    `- **target_team**: agrees with the independent modifierEvent hero->team map ` +
-      `${pct(targetTeamTally.witnessTrueActualTrue, targetTeamTally.witnessTrueRows)} ` +
+    `- **target_team**: ONE-SIDED identity-join agreement (not a two-sided witness/complement test) with ` +
+      `the independent modifierEvent hero->team map ${pct(targetTeamAgreeCount, targetTeamJudged)} ` +
       `— bar >=99% — ${targetTeamPass ? "PASS" : "FAIL"}. CONTROL: same construction as attacker_team's.`,
   );
 
