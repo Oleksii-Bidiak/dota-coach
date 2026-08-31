@@ -570,3 +570,99 @@ plan's Task 2 (still 12 full-signature classes, 11 replays) — the numbers
 `01.7-04` Task 3 states are therefore measured against THAT population,
 with the widening's own cost recorded here as `not measured` rather than
 estimated from a run that never started.
+
+**SUPERSEDED, 2026-08-31 (01.7-04 continuation session) — the "no tier
+ran... still 12 full-signature classes, 11 replays" clause above is FALSE
+as of this entry.** The executor session that recorded the entry above
+died before Task 3 or SUMMARY.md — but between recording that stop
+(commit `9b63ffd`, 2026-08-31 03:07:00 +0300) and dying, it invoked
+`pnpm replay:census-widen` again, per this section's own standing guidance
+that SAC's verdict is measured, never assumed, and is not stable across
+time. This second invocation is not directly observed (no stdout, no
+process log survived the session that ran it); it is RECONSTRUCTED from
+durable evidence — file mtimes 12 minutes after the commit, and the
+artifact and index left on disk — cross-checked before being trusted:
+
+- The entities artifact's own `sampling` block is untouched
+  (`scope: "CDOTA_Unit_Hero_"`, `elapsedSeconds: 503.07`, unchanged from
+  before this run) — expected, since `entityCensusWiden.ts` always forwards
+  `sampling: current.sampling` and never recomputes it.
+- `docs/generated/replay-inventory-index.json`, as left on disk, carried
+  the EXACT fingerprint of `entityCensusWiden.ts`'s (pre-fix) final index
+  write: the `messages` row replaced by the `renderInventoryIndex`
+  "not yet emitted" placeholder and `mantaVersion` dropped — both
+  reproduced verbatim by re-running the (unfixed) code path against the
+  same inputs. No other code path in this repo builds an index this way.
+- `docs/generated/replay-inventory-entities.json` went from 12 to **79**
+  full-signature classes and `observed.replays` from 11 to **13** — a
+  diff decomposable, class-by-class, into EXACTLY this section's own T1
+  (`CDOTA_Unit_*`) and T2 (`CDOTA_BaseNPC*`/`CDOTA_NPC*`/singletons) tier
+  definitions, with zero T3/T4 (`CDOTA_Item*`/`CDOTA_Ability*`) classes
+  touched:
+  - **T1** (72 classes attempted): 15 reached —
+    `CDOTA_Unit_Courier`, `CDOTA_Unit_Fountain`, `CDOTA_Unit_Roshan`,
+    `CDOTA_Unit_Miniboss`, `CDOTA_Unit_Twin_Gate`, `CDOTA_Unit_Announcer`,
+    `CDOTA_Unit_Announcer_Killing_Spree`, and 8 hero classes outside the
+    original ten (`CDOTA_Unit_Hero_Lina`, `_Necrolyte`, `_Nevermore`,
+    `_Ogre_Magi`, `_PrimalBeast`, `_Skywrath_Mage`, `_Wisp`,
+    `_WitchDoctor`) — whichever classes had entities present in the one
+    fresh replay T1 drew.
+  - **T2** (63 classes attempted): 52 reached — nearly every class in this
+    tier, consistent with most being present-in-any-match entities
+    (towers, barracks, fort, shop, world, fog controller, the player
+    controller/pawn/team classes, and more).
+  - **T3, T4:** UNREACHED. No `TIER STOPPED` line exists for either tier —
+    a THIRD stop shape alongside the two the kill rule already names
+    (budget-exceeded, instrument-unavailable): the terminal session ended
+    before a third tier could start, so neither `recordStop` nor
+    `recordInfrastructureStop` ever ran to write one. Recorded here rather
+    than silently dropped: still a RESULT under D-07, even though this
+    script's own ledger-write path only fires automatically on the first
+    two stop shapes.
+
+**Elapsed seconds and byte deltas per tier are NOT MEASURED for T1/T2.**
+The five figures Task 2's `<verify>` prints to stdout for every tier were
+never persisted anywhere durable this run — the ledger-write path only
+fires on a stop, and T1/T2 did not stop — and the terminal that printed
+them is gone with the session. This is a real, acknowledged gap:
+`entityCensusWiden.ts` currently only survives a session that ends
+mid-run if that ending happens to coincide with a pre-registered ceiling
+breach, not an ordinary interrupted terminal. Logged as a follow-up
+(durably record each tier's five figures on success too, not only on a
+stop) rather than fixed in this session, to keep this repair's own scope
+to what it was asked to do.
+
+**Two bugs found and fixed in this continuation session, both discovered
+because the widened artifact broke `replayInventoryIndex.test.ts`:**
+
+1. `entityCensusWiden.ts`'s final index write dropped the `messages` layer
+   row (replaced by the `renderInventoryIndex` "not yet emitted"
+   placeholder, even though `docs/generated/replay-inventory-messages.json`
+   itself was never touched) and the `mantaVersion` row (passed a literal
+   `undefined`) — the SAME defect `createInventoryObserver` in
+   `replayInventory.ts` was already fixed for once (01.3-15 Task 3),
+   reintroduced fresh in this new call site instead of reusing that fix.
+   Repaired by extracting a shared `writeFinalIndex` helper
+   (`entityCensusWiden.ts`, also reachable standalone via a new
+   `--reindex-only` flag that repairs the index with 0 census cost) and a
+   new `readExistingMantaVersion` carry-through (`replayInventory.ts`,
+   mirroring `readExistingPatchRecord`'s existing pattern for `patch`).
+   Both layers are restored in the committed artifact;
+   `mantaVersion: "v1.5.0"` is `services/replay-parser/go.mod`'s own
+   `github.com/dotabuff/manta` pin.
+2. The widening surfaced a genuine, previously-unseen counterexample in a
+   DIFFERENT module this plan does not own: `entityFamilyCollapse.ts`
+   (D-02, `01.7-02`). `CDOTAPlayerController.m_flMusicOperatorVals`
+   collapses to exactly a 3-member family — the "fixed-arity heterogeneous
+   pack" that module's own doc comment says it checked for and "verified
+   ... does not occur" over the 12-class corpus that existed then. Not
+   resolved here (this repo has no independent confirmation of what each
+   array index holds, and a plausible name is a claim to check, never a
+   fact — CLAUDE.md): tracked as a NAMED, OPEN exception in
+   `entityFamilyCollapse.test.ts`'s counterexample hunt #4, with the
+   module's own doc comment updated to record the finding. See that file
+   for the full account; not duplicated here since this section is about
+   D-23, not D-02.
+
+`pnpm lint`, `pnpm typecheck` and `pnpm test` are green (1228/1228 tests,
+96/96 files) after both fixes.

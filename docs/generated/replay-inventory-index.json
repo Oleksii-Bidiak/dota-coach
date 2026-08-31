@@ -12,7 +12,7 @@
     "decision, not by oversight). Compared string-for-string on the next",
     "`pnpm replay:drift` run."
   ],
-  "generatedOn": "2026-08-25",
+  "generatedOn": "2026-08-31",
   "mantaVersion": "v1.5.0",
   "layers": [
     {
@@ -30,10 +30,10 @@
       "file": "docs/generated/replay-inventory-entities.json",
       "declared": "unavailable — manta does not export the serializer",
       "classes": 1013,
-      "fullSignatureClasses": 12,
+      "fullSignatureClasses": 79,
       "distinctPropertyNames": 4136,
-      "pairs": 3594,
-      "readPairs": 781,
+      "pairs": 19747,
+      "readPairs": 2731,
       "keyUnion": {
         "sampled": 272,
         "adaptive": 272,

@@ -159,6 +159,31 @@ export async function readExistingPatchRecord(): Promise<
   return index.patch;
 }
 
+/**
+ * D-11's `patch` sibling for `mantaVersion` — CARRIED THROUGH the same way,
+ * for the same reason: a caller that renders the index without running a
+ * fresh census this invocation (e.g. `entityCensusWiden.ts --reindex-only`,
+ * or a tiered run where every tier was already `full`) must not silently
+ * drop the `mantaVersion` row the previous render established.
+ * `mantaVersion` is a build-time pin (`services/replay-parser/go.mod`'s
+ * `github.com/dotabuff/manta` version) reflected into `declared.manta` by
+ * whichever census last actually ran, so "carry through the last render"
+ * and "read the pin fresh off a new census" agree by construction — this
+ * helper exists only for the render that ran no census at all.
+ *
+ * Bug this fixes (01.7-04 continuation): `entityCensusWiden.ts`'s first
+ * shipped version passed a literal `undefined` for `mantaVersion` on every
+ * final index write, silently dropping the row — the SAME defect
+ * `createInventoryObserver` above was already fixed for (see its comment,
+ * 01.3-15 Task 3), reintroduced fresh in a new call site instead of reusing
+ * this carry-through.
+ */
+export async function readExistingMantaVersion(): Promise<string | undefined> {
+  if (!existsSync(indexPath)) return undefined;
+  const index = JSON.parse(await readFile(indexPath, "utf8")) as InventoryIndex;
+  return index.mantaVersion;
+}
+
 export async function readArtifactIfPresent(): Promise<
   CombatLogInventory | undefined
 > {

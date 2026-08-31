@@ -8,6 +8,7 @@ import { spawnGoParser } from "../corpus/goParserLauncher";
 import {
   currentFullSignatureClasses,
   mergeEntityObservation,
+  messageCountsOf,
   renderEntityInventory,
   renderInventoryIndex,
   type CensusDocument,
@@ -24,7 +25,9 @@ import {
   readArtifactIfPresent,
   readEntityArtifactIfPresent,
   readEntityReadPatterns,
+  readExistingMantaVersion,
   readExistingPatchRecord,
+  readMessagesArtifactIfPresent,
   replayDir,
   runStandaloneCensusJSON,
   todayUTC,
@@ -277,12 +280,59 @@ function printDryRun(tiers: Tier[], only?: string): void {
   }
 }
 
+/**
+ * The final-index write, extracted so it has exactly one call site (the
+ * previous version had this inline at the bottom of `main`, hand-built its
+ * own `indexSummaries`, and passed a literal `undefined` for
+ * `mantaVersion` — silently dropping BOTH the `messages` layer row and the
+ * `mantaVersion` row from `docs/generated/replay-inventory-index.json` on
+ * every run, discovered 01.7-04 continuation session when a widened
+ * artifact reached disk and broke `replayInventoryIndex.test.ts`). Reused
+ * by `--reindex-only`, which repairs an index without spending any tier's
+ * census budget.
+ *
+ * `lastCensusManta` is the freshest `declared.manta` this invocation
+ * actually observed (from a tier's own successful census); when no tier
+ * ran (a `--reindex-only` repair, or every tier already `full`/skipped),
+ * `readExistingMantaVersion` carries the PRIOR render's value through —
+ * the same discipline `readExistingPatchRecord` already uses for `patch`.
+ */
+async function writeFinalIndex(
+  entities: EntityInventory,
+  lastCensusManta: string | undefined,
+): Promise<void> {
+  const combatLogArtifact = await readArtifactIfPresent();
+  const messagesArtifact = await readMessagesArtifactIfPresent();
+  const mantaVersion = lastCensusManta ?? (await readExistingMantaVersion());
+
+  const indexSummaries: Parameters<typeof renderInventoryIndex>[0] = {
+    entities: entityCountsOf(entities),
+  };
+  if (combatLogArtifact !== undefined) {
+    indexSummaries.combatLog = countsOf(combatLogArtifact);
+  }
+  if (messagesArtifact !== undefined) {
+    indexSummaries.messages = messageCountsOf(messagesArtifact);
+  }
+
+  await writeJSONAtomic(
+    indexPath,
+    renderInventoryIndex(
+      indexSummaries,
+      todayUTC(),
+      mantaVersion,
+      await readExistingPatchRecord(),
+    ),
+  );
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     args: process.argv.slice(2).filter((arg) => arg !== "--"),
     options: {
       tier: { type: "string" },
       "dry-run": { type: "boolean" },
+      "reindex-only": { type: "boolean" },
     },
   });
 
@@ -292,6 +342,18 @@ async function main(): Promise<void> {
       "no entities artifact yet — run `pnpm replay:inventory -- " +
         "--measure-sampling` then `pnpm replay:reparse-local -- --census-only` first.",
     );
+  }
+
+  if (values["reindex-only"] === true) {
+    // No census, no instrument control, no tier budget spent — repairs
+    // `docs/generated/replay-inventory-index.json` from whatever the three
+    // layer artifacts already on disk carry, and carries `mantaVersion`
+    // through from the prior render (no fresh census ran this invocation).
+    await writeFinalIndex(existingAtStart, undefined);
+    console.log(
+      `${indexPath} re-rendered from the on-disk layer artifacts — no census run (--reindex-only).`,
+    );
+    return;
   }
 
   const tiers = computeTiers(existingAtStart);
@@ -337,6 +399,11 @@ async function main(): Promise<void> {
   let current = existingAtStart;
   const alreadyFull = alreadyFullSet(existingAtStart);
   let replayIndex = 0;
+  // The freshest `declared.manta` any tier's census actually returned this
+  // run — `undefined` until the first tier completes. Fed to
+  // `writeFinalIndex` below; `undefined` there falls back to the prior
+  // render's own value via `readExistingMantaVersion`.
+  let lastCensusManta: string | undefined;
 
   for (const tier of tiersToRun) {
     const wholeElapsed = Date.now() - taskStart;
@@ -400,6 +467,8 @@ async function main(): Promise<void> {
       break;
     }
 
+    lastCensusManta = census.declared.manta;
+
     const reached = attempted.filter(
       (c) => (census.entities?.[c]?.entities ?? 0) > 0,
     );
@@ -457,21 +526,7 @@ async function main(): Promise<void> {
     );
   }
 
-  const combatLogArtifact = await readArtifactIfPresent();
-  await writeJSONAtomic(
-    indexPath,
-    renderInventoryIndex(
-      combatLogArtifact === undefined
-        ? { entities: entityCountsOf(current) }
-        : {
-            combatLog: countsOf(combatLogArtifact),
-            entities: entityCountsOf(current),
-          },
-      todayUTC(),
-      undefined,
-      await readExistingPatchRecord(),
-    ),
-  );
+  await writeFinalIndex(current, lastCensusManta);
 
   console.log(
     `\nfinal: ${entitiesArtifactPath} carries ` +
