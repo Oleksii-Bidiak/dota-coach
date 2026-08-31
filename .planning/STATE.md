@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-03-PLAN.md
-last_updated: "2026-08-30T23:35:42.058Z"
+stopped_at: Completed 01.7-04-PLAN.md
+last_updated: "2026-08-31T08:22:08.439Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 83f4e2a670526ae8f442aa0dd0bf133605ea9a17
+state_head: d49971547c75730acdb3d7903ae570742fee382b
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 56
+  completed_plans: 57
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 4 of 15
+Plan: 5 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -145,6 +145,7 @@ _Updated after each plan completion_
 | Phase 01.7 P01 | ~75min | 3 tasks | 46 files |
 | Phase 01.7 P02 | ~26min (interrupted, resumed) | 3 tasks | 7 files |
 | Phase 01.7 P03 | ~25min | 3 tasks | 15 files |
+| Phase 01.7 P04 | ~39min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -305,6 +306,11 @@ Recent decisions affecting current work:
 - [Phase 01.7]: [Phase 01.7]: 01.7-03: D-16 build drift scanned GLOBALLY across the whole descriptions artifact, never scoped to coveredGroups — a name arriving in a new Valve build is a fact about the whole inventory. Verified safe on the live repo: max lastSeenBuild across DESCRIBED entries equals max lastSeenBuild overall (6907==6907), so the check fires 0 times today.
 - [Phase 01.7]: [Phase 01.7]: 01.7-03: pnpm docs:meaning-audit wired into apps/api's pnpm lint (eslint . && pnpm docs:meaning-audit) — no prior pattern existed, since the sibling gate docs:field-audit was never wired into lint either. Measured cost: gate alone ~1.2s, well under the sibling's 3.25s baseline; full pnpm lint wall-clock unchanged (turbo absorbs it in parallel). docs:field-audit wiring left as an open recommendation, not folded in silently.
 - [Phase 01.7]: [Phase 01.7]: 01.7-03: Task 1 and Task 3's implementation landed in one commit (d2186d9) rather than two — Task 3's per-group described/undecidable/layer reporting is a direct extension of the same GroupCoverage type Task 1's build-drift fixtures needed. Both tasks independently verified against their own acceptance criteria after the fact; Task 2's lint-wiring commit (38743b4) stands alone as planned.
+- [Phase 01.7]: The uncommitted 79-class entities artifact this continuation inherited was BANKED, not discarded, after establishing provenance by evidence (index bug fingerprint matching entityCensusWiden.ts's exact code, class-by-class diff decomposing exactly into the T1/T2 tier definitions, mtimes 12 minutes after Task 2's commit) rather than trusting it because it looked like a win.
+- [Phase 01.7]: The false 2026-08-31 "no tier ran" ledger entry was SUPERSEDED with a new appended entry, never edited or deleted -- it was true when recorded, and D-07 requires a superseded stop to say so, not be rewritten as if it never happened.
+- [Phase 01.7]: T1/T2's own per-tier elapsed-seconds/bytes were left explicitly "not measured" rather than reconstructed or estimated -- that data genuinely no longer exists (the terminal that printed it is gone); only the reached/attempted counts were reconstructed, since those are a diff against a still-existing prior artifact, not a measurement of a vanished process.
+- [Phase 01.7]: The entityFamilyCollapse.ts heterogeneous-pack finding (m_flMusicOperatorVals) was tracked as a named, open exception rather than resolved by guessing whether its three array indices are semantically interchangeable -- this repo has twice before been burned reading a plausible field name as the thing it suggested.
+- [Phase 01.7]: The replay:reparse-local --census-only SignatureModeMismatchError constraint (entities population stuck at 13/143, not 16/143, for build 6869) was named and recorded, not fixed -- whether the merge should skip a conflicting property instead of refusing the whole replay is an architectural question outside this repair's scope.
 
 ### Pending Todos
 
@@ -340,8 +346,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-30T23:35:23.395Z
-Stopped at: Completed 01.7-03-PLAN.md
+Last session: 2026-08-31T08:22:07.678Z
+Stopped at: Completed 01.7-04-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

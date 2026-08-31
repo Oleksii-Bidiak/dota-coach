@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 3
+open_count: 5
 waived_count: 0
 fixed_count: 9
-total_count: 12
-last_updated: 2026-08-29T11:42:38.644Z
+total_count: 14
+last_updated: 2026-08-31T08:18:41.173Z
 ---
 
 # Broken Windows Ledger
@@ -27,6 +27,8 @@ last_updated: 2026-08-29T11:42:38.644Z
 | 10 | 01.3 | deviation | apps/api/src/scripts/saveItemWindowProbe.ts |  | CR-01 (phase-close code review + verification, 01.3-REVIEW.md/01.3-VERIFICATION.md): lines 208-209 and 800-801 (two call sites) tested raw ?& array[...], predating the storage decomposition -- same defect. Found by the phase-close review and closed same-day via the 01.3 gap-closure task. | fixed |  | 2026-08-25T15:05:39.650Z | 2026-08-25T15:05:53.123Z |
 | 11 | 01.4 | deviation | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-03-SUMMARY.md |  | 01.4-03: neither expiring match (8879647795, 8879735392) landed -- entity-inventory census 6MB HALT blocks putDerived for any new replay; plan's own landed+terminal=2 check FAILS (0+0<2); founder decision needed before ~8-9h window closes | fixed |  | 2026-08-29T10:45:33.643Z | 2026-08-29T11:42:38.644Z |
 | 12 | 01.4 | unmet-truth | .planning/phases/01.4-the-own-corpus-door-inserted-2026-08-25/01.4-07-PLAN.md |  | must_haves truth 6 unmet: 8879647795/8879735392 not re-banked at 0 vendor calls — a separate stream-column-mapping bug (fixed, PARSER_VERSION bumped) consumed both .dem via a non-throwing but incomplete putDerived before it was found; both .dem now gone; completing the landing requires a fresh download, explicitly not triggered per this plan's own STOP-and-report gate. Window closes ~2026-08-29T19:12Z/20:17Z. | fixed |  | 2026-08-29T11:26:52.860Z | 2026-08-29T11:42:01.697Z |
+| 13 | 01.7 | deviation | apps/api/src/corpus/entityFamilyCollapse.ts |  | Widening surfaced a genuine 3-member heterogeneous-pack family (CDOTAPlayerController.m_flMusicOperatorVals) the module's own doc comment said didn't occur; tracked as a named, open exception (entityFamilyCollapse.test.ts) rather than resolved -- whether collapseToFamily needs a fixed-arity carve-out is unresolved | open |  | 2026-08-31T08:18:40.796Z |  |
+| 14 | 01.7 | todo | apps/api/src/scripts/entityCensusWiden.ts |  | Per-tier five figures (elapsed seconds, classes reached/attempted, bytes) are only durably logged to the ledger on a STOP, not on a successful tier -- a session that ends between tiers (as happened 2026-08-31) loses that timing data permanently; should log on success too | open |  | 2026-08-31T08:18:41.173Z |  |
 
 ````json
 [
@@ -173,10 +175,33 @@ last_updated: 2026-08-29T11:42:38.644Z
     "reason": "",
     "recorded_at": "2026-08-29T11:26:52.860Z",
     "resolved_at": "2026-08-29T11:42:01.697Z"
+  },
+  {
+    "id": 13,
+    "kind": "deviation",
+    "phase": "01.7",
+    "file": "apps/api/src/corpus/entityFamilyCollapse.ts",
+    "line": null,
+    "description": "Widening surfaced a genuine 3-member heterogeneous-pack family (CDOTAPlayerController.m_flMusicOperatorVals) the module's own doc comment said didn't occur; tracked as a named, open exception (entityFamilyCollapse.test.ts) rather than resolved -- whether collapseToFamily needs a fixed-arity carve-out is unresolved",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T08:18:40.796Z",
+    "resolved_at": null
+  },
+  {
+    "id": 14,
+    "kind": "todo",
+    "phase": "01.7",
+    "file": "apps/api/src/scripts/entityCensusWiden.ts",
+    "line": null,
+    "description": "Per-tier five figures (elapsed seconds, classes reached/attempted, bytes) are only durably logged to the ledger on a STOP, not on a successful tier -- a session that ends between tiers (as happened 2026-08-31) loses that timing data permanently; should log on success too",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-08-31T08:18:41.173Z",
+    "resolved_at": null
   }
 ]
 ````
-
 ## Correction — entry 12's cause statement (2026-08-29, orchestrator)
 
 Entry 12 above records that a "stream-column-mapping bug ... consumed both `.dem`
