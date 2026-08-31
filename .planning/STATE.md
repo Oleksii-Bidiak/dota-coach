@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-06-PLAN.md
-last_updated: "2026-08-31T10:24:44.964Z"
+stopped_at: Completed 01.7-07-PLAN.md
+last_updated: "2026-08-31T11:43:37.622Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: 4340b08f10ead9844f7c7b3904c7f17a52fbe87c
+state_head: 34dd512cf8b58168024456193c66e919dc1b1e88
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 59
+  completed_plans: 60
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 7 of 15
+Plan: 8 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -148,6 +148,7 @@ _Updated after each plan completion_
 | Phase 01.7 P04 | ~39min | 3 tasks | 11 files |
 | Phase 01.7 P05 | ~65min | 3 tasks | 7 files |
 | Phase 01.7 P06 | ~70 min | 3 tasks | 8 files |
+| Phase 01.7 P07 | ~85 min | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -318,6 +319,8 @@ Recent decisions affecting current work:
 - [Phase 01.7]: 01.7-05: founder's 2026-08-31 ruling honoured literally — the witness-matching instrument from 01.7-01 was not refined mid-phase; modifier_hidden was tested against the same modifier_purge_ability witness as modifier_purged even though it has no causal link, producing an honest FAIL rather than a substituted witness.
 - [Phase 01.7]: 01.7-06: found and fixed a real 'absent-means-false' bug in damageBooleanProbe.ts's own first draft before committing — 6 of 9 damage.booleans members are omit-when-false per DerivedDamageEvent's own doc comment, and gating on presence produced an impossible 100%-everywhere signature that caught the bug. — Confirms the OMIT-ON-FALSE convention empirically and pre-emptively fixed the same shape in deathHealAbilityProbe.ts before it ran.
 - [Phase 01.7]: 01.7-06: closed D-03's entire 51-name combat-log weak-class partition (8 + 13 + 30) across three families — damage.booleans (6/9 measured), deathHealAbilityCreep (7/12 measured), miscellaneous (event_location's content measured for the first time, undecidable; type named via proto; xp_reason not banked at all). — 01.7-07 verifies the executed partition against the frozen roster.
+- [Phase 01.7]: [Phase 01.7]: 01.7-07: damage_category value 0 (ability/item-credited damage) NAMED via the deductive lane -- the tiered Dagon witness family already verified for damageType value 2 clears 459/461 (99.6%); value 1 (uncredited basic attack) misses the SAME 99% bar by a hair (98.7%, control 1.3%, discriminating -- a genuine near-miss); the 380-member tail unattempted per D-09's base-rate clause. PARTIAL resolution, on damageType's own precedent.
+- [Phase 01.7]: [Phase 01.7]: 01.7-07: D-03's whole 51-name weak-class partition proven CLOSED by a dedicated test (weakClassPartition.test.ts, not the meaning-audit gate, which cannot ask this question) -- denominator unmoved since the freezing commit, 51 names no duplicates, a complete disjoint 8/13/30 permutation across 01.7-01/01.7-05/01.7-06, every citation RESOLVED (not merely read) against a real DATA-VERDICTS.md row or REPLAY-FIELD-BARS.md heading. Found and fixed a real citation gap: 5 of 01.7-05's own entries carried a correct measurement but never cited DATA-VERDICTS.md in their own evidence string.
 
 ### Pending Todos
 
@@ -353,8 +356,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T10:24:28.988Z
-Stopped at: Completed 01.7-06-PLAN.md
+Last session: 2026-08-31T11:43:36.821Z
+Stopped at: Completed 01.7-07-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
