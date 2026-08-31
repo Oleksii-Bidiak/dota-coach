@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-12-PLAN.md
-last_updated: "2026-08-31T16:37:18.760Z"
+stopped_at: Completed 01.7-13-PLAN.md
+last_updated: "2026-08-31T17:24:44.207Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: a69d482aaf620a695dbfd9cf58c7ae962063ce94
+state_head: 2ca86936e46d3a446f67d2ec8c6acaa514eb52bb
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 65
+  completed_plans: 66
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 13 of 15
+Plan: 14 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -154,6 +154,7 @@ _Updated after each plan completion_
 | Phase 01.7 P10 | ~29 min commit span (preceded by substantial investigation) | 3 tasks | 11 files |
 | Phase 01.7 P11 | ~37 min commit span (preceded by substantial investigation) | 3 tasks | 9 files |
 | Phase 01.7-replay-field-audit P12 | 25 min | 3 tasks | 3 files |
+| Phase 01.7 P13 | ~14 min commit span (preceded by substantial investigation) | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -341,6 +342,9 @@ Recent decisions affecting current work:
 - [Phase 01.7-replay-field-audit]: Fixed docs:meaning-audit's broken denominator (1042/1009 -> 1042/1057) before Sitting 2, rather than presenting the broken pair around it. — The fix was small (mirrored replayDescribe.ts's own minting) and independently cross-validates against 01.7-09's own commit c3d4a8b ("1009 -> 1057 names minted").
 - [Phase 01.7-replay-field-audit]: Sitting 2 verdict: playerResource-live-hero-pick gets a pre-registered bar; hero-resistance-mitigation-view (the 01.2-04 resistance pair) is backlogged for the SECOND time, rung 3 declined; playerResource-first-blood-pair killed; Q1 headline number (217/952) recorded as genuinely unanswered. — Recorded verbatim per D-18's own discipline; the resistance-pair reason is a referee problem (no mechanics-snapshot.json heroes table, replay-count ceiling), not a value judgement.
 - [Phase 01.7-replay-field-audit]: Closed BOTH sittings' outstanding route-bar and BACKLOG-row work in this one plan -- five route bars, six BACKLOG rows -- since 01.7-08 (Sitting 1) had deliberately deferred that work. — The plan's own action text ("the TWO recorded verdicts") and its own file-wide anchored-regex verify script both required it, not just Sitting 2's own single pick.
+- [Phase 01.7]: 01.7-13: message-layer entries are namespaced msg:<path> uniformly (collision-proof by construction); the 67-path inheritance rule is scoped to the CALLBACK (OnCMsgDOTACombatLogEntry) not the bare name.
+- [Phase 01.7]: 01.7-13: the message census's own row shape (1 replay, no per-player/per-match keying) makes every proposed rung-1 tie (net_worth_rank, camps_stacked, stun_duration, avg_gpm_x16) honestly UNBUILDABLE this run -- all 187 message names authored undecidable, pre-registered before classification, no bar loosened.
+- [Phase 01.7]: 01.7-13: 16 pre-existing combat-log fields (assist_players, damage_category, damage_source_name, damage_type, gold_reason, is_ability_toggle_off/on, is_target_hero, is_visible_dire/radiant, location_x/y, networth, spell_generated_attack, target_source_name, value) completed with family/routes/tier/subject/subjectNote for the first time -- Rule 2, exposed by the new messages:inheritedCombatLog coverage group.
 
 ### Pending Todos
 
@@ -376,8 +380,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T16:37:17.350Z
-Stopped at: Completed 01.7-12-PLAN.md
+Last session: 2026-08-31T17:24:43.409Z
+Stopped at: Completed 01.7-13-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
