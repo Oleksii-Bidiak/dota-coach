@@ -2597,3 +2597,124 @@ Entity layer (`pnpm replay:fields -- --layer entities --tier <N>` for each
 tier-4-named-rule pair is vacuously `0/0` for entities specifically. Whole
 artifact, for context (`pnpm replay:fields`, no flags): `tier1 2/1057, tier2
 2/1057, tier3 15/1057, tier4 0/1057 (tier-4 named-rule 0/0)`.
+
+## Sitting 2 — entity families (D-18)
+
+**Date:** 2026-08-31
+
+The founder read the "Reading pack — entity layer (before sitting 2)" section
+above (the census cap pair, the «не лише про себе» count, the undecidable
+rate, the tier distribution) and the full menu of the six route entries the
+entity layer's descriptions carry, presented before any question was asked.
+Only four distinct route ids exist in this layer — the executor's own
+checkpoint named all four, rather than presenting an artificial choice among
+more.
+
+The sharpest fact in front of him when he ruled, stated once here because it
+frames every answer below: **only 6 of 930 entity-layer names carry any
+route at all** (tier1 2, tier3 4, tier2 0, tier4 0) — the layer is large,
+honestly measured across three plans (`01.7-09`/`01.7-10`/`01.7-11`), and
+almost entirely routeless.
+
+### Q1 — the «не лише про себе» count (217/952, 22.8%)
+
+**No ruling recorded — he gave no reaction to the number and named no
+families.** The count was presented as the first-ever number on his own
+2026-08-21 goal; he did not comment on whether it matched his expectation
+and did not point at any specific family as worth its own route. Recorded
+honestly rather than manufactured: no approval, no disappointment, no
+implied verdict is attached to his silence. The number stands as measured,
+uncommented — `217/952`, sourced in the reading pack above.
+
+### Q2 — which routes are worth building?
+
+Each route/teaching/disposition triplet below is written as flat, column-0
+list items on purpose — `01.7-12`/`01.7-15` count `Disposition:` lines with
+an anchored `^-` regex, the same discipline Sitting 1 established.
+
+- Route: `playerResource-live-hero-pick` (field: `m_nSelectedHeroID`)
+- What it teaches (the option text he selected, offered as the executor's
+  own recommendation and taken as given, not authored fresh by him): «Часовий
+  ряд вибору героя по слоту на `m_nSelectedHeroID` — транзієнти драфту +
+  фінальний пік із таймстемпами. Дешевий: дані вже `measured`, суддя вже
+  існує (той самий slot-join, 130/130), чекати нічого не треба. Ціна: один
+  план у Фазі 1.5.»
+- Disposition: pre-register a bar now
+
+- Route: `playerResource-first-blood-pair` (fields: `m_iFirstBloodClaimed`, `m_iFirstBloodGiven`)
+- What it teaches (pre-existing candidate text, not his own words — he did
+  not contest it): the route's own authored statement already concedes it
+  would be a WEAKER, unread duplicate of what the combat-log's own
+  `attacker_name` already gives with a real referee (`01.7-06`) — no fresh
+  route is opened by building this one.
+- Disposition: not worth building
+
+- Route: `playerResource-roster-join` (field: `m_iPlayerSteamID`)
+- Not a candidate at all — `status: shipped-elsewhere` in
+  `docs/generated/replay-field-descriptions.json`. This is the slot-join
+  infrastructure itself (`01.7-10`), already the mechanism that made the
+  whole `subject` count in this layer honest. No disposition line is written
+  for it — it never carried `status: candidate`, and inventing a disposition
+  for an already-shipped mechanism would be exactly the fabrication this
+  sitting exists to prevent.
+
+The remaining route (`hero-resistance-mitigation-view`, on the resistance
+pair) was put to him coupled with rung 3 rather than as a bare Q2 item —
+see Q3+Q4 immediately below, where its own disposition line is recorded.
+
+### Q3 + Q4 — the resistance pair and rung 3 (asked as ONE coupled question)
+
+The executor coupled Q3 (does the resistance-pair route reopen) and Q4 (is
+anything among the `undecidable` worth rung 3) into a single question,
+because `hero-resistance-mitigation-view` is the ONLY route in this layer
+that is simultaneously `undecidable` AND carries a named route (D-05's
+"family bears a route" condition) — the pair's own bar can only be written
+once its referee is settled, and rung 3 is the only referee rungs 1-2 leave
+open for it.
+
+**Ruling: `hero-resistance-mitigation-view` → BACKLOG row. Rung 3 DECLINED.**
+
+The option text he selected: «Визнати маршрут вартим, але не реєструвати
+бар. Чому: без узгодженого референта бар — це число, вигадане заздалегідь.
+Зберігає твій час у лоббі до сидіння 3, яке може дати сильнішого кандидата
+на ту саму лабу.»
+
+**Recorded explicitly, as its own labelled item, because it reopens a
+deferral he made himself.** The resistance pair (`m_flPhysicalArmorValue` /
+`m_flMagicalResistanceValue`) is **NOT closed and NOT lab-funded — it is
+backlogged, for the SECOND time** (the first was his own `defer` in
+`01.2-04`). The reason is a REFEREE problem, not a value judgement about the
+pair's worth: no rung-1 or rung-2 referee is available today — verified
+directly against `data/mechanics-snapshot.json` immediately before this
+sitting (its top-level keys are exactly `patch`, `takenAt`, `abilities`,
+`items` — no `heroes` key, no per-hero base-armor/magic-resistance table
+exists in the datafeed, confirming the route's own authored claim rather
+than trusting it unread), and the replay-count ceiling blocks the corpus
+path (the SAME 4-of-13 population, `CDOTA_Unit_Hero_Venomancer`'s own
+richest reach, that already made 202 of 212 hero-unit families
+`undecidable`, `01.7-11`). Rung 3 (the scripted custom-game lab, ADR-0021)
+remains the ONLY door still open for this pair, and he chose not to open it
+now.
+
+- Route: `hero-resistance-mitigation-view` (fields: `m_flPhysicalArmorValue`, `m_flMagicalResistanceValue`)
+- What it teaches (his own selected option text, quoted above)
+- Disposition: BACKLOG row
+
+### Q5 — does anything change the order or questions of the third sitting?
+
+**Ruling: NO CHANGE.** Plans `01.7-13` → `01.7-14` → sitting `01.7-15` as
+planned.
+
+**An option was offered and declined, recorded here so a future reader knows
+it was SEEN rather than never noticed.** The executor additionally offered
+adding a question to Sitting 3 revisiting the `seven-members` `subject`
+variant he already rejected at `01.7-02` (splitting the `neutral` catch-all),
+now that real numbers exist showing `neutral` at **727/1057 (68%)** of every
+minted name in the whole artifact — the single largest bucket by far. **He
+declined it.** The `neutral` concentration is therefore a consciously
+left-alone fact, not an unnoticed one.
+
+### Redirection
+
+None beyond the declined option recorded under Q5 above (which is not a
+redirection — he declined it, so sitting 3 proceeds exactly as planned).
