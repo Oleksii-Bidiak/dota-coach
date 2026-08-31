@@ -12,7 +12,7 @@
 | layer | names | described | undecidable | no route (with reason) |
 | --- | ---: | ---: | ---: | ---: |
 | combatLog | 127 | 127/127 | 69/127 | 97/127 |
-| entities | 930 | 240/930 | 0/930 | 139/930 |
+| entities | 930 | 309/930 | 0/930 | 222/930 |
 | messages (excluded) | 0 | — | — | — |
 
 > `messages` is excluded from this table: layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)
@@ -24,20 +24,20 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | subject | names |
 | --- | ---: |
 | player | 8/1057 |
-| ally | 0/1057 |
-| enemy | 0/1057 |
-| pair | 31/1057 |
-| team | 3/1057 |
-| neutral | 207/1057 |
-| not yet graded | 808/1057 |
+| ally | 52/1057 |
+| enemy | 28/1057 |
+| pair | 33/1057 |
+| team | 6/1057 |
+| neutral | 209/1057 |
+| not yet graded | 721/1057 |
 
 ### By tier
 
 | tier | names |
 | --- | ---: |
-| 1 | 0/1057 |
+| 1 | 2/1057 |
 | 2 | 2/1057 |
-| 3 | 11/1057 |
+| 3 | 13/1057 |
 | 4 | 0/1057 |
 | tier-4 routes carrying a named rule | 0/0 |
 
@@ -461,12 +461,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bActive` | `m_bActive` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bAFK` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAFK` | `m_bAFK` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_bAlertable` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -545,12 +539,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bAutoMarkForBuy` | `m_bAutoMarkForBuy` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bBattleBonusActive` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bBattleBonusActive` | `m_bBattleBonusActive` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bBattleCup` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -586,18 +574,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCanBeUsedOutOfInventory` | `m_bCanBeUsedOutOfInventory` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCanEarnRewards` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanEarnRewards` | `m_bCanEarnRewards` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCanRepick` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCanRepick` | `m_bCanRepick` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bCanRespawn` — 1 member
 
@@ -761,12 +737,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bExperimentalGameplay` | `m_bExperimentalGameplay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bFakeClient` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bFakeClient` | `m_bFakeClient` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bFlashing` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -809,12 +779,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bFSMStashAfter` | `m_bFSMStashAfter` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bFullyJoinedServer` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bFullyJoinedServer` | `m_bFullyJoinedServer` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bGamePaused` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -850,18 +814,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bGravityDisabled` | `m_bGravityDisabled` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bHasPredictedVictory` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHasPredictedVictory` | `m_bHasPredictedVictory` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bHasRandomed` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHasRandomed` | `m_bHasRandomed` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bHasUpgradeableAbilities` — 1 member
 
@@ -965,24 +917,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsBossCreature` | `m_bIsBossCreature` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsBot` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsBot` | `m_bIsBot` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bIsBroadcaster` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsBroadcaster` | `m_bIsBroadcaster` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bIsBroadcasterChannelCameraman` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsBroadcasterChannelCameraman` | `m_bIsBroadcasterChannelCameraman` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bIsClone` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -1079,12 +1013,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsPartOfFowSystem` | `m_bIsPartOfFowSystem` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsPartyGuild` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsPartyGuild` | `m_bIsPartyGuild` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bIsPhantom` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -1096,12 +1024,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsPlayerDraft` | `m_bIsPlayerDraft` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
-
-#### `m_bIsPlusSubscriber` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsPlusSubscriber` | `m_bIsPlusSubscriber` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bIsRandomingEnabled` — 1 member — covered since `01.7-09`
 
@@ -1132,12 +1054,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsUpgradeable` | `m_bIsUpgradeable` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bIsValid` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsValid` | `m_bIsValid` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bIsWaitingToSpawn` — 1 member
 
@@ -1276,12 +1192,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bPurchasedWhileDead` | `m_bPurchasedWhileDead` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bQualifiesForPAContractReward` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bQualifiesForPAContractReward` | `m_bQualifiesForPAContractReward` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_bRecipe` — 1 member
 
@@ -1553,12 +1463,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bvDisabledHitGroups` | `m_bvDisabledHitGroups` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bWasMVPLastGame` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bWasMVPLastGame` | `m_bWasMVPLastGame` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_bWhiteListEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -1709,23 +1613,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_CustomHealthLabelColor` | `m_CustomHealthLabelColor` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_CustomPlayerColor` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_CustomPlayerColor` | `m_CustomPlayerColor` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_CustomVictoryMessage` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_CustomVictoryMessage` | `m_CustomVictoryMessage` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
-
-#### `m_eCoachTeam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eCoachTeam` | `m_eCoachTeam` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_eFSMShop` — 1 member
 
@@ -1738,30 +1630,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_eFSMState` | `m_eFSMState` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_eHeroStickerQuality` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eHeroStickerQuality` | `m_eHeroStickerQuality` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_eLaneSelectionFlags` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eLaneSelectionFlags` | `m_eLaneSelectionFlags` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
-#### `m_eLiveSpectatorTeam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eLiveSpectatorTeam` | `m_eLiveSpectatorTeam` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_eMmrBoostType` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eMmrBoostType` | `m_eMmrBoostType` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_ePlayerDraftState` — 1 member — covered since `01.7-09`
 
@@ -2189,18 +2057,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flLastAttackTime` | `m_flLastAttackTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flLastBuybackTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastBuybackTime` | `m_flLastBuybackTime` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
-#### `m_flLastCommsTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flLastCommsTime` | `m_flLastCommsTime` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_flLastDamageTime` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -2543,23 +2399,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flTauntCooldown2` | `m_flTauntCooldown2` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flTeamFightParticipation` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTeamFightParticipation` | `m_flTeamFightParticipation` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_flTime` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flTime` | `m_flTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flTimeOfLastSaluteSent` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTimeOfLastSaluteSent` | `m_flTimeOfLastSaluteSent` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_flTimeScale` — 1 member
 
@@ -3011,12 +2855,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hSecretShop2` | `m_hSecretShop2` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {10912769=83, 11076610=67, 13435910=73, 15254533=105, 15320060=105, 16303111=71, 16368641=90, 16777215=2249, 2180100=61, 410625=89, 5407755=61, 6767627=91}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hSelectedHero` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hSelectedHero` | `m_hSelectedHero` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_hSequence` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3143,12 +2981,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iAghanimsAbilityPoints` | `m_iAghanimsAbilityPoints` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iAssists` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iAssists` | `m_iAssists` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_iAttackCapabilities` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3191,48 +3023,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iBaseDamageMin` | `m_iBaseDamageMin` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iBattleBonusRate` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleBonusRate` | `m_iBattleBonusRate` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupDivision` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupDivision` | `m_iBattleCupDivision` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupSkillLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupSkillLevel` | `m_iBattleCupSkillLevel` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupTeamID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupTeamID` | `m_iBattleCupTeamID` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupTournamentID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupTournamentID` | `m_iBattleCupTournamentID` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupWinDate` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupWinDate` | `m_iBattleCupWinDate` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBattleCupWinStreak` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBattleCupWinStreak` | `m_iBattleCupWinStreak` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_iBKBChargesUsed` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3250,24 +3040,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iBountyGold` | `m_iBountyGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
-
-#### `m_iBountyRunes` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBountyRunes` | `m_iBountyRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
-#### `m_iBroadcasterChannel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBroadcasterChannel` | `m_iBroadcasterChannel` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iBroadcasterChannelSlot` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBroadcasterChannelSlot` | `m_iBroadcasterChannelSlot` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_iBuildingGold` — 1 member
 
@@ -3322,12 +3094,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iConnected` | `m_iConnected` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iConnectionState` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iConnectionState` | `m_iConnectionState` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_iCourierGold` — 1 member
 
@@ -3395,18 +3161,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iCursor` | `m_iCursor` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iCustomBuybackCost` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCustomBuybackCost` | `m_iCustomBuybackCost` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iCustomIntParam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCustomIntParam` | `m_iCustomIntParam` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_ID` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3442,12 +3196,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iDayTimeVisionRange` | `m_iDayTimeVisionRange` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iDeaths` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iDeaths` | `m_iDeaths` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
 
 #### `m_iDenyCount` — 1 member
 
@@ -3502,18 +3250,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iExperimentalGold` | `m_iExperimentalGold` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iFirstBloodClaimed` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iFirstBloodClaimed` | `m_iFirstBloodClaimed` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iFirstBloodGiven` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iFirstBloodGiven` | `m_iFirstBloodGiven` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_iFirstPlayer` — 1 member
 
@@ -3683,12 +3419,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iKillCount` | `m_iKillCount` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iKills` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iKills` | `m_iKills` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_iLastHitCount` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3712,18 +3442,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iLastKillerTeam` | `m_iLastKillerTeam` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iLeaderboardRank` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iLeaderboardRank` | `m_iLeaderboardRank` | — | yes | — | measured | Immortal-bracket leaderboard rank, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals). Reads -1 on the one match measured, which has no Immortal player. | — | — | — | — |
-
-#### `m_iLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iLevel` | `m_iLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (one of the six keys read off every item/ability entity, REPLAY-INVENTORY Part 2). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's hero level — a second, unread copy of the same fact `resourceSample`'s own `m_iCurrentLevel` already carries and independently verifies. Neither reading is banked from this leaf name today; the ability/item reading is banked from the FULL PATH, and the player-level reading is unread. | — | — | — | — |
 
 #### `m_iLotusesTaken` — 1 member
 
@@ -3833,12 +3551,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iOtherGold` | `m_iOtherGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iOutpostsCaptured` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iOutpostsCaptured` | `m_iOutpostsCaptured` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_iParity` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -3875,35 +3587,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iPlayerOwnerID` | `m_iPlayerOwnerID` | — | yes | — | measured | An item entity's own owner-slot encoding — present on 174 of 178 item classes (the 4 without it are ground drops, runes and rune spawners, not inventory). This build publishes it as TWICE the hero slot (0=slot0, 2=slot1, ..., 18=slot9), one-to-one across all ten slots — measured off the data, never assumed. Agrees with the hero's own `m_hItems` slot on 99.8% (137,284/137,556) — the SECOND, independent derivation that PROVES the item-possession join rather than merely resolving a handle. | — | — | — | — |
 
-#### `m_iPlayerSteamID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPlayerSteamID` | `m_iPlayerSteamID` | — | yes | — | measured | The player's own Steam64 id, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals; a personally identifying field this repo deliberately leaves alone). | — | — | — | — |
-
-#### `m_iPlayerTeam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPlayerTeam` | `m_iPlayerTeam` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iPowerRunes` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPowerRunes` | `m_iPowerRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_iPrimaryAttribute` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iPrimaryAttribute` | `m_iPrimaryAttribute` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iRankTier` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iRankTier` | `m_iRankTier` | — | yes | — | measured | The two-digit medal x10 + stars encoding `bracketFromRankTier` already accepts from OpenDota and STRATZ. Present in every one of 16 replays on disk. `m_iRankTier = 0` happens to REAL players, not only the empty seat (match 8916184747 index 0006) — 0 means "no rank on record", never a medal, and `bracketFromRankTier` already returns undefined for it. The player-data array has 11 slots, not 10; index 0010 is on the wire in only 2 of 16 replays. | — | — | — | — |
 
 #### `m_iReapplyProvisionParity` — 1 member
 
@@ -3928,12 +3616,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iReliableGold` | `m_iReliableGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's totals keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
-
-#### `m_iRespawnSeconds` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iRespawnSeconds` | `m_iRespawnSeconds` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
 
 #### `m_iRoshanGold` — 1 member
 
@@ -4079,12 +3761,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iStoredRuneType` | `m_iStoredRuneType` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iStreak` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iStreak` | `m_iStreak` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_iSuggestedLanes` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4103,35 +3779,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iSummonKillGold` | `m_iSummonKillGold` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-source keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iszPlayerName` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iszPlayerName` | `m_iszPlayerName` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_iTeamNum` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iTeamNum` | `m_iTeamNum` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iTeamSlot` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iTeamSlot` | `m_iTeamSlot` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_iThirdPlayer` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iThirdPlayer` | `m_iThirdPlayer` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_iTitle` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iTitle` | `m_iTitle` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_iTormentorKills` — 1 member
 
@@ -4228,12 +3886,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iWatchersTaken` | `m_iWatchersTaken` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's map-objectives keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
-
-#### `m_iWaterRunes` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iWaterRunes` | `m_iWaterRunes` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
 
 #### `m_iXPBounty` — 1 member
 
@@ -4385,18 +4037,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nAnimStateNoInterpSerialNumber` | `m_nAnimStateNoInterpSerialNumber` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nAvailableGifts` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAvailableGifts` | `m_nAvailableGifts` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nBehaviorLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nBehaviorLevel` | `m_nBehaviorLevel` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nBloodType` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4415,12 +4055,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nCaptainInspectedHeroID` | `m_nCaptainInspectedHeroID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nCavernCrawlMapVariant` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nCavernCrawlMapVariant` | `m_nCavernCrawlMapVariant` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nCollisionFunctionMask` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4432,12 +4066,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nCollisionGroup` | `m_nCollisionGroup` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nCommLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nCommLevel` | `m_nCommLevel` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_nConsecutiveHits` — 1 member
 
@@ -4673,12 +4301,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nLevelsBetweenUpgradesOverride` | `m_nLevelsBetweenUpgradesOverride` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nLiveSpectatorSpectatedHeroIndex` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nLiveSpectatorSpectatedHeroIndex` | `m_nLiveSpectatorSpectatedHeroIndex` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nLoadedPlayers` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4799,18 +4421,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPlayerDraftPick` | `m_nPlayerDraftPick` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nPlayerDraftPreferredRoles` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerDraftPreferredRoles` | `m_nPlayerDraftPreferredRoles` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nPlayerDraftPreferredTeam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerDraftPreferredTeam` | `m_nPlayerDraftPreferredTeam` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_nPlayerID` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -4822,12 +4432,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPlayerOwnerID` | `m_nPlayerOwnerID` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nPlayerSlot` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerSlot` | `m_nPlayerSlot` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_nPossibleHeroFacetSelection` — 1 member
 
@@ -4841,11 +4445,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPossibleHeroSelection` | `m_nPossibleHeroSelection` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nPrimaryEventIndex` — 1 member
+#### `m_nPrimaryEventIndex` — 1 member — covered since `01.7-10`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPrimaryEventIndex` | `m_nPrimaryEventIndex` | — | yes | — | — | — | — | — | — | — |
+| `m_nPrimaryEventIndex` | `m_nPrimaryEventIndex` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `3` across all 2888 banked samples (11 replays, CDOTA_PlayerResource, m_nPrimaryEventIndex). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. A scalar cursor into the class's own kill-feed display buffer — about the DISPLAY STATE, not about any one player. | About the class's own kill-feed cursor state, not about any player, ally, enemy, pair or team — the buffer/cursor framing the founder's neutral catch-all exists for. | — | neutral | About the class's own kill-feed cursor state, not about any player, ally, enemy, pair or team — the buffer/cursor framing the founder's neutral catch-all exists for. |
 
 #### `m_nPrimaryIngameEventIndex` — 1 member — covered since `01.7-09`
 
@@ -4876,12 +4480,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRadius` | `m_nRadius` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nRandomedHeroID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRandomedHeroID` | `m_nRandomedHeroID` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_nRenderFX` — 1 member
 
@@ -4936,18 +4534,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nSelectedBlessing` | `m_nSelectedBlessing` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nSelectedHeroFacet` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSelectedHeroFacet` | `m_nSelectedHeroFacet` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
-#### `m_nSelectedHeroID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSelectedHeroID` | `m_nSelectedHeroID` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_nSeriesType` — 1 member — covered since `01.7-09`
 
@@ -5345,18 +4931,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unBestArcanaKillStreak` | `m_unBestArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unCoachRating` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unCoachRating` | `m_unCoachRating` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unCompendiumLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unCompendiumLevel` | `m_unCompendiumLevel` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_unCount` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -5381,78 +4955,6 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unFanfareGoodGuys` | `m_unFanfareGoodGuys` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_unFavTeamPacked` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unFavTeamPacked` | `m_unFavTeamPacked` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unFowTeam` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unFowTeam` | `m_unFowTeam` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildFlags` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildFlags` | `m_unGuildFlags` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildID` | `m_unGuildID` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildLevel` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildLevel` | `m_unGuildLevel` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildLogo` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildLogo` | `m_unGuildLogo` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildPattern` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildPattern` | `m_unGuildPattern` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildPrimaryColor` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildPrimaryColor` | `m_unGuildPrimaryColor` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildSecondaryColor` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildSecondaryColor` | `m_unGuildSecondaryColor` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unGuildTier` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unGuildTier` | `m_unGuildTier` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unHeroStickerDefIndex` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unHeroStickerDefIndex` | `m_unHeroStickerDefIndex` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_UnitShareMasks` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_UnitShareMasks` | `m_UnitShareMasks` | — | yes | — | — | — | — | — | — | — |
-
 #### `m_unMatchID64` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -5471,23 +4973,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unOffsetY` | `m_unOffsetY` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unPickOrder` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unPickOrder` | `m_unPickOrder` | — | yes | — | measured | Listed among CDOTA_PlayerResource's m_vecPlayerTeamData keys — NOT read by our parser and no measurement in this repo states its content. | — | — | — | — |
-
 #### `m_unRandomSeed` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unRandomSeed` | `m_unRandomSeed` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_unSelectedHeroBadgeXP` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unSelectedHeroBadgeXP` | `m_unSelectedHeroBadgeXP` | — | yes | — | — | — | — | — | — | — |
 
 #### `m_unTournamentTeamID` — 1 member
 
@@ -5555,11 +5045,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vecDataTeam` | `m_vecDataTeam` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_vecEventsForDisplay` — 1 member
+#### `m_vecEventsForDisplay.N` — 1 member — covered since `01.7-10`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vecEventsForDisplay` | `m_vecEventsForDisplay` | — | yes | — | — | — | — | — | — | — |
+| `m_vecEventsForDisplay` | `m_vecEventsForDisplay.N` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {19=2888, 26=2888, 39=2888, 54=2888, 57=2888} across 14440 banked samples (11 replays, CDOTA_PlayerResource, m_vecEventsForDisplay.N). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. A 5-member fixed-size ring buffer of recent match events for UI presentation — its own entries reference players indirectly, but the FAMILY is about the buffer, not a person. | About the class's own kill-feed display buffer, not about any player, ally, enemy, pair or team. | — | neutral | About the class's own kill-feed display buffer, not about any player, ally, enemy, pair or team. |
 
 #### `m_vecHiddenLoadoutSlots` — 1 member
 
@@ -5609,11 +5099,521 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vecPlayerData` | `m_vecPlayerData` | — | yes | — | — | — | — | — | — | — |
 
+#### `m_vecPlayerData.N.m_bFakeClient` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFakeClient` | `m_vecPlayerData.N.m_bFakeClient` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bFakeClient). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bFullyJoinedServer` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bFullyJoinedServer` | `m_vecPlayerData.N.m_bFullyJoinedServer` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {true=29622, false=44} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bFullyJoinedServer). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bIsBot` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBot` | `m_vecPlayerData.N.m_bIsBot` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBot). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bIsBroadcaster` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBroadcaster` | `m_vecPlayerData.N.m_bIsBroadcaster` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBroadcaster). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bIsBroadcasterChannelCameraman` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsBroadcasterChannelCameraman` | `m_vecPlayerData.N.m_bIsBroadcasterChannelCameraman` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBroadcasterChannelCameraman). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bIsPlusSubscriber` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPlusSubscriber` | `m_vecPlayerData.N.m_bIsPlusSubscriber` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {false=17209, true=12457} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsPlusSubscriber). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bIsValid` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsValid` | `m_vecPlayerData.N.m_bIsValid` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsValid). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_bWasMVPLastGame` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bWasMVPLastGame` | `m_vecPlayerData.N.m_bWasMVPLastGame` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bWasMVPLastGame). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_eCoachTeam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eCoachTeam` | `m_vecPlayerData.N.m_eCoachTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `4294967295` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eCoachTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_eLiveSpectatorTeam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eLiveSpectatorTeam` | `m_vecPlayerData.N.m_eLiveSpectatorTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {4294967295=28880, 2=786} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eLiveSpectatorTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_eMmrBoostType` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eMmrBoostType` | `m_vecPlayerData.N.m_eMmrBoostType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eMmrBoostType). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_flLastCommsTime` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastCommsTime` | `m_vecPlayerData.N.m_flLastCommsTime` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [-9999, median unavailable (census-capped), 3511.2001953125] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_flLastCommsTime). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iBroadcasterChannel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBroadcasterChannel` | `m_vecPlayerData.N.m_iBroadcasterChannel` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `6` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iBroadcasterChannel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iBroadcasterChannelSlot` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBroadcasterChannelSlot` | `m_vecPlayerData.N.m_iBroadcasterChannelSlot` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `6` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iBroadcasterChannelSlot). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iConnectionState` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iConnectionState` | `m_vecPlayerData.N.m_iConnectionState` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {2=27091, 3=674, 4=1850, 5=7, 1=44} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iConnectionState). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iLeaderboardRank` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLeaderboardRank` | `m_vecPlayerData.N.m_iLeaderboardRank` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {-1=28880, 0=786} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iLeaderboardRank). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iPlayerSteamID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerSteamID` | `m_vecPlayerData.N.m_iPlayerSteamID` | — | yes | — | measured | The slot's own Steam64 id — the JOIN KEY that ties an entity slot to a known player. Subtracting Valve's public Steam32 offset (76561197960265728) turns it into the SAME 32-bit steamAccountId already cached per player in matches.raw.players (ADR-0006). Measured against the match's own roster at the same slot: 130/130 (100.0%) agree, rotated-index control 0/130 (0.0%). This field is explicitly NOT read by the production extractor into any banked stream (SPEC-0050 non-goals — a personally identifying field this repo deliberately leaves alone in its shipped output); this measurement read it ONLY inside an offline, unbanked probe run that never persists the raw id. Nothing here changes what the parser writes downstream. | playerResource-roster-join (tier 3) | 3 | team | The join itself is not about one side — it is the PREREQUISITE that lets every OTHER per-slot family in this class be tagged ally/enemy/pair/team correctly. Tagged team here because it establishes identity/roster membership rather than personal performance. |
+
+#### `m_vecPlayerData.N.m_iPlayerTeam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPlayerTeam` | `m_vecPlayerData.N.m_iPlayerTeam` | — | yes | — | measured | Team-membership enum on this slot: `2`=Radiant, `3`=Dire on every one of the 10 real-player slots (index 0-9), `1` on the two extra slots (index 10/11) — see the 10-vs-12 investigation (docs/DATA-VERDICTS.md § Verified — playerResource.slotJoin row) for what value 1 corresponds to. States SIDE MEMBERSHIP, not personal performance — tagged team on that structural basis. | States which SIDE occupies the slot, not a personal fact about the player in it — the founder's rule names this exact case ('m_iPlayerTeam itself, which states side membership rather than personal performance') as the team example. | — | team | States which SIDE occupies the slot, not a personal fact about the player in it — the founder's rule names this exact case ('m_iPlayerTeam itself, which states side membership rather than personal performance') as the team example. |
+
+#### `m_vecPlayerData.N.m_iRankTier` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRankTier` | `m_vecPlayerData.N.m_iRankTier` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 15, 33] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iRankTier). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_iszPlayerName` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iszPlayerName` | `m_vecPlayerData.N.m_iszPlayerName` | — | yes | — | measured | The slot's display name. Not independently identity-verified by this plan (the numeric SteamID join above is the load-bearing identity referee); undecidable shape by the batch classifier's own rules (a free-text field carries no complete enumerable value set). Present on 100% of real-player slots (index 0-9) across all 11 replays. | Identifies whichever player occupies the slot (ally when read for a teammate, enemy for an opponent, player for the reader's own slot) — tagged ally as the default individual-identity reading; the actual side depends on the reader and which slot is read. | — | ally | Identifies whichever player occupies the slot (ally when read for a teammate, enemy for an opponent, player for the reader's own slot) — tagged ally as the default individual-identity reading; the actual side depends on the reader and which slot is read. |
+
+#### `m_vecPlayerData.N.m_iTitle` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTitle` | `m_vecPlayerData.N.m_iTitle` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iTitle). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_nBehaviorLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nBehaviorLevel` | `m_vecPlayerData.N.m_nBehaviorLevel` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {1=5587, 2=6403, 3=8596, 4=8691, 0=389} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nBehaviorLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_nCavernCrawlMapVariant` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCavernCrawlMapVariant` | `m_vecPlayerData.N.m_nCavernCrawlMapVariant` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nCavernCrawlMapVariant). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_nCommLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nCommLevel` | `m_vecPlayerData.N.m_nCommLevel` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 7 distinct value(s) {2=5585, 4=3724, 5=2550, 6=4809, 7=7860, 3=4747, 1=391} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nCommLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_nLiveSpectatorSpectatedHeroIndex` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nLiveSpectatorSpectatedHeroIndex` | `m_vecPlayerData.N.m_nLiveSpectatorSpectatedHeroIndex` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 3 distinct value(s) {-1=28880, 0=579, 1=207} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nLiveSpectatorSpectatedHeroIndex). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_nPlayerSlot` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerSlot` | `m_vecPlayerData.N.m_nPlayerSlot` | — | yes | — | measured | MEASURED, and the name is misleading — CLAUDE.md's own warning about a plausible name. Despite the name, this field does NOT behave as a simple 0-9 team-relative slot: across 11 replays it takes 13 distinct EVEN values (0, 2, 4, ... 24), one per array index, with no formula found tying it to the slot index, m_iTeamSlot, or the roster join. `m_iTeamSlot` (on m_vecPlayerTeamData) is the field that DOES behave as a clean team-relative slot (index mod 5, tied to the roster at 130/130, 100.0%) — this field is NOT that, despite its name. No independent referee was found; the shape classifies `continuous` because 13 distinct values exceed the 12-value enumerated ceiling. | Identifies whichever player occupies the slot, same as m_iszPlayerName above — but the field's own content could not be tied to that slot by any referee this plan attempted, so the tag rests on the SLOT's identity via the steam-id join, not on this field's own value. | — | ally | Identifies whichever player occupies the slot, same as m_iszPlayerName above — but the field's own content could not be tied to that slot by any referee this plan attempted, so the tag rests on the SLOT's identity via the steam-id join, not on this field's own value. |
+
+#### `m_vecPlayerData.N.m_unCoachRating` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCoachRating` | `m_vecPlayerData.N.m_unCoachRating` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_unCoachRating). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
+#### `m_vecPlayerData.N.m_unFavTeamPacked` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFavTeamPacked` | `m_vecPlayerData.N.m_unFavTeamPacked` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 18446462706107023000] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_unFavTeamPacked). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). | — | ally | Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10). |
+
 #### `m_vecPlayerTeamData` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vecPlayerTeamData` | `m_vecPlayerTeamData` | — | yes | — | — | — | — | — | — | — |
+
+#### `m_vecPlayerTeamData.N.m_bAFK` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAFK` | `m_vecPlayerTeamData.N.m_bAFK` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bAFK). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bBattleBonusActive` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bBattleBonusActive` | `m_vecPlayerTeamData.N.m_bBattleBonusActive` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bBattleBonusActive). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bCanEarnRewards` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanEarnRewards` | `m_vecPlayerTeamData.N.m_bCanEarnRewards` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bCanEarnRewards). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bCanRepick` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCanRepick` | `m_vecPlayerTeamData.N.m_bCanRepick` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bCanRepick). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bHasPredictedVictory` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHasPredictedVictory` | `m_vecPlayerTeamData.N.m_bHasPredictedVictory` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {false=21191, true=7689} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bHasPredictedVictory). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bHasRandomed` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bHasRandomed` | `m_vecPlayerTeamData.N.m_bHasRandomed` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bHasRandomed). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bIsPartyGuild` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bIsPartyGuild` | `m_vecPlayerTeamData.N.m_bIsPartyGuild` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bIsPartyGuild). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_bQualifiesForPAContractReward` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bQualifiesForPAContractReward` | `m_vecPlayerTeamData.N.m_bQualifiesForPAContractReward` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_bQualifiesForPAContractReward). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_CustomPlayerColor` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_CustomPlayerColor` | `m_vecPlayerTeamData.N.m_CustomPlayerColor` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_CustomPlayerColor). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_eHeroStickerQuality` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eHeroStickerQuality` | `m_vecPlayerTeamData.N.m_eHeroStickerQuality` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {0=24574, 22=2359, 23=379, 4=1365, 24=203} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_eHeroStickerQuality). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_eLaneSelectionFlags` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_eLaneSelectionFlags` | `m_vecPlayerTeamData.N.m_eLaneSelectionFlags` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 6 distinct value(s) {0=4150, 16=4946, 2=4946, 4=4946, 8=4946, 1=4946} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_eLaneSelectionFlags). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_flLastBuybackTime` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flLastBuybackTime` | `m_vecPlayerTeamData.N.m_flLastBuybackTime` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 3502.10009765625] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_flLastBuybackTime). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_flTeamFightParticipation` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTeamFightParticipation` | `m_vecPlayerTeamData.N.m_flTeamFightParticipation` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, median unavailable (census-capped), 1] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_flTeamFightParticipation). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_flTimeOfLastSaluteSent` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flTimeOfLastSaluteSent` | `m_vecPlayerTeamData.N.m_flTimeOfLastSaluteSent` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {-1000=28869, 2095.8=6, 1807.8668=1, 1954.6001=2, 1322.8334=2} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_flTimeOfLastSaluteSent). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_hSelectedHero` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hSelectedHero` | `m_vecPlayerTeamData.N.m_hSelectedHero` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [1330, 9291178, 16777215] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_hSelectedHero). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iAssists` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iAssists` | `m_vecPlayerTeamData.N.m_iAssists` | — | yes | — | measured | MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match assists against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 98/130 (75.4%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 40] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves. | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleBonusRate` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleBonusRate` | `m_vecPlayerTeamData.N.m_iBattleBonusRate` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=6370, 100=22510} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleBonusRate). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupDivision` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupDivision` | `m_vecPlayerTeamData.N.m_iBattleCupDivision` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupDivision). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupSkillLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupSkillLevel` | `m_vecPlayerTeamData.N.m_iBattleCupSkillLevel` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupSkillLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupTeamID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupTeamID` | `m_vecPlayerTeamData.N.m_iBattleCupTeamID` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupTeamID). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupTournamentID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupTournamentID` | `m_vecPlayerTeamData.N.m_iBattleCupTournamentID` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupTournamentID). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupWinDate` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupWinDate` | `m_vecPlayerTeamData.N.m_iBattleCupWinDate` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupWinDate). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBattleCupWinStreak` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBattleCupWinStreak` | `m_vecPlayerTeamData.N.m_iBattleCupWinStreak` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBattleCupWinStreak). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iBountyRunes` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iBountyRunes` | `m_vecPlayerTeamData.N.m_iBountyRunes` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 9 distinct value(s) {0=17713, 1=8079, 2=1304, 3=302, 4=50, 6=408, 8=402, 5=417, +1 more} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iBountyRunes). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iCustomBuybackCost` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCustomBuybackCost` | `m_vecPlayerTeamData.N.m_iCustomBuybackCost` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iCustomBuybackCost). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iCustomIntParam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iCustomIntParam` | `m_vecPlayerTeamData.N.m_iCustomIntParam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iCustomIntParam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iDeaths` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iDeaths` | `m_vecPlayerTeamData.N.m_iDeaths` | — | yes | — | measured | MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match deaths against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 107/130 (82.3%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 21] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves. | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iFirstBloodClaimed` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFirstBloodClaimed` | `m_vecPlayerTeamData.N.m_iFirstBloodClaimed` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iFirstBloodClaimed). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Inherently RELATIONAL between two specific players (a claim is always against a specific victim) — no numeric tie was attempted against the roster (the roster carries no per-player first-blood field to tie against), but the structural argument alone licenses the pair subject. | playerResource-first-blood-pair (tier 1) | 1 | pair | A first-blood CLAIM is always against a specific opposing player — inherently about a PAIR, never about one player alone, independent of whether a numeric tie was attempted. |
+
+#### `m_vecPlayerTeamData.N.m_iFirstBloodGiven` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iFirstBloodGiven` | `m_vecPlayerTeamData.N.m_iFirstBloodGiven` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=26709, 1=2171} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iFirstBloodGiven). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. The complement of m_iFirstBloodClaimed above — inherently relational between two specific players (being given first blood is always against a specific killer). | playerResource-first-blood-pair (tier 1) | 1 | pair | Being given first blood is always against a specific opposing player — inherently about a PAIR, the complement of m_iFirstBloodClaimed's own reasoning. |
+
+#### `m_vecPlayerTeamData.N.m_iKills` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iKills` | `m_vecPlayerTeamData.N.m_iKills` | — | yes | — | measured | MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match kills against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 112/130 (86.2%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 0, 36] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves. | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iLevel` | `m_vecPlayerTeamData.N.m_iLevel` | — | yes | — | measured | **Ambiguous by class — this leaf name means TWO different things, unchanged from the prior record.** On a `CDOTA_Ability_*`/`CDOTA_Item_*` class it is the ability/item's OWN level (banked from the FULL PATH). On `CDOTA_PlayerResource`'s `m_vecPlayerTeamData` it is the PLAYER's own hero level, a second unread copy of `resourceSample`'s own `m_iCurrentLevel`. This record's `family`/`provenance`/`routes`/`subject` below describe ONLY the PlayerResource reading. MEASURED SHAPE ONLY — a tie was ATTEMPTED and FAILED its bar: OBSERVED MAXIMUM (a monotone in-match counter) equals the roster's own end-of-match level against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 108/130 (83.1%) — bar >=95.0% — FAIL. Falls back to shape-only rather than being stretched to fit (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)'s own kill rule). Shape: continuous — range [0, 3, 30] across 28880 banked samples. The census's own adaptive sampling (censusSampleEvery=500) does not reliably reach the final in-match tick before the match ends, which is the most likely reason the observed maximum sometimes falls short of the true final tally — a sampling-coverage limit, not a claim that the counter itself misbehaves. | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | Describes whichever player occupies the slot — an in-match performance counter. Tagged enemy as the default individual-performance reading (scouting an opponent's threat level, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iOutpostsCaptured` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iOutpostsCaptured` | `m_vecPlayerTeamData.N.m_iOutpostsCaptured` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct value(s) {0=27972, 1=895, 3=5, 2=8} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iOutpostsCaptured). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iPowerRunes` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iPowerRunes` | `m_vecPlayerTeamData.N.m_iPowerRunes` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 10 distinct value(s) {0=26219, 1=682, 2=609, 3=732, 4=401, 5=13, 6=7, 7=212, +2 more} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iPowerRunes). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iRespawnSeconds` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iRespawnSeconds` | `m_vecPlayerTeamData.N.m_iRespawnSeconds` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [-1, median unavailable (census-capped), 118] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iRespawnSeconds). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iStreak` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iStreak` | `m_vecPlayerTeamData.N.m_iStreak` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 20] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iStreak). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_iTeamSlot` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iTeamSlot` | `m_vecPlayerTeamData.N.m_iTeamSlot` | — | yes | — | measured | MEASURED, WITH MEANING: equals index mod 5 against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 130/130 (100.0%) — bar >=95.0% — PASS.  Shape: enumerated — 5 distinct value(s) {0=5776, 1=5776, 2=5776, 3=5776, 4=5776} across 28880 banked samples. | States the player's own within-team position (0-4), not personal performance — same structural basis as m_iPlayerTeam. Also the field that CONTRASTS with m_nPlayerSlot's own unresolved encoding: this one is the clean team-relative slot the name would suggest for the OTHER field. | — | team | States the player's own within-team position (0-4), not personal performance — same structural basis as m_iPlayerTeam. Also the field that CONTRASTS with m_nPlayerSlot's own unresolved encoding: this one is the clean team-relative slot the name would suggest for the OTHER field. |
+
+#### `m_vecPlayerTeamData.N.m_iWaterRunes` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_iWaterRunes` | `m_vecPlayerTeamData.N.m_iWaterRunes` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct value(s) {0=26351, 1=1458, 2=657, 3=414} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_iWaterRunes). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nAvailableGifts` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAvailableGifts` | `m_vecPlayerTeamData.N.m_nAvailableGifts` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_nAvailableGifts). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nPlayerDraftPreferredRoles` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftPreferredRoles` | `m_vecPlayerTeamData.N.m_nPlayerDraftPreferredRoles` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_nPlayerDraftPreferredRoles). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nPlayerDraftPreferredTeam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nPlayerDraftPreferredTeam` | `m_vecPlayerTeamData.N.m_nPlayerDraftPreferredTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_nPlayerDraftPreferredTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nRandomedHeroID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nRandomedHeroID` | `m_vecPlayerTeamData.N.m_nRandomedHeroID` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {0=28291, 43=589} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_nRandomedHeroID). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nSelectedHeroFacet` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSelectedHeroFacet` | `m_vecPlayerTeamData.N.m_nSelectedHeroFacet` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_nSelectedHeroFacet). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_nSelectedHeroID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nSelectedHeroID` | `m_vecPlayerTeamData.N.m_nSelectedHeroID` | — | yes | — | measured | MEASURED, WITH MEANING: MODAL (highest-count) observed value equals the roster's own heroId for that slot against the match's own cached roster (matches.raw.players, ADR-0006, same census run as the slot-join). Result: 130/130 (100.0%) — bar >=95.0% — PASS.  Shape: continuous — range [0, 43, 1000000] across 28880 banked samples. Transient draft-phase values (0, or Valve's own 1000000 'still randoming' sentinel) are outweighed by the final pick's own high sample count. | playerResource-live-hero-pick (tier 3) | 3 | enemy | Describes whichever player occupies the slot — the hero they play. Tagged enemy as the default individual-performance/identity reading (scouting an opponent's hero); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unCompendiumLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unCompendiumLevel` | `m_vecPlayerTeamData.N.m_unCompendiumLevel` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unCompendiumLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unFowTeam` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unFowTeam` | `m_vecPlayerTeamData.N.m_unFowTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unFowTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildFlags` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildFlags` | `m_vecPlayerTeamData.N.m_unGuildFlags` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 3 distinct value(s) {0=27830, 2097152=212, 1=838} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildFlags). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildID` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildID` | `m_vecPlayerTeamData.N.m_unGuildID` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 1116596] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildID). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildLevel` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildLevel` | `m_vecPlayerTeamData.N.m_unGuildLevel` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildLogo` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildLogo` | `m_vecPlayerTeamData.N.m_unGuildLogo` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 18289762428030175000] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildLogo). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildPattern` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildPattern` | `m_vecPlayerTeamData.N.m_unGuildPattern` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct value(s) {0=15486, 11=846, 5=5352, 7=422, 8=208, 9=3866, 2=205, 4=831, +3 more} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildPattern). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildPrimaryColor` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildPrimaryColor` | `m_vecPlayerTeamData.N.m_unGuildPrimaryColor` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 19] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildPrimaryColor). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildSecondaryColor` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildSecondaryColor` | `m_vecPlayerTeamData.N.m_unGuildSecondaryColor` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 19] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildSecondaryColor). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unGuildTier` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unGuildTier` | `m_vecPlayerTeamData.N.m_unGuildTier` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct value(s) {0=14655, 2=4694, 3=9323, 1=208} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unGuildTier). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unHeroStickerDefIndex` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unHeroStickerDefIndex` | `m_vecPlayerTeamData.N.m_unHeroStickerDefIndex` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 0, 40198] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unHeroStickerDefIndex). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_UnitShareMasks` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_UnitShareMasks` | `m_vecPlayerTeamData.N.m_UnitShareMasks` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_UnitShareMasks). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unPickOrder` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unPickOrder` | `m_vecPlayerTeamData.N.m_unPickOrder` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct value(s) {0=989, 1=2838, 5=2771, 6=2770, 9=2729, 2=2838, 7=2770, 10=2729, +3 more} across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unPickOrder). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. | — | enemy | An in-match performance/draft/economy fact about whichever player occupies the slot — tagged enemy as the default individual-performance reading (scouting an opponent, docs/PRODUCT.md §1); ally when read for a teammate, player for the reader's own slot. |
+
+#### `m_vecPlayerTeamData.N.m_unSelectedHeroBadgeXP` — 1 member — covered since `01.7-10`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_unSelectedHeroBadgeXP` | `m_vecPlayerTeamData.N.m_unSelectedHeroBadgeXP` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — range [0, 2575, 46299] across 28880 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerTeamData, m_vecPlayerTeamData.N.m_unSelectedHeroBadgeXP). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. | — | ally | A cosmetic/social/guild fact about whichever player occupies the slot — tagged ally as the default individual-identity reading (typically shown identifying a teammate in the lobby/roster view); enemy when read for an opponent, player for the reader's own slot. |
 
 #### `m_vecRenderAttributes` — 1 member
 
