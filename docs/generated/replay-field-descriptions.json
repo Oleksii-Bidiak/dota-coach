@@ -35451,7 +35451,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility",
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61089 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61089 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:ability_id",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:ability_level": {
       "layer": "messages",
@@ -36167,7 +36187,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 81 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "81 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:caster_ent_index",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:caster_team": {
       "layer": "messages",
@@ -36177,7 +36217,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 58 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "58 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:caster_team",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:castpoint": {
       "layer": "messages",
@@ -36227,7 +36287,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 23 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "23 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:channel_end",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:chat_message_id": {
       "layer": "messages",
@@ -36763,7 +36843,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 58 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "58 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:end_time",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:enhancement_ability_id": {
       "layer": "messages",
@@ -36862,7 +36962,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert",
         "OnCDOTAUserMsg_MinimapEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:entity_handle",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:entity_index": {
       "layer": "messages",
@@ -37964,7 +38084,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:gold_value",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:guild_id": {
       "layer": "messages",
@@ -38586,7 +38726,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert",
         "OnCDOTAUserMsg_KillEffect"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:killer_player_id",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:lag_compensation_time": {
       "layer": "messages",
@@ -38648,7 +38808,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61008 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61008 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:last_order_latency",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:launch_tick": {
       "layer": "messages",
@@ -38735,7 +38915,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.direct_ping": {
       "layer": "messages",
@@ -38745,7 +38945,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.direct_ping",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.ping_source": {
       "layer": "messages",
@@ -38755,7 +38975,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.ping_source",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.target": {
       "layer": "messages",
@@ -38765,7 +39005,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.target",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.type": {
       "layer": "messages",
@@ -38775,7 +39035,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.type",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.waypoint_path": {
       "layer": "messages",
@@ -38785,7 +39065,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 15 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "15 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.waypoint_path",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.waypoint_path.grid_nav_directions": {
       "layer": "messages",
@@ -38795,7 +39095,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 15 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "15 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.waypoint_path.grid_nav_directions",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.waypoint_path.x": {
       "layer": "messages",
@@ -38805,7 +39125,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 15 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "15 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.waypoint_path.x",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.waypoint_path.y": {
       "layer": "messages",
@@ -38815,7 +39155,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 15 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "15 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.waypoint_path.y",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.x": {
       "layer": "messages",
@@ -38825,7 +39185,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.x",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_ping.y": {
       "layer": "messages",
@@ -38835,7 +39215,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_LocationPing"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:location_ping.y",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:location_x": {
       "layer": "messages",
@@ -38907,7 +39307,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:lost_items",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:lost_items.item_ability_id": {
       "layer": "messages",
@@ -38917,7 +39337,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:lost_items.item_ability_id",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:lost_items.quantity": {
       "layer": "messages",
@@ -38927,7 +39367,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 1 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "1 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:lost_items.quantity",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:manifestincomplete": {
       "layer": "messages",
@@ -42778,7 +43238,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61008 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61008 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:order_type",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:origin": {
       "layer": "messages",
@@ -42953,7 +43433,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:owning_player_id",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:packed_params": {
       "layer": "messages",
@@ -43137,7 +43637,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61008 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61008 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:ping",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:playback_frames": {
       "layer": "messages",
@@ -43229,7 +43749,27 @@
         "OnCDOTAUserMsg_FoundNeutralItem",
         "OnCDOTAUserMsg_LocationPing",
         "OnCDOTAUserMsg_SelectPenaltyGold"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 229 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "229 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:player_id",
+      "routes": [
+        {
+          "id": "ping-communication-view",
+          "statement": "A per-player location-ping stream (where and when a player pinged the map, and what kind of ping) — a proxy for map awareness and team communication, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own ping action (player_id) — enemy per the individual-identity default (D-13)."
     },
     "msg:player_id_1": {
       "layer": "messages",
@@ -43312,7 +43852,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 366 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "366 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_1",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:playerid_2": {
       "layer": "messages",
@@ -43322,7 +43882,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 366 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "366 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_2",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:playerid_3": {
       "layer": "messages",
@@ -43332,7 +43912,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 200 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "200 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_3",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:playerid_4": {
       "layer": "messages",
@@ -43342,7 +43942,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 200 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "200 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_4",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:playerid_5": {
       "layer": "messages",
@@ -43352,7 +43972,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 200 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "200 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_5",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:playerid_6": {
       "layer": "messages",
@@ -43362,7 +44002,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 200 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "200 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:playerid_6",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:position": {
       "layer": "messages",
@@ -43372,7 +44032,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 41610 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "41610 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:position",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:position.x": {
       "layer": "messages",
@@ -43382,7 +44062,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 41610 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "41610 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:position.x",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:position.y": {
       "layer": "messages",
@@ -43392,7 +44092,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 41610 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "41610 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:position.y",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:position.z": {
       "layer": "messages",
@@ -43402,7 +44122,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 41610 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "41610 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:position.z",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:protocol": {
       "layer": "messages",
@@ -43455,7 +44195,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61008 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61008 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:queue",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:reclaimed": {
       "layer": "messages",
@@ -43579,7 +44339,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 61008 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "61008 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:sequence_number",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:sequence_variant": {
       "layer": "messages",
@@ -45130,7 +45910,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 17310 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "17310 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:target_index",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:target_is_self": {
       "layer": "messages",
@@ -45363,7 +46163,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_CourierKilledAlert",
         "OnCDOTAUserMsg_ProjectionEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 2 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "2 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:team",
+      "routes": [
+        {
+          "id": "courier-death-view",
+          "statement": "A per-courier-kill record naming the killer (killer_player_id) and the owning player/team (owning_player_id/team) — a decision-relevant event (courier sniping) with no other banked source.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a killer and the owning player/team — pair, a killer/victim-like relationship between two named players, per the matchMetadata kill-feed precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:team_id": {
       "layer": "messages",
@@ -45440,7 +46260,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 366 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "366 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:time",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:timestamp": {
       "layer": "messages",
@@ -45518,7 +46358,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 58 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "58 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:track_caster_only",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:trinket_level": {
       "layer": "messages",
@@ -45608,7 +46468,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_SpectatorPlayerUnitOrders"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 60929 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "60929 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:units",
+      "routes": [
+        {
+          "id": "unit-order-decision-view",
+          "statement": "A per-player unit-order stream (move/attack/hold orders, target selection, queueing, ping) — the closest artifact this product has to one specific player's own micro decision-making, currently unreachable by any other banked stream.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "enemy",
+      "subjectNote": "Describes ONE specific OTHER player's own unit-order decisions — enemy per the individual-identity default (D-13)."
     },
     "msg:update_baseline": {
       "layer": "messages",
@@ -45813,7 +46693,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 198 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "198 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:value2",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:value3": {
       "layer": "messages",
@@ -45823,7 +46723,27 @@
       },
       "callbacks": [
         "OnCDOTAUserMsg_ChatEvent"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 198 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "198 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:value3",
+      "routes": [
+        {
+          "id": "chat-announcement-view",
+          "statement": "A team-wide chat/kill-streak announcement stream naming up to six involved player slots (playerid_1..6) — content only available here.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "Names up to six player slots in one event (a team-wide chat-wheel/kill-streak announcement) — team, since the event is not about one specific player."
     },
     "msg:velocity": {
       "layer": "messages",
@@ -45947,7 +46867,27 @@
       "callbacks": [
         "OnCDOTAUserMsg_KillEffect",
         "OnCDOTAUserMsg_ProjectionAbility"
-      ]
+      ],
+      "provenance": "undecidable",
+      "description": "MEASURED ATTEMPT, UNDECIDABLE: 58 sample(s) across 1 replay(s) — below the pre-registered minimum of 100 samples / 5 replays (docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\"). No independent rung-1 tie is buildable either: the message-layer census carries no per-player/per-match keying (Structural finding 2, same section) — one representative sample per leaf path, never matched to a specific player or match.",
+      "evidence": {
+        "refereeAttempted": "pnpm probe:message-samples, rung 1 (messages.playerActions group, docs/generated/replay-inventory-messages.json)",
+        "rung": 1,
+        "number": "58 sample(s) / 1 replay(s) vs the pre-registered 100-sample/5-replay minimum",
+        "recordedIn": "docs/REPLAY-FIELD-BARS.md § \"The message-layer bar\""
+      },
+      "family": "msg:victim_ent_index",
+      "routes": [
+        {
+          "id": "projection-ability-cast-view",
+          "statement": "A per-cast caster-to-victim targeting record for server-tracked projection abilities (e.g. a channelled disable naming its own victim) — reachable once tied to the banked ability-cast stream for the SAME cast.",
+          "tier": 3,
+          "status": "candidate"
+        }
+      ],
+      "tier": 3,
+      "subject": "pair",
+      "subjectNote": "Names a caster (caster_ent_index) and a victim (victim_ent_index) — pair, a caster/victim relationship between two named units, per the attacker/target-name precedent (docs/REPLAY-FIELD-BARS.md § The record shapes)."
     },
     "msg:will_reincarnate": {
       "layer": "messages",
