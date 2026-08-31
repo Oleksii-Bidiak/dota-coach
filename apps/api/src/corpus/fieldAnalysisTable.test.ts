@@ -180,6 +180,63 @@ describe("renderFieldAnalysisMarkdown — behavior bullet 3: tier-4 route withou
     };
     expect(() => renderFieldAnalysisMarkdown(baseInput(fields))).not.toThrow();
   });
+
+  it("treats a literal `rule: null` (docs/REPLAY-FIELD-BARS.md's own documented no-rule form) the same as an omitted rule — never crashes on .trim() (01.7-10 regression)", () => {
+    const fields: Record<string, FieldAnalysisEntry> = {
+      null_rule_tier3: {
+        layer: "entities",
+        description: "a tier-3 route with rule literally null",
+        provenance: "measured",
+        evidence: "some evidence",
+        family: "null_rule_tier3",
+        routes: [
+          {
+            id: "null-rule-route",
+            statement: "a candidate route with no rule yet",
+            tier: 3,
+            rule: null,
+            status: "candidate",
+          },
+        ],
+        tier: 3,
+        subject: "player",
+        subjectNote: "n/a",
+      },
+    };
+    let rendered = "";
+    expect(() => {
+      rendered = renderFieldAnalysisMarkdown(baseInput(fields));
+    }).not.toThrow();
+    expect(rendered).toContain("null-rule-route (tier 3)");
+    expect(rendered).not.toContain("rule: null");
+  });
+
+  it("still throws for a tier-4 route whose rule is literally null, not just omitted", () => {
+    const fields: Record<string, FieldAnalysisEntry> = {
+      null_rule_tier4: {
+        layer: "entities",
+        description: "a tier-4 route with rule literally null",
+        provenance: "measured",
+        evidence: "some evidence",
+        family: "null_rule_tier4",
+        routes: [
+          {
+            id: "bad-tier4-null-rule",
+            statement: "a counterfactual with a null rule",
+            tier: 4,
+            rule: null,
+            status: "candidate",
+          },
+        ],
+        tier: 4,
+        subject: "player",
+        subjectNote: "n/a",
+      },
+    };
+    expect(() => renderFieldAnalysisMarkdown(baseInput(fields))).toThrow(
+      /tier 4 with no rule/,
+    );
+  });
 });
 
 describe("renderFieldAnalysisMarkdown — required document sections", () => {

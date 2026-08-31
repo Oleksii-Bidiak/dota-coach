@@ -49,8 +49,22 @@ export interface RouteDecision {
   id: string;
   statement?: string;
   tier: number;
-  rule?: string;
+  /** `docs/REPLAY-FIELD-BARS.md` § "The record shapes" documents a route
+   * with no rule as literal `"rule": null` (its own worked example), never
+   * an omitted key — so this is `string | null`, not merely optional. A
+   * check that only tested `=== undefined` would pass a real `null` through
+   * to `.trim()` uncaught (found 01.7-10, the first records to actually use
+   * the documented `null` form). */
+  rule?: string | null;
   status?: string;
+}
+
+/** True when `rule` carries no usable text — covers both the documented
+ * `null` form and an omitted/empty-string one, so every caller has ONE
+ * place to ask "is there a rule" rather than repeating the null/undefined
+ * pair at each call site. */
+function hasNoRule(rule: string | null | undefined): boolean {
+  return rule === undefined || rule === null || rule.trim() === "";
 }
 
 // --------------------------------------------------------- description entry
@@ -180,10 +194,7 @@ function assertTierFourRoutesCarryARule(
   routes: RouteDecision[],
 ): void {
   for (const route of routes) {
-    if (
-      route.tier === 4 &&
-      (route.rule === undefined || route.rule.trim() === "")
-    ) {
+    if (route.tier === 4 && hasNoRule(route.rule)) {
       throw new Error(
         `${name}: route "${route.id}" is tier 4 with no rule — a tier-4 route ` +
           "requires a named referee rule (.claude/rules/analysis-quality.md).",
@@ -346,12 +357,7 @@ export function summarizeByTier(records: readonly FieldRecord[]): {
   }));
   const tier4Records = records.filter((record) => record.tier === 4);
   const tier4NamedRule = tier4Records.filter((record) =>
-    record.routes.some(
-      (route) =>
-        route.tier === 4 &&
-        route.rule !== undefined &&
-        route.rule.trim() !== "",
-    ),
+    record.routes.some((route) => route.tier === 4 && !hasNoRule(route.rule)),
   ).length;
   return { byTier, tier4NamedRule, tier4Total: tier4Records.length };
 }
@@ -396,10 +402,7 @@ function routesCell(record: FieldRecord): string {
   if (record.routes.length === 0) return cellText(record.subjectNote);
   return record.routes
     .map((route) => {
-      const rulePart =
-        route.rule !== undefined && route.rule.trim() !== ""
-          ? `, rule: ${route.rule}`
-          : "";
+      const rulePart = hasNoRule(route.rule) ? "" : `, rule: ${route.rule}`;
       return `${route.id} (tier ${route.tier}${rulePart})`;
     })
     .join("; ");
