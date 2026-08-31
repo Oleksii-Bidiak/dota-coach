@@ -12,7 +12,7 @@
 | layer | names | described | undecidable | no route (with reason) |
 | --- | ---: | ---: | ---: | ---: |
 | combatLog | 127 | 127/127 | 69/127 | 97/127 |
-| entities | 882 | 101/882 | 0/882 | 0/882 |
+| entities | 930 | 240/930 | 0/930 | 139/930 |
 | messages (excluded) | 0 | — | — | — |
 
 > `messages` is excluded from this table: layer 3's own existence census (docs/generated/replay-inventory-messages.json) reads 63 of 282 declared callbacks observed and 0 read — far behind layers 1/2's own progress; describing content this repo has not yet confirmed it reads would be exactly the guess SPEC-0090 exists to prevent (SPEC-0090 Scope)
@@ -23,22 +23,22 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 
 | subject | names |
 | --- | ---: |
-| player | 8/1009 |
-| ally | 0/1009 |
-| enemy | 0/1009 |
-| pair | 31/1009 |
-| team | 3/1009 |
-| neutral | 68/1009 |
-| not yet graded | 899/1009 |
+| player | 8/1057 |
+| ally | 0/1057 |
+| enemy | 0/1057 |
+| pair | 31/1057 |
+| team | 3/1057 |
+| neutral | 207/1057 |
+| not yet graded | 808/1057 |
 
 ### By tier
 
 | tier | names |
 | --- | ---: |
-| 1 | 0/1009 |
-| 2 | 2/1009 |
-| 3 | 11/1009 |
-| 4 | 0/1009 |
+| 1 | 0/1057 |
+| 2 | 2/1057 |
+| 3 | 11/1057 |
+| 4 | 0/1057 |
 | tier-4 routes carrying a named rule | 0/0 |
 
 ## Fields
@@ -299,6 +299,120 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 
 ### entities
 
+#### `bClip3DSkyBoxNearToWorldFar` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bClip3DSkyBoxNearToWorldFar` | `bClip3DSkyBoxNearToWorldFar` | — | no | — | — | — | — | — | — | — |
+
+#### `blend` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `blend` | `blend` | — | no | — | — | — | — | — | — | — |
+
+#### `blendtobackground` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `blendtobackground` | `blendtobackground` | — | no | — | — | — | — | — | — | — |
+
+#### `colorPrimary` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `colorPrimary` | `colorPrimary` | — | no | — | — | — | — | — | — | — |
+
+#### `colorPrimaryLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `colorPrimaryLerpTo` | `colorPrimaryLerpTo` | — | no | — | — | — | — | — | — | — |
+
+#### `colorSecondary` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `colorSecondary` | `colorSecondary` | — | no | — | — | — | — | — | — | — |
+
+#### `colorSecondaryLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `colorSecondaryLerpTo` | `colorSecondaryLerpTo` | — | no | — | — | — | — | — | — | — |
+
+#### `dirPrimary` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `dirPrimary` | `dirPrimary` | — | no | — | — | — | — | — | — | — |
+
+#### `duration` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `duration` | `duration` | — | no | — | — | — | — | — | — | — |
+
+#### `enable` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `enable` | `enable` | — | no | — | — | — | — | — | — | — |
+
+#### `end` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `end` | `end` | — | no | — | — | — | — | — | — | — |
+
+#### `endLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `endLerpTo` | `endLerpTo` | — | no | — | — | — | — | — | — | — |
+
+#### `exponent` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `exponent` | `exponent` | — | no | — | — | — | — | — | — | — |
+
+#### `farz` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `farz` | `farz` | — | no | — | — | — | — | — | — | — |
+
+#### `flClip3DSkyBoxNearToWorldFarOffset` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flClip3DSkyBoxNearToWorldFarOffset` | `flClip3DSkyBoxNearToWorldFarOffset` | — | no | — | — | — | — | — | — | — |
+
+#### `HDRColorScale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `HDRColorScale` | `HDRColorScale` | — | no | — | — | — | — | — | — | — |
+
+#### `lerptime` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lerptime` | `lerptime` | — | no | — | — | — | — | — | — | — |
+
+#### `localBits` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `localBits` | `localBits` | — | no | — | — | — | — | — | — | — |
+
+#### `locallightscale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `locallightscale` | `locallightscale` | — | no | — | — | — | — | — | — | — |
+
 #### `m_angInitialAngles` — 1 member
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
@@ -329,11 +443,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_aPlayers` | `m_aPlayers` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bAbilityDraftCurrentPlayerHasPicked` — 1 member
+#### `m_bAbilityDraftCurrentPlayerHasPicked` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAbilityDraftCurrentPlayerHasPicked` | `m_bAbilityDraftCurrentPlayerHasPicked` | — | yes | — | — | — | — | — | — | — |
+| `m_bAbilityDraftCurrentPlayerHasPicked` | `m_bAbilityDraftCurrentPlayerHasPicked` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bActivated` — 1 member
 
@@ -359,23 +473,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bAlertable` | `m_bAlertable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bAllDraftRadiantFirst` — 1 member
+#### `m_bAllDraftRadiantFirst` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAllDraftRadiantFirst` | `m_bAllDraftRadiantFirst` | — | yes | — | — | — | — | — | — | — |
+| `m_bAllDraftRadiantFirst` | `m_bAllDraftRadiantFirst` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=2301, true=844}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bAllowOverrideVPK` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAllowOverrideVPK` | `m_bAllowOverrideVPK` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bAllRequiredPlaytestHeroesPicked` — 1 member
+#### `m_bAllowOverrideVPK` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAllRequiredPlaytestHeroesPicked` | `m_bAllRequiredPlaytestHeroesPicked` | — | yes | — | — | — | — | — | — | — |
+| `m_bAllowOverrideVPK` | `m_bAllowOverrideVPK` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bAllRequiredPlaytestHeroesPicked` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bAllRequiredPlaytestHeroesPicked` | `m_bAllRequiredPlaytestHeroesPicked` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bAltCastState` — 1 member
 
@@ -383,11 +497,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bAltCastState` | `m_bAltCastState` | — | yes | — | inferred | The field's name suggests whether the ability is being cast via its alternate-cast binding. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
 
-#### `m_bAlternateHeroGridsEnabled` — 1 member
+#### `m_bAlternateHeroGridsEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bAlternateHeroGridsEnabled` | `m_bAlternateHeroGridsEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bAlternateHeroGridsEnabled` | `m_bAlternateHeroGridsEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bAnimatedEveryTick` — 1 member
 
@@ -533,59 +647,59 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bCreepHeroPickup` | `m_bCreepHeroPickup` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bCreepSpawningEnabled` — 1 member
+#### `m_bCreepSpawningEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCreepSpawningEnabled` | `m_bCreepSpawningEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bCreepSpawningEnabled` | `m_bCreepSpawningEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bCustomGameAllowBattleMusic` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameAllowBattleMusic` | `m_bCustomGameAllowBattleMusic` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCustomGameAllowHeroPickMusic` — 1 member
+#### `m_bCustomGameAllowBattleMusic` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameAllowHeroPickMusic` | `m_bCustomGameAllowHeroPickMusic` | — | yes | — | — | — | — | — | — | — |
+| `m_bCustomGameAllowBattleMusic` | `m_bCustomGameAllowBattleMusic` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bCustomGameAllowMusicAtGameStart` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameAllowMusicAtGameStart` | `m_bCustomGameAllowMusicAtGameStart` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` — 1 member
+#### `m_bCustomGameAllowHeroPickMusic` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | — | yes | — | — | — | — | — | — | — |
+| `m_bCustomGameAllowHeroPickMusic` | `m_bCustomGameAllowHeroPickMusic` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bCustomGameDisableIK` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameDisableIK` | `m_bCustomGameDisableIK` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCustomGameEnablePickRules` — 1 member
+#### `m_bCustomGameAllowMusicAtGameStart` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameEnablePickRules` | `m_bCustomGameEnablePickRules` | — | yes | — | — | — | — | — | — | — |
+| `m_bCustomGameAllowMusicAtGameStart` | `m_bCustomGameAllowMusicAtGameStart` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bCustomGameSetupAutoLaunchEnabled` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameSetupAutoLaunchEnabled` | `m_bCustomGameSetupAutoLaunchEnabled` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bCustomGameTeamSelectionLocked` — 1 member
+#### `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bCustomGameTeamSelectionLocked` | `m_bCustomGameTeamSelectionLocked` | — | yes | — | — | — | — | — | — | — |
+| `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | `m_bCustomGameAllowSecondaryAbilitiesOnOtherUnits` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bCustomGameDisableIK` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameDisableIK` | `m_bCustomGameDisableIK` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bCustomGameEnablePickRules` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameEnablePickRules` | `m_bCustomGameEnablePickRules` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bCustomGameSetupAutoLaunchEnabled` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameSetupAutoLaunchEnabled` | `m_bCustomGameSetupAutoLaunchEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bCustomGameTeamSelectionLocked` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bCustomGameTeamSelectionLocked` | `m_bCustomGameTeamSelectionLocked` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bCustomKillEffect` — 1 member
 
@@ -641,11 +755,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bEntitiesSpawned` | `m_bEntitiesSpawned` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bExperimentalGameplay` — 1 member
+#### `m_bExperimentalGameplay` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bExperimentalGameplay` | `m_bExperimentalGameplay` | — | yes | — | — | — | — | — | — | — |
+| `m_bExperimentalGameplay` | `m_bExperimentalGameplay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bFakeClient` — 1 member
 
@@ -671,11 +785,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bForceUnsellable` | `m_bForceUnsellable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bFreeCourierMode` — 1 member
+#### `m_bFreeCourierMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bFreeCourierMode` | `m_bFreeCourierMode` | — | yes | — | — | — | — | — | — | — |
+| `m_bFreeCourierMode` | `m_bFreeCourierMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bFrozen` — 1 member
 
@@ -701,17 +815,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bFullyJoinedServer` | `m_bFullyJoinedServer` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bGamePaused` — 1 member
+#### `m_bGamePaused` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bGamePaused` | `m_bGamePaused` | — | yes | — | — | — | — | — | — | — |
+| `m_bGamePaused` | `m_bGamePaused` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3144, true=1}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bGGCalled` — 1 member
+#### `m_bGGCalled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bGGCalled` | `m_bGGCalled` | — | yes | — | — | — | — | — | — | — |
+| `m_bGGCalled` | `m_bGGCalled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bGloballyCombinable` — 1 member
 
@@ -755,11 +869,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bHasUpgradeableAbilities` | `m_bHasUpgradeableAbilities` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bHeroRespawnEnabled` — 1 member
+#### `m_bHeroRespawnEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHeroRespawnEnabled` | `m_bHeroRespawnEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bHeroRespawnEnabled` | `m_bHeroRespawnEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `true` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bHeroStatue` — 1 member
 
@@ -773,17 +887,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bHidden` | `m_bHidden` | — | yes | — | inferred | The field's name suggests whether this ability is hidden from the ability bar / UI. No source among the four permitted inputs states this; the reading is unverified. | — | — | — | — |
 
-#### `m_bHideBlacklistedHeroes` — 1 member
+#### `m_bHideBlacklistedHeroes` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHideBlacklistedHeroes` | `m_bHideBlacklistedHeroes` | — | yes | — | — | — | — | — | — | — |
+| `m_bHideBlacklistedHeroes` | `m_bHideBlacklistedHeroes` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bHideKillMessageHeaders` — 1 member
+#### `m_bHideKillMessageHeaders` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHideKillMessageHeaders` | `m_bHideKillMessageHeaders` | — | yes | — | — | — | — | — | — | — |
+| `m_bHideKillMessageHeaders` | `m_bHideKillMessageHeaders` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bHideWearableButDrawAdditionalWearables` — 1 member
 
@@ -791,11 +905,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bHideWearableButDrawAdditionalWearables` | `m_bHideWearableButDrawAdditionalWearables` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bHUDTimerTutorialMode` — 1 member
+#### `m_bHUDTimerTutorialMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bHUDTimerTutorialMode` | `m_bHUDTimerTutorialMode` | — | yes | — | — | — | — | — | — | — |
+| `m_bHUDTimerTutorialMode` | `m_bHUDTimerTutorialMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIllusionHasTree` — 1 member
 
@@ -887,11 +1001,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsGuidePlayer` | `m_bIsGuidePlayer` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsInCinematicMode` — 1 member
+#### `m_bIsInCinematicMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsInCinematicMode` | `m_bIsInCinematicMode` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsInCinematicMode` | `m_bIsInCinematicMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsItemVisibleOnGeneratedEntity` — 1 member
 
@@ -899,11 +1013,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsItemVisibleOnGeneratedEntity` | `m_bIsItemVisibleOnGeneratedEntity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsLoadingScenario` — 1 member
+#### `m_bIsLoadingScenario` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsLoadingScenario` | `m_bIsLoadingScenario` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsLoadingScenario` | `m_bIsLoadingScenario` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsLowPriorityHoverItem` — 1 member
 
@@ -947,11 +1061,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsNewPlayer` | `m_bIsNewPlayer` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsNightstalkerNight` — 1 member
+#### `m_bIsNightstalkerNight` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsNightstalkerNight` | `m_bIsNightstalkerNight` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsNightstalkerNight` | `m_bIsNightstalkerNight` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsOutpost` — 1 member
 
@@ -977,11 +1091,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsPhantom` | `m_bIsPhantom` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsPlayerDraft` — 1 member
+#### `m_bIsPlayerDraft` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsPlayerDraft` | `m_bIsPlayerDraft` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsPlayerDraft` | `m_bIsPlayerDraft` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsPlusSubscriber` — 1 member
 
@@ -989,11 +1103,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsPlusSubscriber` | `m_bIsPlusSubscriber` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsRandomingEnabled` — 1 member
+#### `m_bIsRandomingEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsRandomingEnabled` | `m_bIsRandomingEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsRandomingEnabled` | `m_bIsRandomingEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=999, true=2146}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsSummoned` — 1 member
 
@@ -1001,17 +1115,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bIsSummoned` | `m_bIsSummoned` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bIsTemporaryDay` — 1 member
+#### `m_bIsTemporaryDay` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsTemporaryDay` | `m_bIsTemporaryDay` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsTemporaryDay` | `m_bIsTemporaryDay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bIsTemporaryNight` — 1 member
+#### `m_bIsTemporaryNight` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bIsTemporaryNight` | `m_bIsTemporaryNight` | — | yes | — | — | — | — | — | — | — |
+| `m_bIsTemporaryNight` | `m_bIsTemporaryNight` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3141, true=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bIsUpgradeable` — 1 member
 
@@ -1061,17 +1175,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bMarkForSell` | `m_bMarkForSell` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bMatchSignoutComplete` — 1 member
+#### `m_bMatchSignoutComplete` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bMatchSignoutComplete` | `m_bMatchSignoutComplete` | — | yes | — | — | — | — | — | — | — |
+| `m_bMatchSignoutComplete` | `m_bMatchSignoutComplete` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {false=3099, true=46}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bMeleeBarracksDestroyed` — 1 member
+#### `m_bMeleeBarracksDestroyed` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bMeleeBarracksDestroyed` | `m_bMeleeBarracksDestroyed` | — | yes | — | — | — | — | — | — | — |
+| `m_bMeleeBarracksDestroyed` | `m_bMeleeBarracksDestroyed` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bNeverDisassemble` — 1 member
 
@@ -1127,11 +1241,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bObstructedVision` | `m_bObstructedVision` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bOfrendaEnabled` — 1 member
+#### `m_bOfrendaEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bOfrendaEnabled` | `m_bOfrendaEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bOfrendaEnabled` | `m_bOfrendaEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bOnlyPlayerHeroPickup` — 1 member
 
@@ -1217,11 +1331,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bRequiresCharges` | `m_bRequiresCharges` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bSameHeroSelectionEnabled` — 1 member
+#### `m_bSameHeroSelectionEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bSameHeroSelectionEnabled` | `m_bSameHeroSelectionEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bSameHeroSelectionEnabled` | `m_bSameHeroSelectionEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bScriptDisableRespawns` — 1 member
 
@@ -1337,23 +1451,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bTeamIsHomeTeam` | `m_bTeamIsHomeTeam` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bTier1TowerDestroyed` — 1 member
+#### `m_bTier1TowerDestroyed` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bTier1TowerDestroyed` | `m_bTier1TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
+| `m_bTier1TowerDestroyed` | `m_bTier1TowerDestroyed` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bTier2TowerDestroyed` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bTier2TowerDestroyed` | `m_bTier2TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_bTier3TowerDestroyed` — 1 member
+#### `m_bTier2TowerDestroyed` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bTier3TowerDestroyed` | `m_bTier3TowerDestroyed` | — | yes | — | — | — | — | — | — | — |
+| `m_bTier2TowerDestroyed` | `m_bTier2TowerDestroyed` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
+
+#### `m_bTier3TowerDestroyed` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_bTier3TowerDestroyed` | `m_bTier3TowerDestroyed` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bToggleState` — 1 member
 
@@ -1379,17 +1493,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bUseAnimGraph` | `m_bUseAnimGraph` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bUseBaseGoldBountyOnHeroes` — 1 member
+#### `m_bUseBaseGoldBountyOnHeroes` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bUseBaseGoldBountyOnHeroes` | `m_bUseBaseGoldBountyOnHeroes` | — | yes | — | — | — | — | — | — | — |
+| `m_bUseBaseGoldBountyOnHeroes` | `m_bUseBaseGoldBountyOnHeroes` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
-#### `m_bUseCustomHeroXPValue` — 1 member
+#### `m_bUseCustomHeroXPValue` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bUseCustomHeroXPValue` | `m_bUseCustomHeroXPValue` | — | yes | — | — | — | — | — | — | — |
+| `m_bUseCustomHeroXPValue` | `m_bUseCustomHeroXPValue` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bUseHitboxesForRenderBox` — 1 member
 
@@ -1409,11 +1523,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bUseParentRenderBounds` | `m_bUseParentRenderBounds` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bUseUniversalShopMode` — 1 member
+#### `m_bUseUniversalShopMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bUseUniversalShopMode` | `m_bUseUniversalShopMode` | — | yes | — | — | — | — | — | — | — |
+| `m_bUseUniversalShopMode` | `m_bUseUniversalShopMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bUsingAssistedCameraOperator` — 1 member
 
@@ -1445,11 +1559,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_bWasMVPLastGame` | `m_bWasMVPLastGame` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_bWhiteListEnabled` — 1 member
+#### `m_bWhiteListEnabled` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_bWhiteListEnabled` | `m_bWhiteListEnabled` | — | yes | — | — | — | — | — | — | — |
+| `m_bWhiteListEnabled` | `m_bWhiteListEnabled` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `false` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a raw engine boolean (match pause, game-mode toggle, tower-destroyed marker) — the underlying EVENTS these flags mirror (a pause, a tower kill) are already reachable through the combat-log layer with a real referee; a duplicate route on the config mirror would add no teaching value. |
 
 #### `m_bWorldLayerVisible` — 1 member
 
@@ -1601,11 +1715,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_CustomPlayerColor` | `m_CustomPlayerColor` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_CustomVictoryMessage` — 1 member
+#### `m_CustomVictoryMessage` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_CustomVictoryMessage` | `m_CustomVictoryMessage` | — | yes | — | — | — | — | — | — | — |
+| `m_CustomVictoryMessage` | `m_CustomVictoryMessage` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_eCoachTeam` — 1 member
 
@@ -1649,11 +1763,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_eMmrBoostType` | `m_eMmrBoostType` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_ePlayerDraftState` — 1 member
+#### `m_ePlayerDraftState` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_ePlayerDraftState` | `m_ePlayerDraftState` | — | yes | — | — | — | — | — | — | — |
+| `m_ePlayerDraftState` | `m_ePlayerDraftState` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_eRoshanPhase` — 1 member
 
@@ -1661,17 +1775,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_eRoshanPhase` | `m_eRoshanPhase` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_eTormentorLocation` — 1 member
+#### `m_eTormentorLocation` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eTormentorLocation` | `m_eTormentorLocation` | — | yes | — | — | — | — | — | — | — |
+| `m_eTormentorLocation` | `m_eTormentorLocation` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=206, 1=2939}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_eTormentorSpawnPhase` — 1 member
+#### `m_eTormentorSpawnPhase` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_eTormentorSpawnPhase` | `m_eTormentorSpawnPhase` | — | yes | — | — | — | — | — | — | — |
+| `m_eTormentorSpawnPhase` | `m_eTormentorSpawnPhase` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=2675, 1=470}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_eventID` — 1 member
 
@@ -1697,17 +1811,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fadeMinDist` | `m_fadeMinDist` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_fBadGlyphCooldown` — 1 member
+#### `m_fBadGlyphCooldown` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fBadGlyphCooldown` | `m_fBadGlyphCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_fBadGlyphCooldown` | `m_fBadGlyphCooldown` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=37); an exact median is not computable from a partial set), max 3198.533447265625] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_fBadRadarCooldown` — 1 member
+#### `m_fBadRadarCooldown` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fBadRadarCooldown` | `m_fBadRadarCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_fBadRadarCooldown` | `m_fBadRadarCooldown` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 3178.900146484375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_fCooldown` — 1 member
 
@@ -1727,17 +1841,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_fFlags` | `m_fFlags` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_fGoodGlyphCooldown` — 1 member
+#### `m_fGoodGlyphCooldown` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fGoodGlyphCooldown` | `m_fGoodGlyphCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_fGoodGlyphCooldown` | `m_fGoodGlyphCooldown` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=35); an exact median is not computable from a partial set), max 3793.43359375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_fGoodRadarCooldown` — 1 member
+#### `m_fGoodRadarCooldown` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_fGoodRadarCooldown` | `m_fGoodRadarCooldown` | — | yes | — | — | — | — | — | — | — |
+| `m_fGoodRadarCooldown` | `m_fGoodRadarCooldown` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=39); an exact median is not computable from a partial set), max 3666.400146484375] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_fHealing` — 1 member
 
@@ -1865,11 +1979,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCreateTime` | `m_flCreateTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flCreepMinimapIconScale` — 1 member
+#### `m_flCreepMinimapIconScale` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCreepMinimapIconScale` | `m_flCreepMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+| `m_flCreepMinimapIconScale` | `m_flCreepMinimapIconScale` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_flCustomBuybackCooldown` — 1 member
 
@@ -1877,23 +1991,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCustomBuybackCooldown` | `m_flCustomBuybackCooldown` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flCustomGameEndDelay` — 1 member
+#### `m_flCustomGameEndDelay` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCustomGameEndDelay` | `m_flCustomGameEndDelay` | — | yes | — | — | — | — | — | — | — |
+| `m_flCustomGameEndDelay` | `m_flCustomGameEndDelay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_flCustomGameSetupAutoLaunchDelay` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCustomGameSetupAutoLaunchDelay` | `m_flCustomGameSetupAutoLaunchDelay` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flCustomGameSetupTimeout` — 1 member
+#### `m_flCustomGameSetupAutoLaunchDelay` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCustomGameSetupTimeout` | `m_flCustomGameSetupTimeout` | — | yes | — | — | — | — | — | — | — |
+| `m_flCustomGameSetupAutoLaunchDelay` | `m_flCustomGameSetupAutoLaunchDelay` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `30` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_flCustomGameSetupTimeout` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flCustomGameSetupTimeout` | `m_flCustomGameSetupTimeout` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flCustomStats` — 1 member
 
@@ -1901,11 +2015,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCustomStats` | `m_flCustomStats` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flCustomVictoryMessageDuration` — 1 member
+#### `m_flCustomVictoryMessageDuration` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flCustomVictoryMessageDuration` | `m_flCustomVictoryMessageDuration` | — | yes | — | — | — | — | — | — | — |
+| `m_flCustomVictoryMessageDuration` | `m_flCustomVictoryMessageDuration` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_flCycle` — 1 member
 
@@ -1913,11 +2027,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flCycle` | `m_flCycle` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flDaytimeStart` — 1 member
+#### `m_flDaytimeStart` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flDaytimeStart` | `m_flDaytimeStart` | — | yes | — | — | — | — | — | — | — |
+| `m_flDaytimeStart` | `m_flDaytimeStart` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0.25` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flDeathTime` — 1 member
 
@@ -1973,29 +2087,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flFriction` | `m_flFriction` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flGameEndTime` — 1 member
+#### `m_flGameEndTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGameEndTime` | `m_flGameEndTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flGameEndTime` | `m_flGameEndTime` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {0=3099, 2027.9668=4, 2035.4001=4, 2278.1667=4, 2366.9668=5, 2421.3=4, 2809.6=4, 2985.8667=4, 2999.2002=4, 3092.2002=5, 3491.8335=4, 3531.067=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flGameLoadTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGameLoadTime` | `m_flGameLoadTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flGameStartTime` — 1 member
+#### `m_flGameLoadTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGameStartTime` | `m_flGameStartTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flGameLoadTime` | `m_flGameLoadTime` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flGGEndsAtTime` — 1 member
+#### `m_flGameStartTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flGGEndsAtTime` | `m_flGGEndsAtTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flGameStartTime` | `m_flGameStartTime` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {0=2279, 220.36668=102, 225.63335=70, 227.56668=58, 229.06668=88, 232.86668=58, 244.80002=68, 251.53334=87, 255.80002=80, 263.53336=102, 270.86667=65, 301.00003=88}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
+
+#### `m_flGGEndsAtTime` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flGGEndsAtTime` | `m_flGGEndsAtTime` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flGlowBackfaceMult` — 1 member
 
@@ -2039,23 +2153,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flHeroDamage` | `m_flHeroDamage` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's combat keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_flHeroMinimapIconScale` — 1 member
+#### `m_flHeroMinimapIconScale` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flHeroMinimapIconScale` | `m_flHeroMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+| `m_flHeroMinimapIconScale` | `m_flHeroMinimapIconScale` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_flHeroPickStateTransitionTime` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flHeroPickStateTransitionTime` | `m_flHeroPickStateTransitionTime` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flHeroSelectPenaltyTime` — 1 member
+#### `m_flHeroPickStateTransitionTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flHeroSelectPenaltyTime` | `m_flHeroSelectPenaltyTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flHeroPickStateTransitionTime` | `m_flHeroPickStateTransitionTime` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 41.66666793823242, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=37); an exact median is not computable from a partial set), max 163.1666717529297] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
+
+#### `m_flHeroSelectPenaltyTime` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flHeroSelectPenaltyTime` | `m_flHeroSelectPenaltyTime` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `30` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flIntellect` — 1 member
 
@@ -2183,11 +2297,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flNavIgnoreUntilTime` | `m_flNavIgnoreUntilTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flNeutralInitialSpawnOffset` — 1 member
+#### `m_flNeutralInitialSpawnOffset` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flNeutralInitialSpawnOffset` | `m_flNeutralInitialSpawnOffset` | — | yes | — | — | — | — | — | — | — |
+| `m_flNeutralInitialSpawnOffset` | `m_flNeutralInitialSpawnOffset` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_flNextSpawnTime` — 1 member
 
@@ -2195,47 +2309,47 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flNextSpawnTime` | `m_flNextSpawnTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flNighttimeStart` — 1 member
+#### `m_flNighttimeStart` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flNighttimeStart` | `m_flNighttimeStart` | — | yes | — | — | — | — | — | — | — |
+| `m_flNighttimeStart` | `m_flNighttimeStart` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0.75` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flOverride_dota_hero_selection_time` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_hero_selection_time` | `m_flOverride_dota_hero_selection_time` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flOverride_dota_postgame_time` — 1 member
+#### `m_flOverride_dota_hero_selection_time` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_postgame_time` | `m_flOverride_dota_postgame_time` | — | yes | — | — | — | — | — | — | — |
+| `m_flOverride_dota_hero_selection_time` | `m_flOverride_dota_hero_selection_time` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_flOverride_dota_pregame_time` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_pregame_time` | `m_flOverride_dota_pregame_time` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flOverride_dota_rune_spawn_time` — 1 member
+#### `m_flOverride_dota_postgame_time` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_rune_spawn_time` | `m_flOverride_dota_rune_spawn_time` | — | yes | — | — | — | — | — | — | — |
+| `m_flOverride_dota_postgame_time` | `m_flOverride_dota_postgame_time` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_flOverride_dota_strategy_time` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_strategy_time` | `m_flOverride_dota_strategy_time` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_flOverride_dota_team_showcase_duration` — 1 member
+#### `m_flOverride_dota_pregame_time` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flOverride_dota_team_showcase_duration` | `m_flOverride_dota_team_showcase_duration` | — | yes | — | — | — | — | — | — | — |
+| `m_flOverride_dota_pregame_time` | `m_flOverride_dota_pregame_time` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_flOverride_dota_rune_spawn_time` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_rune_spawn_time` | `m_flOverride_dota_rune_spawn_time` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_flOverride_dota_strategy_time` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_strategy_time` | `m_flOverride_dota_strategy_time` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_flOverride_dota_team_showcase_duration` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_flOverride_dota_team_showcase_duration` | `m_flOverride_dota_team_showcase_duration` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_flOverrideCastPoint` — 1 member
 
@@ -2261,11 +2375,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flPlayerBountyTimestamp` | `m_flPlayerBountyTimestamp` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flPreGameStartTime` — 1 member
+#### `m_flPreGameStartTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flPreGameStartTime` | `m_flPreGameStartTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flPreGameStartTime` | `m_flPreGameStartTime` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {0=2249, 130.33334=105, 135.6=73, 137.53334=61, 139.03334=90, 142.86667=61, 154.8=71, 161.50002=89, 165.8=83, 173.50002=105, 180.83334=67, 210.96667=91}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flPreSimTime` — 1 member
 
@@ -2345,11 +2459,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flRoshanPhaseStartTime` | `m_flRoshanPhaseStartTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flRuneMinimapIconScale` — 1 member
+#### `m_flRuneMinimapIconScale` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flRuneMinimapIconScale` | `m_flRuneMinimapIconScale` | — | yes | — | — | — | — | — | — | — |
+| `m_flRuneMinimapIconScale` | `m_flRuneMinimapIconScale` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_flRuneTime` — 1 member
 
@@ -2393,11 +2507,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flStartTime` | `m_flStartTime` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flStateTransitionTime` — 1 member
+#### `m_flStateTransitionTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flStateTransitionTime` | `m_flStateTransitionTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flStateTransitionTime` | `m_flStateTransitionTime` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 1, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 3891.06689453125] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flStrength` — 1 member
 
@@ -2459,17 +2573,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_flTonemapEVSmoothingRange` | `m_flTonemapEVSmoothingRange` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_flTormentorPhaseEndTime` — 1 member
+#### `m_flTormentorPhaseEndTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTormentorPhaseEndTime` | `m_flTormentorPhaseEndTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flTormentorPhaseEndTime` | `m_flTormentorPhaseEndTime` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=2719, 1200=426}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_flTormentorPhaseStartTime` — 1 member
+#### `m_flTormentorPhaseStartTime` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_flTormentorPhaseStartTime` | `m_flTormentorPhaseStartTime` | — | yes | — | — | — | — | — | — | — |
+| `m_flTormentorPhaseStartTime` | `m_flTormentorPhaseStartTime` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct values across 3145 banked samples (11 replays): {0=2675, 1200.0333=95, 1200.0334=277, 1200.0667=98}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_flTotalEarnedGoldEndTime` — 1 member
 
@@ -2579,41 +2693,41 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hAdditionalWearable` | `m_hAdditionalWearable` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hAnnouncerBad` — 1 member
+#### `m_hAnnouncerBad` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerBad` | `m_hAnnouncerBad` | — | yes | — | — | — | — | — | — | — |
+| `m_hAnnouncerBad` | `m_hAnnouncerBad` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 10 distinct values across 3145 banked samples (11 replays): {11976859=294, 12140699=275, 14647451=265, 15696027=288, 16580763=294, 2293915=309, 2982043=297, 409755=277, 6406299=581, 7159963=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hAnnouncerBad_KillingSpree` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerBad_KillingSpree` | `m_hAnnouncerBad_KillingSpree` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_hAnnouncerGood` — 1 member
+#### `m_hAnnouncerBad_KillingSpree` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerGood` | `m_hAnnouncerGood` | — | yes | — | — | — | — | — | — | — |
+| `m_hAnnouncerBad_KillingSpree` | `m_hAnnouncerBad_KillingSpree` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11501726=297, 14024862=309, 2506910=294, 2605214=309, 3162270=277, 3227806=288, 4423838=294, 5177502=265, 8061086=275, 835742=272, 8405150=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hAnnouncerGood_KillingSpree` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerGood_KillingSpree` | `m_hAnnouncerGood_KillingSpree` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_hAnnouncerSpectator` — 1 member
+#### `m_hAnnouncerGood` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerSpectator` | `m_hAnnouncerSpectator` | — | yes | — | — | — | — | — | — | — |
+| `m_hAnnouncerGood` | `m_hAnnouncerGood` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {10633370=272, 13123738=265, 15827098=309, 16203930=277, 2556058=294, 295066=309, 3211418=288, 4341914=275, 622746=265, 802970=297, 8503450=294}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hAnnouncerSpectator_KillingSpree` — 1 member
+#### `m_hAnnouncerGood_KillingSpree` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hAnnouncerSpectator_KillingSpree` | `m_hAnnouncerSpectator_KillingSpree` | — | yes | — | — | — | — | — | — | — |
+| `m_hAnnouncerGood_KillingSpree` | `m_hAnnouncerGood_KillingSpree` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11026589=275, 11092125=288, 11174045=294, 1376413=309, 15532189=265, 1556637=309, 15958173=297, 2441373=272, 5243037=265, 5800093=277, 8503453=294}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_hAnnouncerSpectator` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerSpectator` | `m_hAnnouncerSpectator` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11731100=275, 16760988=297, 1736860=277, 3244188=272, 3866780=294, 4604060=309, 5177500=265, 5537948=265, 5603484=309, 6848668=294, 9175196=288}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_hAnnouncerSpectator_KillingSpree` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_hAnnouncerSpectator_KillingSpree` | `m_hAnnouncerSpectator_KillingSpree` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {11878559=265, 11944095=297, 12599455=272, 2195615=309, 376991=277, 4194463=288, 5013663=294, 5406879=309, 852127=275, 8945823=294, 934047=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_hAssignedHero` — 1 member
 
@@ -2693,11 +2807,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hCtrl` | `m_hCtrl` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hCustomHeroPickRulesEntity` — 1 member
+#### `m_hCustomHeroPickRulesEntity` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hCustomHeroPickRulesEntity` | `m_hCustomHeroPickRulesEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hCustomHeroPickRulesEntity` | `m_hCustomHeroPickRulesEntity` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_hDefaultController` — 1 member
 
@@ -2717,11 +2831,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hEffectEntity` | `m_hEffectEntity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hEndGameCinematicEntity` — 1 member
+#### `m_hEndGameCinematicEntity` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hEndGameCinematicEntity` | `m_hEndGameCinematicEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hEndGameCinematicEntity` | `m_hEndGameCinematicEntity` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {1032892=4, 10961590=4, 11715255=4, 15401657=4, 15663798=4, 16777215=3099, 3244721=4, 5636786=4, 5685944=5, 5997242=4, 7570112=5, 9568947=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_HeroStatueInscription` — 1 member
 
@@ -2735,11 +2849,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hFSMUnit` | `m_hFSMUnit` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hGameModeEntity` — 1 member
+#### `m_hGameModeEntity` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hGameModeEntity` | `m_hGameModeEntity` | — | yes | — | — | — | — | — | — | — |
+| `m_hGameModeEntity` | `m_hGameModeEntity` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_hGoalEntity` — 1 member
 
@@ -2819,11 +2933,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hNPC` | `m_hNPC` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hOverlayHealthBarUnit` — 1 member
+#### `m_hOverlayHealthBarUnit` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hOverlayHealthBarUnit` | `m_hOverlayHealthBarUnit` | — | yes | — | — | — | — | — | — | — |
+| `m_hOverlayHealthBarUnit` | `m_hOverlayHealthBarUnit` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_hOverrideSelectionEntity` — 1 member
 
@@ -2885,17 +2999,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hScepterIllusion` | `m_hScepterIllusion` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hSecretShop1` — 1 member
+#### `m_hSecretShop1` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hSecretShop1` | `m_hSecretShop1` | — | yes | — | — | — | — | — | — | — |
+| `m_hSecretShop1` | `m_hSecretShop1` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {10224634=83, 13845502=105, 14582781=61, 16777215=2249, 17412=91, 2868228=61, 5784575=73, 6226939=67, 8307706=90, 8324085=105, 9929728=71, 9995258=89}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hSecretShop2` — 1 member
+#### `m_hSecretShop2` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hSecretShop2` | `m_hSecretShop2` | — | yes | — | — | — | — | — | — | — |
+| `m_hSecretShop2` | `m_hSecretShop2` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 12 distinct values across 3145 banked samples (11 replays): {10912769=83, 11076610=67, 13435910=73, 15254533=105, 15320060=105, 16303111=71, 16368641=90, 16777215=2249, 2180100=61, 410625=89, 5407755=61, 6767627=91}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_hSelectedHero` — 1 member
 
@@ -2909,17 +3023,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_hSequence` | `m_hSequence` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_hSideShop1` — 1 member
+#### `m_hSideShop1` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hSideShop1` | `m_hSideShop1` | — | yes | — | — | — | — | — | — | — |
+| `m_hSideShop1` | `m_hSideShop1` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_hSideShop2` — 1 member
+#### `m_hSideShop2` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_hSideShop2` | `m_hSideShop2` | — | yes | — | — | — | — | — | — | — |
+| `m_hSideShop2` | `m_hSideShop2` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `16777215` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_hSpectatorQueryUnit` — 1 member
 
@@ -3011,11 +3125,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iAccountID` | `m_iAccountID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iActiveTeam` — 1 member
+#### `m_iActiveTeam` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iActiveTeam` | `m_iActiveTeam` | — | yes | — | — | — | — | — | — | — |
+| `m_iActiveTeam` | `m_iActiveTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iAeonChargesUsed` — 1 member
 
@@ -3047,17 +3161,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iAttackRange` | `m_iAttackRange` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iBadRadarCharges` — 1 member
+#### `m_iBadRadarCharges` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBadRadarCharges` | `m_iBadRadarCharges` | — | yes | — | — | — | — | — | — | — |
+| `m_iBadRadarCharges` | `m_iBadRadarCharges` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 3 distinct values across 3145 banked samples (11 replays): {0=2339, 1=142, 2=664}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_iBadTomeCount` — 1 member
+#### `m_iBadTomeCount` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iBadTomeCount` | `m_iBadTomeCount` | — | yes | — | — | — | — | — | — | — |
+| `m_iBadTomeCount` | `m_iBadTomeCount` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_iBarracksKills` — 1 member
 
@@ -3167,11 +3281,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iCampsStacked` | `m_iCampsStacked` | — | yes | — | measured | Reads 0 for every player on the one match measured — plausibly true for that match's bracket (Guardian-Crusader), plausibly dead. One match cannot tell either way. | — | — | — | — |
 
-#### `m_iCDModePickBanOrder` — 1 member
+#### `m_iCDModePickBanOrder` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCDModePickBanOrder` | `m_iCDModePickBanOrder` | — | yes | — | — | — | — | — | — | — |
+| `m_iCDModePickBanOrder` | `m_iCDModePickBanOrder` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iClaimedDenyCount` — 1 member
 
@@ -3185,11 +3299,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iClaimedMissCount` | `m_iClaimedMissCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iCMModePickBanOrder` — 1 member
+#### `m_iCMModePickBanOrder` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iCMModePickBanOrder` | `m_iCMModePickBanOrder` | — | yes | — | — | — | — | — | — | — |
+| `m_iCMModePickBanOrder` | `m_iCMModePickBanOrder` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `11` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iComebackGold` — 1 member
 
@@ -3407,17 +3521,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iFirstPlayer` | `m_iFirstPlayer` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iFoWFrameNumber` — 1 member
+#### `m_iFoWFrameNumber` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iFoWFrameNumber` | `m_iFoWFrameNumber` | — | yes | — | — | — | — | — | — | — |
+| `m_iFoWFrameNumber` | `m_iFoWFrameNumber` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median 8, max 15] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_iGameMode` — 1 member
+#### `m_iGameMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGameMode` | `m_iGameMode` | — | yes | — | — | — | — | — | — | — |
+| `m_iGameMode` | `m_iGameMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `22` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_iGlowTeam` — 1 member
 
@@ -3473,17 +3587,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iGoldSpentOnSupport` | `m_iGoldSpentOnSupport` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's gold-by-sink keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iGoodRadarCharges` — 1 member
+#### `m_iGoodRadarCharges` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGoodRadarCharges` | `m_iGoodRadarCharges` | — | yes | — | — | — | — | — | — | — |
+| `m_iGoodRadarCharges` | `m_iGoodRadarCharges` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 3 distinct values across 3145 banked samples (11 replays): {0=2349, 1=264, 2=532}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
-#### `m_iGoodTomeCount` — 1 member
+#### `m_iGoodTomeCount` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iGoodTomeCount` | `m_iGoodTomeCount` | — | yes | — | — | — | — | — | — | — |
+| `m_iGoodTomeCount` | `m_iGoodTomeCount` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_iHealth` — 1 member
 
@@ -3629,17 +3743,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iMaxHealth` | `m_iMaxHealth` | — | yes | — | measured | The hero's own maximum health at the sampled second — the denominator `m_iHealth`'s fraction is read against. Same VERIFIED standing as `m_iHealth` (100.0% in-bounds over 373,119 rows). | — | — | — | — |
 
-#### `m_iMinimapDebugGridState` — 1 member
+#### `m_iMinimapDebugGridState` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iMinimapDebugGridState` | `m_iMinimapDebugGridState` | — | yes | — | — | — | — | — | — | — |
+| `m_iMinimapDebugGridState` | `m_iMinimapDebugGridState` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_iMiscHeroPickCounter` — 1 member
+#### `m_iMiscHeroPickCounter` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iMiscHeroPickCounter` | `m_iMiscHeroPickCounter` | — | yes | — | — | — | — | — | — | — |
+| `m_iMiscHeroPickCounter` | `m_iMiscHeroPickCounter` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iMissCount` — 1 member
 
@@ -3677,11 +3791,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iNearbyCreepDeathCount` | `m_iNearbyCreepDeathCount` | — | yes | — | measured | Listed among CDOTA_DataRadiant/CDOTA_DataDire's actions keys (~1,285 total on this class, updated 21-25k times per match — a real time series, not only a final total) — NOT read by our parser and no measurement in this repo states its content. A counter that agrees with its own name is not a measurement. | — | — | — | — |
 
-#### `m_iNetTimeOfDay` — 1 member
+#### `m_iNetTimeOfDay` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iNetTimeOfDay` | `m_iNetTimeOfDay` | — | yes | — | — | — | — | — | — | — |
+| `m_iNetTimeOfDay` | `m_iNetTimeOfDay` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=32); an exact median is not computable from a partial set), max 65334] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_iNetWorth` — 1 member
 
@@ -3731,17 +3845,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iParity` | `m_iParity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iPenaltyLevelDire` — 1 member
+#### `m_iPenaltyLevelDire` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPenaltyLevelDire` | `m_iPenaltyLevelDire` | — | yes | — | — | — | — | — | — | — |
+| `m_iPenaltyLevelDire` | `m_iPenaltyLevelDire` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_iPenaltyLevelRadiant` — 1 member
+#### `m_iPenaltyLevelRadiant` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPenaltyLevelRadiant` | `m_iPenaltyLevelRadiant` | — | yes | — | — | — | — | — | — | — |
+| `m_iPenaltyLevelRadiant` | `m_iPenaltyLevelRadiant` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iPlayerID` — 1 member
 
@@ -3749,11 +3863,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iPlayerID` | `m_iPlayerID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_iPlayerIDsInControl` — 1 member
+#### `m_iPlayerIDsInControl` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iPlayerIDsInControl` | `m_iPlayerIDsInControl` | — | yes | — | — | — | — | — | — | — |
+| `m_iPlayerIDsInControl` | `m_iPlayerIDsInControl` | — | yes | — | measured | MEASURED SHAPE ONLY: continuous — numeric range [min 0, median UNAVAILABLE (the census's own value-set cap truncated this family's histogram (distinctAtLeast=33); an exact median is not computable from a partial set), max 1023] across 3145 banked samples (11 replays). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iPlayerOwnerID` — 1 member
 
@@ -3929,11 +4043,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_iStartingPosition` | `m_iStartingPosition` | — | yes | — | measured | 0 for most players in the one match measured, 2 for one — a role detection CANDIDATE and not yet evidence: 0 may mean "unassigned" rather than "position 0", and a signal silent on most players fixes nothing. Needs the same treatment `position_est` already got (measured against our own role detection over the corpus, against a bar written first) before it enters any spec. | — | — | — | — |
 
-#### `m_iStartingTeam` — 1 member
+#### `m_iStartingTeam` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_iStartingTeam` | `m_iStartingTeam` | — | yes | — | — | — | — | — | — | — |
+| `m_iStartingTeam` | `m_iStartingTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_iStat` — 1 member
 
@@ -4145,23 +4259,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_lifeState` | `m_lifeState` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_lobbyGameName` — 1 member
+#### `m_lobbyGameName` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_lobbyGameName` | `m_lobbyGameName` | — | yes | — | — | — | — | — | — | — |
+| `m_lobbyGameName` | `m_lobbyGameName` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_lobbyLeagueID` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_lobbyLeagueID` | `m_lobbyLeagueID` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_lobbyType` — 1 member
+#### `m_lobbyLeagueID` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_lobbyType` | `m_lobbyType` | — | yes | — | — | — | — | — | — | — |
+| `m_lobbyLeagueID` | `m_lobbyLeagueID` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `m_lobbyType` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_lobbyType` | `m_lobbyType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `7` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_LocalizationStr` — 1 member
 
@@ -4205,29 +4319,29 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nAbilityCurrentCharges` | `m_nAbilityCurrentCharges` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nAbilityDraftAdvanceSteps` — 1 member
+#### `m_nAbilityDraftAdvanceSteps` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAbilityDraftAdvanceSteps` | `m_nAbilityDraftAdvanceSteps` | — | yes | — | — | — | — | — | — | — |
+| `m_nAbilityDraftAdvanceSteps` | `m_nAbilityDraftAdvanceSteps` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nAbilityDraftPhase` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAbilityDraftPhase` | `m_nAbilityDraftPhase` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nAbilityDraftPlayerTracker` — 1 member
+#### `m_nAbilityDraftPhase` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAbilityDraftPlayerTracker` | `m_nAbilityDraftPlayerTracker` | — | yes | — | — | — | — | — | — | — |
+| `m_nAbilityDraftPhase` | `m_nAbilityDraftPhase` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nAbilityDraftRoundNumber` — 1 member
+#### `m_nAbilityDraftPlayerTracker` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAbilityDraftRoundNumber` | `m_nAbilityDraftRoundNumber` | — | yes | — | — | — | — | — | — | — |
+| `m_nAbilityDraftPlayerTracker` | `m_nAbilityDraftPlayerTracker` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
+
+#### `m_nAbilityDraftRoundNumber` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nAbilityDraftRoundNumber` | `m_nAbilityDraftRoundNumber` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nAcornTree` — 1 member
 
@@ -4241,11 +4355,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nAcquiredMadstone` | `m_nAcquiredMadstone` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nAllDraftPhase` — 1 member
+#### `m_nAllDraftPhase` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nAllDraftPhase` | `m_nAllDraftPhase` | — | yes | — | — | — | — | — | — | — |
+| `m_nAllDraftPhase` | `m_nAllDraftPhase` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct values across 3145 banked samples (11 replays): {0=1, 1=2175, 2=50, 3=919}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_name` — 1 member
 
@@ -4343,11 +4457,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nCurrentMadstone` | `m_nCurrentMadstone` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nCustomGameDifficulty` — 1 member
+#### `m_nCustomGameDifficulty` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nCustomGameDifficulty` | `m_nCustomGameDifficulty` | — | yes | — | — | — | — | — | — | — |
+| `m_nCustomGameDifficulty` | `m_nCustomGameDifficulty` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_nDetailLayerMask` — 1 member
 
@@ -4361,11 +4475,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nDetailLayerMaskType` | `m_nDetailLayerMaskType` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nDireSeriesWins` — 1 member
+#### `m_nDireSeriesWins` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nDireSeriesWins` | `m_nDireSeriesWins` | — | yes | — | — | — | — | — | — | — |
+| `m_nDireSeriesWins` | `m_nDireSeriesWins` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nEnablePhysics` — 1 member
 
@@ -4397,11 +4511,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_NetworkSequenceIndex` | `m_NetworkSequenceIndex` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nExpectedPlayers` — 1 member
+#### `m_nExpectedPlayers` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nExpectedPlayers` | `m_nExpectedPlayers` | — | yes | — | — | — | — | — | — | — |
+| `m_nExpectedPlayers` | `m_nExpectedPlayers` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `10` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_nFoWTeam` — 1 member
 
@@ -4421,23 +4535,23 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nFXIndexDestruction` | `m_nFXIndexDestruction` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nGameState` — 1 member
+#### `m_nGameState` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nGameState` | `m_nGameState` | — | yes | — | — | — | — | — | — | — |
+| `m_nGameState` | `m_nGameState` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 7 distinct values across 3145 banked samples (11 replays): {2=2232, 3=11, 4=30, 5=820, 6=39, 7=7, 8=6}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nGameWinner` — 1 member
-
-| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nGameWinner` | `m_nGameWinner` | — | yes | — | — | — | — | — | — | — |
-
-#### `m_nGGTeam` — 1 member
+#### `m_nGameWinner` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nGGTeam` | `m_nGGTeam` | — | yes | — | — | — | — | — | — | — |
+| `m_nGameWinner` | `m_nGameWinner` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 3 distinct values across 3145 banked samples (11 replays): {2=21, 3=25, 5=3099}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
+
+#### `m_nGGTeam` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `m_nGGTeam` | `m_nGGTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nGlowRange` — 1 member
 
@@ -4487,11 +4601,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nHeroFacetKey` | `m_nHeroFacetKey` | — | yes | — | measured | **A DIFFERENT property from `m_iHeroFacetKey` despite the near-identical name** — sits on 344 `CDOTA_Ability_*`/`CDOTA_Item_*` classes and on ZERO hero units. Reading this spelling on a hero banks an empty column with a clean exit code; the hero's own facet key is `m_iHeroFacetKey` (the `i` prefix, not `n`). | — | — | — | — |
 
-#### `m_nHeroPickState` — 1 member
+#### `m_nHeroPickState` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nHeroPickState` | `m_nHeroPickState` | — | yes | — | — | — | — | — | — | — |
+| `m_nHeroPickState` | `m_nHeroPickState` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `57` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nHierarchyId` — 1 member
 
@@ -4541,17 +4655,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nIsOriginalModel` | `m_nIsOriginalModel` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nLastHitUIMode` — 1 member
+#### `m_nLastHitUIMode` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nLastHitUIMode` | `m_nLastHitUIMode` | — | yes | — | — | — | — | — | — | — |
+| `m_nLastHitUIMode` | `m_nLastHitUIMode` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_nLastPlaytestPickPhase` — 1 member
+#### `m_nLastPlaytestPickPhase` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nLastPlaytestPickPhase` | `m_nLastPlaytestPickPhase` | — | yes | — | — | — | — | — | — | — |
+| `m_nLastPlaytestPickPhase` | `m_nLastPlaytestPickPhase` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nLevelsBetweenUpgradesOverride` — 1 member
 
@@ -4565,11 +4679,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nLiveSpectatorSpectatedHeroIndex` | `m_nLiveSpectatorSpectatedHeroIndex` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nLoadedPlayers` — 1 member
+#### `m_nLoadedPlayers` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nLoadedPlayers` | `m_nLoadedPlayers` | — | yes | — | — | — | — | — | — | — |
+| `m_nLoadedPlayers` | `m_nLoadedPlayers` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `10` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_nLod` — 1 member
 
@@ -4637,11 +4751,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nOutsideWorld` | `m_nOutsideWorld` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nOverlayHealthBarType` — 1 member
+#### `m_nOverlayHealthBarType` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nOverlayHealthBarType` | `m_nOverlayHealthBarType` | — | yes | — | — | — | — | — | — | — |
+| `m_nOverlayHealthBarType` | `m_nOverlayHealthBarType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_nOverrideStyle` — 1 member
 
@@ -4655,11 +4769,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nOwnerId` | `m_nOwnerId` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nPauseStartTick` — 1 member
+#### `m_nPauseStartTick` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPauseStartTick` | `m_nPauseStartTick` | — | yes | — | — | — | — | — | — | — |
+| `m_nPauseStartTick` | `m_nPauseStartTick` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=3144, 80844=1}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nPlatformType` — 1 member
 
@@ -4673,17 +4787,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPlayerAssistFlags` | `m_nPlayerAssistFlags` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nPlayerDraftActiveTeam` — 1 member
+#### `m_nPlayerDraftActiveTeam` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerDraftActiveTeam` | `m_nPlayerDraftActiveTeam` | — | yes | — | — | — | — | — | — | — |
+| `m_nPlayerDraftActiveTeam` | `m_nPlayerDraftActiveTeam` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
-#### `m_nPlayerDraftPick` — 1 member
+#### `m_nPlayerDraftPick` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPlayerDraftPick` | `m_nPlayerDraftPick` | — | yes | — | — | — | — | — | — | — |
+| `m_nPlayerDraftPick` | `m_nPlayerDraftPick` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `-1` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nPlayerDraftPreferredRoles` — 1 member
 
@@ -4733,11 +4847,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nPrimaryEventIndex` | `m_nPrimaryEventIndex` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nPrimaryIngameEventIndex` — 1 member
+#### `m_nPrimaryIngameEventIndex` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nPrimaryIngameEventIndex` | `m_nPrimaryIngameEventIndex` | — | yes | — | — | — | — | — | — | — |
+| `m_nPrimaryIngameEventIndex` | `m_nPrimaryIngameEventIndex` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `2` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nQueryID` — 1 member
 
@@ -4751,11 +4865,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nQueryRank` | `m_nQueryRank` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nRadiantSeriesWins` — 1 member
+#### `m_nRadiantSeriesWins` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRadiantSeriesWins` | `m_nRadiantSeriesWins` | — | yes | — | — | — | — | — | — | — |
+| `m_nRadiantSeriesWins` | `m_nRadiantSeriesWins` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nRadius` — 1 member
 
@@ -4793,11 +4907,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nResetEventsParity` | `m_nResetEventsParity` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nRiverType` — 1 member
+#### `m_nRiverType` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRiverType` | `m_nRiverType` | — | yes | — | — | — | — | — | — | — |
+| `m_nRiverType` | `m_nRiverType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_nRootBoneOffsetResetSerialNumber` — 1 member
 
@@ -4805,11 +4919,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nRootBoneOffsetResetSerialNumber` | `m_nRootBoneOffsetResetSerialNumber` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nRuneCycle` — 1 member
+#### `m_nRuneCycle` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nRuneCycle` | `m_nRuneCycle` | — | yes | — | — | — | — | — | — | — |
+| `m_nRuneCycle` | `m_nRuneCycle` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 5 distinct values across 3145 banked samples (11 replays): {-1=2317, 0=317, 1=278, 2=188, 3=45}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — a glyph/radar cooldown or charge count is GLOBAL match state (shared by the whole team), not attributable to one player's decision, and the combat-log layer already carries the corresponding USE events with better attribution. |
 
 #### `m_nScepterUpgradeID` — 1 member
 
@@ -4835,11 +4949,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nSelectedHeroID` | `m_nSelectedHeroID` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nSeriesType` — 1 member
+#### `m_nSeriesType` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nSeriesType` | `m_nSeriesType` | — | yes | — | — | — | — | — | — | — |
+| `m_nSeriesType` | `m_nSeriesType` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nServerOrderSequenceNumber` — 1 member
 
@@ -4913,11 +5027,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nTargetType` | `m_nTargetType` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nTemporaryDayNightSource` — 1 member
+#### `m_nTemporaryDayNightSource` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nTemporaryDayNightSource` | `m_nTemporaryDayNightSource` | — | yes | — | — | — | — | — | — | — |
+| `m_nTemporaryDayNightSource` | `m_nTemporaryDayNightSource` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 2 distinct values across 3145 banked samples (11 replays): {0=2992, 48=153}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nTier` — 1 member
 
@@ -4937,11 +5051,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_nTotalDamageTaken` | `m_nTotalDamageTaken` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_nTotalPausedTicks` — 1 member
+#### `m_nTotalPausedTicks` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_nTotalPausedTicks` | `m_nTotalPausedTicks` | — | yes | — | — | — | — | — | — | — |
+| `m_nTotalPausedTicks` | `m_nTotalPausedTicks` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 4 distinct values across 3145 banked samples (11 replays): {0=3118, 137=14, 466=9, 845=4}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
 
 #### `m_nTotalSlotCountIncludingOverflow` — 1 member
 
@@ -5255,17 +5369,17 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_unCurrentArcanaKillStreak` | `m_unCurrentArcanaKillStreak` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unFanfareBadGuys` — 1 member
+#### `m_unFanfareBadGuys` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unFanfareBadGuys` | `m_unFanfareBadGuys` | — | yes | — | — | — | — | — | — | — |
+| `m_unFanfareBadGuys` | `m_unFanfareBadGuys` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
-#### `m_unFanfareGoodGuys` — 1 member
+#### `m_unFanfareGoodGuys` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unFanfareGoodGuys` | `m_unFanfareGoodGuys` | — | yes | — | — | — | — | — | — | — |
+| `m_unFanfareGoodGuys` | `m_unFanfareGoodGuys` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_unFavTeamPacked` — 1 member
 
@@ -5339,11 +5453,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_UnitShareMasks` | `m_UnitShareMasks` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_unMatchID64` — 1 member
+#### `m_unMatchID64` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_unMatchID64` | `m_unMatchID64` | — | yes | — | — | — | — | — | — | — |
+| `m_unMatchID64` | `m_unMatchID64` | — | yes | — | measured | MEASURED SHAPE ONLY: enumerated — 11 distinct values across 3145 banked samples (11 replays): {326250155=297, 326250199=265, 326250206=272, 326250252=309, 326250312=288, 326250316=277, 326250444=309, 326250462=294, 326250478=275, 326250496=294, 326250539=265}. What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_unOffsetX` — 1 member
 
@@ -5579,11 +5693,11 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_vStartLocation` | `m_vStartLocation` | — | yes | — | — | — | — | — | — | — |
 
-#### `m_vWeatherWindDirection` — 1 member
+#### `m_vWeatherWindDirection` — 1 member — covered since `01.7-09`
 
 | name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `m_vWeatherWindDirection` | `m_vWeatherWindDirection` | — | yes | — | — | — | — | — | — | — |
+| `m_vWeatherWindDirection` | `m_vWeatherWindDirection` | — | yes | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `[0 0 0]` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
 
 #### `m_worldName` — 1 member
 
@@ -5591,9 +5705,183 @@ Answers `docs/PRODUCT.md` § 1's «не лише про себе» question — 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `m_worldName` | `m_worldName` | — | yes | — | — | — | — | — | — | — |
 
+#### `maxdensity` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `maxdensity` | `maxdensity` | — | no | — | — | — | — | — | — | — |
+
+#### `maxdensityLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `maxdensityLerpTo` | `maxdensityLerpTo` | — | no | — | — | — | — | — | — | — |
+
+#### `nAssassinState` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nAssassinState` | `nAssassinState` | — | no | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered for a match-phase/draft-state value — these describe MATCH STATE MACHINERY (which phase the game is in, draft bookkeeping), not a player decision or outcome a coaching report could act on. |
+
+#### `nCompleted` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nCompleted` | `nCompleted` | — | no | — | — | — | — | — | — | — |
+
+#### `nCompletionThreshold` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nCompletionThreshold` | `nCompletionThreshold` | — | no | — | — | — | — | — | — | — |
+
+#### `nEventID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nEventID` | `nEventID` | — | no | — | — | — | — | — | — | — |
+
+#### `nParam0` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nParam0` | `nParam0` | — | no | — | — | — | — | — | — | — |
+
+#### `nParam1` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nParam1` | `nParam1` | — | no | — | — | — | — | — | — | — |
+
+#### `nPlayerID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nPlayerID` | `nPlayerID` | — | no | — | — | — | — | — | — | — |
+
+#### `nProgress` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nProgress` | `nProgress` | — | no | — | — | — | — | — | — | — |
+
+#### `nQueryIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nQueryIndex` | `nQueryIndex` | — | no | — | — | — | — | — | — | — |
+
+#### `nQuestChallengeID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nQuestChallengeID` | `nQuestChallengeID` | — | no | — | — | — | — | — | — | — |
+
+#### `nQuestID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nQuestID` | `nQuestID` | — | no | — | — | — | — | — | — | — |
+
+#### `nRank` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nRank` | `nRank` | — | no | — | — | — | — | — | — | — |
+
+#### `nSequenceID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nSequenceID` | `nSequenceID` | — | no | — | — | — | — | — | — | — |
+
+#### `nSlotID` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nSlotID` | `nSlotID` | — | no | — | — | — | — | — | — | — |
+
+#### `nTier` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nTier` | `nTier` | — | no | — | — | — | — | — | — | — |
+
+#### `nType` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nType` | `nType` | — | no | — | — | — | — | — | — | — |
+
+#### `nVictimHeroID` — 1 member — covered since `01.7-09`
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nVictimHeroID` | `nVictimHeroID` | — | no | — | measured | MEASURED SHAPE ONLY: constant — one distinct value `0` across all 3145 banked samples (11 replays, CDOTAGamerulesProxy). What this value is FOR is not established — no independent rung-1 cross-field referee is buildable from this census's MARGINAL, per-property-only histogram (no joint co-occurrence between two properties at the same tick survives the merge), and no rung-2 datafeed exists for internal engine/match-state configuration. | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. | — | neutral | Neutral: describes internal match-state/config data, no side of the match (the founder's 2026-08-31 catch-all ruling, docs/REPLAY-FIELD-BARS.md § The record shapes). routes: [] — no candidate route is pre-registered — identity/config/UI values (lobby metadata, announcer voice-line handles, minimap icon scale, series/penalty bookkeeping) carry no coaching-relevant signal about a player's decision. |
+
+#### `origin` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `origin` | `origin` | — | no | — | — | — | — | — | — | — |
+
+#### `scale` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `scale` | `scale` | — | no | — | — | — | — | — | — | — |
+
+#### `scattering` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `scattering` | `scattering` | — | no | — | — | — | — | — | — | — |
+
+#### `skyboxFogFactor` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `skyboxFogFactor` | `skyboxFogFactor` | — | no | — | — | — | — | — | — | — |
+
+#### `skyboxFogFactorLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `skyboxFogFactorLerpTo` | `skyboxFogFactorLerpTo` | — | no | — | — | — | — | — | — | — |
+
+#### `soundEventHash` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `soundEventHash` | `soundEventHash` | — | no | — | — | — | — | — | — | — |
+
+#### `soundscapeEntityListIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `soundscapeEntityListIndex` | `soundscapeEntityListIndex` | — | no | — | — | — | — | — | — | — |
+
+#### `soundscapeIndex` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `soundscapeIndex` | `soundscapeIndex` | — | no | — | — | — | — | — | — | — |
+
+#### `start` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `start` | `start` | — | no | — | — | — | — | — | — | — |
+
+#### `startLerpTo` — 1 member
+
+| name | family | declared | observed | read | provenance | meaning | routes | tier | subject | subjectNote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `startLerpTo` | `startLerpTo` | — | no | — | — | — | — | — | — | — |
+
 ## Undecidable
 
-69/1009 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
+69/1057 names carry an honest refusal rather than a meaning — the opacity auditable in one place rather than scattered through the layer sections above.
 
 | name | family | rung | referee attempted | number | recorded in |
 | --- | --- | --- | --- | --- | --- |
