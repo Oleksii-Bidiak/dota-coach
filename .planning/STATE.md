@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.7
 current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
 status: executing
-stopped_at: Completed 01.7-05-PLAN.md
-last_updated: "2026-08-31T09:13:57.032Z"
+stopped_at: Completed 01.7-06-PLAN.md
+last_updated: "2026-08-31T10:24:44.964Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 01.7 execution started
-state_head: f5ad5ac9f6ed0185e81d727fd34588584743bba7
+state_head: 4340b08f10ead9844f7c7b3904c7f17a52fbe87c
 progress:
   total_phases: 13
   completed_phases: 4
   total_plans: 68
-  completed_plans: 58
+  completed_plans: 59
   percent: 31
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 6 of 15
+Plan: 7 of 15
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -147,6 +147,7 @@ _Updated after each plan completion_
 | Phase 01.7 P03 | ~25min | 3 tasks | 15 files |
 | Phase 01.7 P04 | ~39min | 3 tasks | 11 files |
 | Phase 01.7 P05 | ~65min | 3 tasks | 7 files |
+| Phase 01.7 P06 | ~70 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -315,6 +316,8 @@ Recent decisions affecting current work:
 - [Phase 01.7]: 01.7-05: all five modifierEvent.durations fields miss their rung-2 bar (60.3%-91.7% vs 95%) despite a strongly discriminating shuffled control (1.4%-67.1%) — read as a static-datafeed-vs-dynamic-applied-value gap (talents/Scepter), not a meaningless field or a bad instrument.
 - [Phase 01.7]: 01.7-05: modifierEvent.purgeAndIdentity — 5/8 fields VERIFIED (modifier_ability 96.0%, modifier_purge_ability 98.8%, modifier_purge_npc 100.0%, target_name 98.0%, modifier_purged 100.0%/100.0%), correcting a wrong 'banked as a number' claim on three of them. 3 undecidable: modifier_hidden (fails its shared witness but agrees 100.0% with sibling hidden_modifier, recorded as observation only), stack_count (75.9% episode monotonicity vs 95%), unit_status_label (15/22 multi-replay values disagree — CONFIRMS the replay-local-index hypothesis, closed permanently).
 - [Phase 01.7]: 01.7-05: founder's 2026-08-31 ruling honoured literally — the witness-matching instrument from 01.7-01 was not refined mid-phase; modifier_hidden was tested against the same modifier_purge_ability witness as modifier_purged even though it has no causal link, producing an honest FAIL rather than a substituted witness.
+- [Phase 01.7]: 01.7-06: found and fixed a real 'absent-means-false' bug in damageBooleanProbe.ts's own first draft before committing — 6 of 9 damage.booleans members are omit-when-false per DerivedDamageEvent's own doc comment, and gating on presence produced an impossible 100%-everywhere signature that caught the bug. — Confirms the OMIT-ON-FALSE convention empirically and pre-emptively fixed the same shape in deathHealAbilityProbe.ts before it ran.
+- [Phase 01.7]: 01.7-06: closed D-03's entire 51-name combat-log weak-class partition (8 + 13 + 30) across three families — damage.booleans (6/9 measured), deathHealAbilityCreep (7/12 measured), miscellaneous (event_location's content measured for the first time, undecidable; type named via proto; xp_reason not banked at all). — 01.7-07 verifies the executed partition against the frozen roster.
 
 ### Pending Todos
 
@@ -350,8 +353,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T09:13:41.294Z
-Stopped at: Completed 01.7-05-PLAN.md
+Last session: 2026-08-31T10:24:28.988Z
+Stopped at: Completed 01.7-06-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
