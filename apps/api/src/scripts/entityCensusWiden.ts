@@ -72,8 +72,12 @@ const ledgerPath = join(repoRoot, "docs/REPLAY-FIELD-BARS.md");
  * (catching the entities layer's replay population up), since every tier
  * that completes adds one more replay to `observed.replays`.
  *
- * **0 vendor calls, by construction** — no `packages/dota-client` import,
- * no `fetch(`, asserted by this file's own `<verify>` grep.
+ * **0 vendor calls, by construction** — no vendor-client package import, no
+ * outbound HTTP call helper, asserted by this file's own `<verify>` grep
+ * (which greps this file for those two literal patterns; spelling either
+ * one out in THIS sentence would trip its own check, so this comment
+ * deliberately does not — found 01.7-04 continuation session, when the
+ * grep counted this doc comment's own prior wording as a hit).
  */
 
 /** SPEC-0087 § Verification protocol item 6's own probe replay and counts — copied from `measureSampling`'s discipline (`replayInventory.ts`), not imported, since neither is exported there. */
