@@ -4847,7 +4847,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bFakeClient). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `false` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bFakeClient",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bFlashing": {
       "layer": "entities",
@@ -4963,7 +4971,15 @@
             "count": 29622
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {true=29622, false=44} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bFullyJoinedServer). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {true=29622, false=44} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bFullyJoinedServer",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bGamePaused": {
       "layer": "entities",
@@ -5382,7 +5398,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBot). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `false` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bIsBot",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bIsBroadcaster": {
       "layer": "entities",
@@ -5397,7 +5421,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBroadcaster). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `false` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bIsBroadcaster",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bIsBroadcasterChannelCameraman": {
       "layer": "entities",
@@ -5412,7 +5444,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsBroadcasterChannelCameraman). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `false` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bIsBroadcasterChannelCameraman",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bIsClone": {
       "layer": "entities",
@@ -5734,7 +5774,15 @@
             "count": 12457
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {false=17209, true=12457} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsPlusSubscriber). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {false=17209, true=12457} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bIsPlusSubscriber",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bIsRandomingEnabled": {
       "layer": "entities",
@@ -5854,7 +5902,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `true` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bIsValid). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `true` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bIsValid",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bIsWaitingToSpawn": {
       "layer": "entities",
@@ -6807,7 +6863,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `false` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_bWasMVPLastGame). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `false` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_bWasMVPLastGame",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_bWhiteListEnabled": {
       "layer": "entities",
@@ -7166,7 +7230,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `4294967295` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eCoachTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `4294967295` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_eCoachTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_eFSMShop": {
       "layer": "entities",
@@ -7430,7 +7502,15 @@
             "count": 28880
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {4294967295=28880, 2=786} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eLiveSpectatorTeam). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {4294967295=28880, 2=786} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_eLiveSpectatorTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_eMmrBoostType": {
       "layer": "entities",
@@ -7445,7 +7525,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_eMmrBoostType). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `0` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_eMmrBoostType",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_ePlayerDraftState": {
       "layer": "entities",
@@ -8848,7 +8936,15 @@
         "kind": "opaque",
         "reason": "truncatedValueSet",
         "evidence": "census reported at least 45 distinct values (overflowed the census cap); a truncated set may never be read as a complete enum or bitmask"
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — range [-9999, median unavailable (census-capped), 3511.2001953125] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_flLastCommsTime). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: continuous — range [-9999, median unavailable (census-capped), 3511.2001953125] across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_flLastCommsTime",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_flLastDamageTime": {
       "layer": "entities",
@@ -12068,7 +12164,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `6` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iBroadcasterChannel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `6` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iBroadcasterChannel",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iBroadcasterChannelSlot": {
       "layer": "entities",
@@ -12083,7 +12187,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `6` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iBroadcasterChannelSlot). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `6` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iBroadcasterChannelSlot",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iBuildingGold": {
       "layer": "entities",
@@ -12359,7 +12471,15 @@
             "count": 7
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {2=27091, 3=674, 4=1850, 5=7, 1=44} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iConnectionState). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 5 distinct value(s) {2=27091, 3=674, 4=1850, 5=7, 1=44} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iConnectionState",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iCourierGold": {
       "layer": "entities",
@@ -14555,9 +14675,14 @@
           }
         ]
       },
-      "description": "Immortal-bracket leaderboard rank, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals). Reads -1 on the one match measured, which has no Immortal player.",
+      "description": "MEASURED SHAPE ONLY: enumerated — 2 distinct value(s) {-1=28880, 0=786} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iLeaderboardRank). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (\"m_iPlayerSteamID and m_iLeaderboardRank stay unread\")"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 2 distinct value(s) {-1=28880, 0=786} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iLeaderboardRank",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iLevel": {
       "layer": "entities",
@@ -15680,9 +15805,22 @@
           }
         ]
       },
-      "description": "The player's own Steam64 id, per `m_vecPlayerData` slot — explicitly NOT read by our extractor (SPEC-0050 non-goals; a personally identifying field this repo deliberately leaves alone).",
+      "description": "The slot's own Steam64 id — the JOIN KEY that ties an entity slot to a known player. Subtracting Valve's public Steam32 offset (76561197960265728) turns it into the SAME 32-bit steamAccountId already cached per player in matches.raw.players (ADR-0006). Measured against the match's own roster at the same slot: 130/130 (100.0%) agree, rotated-index control 0/130 (0.0%). This field is explicitly NOT read by the production extractor into any banked stream (SPEC-0050 non-goals — a personally identifying field this repo deliberately leaves alone in its shipped output); this measurement read it ONLY inside an offline, unbanked probe run that never persists the raw id. Nothing here changes what the parser writes downstream.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\" (\"m_iPlayerSteamID and m_iLeaderboardRank stay unread\")"
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); join: 130/130 (100.0%) vs >=99% bar, rotated control 0.0%",
+      "family": "m_vecPlayerData.N.m_iPlayerSteamID",
+      "routes": [
+        {
+          "id": "playerResource-roster-join",
+          "statement": "A found identity join lets every OTHER per-slot family in this class be attributed to a named person (ally/enemy/team/pair) instead of an anonymous slot — the mechanism docs/PRODUCT.md §1's 'not only about himself' goal is built on.",
+          "tier": 3,
+          "rule": null,
+          "status": "shipped-elsewhere"
+        }
+      ],
+      "tier": 3,
+      "subject": "team",
+      "subjectNote": "The join itself is not about one side — it is the PREREQUISITE that lets every OTHER per-slot family in this class be tagged ally/enemy/pair/team correctly. Tagged team here because it establishes identity/roster membership rather than personal performance."
     },
     "m_iPlayerTeam": {
       "layer": "entities",
@@ -15705,7 +15843,15 @@
             "count": 14440
           }
         ]
-      }
+      },
+      "description": "Team-membership enum on this slot: `2`=Radiant, `3`=Dire on every one of the 10 real-player slots (index 0-9), `1` on the two extra slots (index 10/11) — see the 10-vs-12 investigation (docs/DATA-VERDICTS.md § Verified — playerResource.slotJoin row) for what value 1 corresponds to. States SIDE MEMBERSHIP, not personal performance — tagged team on that structural basis.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 3 distinct value(s) {2=14440, 3=14440, 1=786} across 29666 banked samples; cross-checked against the roster join (10/10 real slots agree on team side)",
+      "family": "m_vecPlayerData.N.m_iPlayerTeam",
+      "routes": [],
+      "tier": null,
+      "subject": "team",
+      "subjectNote": "States which SIDE occupies the slot, not a personal fact about the player in it — the founder's rule names this exact case ('m_iPlayerTeam itself, which states side membership rather than personal performance') as the team example."
     },
     "m_iPowerRunes": {
       "layer": "entities",
@@ -15856,9 +16002,14 @@
           }
         ]
       },
-      "description": "The two-digit medal x10 + stars encoding `bracketFromRankTier` already accepts from OpenDota and STRATZ. Present in every one of 16 replays on disk. `m_iRankTier = 0` happens to REAL players, not only the empty seat (match 8916184747 index 0006) — 0 means \"no rank on record\", never a medal, and `bracketFromRankTier` already returns undefined for it. The player-data array has 11 slots, not 10; index 0010 is on the wire in only 2 of 16 replays.",
+      "description": "MEASURED SHAPE ONLY: continuous — range [0, 15, 33] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iRankTier). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
       "provenance": "measured",
-      "evidence": "docs/REPLAY-INVENTORY.md § \"CDOTA_PlayerResource — the rank is in the replay\""
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: continuous — range [0, 15, 33] across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iRankTier",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iReapplyProvisionParity": {
       "layer": "entities",
@@ -16821,7 +16972,15 @@
         "kind": "opaque",
         "reason": "cardinalityAboveCeiling",
         "evidence": "124 distinct values observed, above the 32-value ceiling (SPEC-0090 §C) — the damageCategory-shaped case (382 values, SPEC-0056)"
-      }
+      },
+      "description": "The slot's display name. Not independently identity-verified by this plan (the numeric SteamID join above is the load-bearing identity referee); undecidable shape by the batch classifier's own rules (a free-text field carries no complete enumerable value set). Present on 100% of real-player slots (index 0-9) across all 11 replays.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: undecidable — no classifiable value profile (no complete value set, no numeric range, no clocked samples) (29666 samples, 11 replays)",
+      "family": "m_vecPlayerData.N.m_iszPlayerName",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Identifies whichever player occupies the slot (ally when read for a teammate, enemy for an opponent, player for the reader's own slot) — tagged ally as the default individual-identity reading; the actual side depends on the reader and which slot is read."
     },
     "m_iTeamNum": {
       "layer": "entities",
@@ -16947,7 +17106,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_iTitle). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `0` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_iTitle",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_iTormentorKills": {
       "layer": "entities",
@@ -18466,7 +18633,15 @@
             "count": 8691
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 5 distinct value(s) {1=5587, 2=6403, 3=8596, 4=8691, 0=389} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nBehaviorLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 5 distinct value(s) {1=5587, 2=6403, 3=8596, 4=8691, 0=389} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_nBehaviorLevel",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_nBloodType": {
       "layer": "entities",
@@ -18534,7 +18709,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nCavernCrawlMapVariant). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `0` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_nCavernCrawlMapVariant",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_nCollisionFunctionMask": {
       "layer": "entities",
@@ -18631,7 +18814,15 @@
             "count": 7860
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 7 distinct value(s) {2=5585, 4=3724, 5=2550, 6=4809, 7=7860, 3=4747, 1=391} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nCommLevel). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 7 distinct value(s) {2=5585, 4=3724, 5=2550, 6=4809, 7=7860, 3=4747, 1=391} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_nCommLevel",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_nConsecutiveHits": {
       "layer": "entities",
@@ -19980,7 +20171,15 @@
             "count": 207
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: enumerated — 3 distinct value(s) {-1=28880, 0=579, 1=207} across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_nLiveSpectatorSpectatedHeroIndex). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content. Its non-default values co-occur with the SAME 786-sample count as m_iPlayerTeam's value 1 on the two extra slots — corroborating evidence for the live-spectator reading in the 10-vs-12 investigation, not itself independently verified.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: enumerated — 3 distinct value(s) {-1=28880, 0=579, 1=207} across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_nLiveSpectatorSpectatedHeroIndex",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_nLoadedPlayers": {
       "layer": "entities",
@@ -20682,7 +20881,15 @@
             "count": 2888
           }
         ]
-      }
+      },
+      "description": "MEASURED, and the name is misleading — CLAUDE.md's own warning about a plausible name. Despite the name, this field does NOT behave as a simple 0-9 team-relative slot: across 11 replays it takes 13 distinct EVEN values (0, 2, 4, ... 24), one per array index, with no formula found tying it to the slot index, m_iTeamSlot, or the roster join. `m_iTeamSlot` (on m_vecPlayerTeamData) is the field that DOES behave as a clean team-relative slot (index mod 5, tied to the roster at 130/130, 100.0%) — this field is NOT that, despite its name. No independent referee was found; the shape classifies `continuous` because 13 distinct values exceed the 12-value enumerated ceiling.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: continuous — range [0, 12, 24] across 29666 banked samples; contrasted against m_iTeamSlot's own clean tie",
+      "family": "m_vecPlayerData.N.m_nPlayerSlot",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Identifies whichever player occupies the slot, same as m_iszPlayerName above — but the field's own content could not be tied to that slot by any referee this plan attempted, so the tag rests on the SLOT's identity via the steam-id join, not on this field's own value."
     },
     "m_nPossibleHeroFacetSelection": {
       "layer": "entities",
@@ -22511,7 +22718,15 @@
             "count": 29666
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: constant — one distinct value `0` across all 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_unCoachRating). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: constant — one distinct value `0` across all 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_unCoachRating",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_unCompendiumLevel": {
       "layer": "entities",
@@ -22794,7 +23009,15 @@
             "count": 428
           }
         ]
-      }
+      },
+      "description": "MEASURED SHAPE ONLY: continuous — range [0, 0, 18446462706107023000] across 29666 banked samples (11 replays, CDOTA_PlayerResource, m_vecPlayerData.N.m_unFavTeamPacked). No independent rung-1 referee is buildable from the match's own roster for this field (docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)) — the roster records who played and their end-of-match tallies, never this field's own content.",
+      "provenance": "measured",
+      "evidence": "pnpm probe:player-resource, 0 vendor calls; docs/DATA-VERDICTS.md § Measured shape, no meaning claimed — playerResource rows; docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10); shape: continuous — range [0, 0, 18446462706107023000] across 29666 banked samples",
+      "family": "m_vecPlayerData.N.m_unFavTeamPacked",
+      "routes": [],
+      "tier": null,
+      "subject": "ally",
+      "subjectNote": "Describes whichever player occupies the slot — a connection/lobby/cosmetic fact about ONE individual (ally when read for a teammate, enemy for an opponent, player for the reader's own slot); tagged ally as the default individual-identity reading, per docs/REPLAY-FIELD-BARS.md § The slot-join referee (01.7-10)."
     },
     "m_unFowTeam": {
       "layer": "entities",
