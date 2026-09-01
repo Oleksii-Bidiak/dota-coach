@@ -77,7 +77,7 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [x] **Phase 1.4: The Own-Corpus Door** (INSERTED 2026-08-25) - Open a door to re-parse matches whose derived row is stale but whose replay is still reachable, and put the founder's 30 most recent matches on the current parser (completed 2026-08-29)
       **Visible:** NO, declared in advance — a precondition, not a feature. Measured 2026-08-25: **0 of his matches carry the current parser**, so the streams Phase 1.3 made readable (`HEAL`, `ABILITY`, `PLAYERSTATS`) exist on 16 `public:HERALD_GUARDIAN` matches and on none of his own. Everything below is talking about someone else's games until this closes.
 
-- [ ] **Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ** (INSERTED 2026-08-25) - Compute the damage, mitigation, healing and control-duration evidence layer, and render it as a browsable per-match surface
+- [ ] **Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ** (INSERTED 2026-08-25) - ~~Compute the damage, mitigation, healing and control-duration evidence layer, and render it as a browsable per-match surface~~ **SPLIT 2026-09-01** — Open the messages and game-events streams, preserve the corpus, and render the DAMAGE half of the evidence layer end to end. The other three finders are **Phase 1.9**.
       **Visible:** YES — the big table the founder wants to poke at after a game. Deliberately ordered BEFORE the dialogue: a table is a deterministic render of computed data with no LLM in the path, so a thin evidence layer becomes visible here rather than after a conversational surface is built on top of it.
 
 - [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
@@ -85,6 +85,9 @@ The declaration is the `**Visible:**` line in each phase entry below.
 
 - [x] **Phase 1.7: Replay Field Audit** (INSERTED 2026-08-30) - Describe every field the replay carries, measured rather than guessed, and what each can be processed into against the project goal (completed 2026-08-31 — all six success criteria satisfied; SITTING 3's own ruling adds a named precondition to Phase 1.5, recorded there, not a phase failure)
       **Visible:** NO, declared in advance — a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on a screen; what changes is what Phases 1.5 and 1.6 have to compute FROM. Planned BEFORE 1.5 (see the Order line in its entry) — the decimal is 1.7 only because 1.5 and 1.6 were already reserved.
+
+- [ ] **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** (INSERTED 2026-09-01, the second half of the Phase 1.5 split) - Answer the three probe swings, then ship the remaining three finders and their views on the template Phase 1.5's tracer proved
+      **Visible:** YES — three more views on the match page. Runs BEFORE Phase 1.6 (`Depends on` orders it, not the decimal — Phase 1.7's precedent); the number is 1.9 because 1.8 is reserved by the founder's own words for the whole-message-layer phase.
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
@@ -602,9 +605,16 @@ line so it is not mistaken for closed.
 
 ### Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 
-**Goal**: The damage, mitigation, healing and control-duration evidence exists as computed findings, and is browsable for one match — the layer that later sits under every dialogue answer.
+**Goal**: ~~The damage, mitigation, healing and control-duration evidence exists as computed findings, and is browsable for one match — the layer that later sits under every dialogue answer.~~ **Re-scoped 2026-09-01 by the split below**: the messages and game-events streams are read and banked, the `.dem` corpus is preserved, and the DAMAGE evidence exists as a computed finding browsable for one match — the tracer that proves the template the other three finders are then built on.
 
 **Depends on**: Phase 1.4 (without it the surface renders someone else's matches).
+
+**SPLIT 2026-09-01, founder ruling.** Planning this phase returned `PHASE SPLIT RECOMMENDED` at ~15 plans across 8 waves, and the founder ruled «розділити». The seam is **D-23's own arrow** — «precondition → preservation pass in background → ONE complete slice → **the other three on the proven template**» — so the shape he approved on 2026-09-01 survives the split intact rather than being re-cut. Two reasons, neither of them "this is hard":
+
+1. **The second half's referee cannot exist at planning time.** The third of the three frozen ties in `docs/REPLAY-FIELD-BARS.md` § "The message-layer bar" is a **rung-1 referee for `stun_duration`** — the very field whose `undecidable` verdict blocks ЕФЕКТИ. The message census holds ONE replay against a ≥5-replay minimum and carries no per-player/per-match keying, so that number is structurally unbuildable until this phase's preservation pass has run. Authoring the ЕФЕКТИ plans now would fit a bar to a measurement that does not yet exist — precisely what D-17's separate-commit rule and Phase 1.7's D-06 («git тоді свідок») exist to prevent.
+2. **This seam, and only this seam, costs no corpus.** The phase's own arithmetic — 116 in-window today, 23 in a month, «deferring costs corpus, not compute» — is dissolved by D-05 landing HERE. Once the `.dem` files are retained, everything in Phase 1.9 is `pnpm replay:reparse-local`: 0 vendor calls, 0 transfer. Splitting anywhere earlier keeps the loss.
+
+D-23's «видимий результат мусить прийти рано» is honoured: this phase still ships the six-view match page and «Урон».
 
 **Precondition (added 2026-08-31, founder ruling at Phase 1.7 Sitting 3, D-18 — `docs/REPLAY-FIELD-BARS.md` § "Sitting 3 — messages and game events (D-18)", Q4): widening the messages parser from a census to a real banked per-instance stream — the same shape of work Phase 1.3 did for HEAL/ABILITY/PLAYERSTATS — MUST be this phase's FIRST task, not one item among many.** Phase 1.7 audited the messages layer (524 names) and the game-events layer (364 names) but could grade neither: the census artifact holds one replay with no per-player/per-match keying, so none of the 13 candidate routes it surfaced (client-scoreboard: `role-balance-view`, `support-utility-view`, `relative-performance-view`, `mvp-accolade-view`; decisions/communication: `ping-communication-view`, `unit-order-decision-view`, `chat-announcement-view`, `courier-death-view`, `gesture-speech-view`, `projection-ability-cast-view`, `projectile-flight-view`, `hero-chase-callout-view`, `misc-gameplay-event-log-view` — all `docs/BACKLOG.md` § "Phase 1.7 sittings") can be measured today. The founder was asked whether Phase 1.7's output was enough to plan this phase from and answered **NO** — this precondition, not "planning can start anywhere," is his ruling. It does **NOT** retract the five routes Phase 1.7 already pre-registered with a bar (`purge-attribution`, `buff-debuff-source-attribution`, `structure-damage-attribution`, `ultimate-kill-attribution`, `playerResource-live-hero-pick`, `docs/REPLAY-FIELD-BARS.md` § "Route bar — …") — those remain ready to implement on VERIFIED fields, independent of this precondition.
 
@@ -618,13 +628,39 @@ line so it is not mistaken for closed.
 
 **Success Criteria** (what must be TRUE):
 
-1. Four finders exist as pure functions over banked streams, no LLM in any path: damage by ability / per target / over time; mitigation attributed by source; healing by source; disable and buff durations per hero pair.
-2. A surface renders them for one match, and **every number on it traces to a banked row** — the renderer computes nothing of its own, proven by test.
+1. ~~Four finders exist as pure functions over banked streams, no LLM in any path: damage by ability / per target / over time; mitigation attributed by source; healing by source; disable and buff durations per hero pair.~~ **NARROWED 2026-09-01 by the split: ONE finder — damage by ability / per target / over time — exists as a pure function over banked streams, no LLM in any path, and it is the TEMPLATE the other three are built on.** The remaining three (mitigation attributed by source; healing by source; disable and buff durations per hero pair) move to **Phase 1.9 criterion 1** verbatim, so the clause is relocated rather than dropped. Struck in place rather than rewritten, because a success criterion that silently changes after the work is scoped is indistinguishable from one that was never met — the same discipline Phase 1 applied to its criterion 3 and Phase 1.1 to its criteria 4 and 5.
+2. A surface renders them for one match, and ~~**every number on it traces to a banked row**~~ **every number on it traces to a banked row, OR to a NAMED pure function over banked rows plus the datafeed with its patch stamp** — the renderer computes nothing of its own, proven by test. — _Widened 2026-09-01 by discussion decision D-18, before any of this phase's work ran, not after: `.claude/rules/analysis-quality.md` category 2 already licenses a game constant from a named authority carrying its patch stamp, and D-11 routes classification through `modifier_ability` against `data/mechanics-snapshot.json` (7.41e) precisely because the replay's own classification booleans are all `undecidable`. What the widening must NOT become is a licence for a number with no referee at all — every computed value still names each of its inputs and each input's own verdict._ The criterion is closed HERE by the damage surface and again in **Phase 1.9** by the other three; neither closes it alone.
 3. Per-stream coverage is stated honestly through `formatCoveragePair`, the single renderer — how many corpus matches can answer each question, never one flattering figure.
 4. A table never occupies the place where a refusal belongs (ADR-0027 §5). Where a stream is absent, the surface says so rather than rendering an empty chart.
-5. If any table needs a finder the dialogue does not, it is recorded as such — that table has stopped being a second rendering and must clear README §3 on its own (ADR-0027 §5a).
+5. If any table needs a finder the dialogue does not, it is recorded as such — that table has stopped being a second rendering and must clear README §3 on its own (ADR-0027 §5a). — _Discharged in advance by discussion decision D-24 as a recorded CONDITION, not a task: every finder is assumed dialogue-needed by default, and if Phase 1.6's intent union turns out to have no intent for one of them, THAT is when the table has become a separate product._
+6. **Added 2026-09-01 by the split** — the three frozen ties from `docs/REPLAY-FIELD-BARS.md` § "The message-layer bar" are each answered as a pair with its denominator against the pre-registered ≥90% two-sided bar. This is the precondition's real acceptance criterion (D-03): «the parser now reads it» is not one. It is a criterion of THIS phase and not of 1.9, because 1.9's own duration referee is what it unblocks.
 
-**Plans**: TBD
+**Plans**: **7 plans across 5 waves**, planned 2026-09-01 after the split. Waves 1 and 4 each run two plans in parallel; Waves 2, 3 and 5 run one, because the bank chain touches eight shared files (`contract.json`, `replayDerived.ts`, `readDerivedPlayback.ts`, `schema.ts`, `streamManifest.ts`, `derivedPayload.ts`, `replayParse.ts`) and two plans editing the same file in one wave is a merge conflict dressed as parallelism. The ordering is FORCED rather than chosen: `replay:acquire` skips any match that already has a derived row, so the preservation pass can only reach the in-window corpus via `--refresh-stale --match` (SPEC-0091), which needs the `PARSER_VERSION` bump the parser widening carries — and the retention change must land before the pass, or 6.5 GB of transfer is downloaded and then deleted. One plan is non-autonomous: `01.5-05` carries a `checkpoint:decision` because the pass is one-way.
+
+Plans:
+**Wave 1**
+
+- [ ] 01.5-01-PLAN.md — Wave 1: stop deleting the `.dem` after a successful parse (D-05 first half), add a `preserved` counter distinct from `retained`, and ship `pnpm replay:preserve-plan` to price the pass at 0 vendor calls before it spends anything
+- [ ] 01.5-02-PLAN.md — Wave 1, tracer: the typed `OnCDOTAMatchMetadataFile` per-player decoder (D-01/D-04) — ten scoreboard rows per replay, with the `_x16` scaling claim and the four name collisions refused in source. PATTERNS.md flags this as having no analog
+
+**Wave 2** _(blocked on Wave 1 completion)_
+
+- [ ] 01.5-03-PLAN.md — Wave 2: the metadata stream's whole bank chain in one commit — contract, domain type, zod, column, migration `0020`, manifest, payload map, parser wiring — plus the `PARSER_VERSION` bump
+
+**Wave 3** _(blocked on Wave 2 completion)_
+
+- [ ] 01.5-04-PLAN.md — Wave 3: the game-events layer (D-02), under a payload budget frozen in its OWN commit before the decoder exists; the harder no-analog decoder (runtime-declared keys, not a static struct), then its bank chain and the final `2026-09-01.message-layer` version
+
+**Wave 4** _(blocked on Wave 3 completion)_
+
+- [ ] 01.5-05-PLAN.md — Wave 4: `checkpoint:decision` (one-way), then the preservation pass over the in-window corpus, oldest-first and sequential in gated batches — and a report of what LANDED, read off the disk and the database rather than off the run's own summary (the 01.3-15 precedent)
+- [ ] 01.5-06-PLAN.md — Wave 4, TRACER: the Damage slice end to end — `getStreams` narrows the read to one column and takes the recorded Postgres OOM off this path, «Подробиці» becomes «Урон», `formatCoveragePair`'s computation moves to `packages/core` with two renderers (D-21), and criterion 2 is proven by a test that fails if the renderer computes anything. Runs in PARALLEL with the pass, which is D-23's «preservation pass in the background → ONE complete slice» read literally
+
+**Wave 5** _(blocked on Wave 4 completion)_
+
+- [ ] 01.5-07-PLAN.md — Wave 5: criterion 6 — the three frozen ties answered as pairs with their denominators against the ≥90% two-sided bar, with `UNBUILDABLE` as a third outcome so a `0/0` pair can never read as a pass
+
+**One consequence of the split, recorded here rather than left to drift.** D-20 names SIX match views. Three of them render finders that now live in Phase 1.9, and `apps/web/src/routing.ts`'s own «Кімната» precedent forbids shipping a tab that does nothing. So `01.5-06` ships THREE views and records the six-view target in that file's doc comment with Phase 1.9 named as where the rest arrive. The SET is unchanged; its delivery is split, exactly as the phase was.
 
 ### Phase 1.6: The Dialogue (INSERTED 2026-08-25)
 
@@ -757,6 +793,33 @@ Plans:
 - **SC4 — SATISFIED.** Every described name's route, tier and subject is readable in one generated document; an empty `routes: []` is a stated finding with a required non-empty `subjectNote`, never a silent omission. Shown by: `docs/generated/replay-field-analysis.md` (`pnpm replay:field-table`), 239/1945 names carrying at least one route, `pnpm replay:fields`'s by-tier and by-subject summaries.
 - **SC5 — SATISFIED.** The frozen entity census cap is stated in numbers with a reproducing command. Shown by: `docs/REPLAY-FIELD-BARS.md` § "The unscoped full-signature classes (01.7-11)" — **812/929** families the widened census could speak to, **117/929** it could not, closed `undecidable` naming the census itself as referee.
 - **SC6 — SATISFIED.** All three sittings held (`docs/REPLAY-FIELD-BARS.md` §§ "Sitting 1 — combat log", "Sitting 2 — entity families", "Sitting 3 — messages and game events"); the founder named the routes worth building at every one. D-19's count is **5** routes with a pre-registered bar (well past "at least one") plus **19** BACKLOG rows and **2** killed — stated honestly, not a manufactured «нічого цінного». Sitting 3 additionally produced a named PRECONDITION on Phase 1.5's own planning (see that phase's entry above), recorded as its own kind of result rather than folded into the D-19 count.
+
+### Phase 1.9: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
+
+**Goal**: The mitigation, healing and control-duration evidence exists as computed findings — each one's amount either measured against a bar it registered first, or standing as a named hole — and all three are browsable on the match page beside «Урон».
+
+**Depends on**: Phase 1.5 (its tracer is the template these three copy; its preservation pass is what makes the duration referee buildable at all; its `PARSER_VERSION` bump is what the re-parse reads).
+
+**Order**: runs BEFORE Phase 1.6, which needs the whole evidence layer to answer from. The decimal is 1.9 only because **1.8 is reserved by the founder's own words** for the whole-message-layer phase — «варіант "увесь шар" просто стане фазою 1.8» (`.planning/phases/01.5-…/01.5-CONTEXT.md` § Deferred Ideas). As with Phase 1.7, the `Depends on` line orders this, not the number.
+
+**Origin**: the second half of the **Phase 1.5 split of 2026-09-01** (founder ruling «розділити»). Every decision it executes was already taken in that phase's discussion — D-06…D-18 and D-22 — and none is re-opened here. Read `.planning/phases/01.5-podrobitsi-and-efekti-inserted-2026-08-25/01.5-CONTEXT.md` and `01.5-PATTERNS.md` before planning: this phase has no separate discussion, by design, because re-discussing settled decisions is how a split leaks scope.
+
+**Requirements**: TBD
+
+**Visible**: YES — «Мітигація», «Хіл» and «Ефекти» join «Урон» on the six-view match page Phase 1.5 built.
+
+**Why it costs no corpus.** Phase 1.5's D-05 stops the `.dem` delete and preserves the 116 in-window matches. Everything here therefore runs on `pnpm replay:reparse-local`: **0 vendor calls, 0 transfer**. That is the entire reason this deferral is safe, and it stops being true if Phase 1.5 ships without its preservation pass.
+
+**Success Criteria** (what must be TRUE):
+
+1. **Relocated verbatim from Phase 1.5 criterion 1** (struck there on 2026-09-01, landed here — not dropped): three finders exist as pure functions over banked streams, no LLM in any path — mitigation attributed by source; healing by source; disable and buff durations per hero pair. They are built on the template Phase 1.5's damage tracer proved, in `packages/core/src/analysis/` (D-19).
+2. Each of the three probe swings (D-15 mitigation, D-16 healing, D-08 durations) has its bar and kill rule **committed in its own commit BEFORE its measurement runs** (D-17, on Phase 1.7 D-06's precedent — «git тоді свідок: зміна планки після виміру видна в діфі»), and each is answered with a measured pair and a stated disposition. **One swing each, no second attempt.** A swing that fails is a result: the amount becomes a named hole in `DamageTypePlaceholder`'s shape (D-09) and only the WHY ships.
+3. Durations render **with an explicit label carrying their verdict number** (D-06 — the founder took «і тривалості теж, із явною міткою» over the safer verified-half option), and the unverified value is fenced STRUCTURALLY — a field in the type, not a comment — so a test fails if it reaches a `CoachInsight` or a Phase 1.6 answer payload (D-07). When the referee clears its bar, the flag is removed in ONE place and the number opens everywhere.
+4. `disableKind()` has ONE home, rewritten onto the datafeed route via `modifier_ability` (D-11/D-22), and the replay's own classification booleans are not read at all. **The resulting shift in SPEC-0049's and SPEC-0057's published numbers is MEASURED and PRINTED, never silently overwritten** — SPEC-0057's own gate is that it reproduces SPEC-0049's figures before quoting a new one.
+5. The 10×10 matrices are rendered for BOTH teams (D-10/D-13), hero→hero only (D-14), showing declared and actual duration side by side plus `modifier_purged_duration` (D-12) — the declared-vs-actual delta being the one thing no Valve tab shows, «стан тривав 2.4 заявлених, 0.8 фактичних».
+6. **Phase 1.5 criterion 2 is closed for these three surfaces too** — every number traces to a banked row, or to a named pure function over banked rows plus the datafeed with its patch stamp; the renderer computes nothing of its own, proven by test. Coverage stays a pair through the single `formatCoveragePair` source (criterion 3 there), and D-25's overflow floor applies to every new wide table.
+
+**Plans**: TBD
 
 ### Phase 2: Deploy & Security Readiness
 

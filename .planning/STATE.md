@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 1.5
-current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
-status: planning
+current_phase: 01.5
+current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ
+status: executing
 stopped_at: Phase 1.5 context gathered
-last_updated: "2026-09-01T10:54:47.384Z"
+last_updated: "2026-09-01T12:51:23.859Z"
 last_activity: 2026-09-01
 last_activity_desc: Phase 01.7 complete, transitioned to Phase 1.5
-state_head: 0bda471e5fddd0180845518c74ef14b80704f41d
+state_head: 2f070bab9da95975198803d1ebdf37fd8c8ad7b8
 progress:
-  total_phases: 13
+  total_phases: 14
   completed_phases: 5
-  total_plans: 68
+  total_plans: 75
   completed_plans: 68
-  percent: 38
+  percent: 36
 ---
 
 # Project State
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 1.5 — ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
+Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -373,10 +373,12 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - OPEN (orchestrator, 2026-08-29 11:47Z): `pnpm damage:summary -- --match <id>` OOM-killed the Postgres backend (signal 9, auto-recovered via WAL redo, no data loss) on a fully-populated row. The query reassembles the whole payload by concatenating every jsonb column, and rows are materially larger now that the streams land. This is `STATE.md`'s own "Broken window 2" reaching a second consumer. Plan 05's `replay:streams` must read per-column, never via a payload re-join, or it will kill the database in front of the founder.
 - 01.4-04 is PARTIAL (batch 1 of 2, status: halted). Batch 2 -- deriving the thirty most recent in-window account matches from criterion 2's own SQL, acquiring them, and closing landed+terminal=30 from that same query -- is still outstanding and must be dispatched separately before Plan 05/06 or SC2 can be treated as satisfied. Measured throughput this batch (~64s/match) suggests batch 2 prices far cheaper in wall-clock than the RUNBOOK's ~10 min/match estimate.
 - pnpm report:candidates cannot complete against the founder's own 1,633-match cohort -- hits the pre-existing derivedPayload() OOM (docker logs confirm signal-9 kills, WAL auto-recovery, zero data lost). match_replay_derived is now 2,435 MB. This blocks any future coaching-rate/mechanism-rate re-run until docs/BACKLOG.md's 'Storage & operations' P0-for-beta row is addressed.
+- OPEN (orchestrator, 2026-09-01, plan-phase 1.5): the decision-coverage gate reads **14 of 25** CONTEXT.md decisions covered by Phase 1.5 plans, and I took a RECORDED OVERRIDE on the eleven uncovered ones (D-07, D-10..D-17, D-22, D-24) rather than forcing them into this phase. Reason: ten of them are the founder-approved Phase 1.9 deferral and D-24 discharges itself by its own text («recorded as a condition in this document, not as a task in the plan»). The gate assumes one CONTEXT.md maps to one phase’s plans, which a split breaks by construction — `01.5-CONTEXT.md` is the discussion for BOTH halves. The deferral is visible in three independent places: ROADMAP § Phase 1.5’s strike-in-place, ROADMAP § Phase 1.9’s six criteria, and `.planning/phases/01.9-*/01.9-CONTEXT.md`. Two decisions the gate flagged WERE genuinely this phase’s and are now cited rather than overridden — D-19 (placement half only; the `disableIntervals.ts` move stays in 1.9) and D-09, whose check found a real gap: the view rename had no assertion that `DamageTypePlaceholder`’s `<не названо>` survived it. **Do not read the 11/25 as a planning gap without reading this line.**
 
 ### Roadmap Evolution
 
 - Phase 1.7 inserted after Phase 1: Replay Field Audit — the founder's repeatedly-deferred audit of every replay field plus what each can be processed into (docs/BACKLOG.md, 'The replay audit the founder has asked for repeatedly'). Placed in the 1.x stream by his ruling; planned BEFORE 1.5, decimal 1.7 only because 1.5/1.6 were reserved. (URGENT)
+- **Phase 1.5 SPLIT 2026-09-01, founder ruling «розділити».** Planning returned `PHASE SPLIT RECOMMENDED` at ~15 plans / 8 waves. Cut at D-23’s own arrow — «precondition → preservation pass → ONE complete slice → **the other three on the proven template**» — so the approved shape survived rather than being re-cut. Phase 1.5 keeps the messages/game-events widening, the `.dem` preservation pass and the DAMAGE tracer (7 plans, 5 waves); **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** was inserted for the other three finders and the three probe swings. Two reasons, neither of them size: (1) the ЕФЕКТИ referee — the rung-1 `stun_duration` tie — is structurally UNBUILDABLE until the preservation pass runs (census holds ONE replay against a ≥5 minimum, no per-player keying), so planning it now would fit a bar to its own measurement; (2) this seam alone costs no corpus, because D-05 lands in 1.5 and every later re-read is `replay:reparse-local` at 0 vendor calls. ROADMAP criteria 1 and 2 and the Goal were struck IN PLACE with reasons, and a criterion 6 was added for the three frozen ties. 1.8 was deliberately left free — it is reserved by the founder’s own words for the whole-message-layer phase.
 
 ## Deferred Items
 
