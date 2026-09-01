@@ -2444,6 +2444,77 @@ The nine members `miscellaneous` covers: `building_type`, `event_location`,
 `inflictor_name`, `timestamp`, `timestamp_raw`, `type`, `uses_charges`,
 `will_reincarnate`, `xp_reason`.
 
+## Correction — attacker_team/target_team instrument defect (2026-09-01, CR-01 gap closure)
+
+**The `attacker_team`/`target_team` figures 01.7-06 recorded above — 100.0%
+(8,017,391/8,017,391) and 100.0% (3,723,364/3,723,364) — were INSTRUMENT
+ARTIFACTS, not measurements.** `01.7-REVIEW.md`'s CR-01 found the defect;
+this section is its correction, on `01.7-04`'s own precedent (a SUPERSEDED
+entry that states the wrong claim plainly rather than silently rewriting
+the earlier text).
+
+**What was actually wrong, precisely (the review's own account of the
+consequence was itself imprecise, corrected here rather than repeated).**
+`damageBooleanProbe.ts`'s `attacker_team`/`target_team` call sites routed
+an identity-join comparison through `record()`/`TwoSidedTally` — the
+family's shared helper, built for "does independent witness W predict
+boolean field B" — by passing the agreement test itself as `witness` and a
+**hardcoded literal `true`** as `actual`:
+
+```ts
+record(attackerTeamTally, event.attackerTeam === modal, true);
+```
+
+Tracing `record()`'s own branches with `actual` fixed to `true`: whenever
+`witness` is `true`, `if (actual)` always fires, so `witnessTrueActualTrue`
+increments in lock-step with `witnessTrueRows` on every row —
+`witnessTrueActualTrue === witnessTrueRows` by construction, making the
+one-sided rate the script actually printed (`witnessTrueActualTrue /
+witnessTrueRows`, computed directly at the print site, never routed through
+`verdictFor`'s own two-sided pass/fail) **exactly 1.0 for any data**. This
+is why the printed figure was an exact X/X with X in the millions — the
+signature of the degenerate arithmetic, not a property of the data.
+(For the record: had this instead gone through `verdictFor`'s own two-sided
+`pass = trueRate >= bar && falseRate >= bar` gate, the SAME hardcoded
+`actual = true` would have forced `falseRate` to a constant `0.0` on the
+witness-false side, making `pass` always FALSE — the opposite failure
+shape. Neither of the two team fields ever reached `verdictFor` at all; the
+one-sided print-site calculation is the only path that produced the
+recorded 100.0% figures.)
+
+**The fix** (committed alongside this section, `damageBooleanProbe.ts`):
+`record()`/`TwoSidedTally` is no longer used for these two fields at all —
+there is no independent witness-false population for a team-id field to
+serve as a two-sided complement, matching what this file's own
+pre-registered bar text already said ("Bar ≥99% agreement; control swaps
+the two team values" — a plain one-sided design, never violated by the
+bar itself, only by the implementation). Replaced with direct
+judged/agree counters and an honestly one-sided printed rate.
+
+**The corrected, real numbers** (re-run against the same 319-match /
+10,186,924-damage-row corpus, `NODE_OPTIONS=--max-old-space-size=8192 pnpm
+probe:damage-booleans`, 2026-09-01):
+
+- `attacker_team`: **99.9% (8,017,391/8,023,721)** — still clears the ≥99%
+  bar.
+- `target_team`: **99.8% (3,723,364/3,730,614)** — still clears the ≥99%
+  bar.
+
+Both fields remain `measured`/PASS on the honest figures — the correction
+changed the INSTRUMENT, not the verdict. `docs/generated/replay-field-descriptions.json`
+(`attacker_team`, `target_team`, and their `msg:` mirrors) and
+`docs/DATA-VERDICTS.md`'s `damage.booleans` row are corrected in the same
+commit as this section, each stating the prior 100.0% figure was an
+instrument artifact rather than silently replacing it.
+
+**A regression test** (`apps/api/src/scripts/recordHardcodedActualPin.test.ts`)
+scans every `record()`/`recordTS()` call site in `damageBooleanProbe.ts` and
+`deathHealAbilityProbe.ts` for a hardcoded literal `actual` argument or a
+`witness` textually identical to `actual` — this exact defect class had
+already escaped once in this same file (`01.7-06-SUMMARY.md`'s own
+"absent-means-false" bug), so a comment alone was judged insufficient the
+second time.
+
 ## Weak-class roster (frozen)
 
 **D-03's rule, stated in words so an executor reading only the plans still
