@@ -160,4 +160,28 @@ describe("mergeFamilyProfile + classifyFamilyShape (census-shaped input)", () =>
     const shape = classifyFamilyShape(profile);
     expect(shape).toEqual({ kind: "constant", value: "1", sampleCount: 250 });
   });
+
+  it("floors distinctAtLeast at the number of distinct values a non-truncated member already enumerated in the SAME merge (WR-01, 01.7-REVIEW.md, corrected 2026-09-01)", () => {
+    // Member A: a small, non-truncated valueSet contributing 20 distinct
+    // values via the valueSet branch. Member B: a truncated row (a build
+    // with few samples before the census cap was hit) reporting its own
+    // small distinctAtLeast of 10. Before the fix, the merged result
+    // reported `distinctAtLeast: 10` even though this SAME function just
+    // counted 20 distinct values from member A in the very same pass — an
+    // internally inconsistent, understated lower bound.
+    const twentyDistinctValues = Array.from({ length: 20 }, (_, i) => `${i}=1`);
+    const profile = mergeFamilyProfile([
+      {
+        observed: {
+          byBuild: [byBuild({ valueSet: twentyDistinctValues })],
+        },
+      },
+      {
+        observed: {
+          byBuild: [byBuild({ distinctAtLeast: 10 })],
+        },
+      },
+    ]);
+    expect(profile.distinctAtLeast).toBe(20);
+  });
 });

@@ -512,7 +512,21 @@ export function mergeFamilyProfile(
     valueCounts: truncated
       ? undefined
       : [...counts.entries()].map(([value, count]) => ({ value, count })),
-    distinctAtLeast: truncated ? maxDistinctAtLeast : undefined,
+    // Floored at `counts.size` (WR-01, 01.7-REVIEW.md, corrected 2026-09-01):
+    // a truncated member's own `distinctAtLeast` only reflects what THAT
+    // member individually counted before hitting its cap — it says nothing
+    // about distinct values this SAME merge pass already enumerated from
+    // OTHER, non-truncated members via the `valueSet` branch above. Without
+    // this floor, a 20-value non-truncated member merged with a truncated
+    // member reporting `distinctAtLeast: 10` would understate the bound
+    // below what was just counted in the very same pass — the sibling
+    // accumulator this repo's own comments already treat as solving the
+    // identical problem, `accumulatorToProfile` in
+    // `apps/api/src/scripts/replayDescribe.ts`, has always applied this
+    // floor.
+    distinctAtLeast: truncated
+      ? Math.max(maxDistinctAtLeast, counts.size)
+      : undefined,
     min,
     max,
   };
