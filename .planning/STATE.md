@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 current_phase: 1.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: planning
-stopped_at: Phase 01.7 complete, ready to plan Phase 1.5
-last_updated: "2026-09-01T09:28:24.570Z"
+stopped_at: Phase 1.5 context gathered
+last_updated: "2026-09-01T10:54:47.384Z"
 last_activity: 2026-09-01
 last_activity_desc: Phase 01.7 complete, transitioned to Phase 1.5
-state_head: efb9b93711c9089fa276e383e99b028efb287b57
+state_head: 0bda471e5fddd0180845518c74ef14b80704f41d
 progress:
   total_phases: 13
   completed_phases: 5
@@ -388,9 +388,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-08-31T23:03:45.876Z
-Stopped at: Phase 01.7 complete, ready to plan Phase 1.5
-Resume file: None
+Last session: 2026-09-01T10:54:46.282Z
+Stopped at: Phase 1.5 context gathered
+Resume file: .planning/phases/01.5-podrobitsi-and-efekti-inserted-2026-08-25/01.5-CONTEXT.md
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:
