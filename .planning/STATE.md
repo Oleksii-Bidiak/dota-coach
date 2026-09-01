@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.7
-current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
-status: verifying
-stopped_at: Completed 01.7-15-PLAN.md -- Phase 01.7 CLOSED (15/15 plans)
-last_updated: "2026-08-31T23:03:46.837Z"
-last_activity: 2026-08-31
-last_activity_desc: Phase 01.7 execution started
-state_head: d497a8bc315be78c390b06996ff78e52924b0b84
+current_phase: 1.5
+current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
+status: planning
+stopped_at: Phase 01.7 complete, ready to plan Phase 1.5
+last_updated: "2026-09-01T09:28:24.570Z"
+last_activity: 2026-09-01
+last_activity_desc: Phase 01.7 complete, transitioned to Phase 1.5
+state_head: efb9b93711c9089fa276e383e99b028efb287b57
 progress:
   total_phases: 13
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 68
   completed_plans: 68
-  percent: 31
+  percent: 38
 ---
 
 # Project State
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 01.7 (Replay Field Audit (INSERTED 2026-08-30)) — EXECUTING
-Plan: 15 of 15
-Status: Phase complete — ready for verification
+Phase: 1.5 — ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
+Plan: Not started
+Status: Ready to plan
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -67,7 +67,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-08-31 — Phase 01.7 execution started
+Last activity: 2026-09-01 — Phase 01.7 complete, transitioned to Phase 1.5
 
 Progress: [███░░░░░░░] 31%
 
@@ -75,7 +75,7 @@ Progress: [███░░░░░░░] 31%
 
 **Velocity:**
 
-- Total plans completed: 47
+- Total plans completed: 62
 - Average duration: N/A
 - Total execution time: 0 hours
 
@@ -87,6 +87,7 @@ Progress: [███░░░░░░░] 31%
 | 01.3  | 18    | -     | -        |
 | 01.4 | 12 | - | - |
 | 01.2 | 10 | - | - |
+| 01.7 | 15 | - | - |
 
 **Recent Trend:**
 
@@ -388,7 +389,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-08-31T23:03:45.876Z
-Stopped at: Completed 01.7-15-PLAN.md -- Phase 01.7 CLOSED (15/15 plans)
+Stopped at: Phase 01.7 complete, ready to plan Phase 1.5
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
