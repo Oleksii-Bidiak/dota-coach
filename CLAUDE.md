@@ -153,7 +153,13 @@ pnpm replay:acquire -- --account <steam32> | --cohort <name> | --entitled | --ma
                           # (SPEC-0091) is the only way to re-acquire a match
                           # whose derived row is stale (a different
                           # parser_version than today's) — it works ONLY with
-                          # --match, fails loud otherwise, and re-downloads
+                          # --match, fails loud otherwise, and re-downloads.
+                          # --preserve-dem is the default (D-05, 2026-09-02):
+                          # a successful parse KEEPS the .dem, ~56 MB per
+                          # match against the 20 GB DOTACOACH_DATA_BUDGET_GB
+                          # cap; --no-preserve-dem opts back into deleting it.
+                          # Price a preservation pass FIRST with `pnpm
+                          # replay:preserve-plan` before running one.
 pnpm replay:horizon -- --account <steam32> | --cohort <name> [--limit N]
                           # SC5 (01.4-06) — counts what is LEFT of a cohort's
                           # in-window replay corpus, oldest first, per-row
@@ -166,6 +172,19 @@ pnpm replay:horizon -- --account <steam32> | --cohort <name> [--limit N]
                           # and storage — never a fresh single estimate. Run
                           # BEFORE replay:acquire: a match that leaves the
                           # window cannot be re-requested (ADR-0013)
+pnpm replay:preserve-plan [-- --json]
+                          # D-05 (01.5-01) — prices the preservation pass
+                          # BEFORE it spends a byte: the id list (oldest
+                          # first) of in-window matches carrying the current
+                          # PARSER_VERSION's derived row, printed as a pair
+                          # with its denominator, the disk price against
+                          # DOTACOACH_DATA_BUDGET_GB, the entity-inventory
+                          # artifact's headroom against its 60 MB bound, and
+                          # the sequential wall-clock price. Read-only, 0
+                          # vendor calls, re-runnable. Refuses (non-zero
+                          # exit) if either the disk or the entity-artifact
+                          # gate would fail — run it before any preservation
+                          # pass, not after
 pnpm replay:schema-dump [-- --replay <file.dem.bz2>]
                           # regenerate docs/generated/replay-schema.json — one
                           # replay's combat-log fields and entity properties,
@@ -192,7 +211,10 @@ pnpm replay:reparse-local [-- --dry-run]
                           # (SPEC-0091) is given with an explicit --match list —
                           # that is the one exception, and it re-downloads
                           # rather than reading the local file. Run it after a
-                          # PARSER_VERSION bump, on whatever is still on disk
+                          # PARSER_VERSION bump, on whatever is still on disk.
+                          # Since D-05 (2026-09-02, --preserve-dem default)
+                          # this door finally has files to work on for every
+                          # NEW acquisition — data/replays/ was empty before
 pnpm replay:reach [-- --cohort <prefix>] [--since-days N]
                           # replay REACH as a rate (SPEC-0052 §C, ADR-0019
                           # gate 1) — one row per match, keyed by band, region

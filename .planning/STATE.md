@@ -1,13 +1,13 @@
 ---
 gsd_state_version: 1.0
 current_phase: 01.5
-current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ
+current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: executing
 stopped_at: Phase 1.5 context gathered
-last_updated: "2026-09-01T12:51:23.859Z"
-last_activity: 2026-09-01
-last_activity_desc: Phase 01.7 complete, transitioned to Phase 1.5
-state_head: 2f070bab9da95975198803d1ebdf37fd8c8ad7b8
+last_updated: "2026-09-02T08:31:16.246Z"
+last_activity: 2026-09-02
+last_activity_desc: Phase 01.5 execution started
+state_head: de81a11c04e40faf3a4b0609432a00d69df810bc
 progress:
   total_phases: 14
   completed_phases: 5
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.7 — Replay Field Audit (INSERTED 2026-08-30)
+**Current focus:** Phase 01.5 — ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 
 ## Current Position
 
-Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
+Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
+Plan: 1 of 7
+Status: Executing Phase 01.5
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -67,7 +67,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-09-01 — Phase 01.7 complete, transitioned to Phase 1.5
+Last activity: 2026-09-02 — Phase 01.5 execution started
 
 Progress: [███░░░░░░░] 31%
 
@@ -85,9 +85,9 @@ Progress: [███░░░░░░░] 31%
 | ----- | ----- | ----- | -------- |
 | 1     | 7     | -     | -        |
 | 01.3  | 18    | -     | -        |
-| 01.4 | 12 | - | - |
-| 01.2 | 10 | - | - |
-| 01.7 | 15 | - | - |
+| 01.4  | 12    | -     | -        |
+| 01.2  | 10    | -     | -        |
+| 01.7  | 15    | -     | -        |
 
 **Recent Trend:**
 
@@ -97,67 +97,67 @@ Progress: [███░░░░░░░] 31%
 _Updated after each plan completion_
 **Per-Plan Metrics:**
 
-| Plan           | Duration                                 | Tasks   | Files    |
-| -------------- | ---------------------------------------- | ------- | -------- |
-| Phase 01 P06   | n/a (see SUMMARY for bounded accounting) | 3 tasks | 7 files  |
-| Phase 01.1 P01 | ~35 min                                  | 3 tasks | 14 files |
-| Phase 01.1 P02 | ~35 min (2 sessions, halted between)     | 3 tasks | 5 files  |
-| Phase 01.1 P03 | ~59 min                                  | 3 tasks | 9 files  |
-| Phase 01.1 P04 | 2h                                       | 3 tasks | 19 files |
-| Phase 01.1 P05 | 35 min                                   | 3 tasks | 8 files  |
-| Phase 01.1 P06 | ~85 min                                  | 3 tasks | 5 files  |
-| Phase 01.1 P07 | 44 min                                   | 3 tasks | 16 files |
-| Phase 01.2 P01 | ~13 min                                  | 3 tasks | 5 files  |
-| Phase 01.2 P02 | ~50 min                                  | 3 tasks | 8 files  |
-| Phase 01.2 P04 | ~15 min                                  | 3 tasks | 10 files |
-| Phase 01.2 P05 | ~85 min (across two sessions)            | 3 tasks | 3 files  |
-| Phase 01.2 P03 | 22 min                                   | 3 tasks | 11 files |
-| Phase 01.2 P06 | ~15 min                                  | 3 tasks | 9 files  |
-| Phase 01.2 P07 | ~2h 10min                                | 3 tasks | 15 files |
-| Phase 01.3 P01 | ~25 min                                  | 3 tasks | 4 files  |
-| Phase 01.3 P02 | ~15 min                                  | 3 tasks | 3 files  |
-| Phase 01.3 P03 | ~65min                                   | 3 tasks | 4 files  |
-| Phase 01.3 P04 | ~50 min                                  | 3 tasks | 13 files |
-| Phase 01.3 P05 | ~20 min                                  | 2 tasks | 2 files  |
-| Phase 01.3 P06 | ~60 min                                  | 4 tasks | 13 files |
-| Phase 01.3 P07 | ~85 min                                  | 5 tasks | 41 files |
-| Phase 01.3 P08 | ~59 min                                  | 4 tasks | 24 files |
-| Phase 01.3 P09 | 1h30m                                    | 4 tasks | 29 files |
-| Phase 01.3 P10 | 1h32m                                    | 5 tasks | 22 files |
-| Phase 01.3 P11 | ~2h (across 3 sessions)                  | 4 tasks | 14 files |
-| Phase 01.3 P12 | ~1h55m                                   | 3 tasks | 21 files |
-| Phase 01.3 P13 | ~2h40m                                   | 4 tasks | 17 files |
-| Phase 01.3 P14 | ~2h30m                                   | 3 tasks | 37 files |
-| Phase 01.3 P15 | 67min                                    | 5 tasks | 20 files |
-| Phase 01.3 P16 | 70min                                    | 4 tasks | 52 files |
-| Phase 01.3 P17 | ~3h20m                                   | 3 tasks | 5 files  |
-| Phase 01.4 P01 | ~15min                                   | 3 tasks | 10 files |
-| Phase 01.4 P03 | ~11 min                                  | 2 tasks | 1 files  |
-| Phase 01.4 P07 | ~27 min                                  | 3 tasks | 8 files  |
-| Phase 01.4 P08 | ~8 min                                   | 2 tasks | 1 files  |
-| Phase 01.4 P04 | ~14m19s acquisition span (batch 2/thirty), plus ~11m46s batch 1 (prior dispatch) | 2 tasks | 1 files |
-| Phase 01.4 P11 | ~2h40min | 3 tasks | 7 files |
-| Phase 01.4 P12 | 18 min | 2 tasks | 4 files |
-| Phase 01.4 P06 | ~14 min | 3 tasks | 6 files |
-| Phase 01.4 P02 | 20 min | 2 tasks | 2 files |
-| Phase 01.2 P08 | ~20 min | 3 tasks | 5 files |
-| Phase 01.2 P09 | ~20 min | 3 tasks | 3 files |
-| Phase 01.2 P10 | 46min | 3 tasks | 14 files |
-| Phase 01.7 P01 | ~75min | 3 tasks | 46 files |
-| Phase 01.7 P02 | ~26min (interrupted, resumed) | 3 tasks | 7 files |
-| Phase 01.7 P03 | ~25min | 3 tasks | 15 files |
-| Phase 01.7 P04 | ~39min | 3 tasks | 11 files |
-| Phase 01.7 P05 | ~65min | 3 tasks | 7 files |
-| Phase 01.7 P06 | ~70 min | 3 tasks | 8 files |
-| Phase 01.7 P07 | ~85 min | 3 tasks | 30 files |
-| Phase 01.7 P08 | ~55 min active (checkpoint pause between Task 2 and Task 3) | 3 tasks | 13 files |
-| Phase 01.7 P09 | ~55 min | 3 tasks | 13 files |
-| Phase 01.7 P10 | ~29 min commit span (preceded by substantial investigation) | 3 tasks | 11 files |
-| Phase 01.7 P11 | ~37 min commit span (preceded by substantial investigation) | 3 tasks | 9 files |
-| Phase 01.7-replay-field-audit P12 | 25 min | 3 tasks | 3 files |
-| Phase 01.7 P13 | ~14 min commit span (preceded by substantial investigation) | 3 tasks | 22 files |
-| Phase 01.7 P14 | ~28 min original commit span + close-out session | 3 tasks | 11 files |
-| Phase 01.7 P15 | ~20.5 min active (checkpoint-split) | 3 tasks | 5 files |
+| Plan                              | Duration                                                                         | Tasks   | Files    |
+| --------------------------------- | -------------------------------------------------------------------------------- | ------- | -------- |
+| Phase 01 P06                      | n/a (see SUMMARY for bounded accounting)                                         | 3 tasks | 7 files  |
+| Phase 01.1 P01                    | ~35 min                                                                          | 3 tasks | 14 files |
+| Phase 01.1 P02                    | ~35 min (2 sessions, halted between)                                             | 3 tasks | 5 files  |
+| Phase 01.1 P03                    | ~59 min                                                                          | 3 tasks | 9 files  |
+| Phase 01.1 P04                    | 2h                                                                               | 3 tasks | 19 files |
+| Phase 01.1 P05                    | 35 min                                                                           | 3 tasks | 8 files  |
+| Phase 01.1 P06                    | ~85 min                                                                          | 3 tasks | 5 files  |
+| Phase 01.1 P07                    | 44 min                                                                           | 3 tasks | 16 files |
+| Phase 01.2 P01                    | ~13 min                                                                          | 3 tasks | 5 files  |
+| Phase 01.2 P02                    | ~50 min                                                                          | 3 tasks | 8 files  |
+| Phase 01.2 P04                    | ~15 min                                                                          | 3 tasks | 10 files |
+| Phase 01.2 P05                    | ~85 min (across two sessions)                                                    | 3 tasks | 3 files  |
+| Phase 01.2 P03                    | 22 min                                                                           | 3 tasks | 11 files |
+| Phase 01.2 P06                    | ~15 min                                                                          | 3 tasks | 9 files  |
+| Phase 01.2 P07                    | ~2h 10min                                                                        | 3 tasks | 15 files |
+| Phase 01.3 P01                    | ~25 min                                                                          | 3 tasks | 4 files  |
+| Phase 01.3 P02                    | ~15 min                                                                          | 3 tasks | 3 files  |
+| Phase 01.3 P03                    | ~65min                                                                           | 3 tasks | 4 files  |
+| Phase 01.3 P04                    | ~50 min                                                                          | 3 tasks | 13 files |
+| Phase 01.3 P05                    | ~20 min                                                                          | 2 tasks | 2 files  |
+| Phase 01.3 P06                    | ~60 min                                                                          | 4 tasks | 13 files |
+| Phase 01.3 P07                    | ~85 min                                                                          | 5 tasks | 41 files |
+| Phase 01.3 P08                    | ~59 min                                                                          | 4 tasks | 24 files |
+| Phase 01.3 P09                    | 1h30m                                                                            | 4 tasks | 29 files |
+| Phase 01.3 P10                    | 1h32m                                                                            | 5 tasks | 22 files |
+| Phase 01.3 P11                    | ~2h (across 3 sessions)                                                          | 4 tasks | 14 files |
+| Phase 01.3 P12                    | ~1h55m                                                                           | 3 tasks | 21 files |
+| Phase 01.3 P13                    | ~2h40m                                                                           | 4 tasks | 17 files |
+| Phase 01.3 P14                    | ~2h30m                                                                           | 3 tasks | 37 files |
+| Phase 01.3 P15                    | 67min                                                                            | 5 tasks | 20 files |
+| Phase 01.3 P16                    | 70min                                                                            | 4 tasks | 52 files |
+| Phase 01.3 P17                    | ~3h20m                                                                           | 3 tasks | 5 files  |
+| Phase 01.4 P01                    | ~15min                                                                           | 3 tasks | 10 files |
+| Phase 01.4 P03                    | ~11 min                                                                          | 2 tasks | 1 files  |
+| Phase 01.4 P07                    | ~27 min                                                                          | 3 tasks | 8 files  |
+| Phase 01.4 P08                    | ~8 min                                                                           | 2 tasks | 1 files  |
+| Phase 01.4 P04                    | ~14m19s acquisition span (batch 2/thirty), plus ~11m46s batch 1 (prior dispatch) | 2 tasks | 1 files  |
+| Phase 01.4 P11                    | ~2h40min                                                                         | 3 tasks | 7 files  |
+| Phase 01.4 P12                    | 18 min                                                                           | 2 tasks | 4 files  |
+| Phase 01.4 P06                    | ~14 min                                                                          | 3 tasks | 6 files  |
+| Phase 01.4 P02                    | 20 min                                                                           | 2 tasks | 2 files  |
+| Phase 01.2 P08                    | ~20 min                                                                          | 3 tasks | 5 files  |
+| Phase 01.2 P09                    | ~20 min                                                                          | 3 tasks | 3 files  |
+| Phase 01.2 P10                    | 46min                                                                            | 3 tasks | 14 files |
+| Phase 01.7 P01                    | ~75min                                                                           | 3 tasks | 46 files |
+| Phase 01.7 P02                    | ~26min (interrupted, resumed)                                                    | 3 tasks | 7 files  |
+| Phase 01.7 P03                    | ~25min                                                                           | 3 tasks | 15 files |
+| Phase 01.7 P04                    | ~39min                                                                           | 3 tasks | 11 files |
+| Phase 01.7 P05                    | ~65min                                                                           | 3 tasks | 7 files  |
+| Phase 01.7 P06                    | ~70 min                                                                          | 3 tasks | 8 files  |
+| Phase 01.7 P07                    | ~85 min                                                                          | 3 tasks | 30 files |
+| Phase 01.7 P08                    | ~55 min active (checkpoint pause between Task 2 and Task 3)                      | 3 tasks | 13 files |
+| Phase 01.7 P09                    | ~55 min                                                                          | 3 tasks | 13 files |
+| Phase 01.7 P10                    | ~29 min commit span (preceded by substantial investigation)                      | 3 tasks | 11 files |
+| Phase 01.7 P11                    | ~37 min commit span (preceded by substantial investigation)                      | 3 tasks | 9 files  |
+| Phase 01.7-replay-field-audit P12 | 25 min                                                                           | 3 tasks | 3 files  |
+| Phase 01.7 P13                    | ~14 min commit span (preceded by substantial investigation)                      | 3 tasks | 22 files |
+| Phase 01.7 P14                    | ~28 min original commit span + close-out session                                 | 3 tasks | 11 files |
+| Phase 01.7 P15                    | ~20.5 min active (checkpoint-split)                                              | 3 tasks | 5 files  |
 
 ## Accumulated Context
 
@@ -308,7 +308,7 @@ Recent decisions affecting current work:
 - [Phase 01.2]: 01.2-09: founder ruled `approve` on the phone-design contract (two named layouts, narrative full-length, episodes card-list uncollapsed, digest stacks) as drawn -- no amendments; band order (same in both layouts) confirmed rather than left unopposed. Canonical artboard `Match Phone.dc.html` written back to «DotaCoach — Screens» AFTER the ruling.
 - [Phase 01.2]: 01.2-09: REPORT-05 stays NOT complete after this plan -- SPEC-0083 Mobile contract now specifies the ruled design in full, but the implementing code does not exist yet. 01.2-10 (depends_on 01.2-09/01.2-08, same requirements: REPORT-05) builds it and corrects REQUIREMENTS.md disposition; requirements.ready-ids confirmed 0/1 ready.
 - [Phase 01.2]: 01.2-09: the pre-existing [x] stat-strip sm-breakpoint acceptance criterion in SPEC-0083 was restated and UNCHECKED (mechanism moves from a Tailwind breakpoint prefix to a layout parameter) rather than deleted -- a criterion that vanishes cannot be audited against the commit that ticked it.
-- [tooling]: format.sh (PostToolUse Edit|Write hook) reformats the WHOLE saved file, not just the touched region -- editing ROADMAP.md artifact table also silently converted three unrelated *(...)* markers elsewhere to _(...)_. Fixed by reverting via sed through Bash, which the Edit|Write-matched hook does not intercept. Verify git diff after any targeted markdown edit in this repo and revert stray reformatting the same way.
+- [tooling]: format.sh (PostToolUse Edit|Write hook) reformats the WHOLE saved file, not just the touched region -- editing ROADMAP.md artifact table also silently converted three unrelated _(...)_ markers elsewhere to _(...)_. Fixed by reverting via sed through Bash, which the Edit|Write-matched hook does not intercept. Verify git diff after any targeted markdown edit in this repo and revert stray reformatting the same way.
 - [Phase 01.2]: REPORT-05 set Complete: ReportLayout mechanism shipped (01.2-10), founder's phone-width walkthrough recorded as a distinct outstanding step, not a body clause — Mirrors REPORT-04's own 2026-08-23 ruling, which already treated its live walkthrough as separate from its body's textual clauses
 - [Phase 01.7]: [Phase 01.7] 01.7-01: modifierEvent.stateBooleans tracer family — all 8 booleans measured undecidable, not verified. Rung-1 witness matching (ability-name substring against data/mechanics-snapshot.json specialValues/desc text) missed the pre-registered 95%/95% bar on all 7 witness-testable booleans; hidden_modifier has no buildable witness list. The swapped-witness control passed cleanly on all 4 pairs, ruling out a contaminated pairing — the diagnosed cause is a coarse instrument (matching a sibling modifier of the same ability, not the specific state-carrying sub-modifier), not meaningless fields. Banked as one docs/DATA-VERDICTS.md Corpses row; all 8 member records authored provenance: undecidable with D-07-shaped evidence.
 - [Phase 01.7]: [Phase 01.7] 01.7-01: docs:meaning-audit's coverage denominator for a covered group is that group's own frozen names array from docs/REPLAY-FIELD-BARS.md's ledger, never a count derived from replay-field-descriptions.json's own key set — the self-invalidation guard, pinned by the inflated-artifact fixture (50 invented, inventory-absent entries move no printed coverage number).
@@ -367,7 +367,7 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - ~~3 of 16 replays (8916185426, 8916185530, 8916185554) could not be re-parsed at PARSER_VERSION 2026-08-21.hero-level-investment — Windows Application Control blocks the freshly linked Go binary on this machine. 288 episodes (0.3%) hold pre-bump rows. Re-run pnpm replay:reparse-local when the policy relents; the .dem are still on disk but expire in <57 days.~~ **CLEARED 2026-08-22 by `b976649` — this blocker was FALSE from the moment that commit landed, and stood here for a day after it.** The diagnosis was incomplete, not wrong: Smart App Control's verdict is not stable across time and had inverted since the 2026-08-05 note — `go run` is now refused 16/16 while a `go build` binary runs fine, and `go run` was the one mode the parser used. `replayParse.ts` now builds, smoke-tests and falls back, after which all three re-parsed. **The database, not a claim:** `parser_version = 2026-08-21.hero-level-investment` on **16 rows**; `jsonb_path_exists(raw, '$.resourceSamples[0].level')` true on **16/16**. The struck text stays because a blocker that silently stops applying is indistinguishable from one that was never real.
 - **Broken window 2 — OPEN, and now IN SCOPE of Phase 1.3 by founder ruling.** The Tier-B replay payload is **~21 MB per jsonb row, 337 MB over 16 matches**, and it crashed the Postgres backend mid-reparse (retries carried that run to a correct final state, so it is survivable — but it scales with every acquisition wave, and the payload grows ~105.7 MB per match). Phase 1.3 closes it with a storage redesign that makes adding a stream ordinary; this is criterion 5, not a follow-up.
 - Postgres on `127.0.0.1:5433` — up at last check, but it was DOWN for most of Phase 1.2. Verify before any probe or re-parse rather than reading a connection error as a data verdict.
-- 01.4-03: replay:acquire's real (non-dry-run) path is now BLOCKED for any new .dem whose entity census merge would push docs/generated/replay-inventory-entities.json over its 6 MB bound (writeEntityArtifactChecked, 01.3-11) -- the throw happens inside parse(), before putDerived, so no new match can land via this door until code changes (raise the bound, narrow signatureScope/censusValueSetCap, or decouple the census observer from the acquisition write). Time-critical: 8879647795 and 8879735392 (incl. the frozen WK eval golden-set case) are retained on disk (data/replays/) with ~8-9h of their 57-day window left as of 2026-08-29 10:41 UTC; re-running the same command will reuse them at 0 vendor calls once a fix lands, but the window will close first without one. Plan 04's thirty-match run will hit the identical wall.
+- ~~01.4-03: replay:acquire's real (non-dry-run) path is now BLOCKED for any new .dem whose entity census merge would push docs/generated/replay-inventory-entities.json over its 6 MB bound (writeEntityArtifactChecked, 01.3-11) -- the throw happens inside parse(), before putDerived, so no new match can land via this door until code changes (raise the bound, narrow signatureScope/censusValueSetCap, or decouple the census observer from the acquisition write). Time-critical: 8879647795 and 8879735392 (incl. the frozen WK eval golden-set case) are retained on disk (data/replays/) with ~8-9h of their 57-day window left as of 2026-08-29 10:41 UTC; re-running the same command will reuse them at 0 vendor calls once a fix lands, but the window will close first without one. Plan 04's thirty-match run will hit the identical wall.~~ **STALE as written, struck 2026-09-02 (01.5-01, D-05 Task 3).** 01.4-07's decouple ruling already raised the bound 6 MB -> 60 MB (`ENTITY_ARTIFACT_BYTE_BOUND`), and the artifact measures **17,700,414 bytes** today -- 28.1% of the 60 MB bound, nowhere near either the old or the new ceiling. The surviving half: the preservation pass (Phase 1.5 Wave 3) merges the in-window matches carrying the current `PARSER_VERSION` -- **114 as of 2026-09-02** (`pnpm replay:preserve-plan`; this count decays daily per ADR-0013, so read it fresh rather than quoting this line) -- through the SAME `writeEntityArtifactChecked` observer, so the headroom risk this blocker named has not disappeared. It now lives in `pnpm replay:preserve-plan`'s own 80%-of-bound gate (01.5-01 Task 2), refused BEFORE the pass starts rather than trusted to hold silently. A blocker that silently stops applying is indistinguishable from one that was never real -- the same sentence STATE.md already uses on two other struck entries.
 - ~~CRITICAL, TIME-SENSITIVE (01.4-07): 8879647795 and 8879735392 unlanded again~~ **CLOSED 2026-08-29 11:47Z by 01.4-08.** Both landed on the first pass, verified from the table by the orchestrator: `parser_version = 2026-08-29.stream-column-mapping`, `heal`/`ability_cast`/`player_stats` all non-null. WK eval golden-set case preserved with ~7h30m of window unspent.
 - OPEN (01.4-07, orchestrator 2026-08-29): the `PARSER_VERSION` bump to `2026-08-29.stream-column-mapping` was made to force a corrective re-bank of rows that the table shows were never corrupted (see the corrected 01.4-07 decision entry above). Its live cost is that all 16 healthy public rows now read STALE, so `--refresh-stale`, Plan 04's counts and Plan 06's `replay:horizon` will treat a healthy corpus as needing re-acquisition. Not data loss; it inflates this phase's own numbers and buys a 16-replay re-parse (0 vendor calls — the `.dem` are on disk). Founder chose 2026-08-29 to keep the bump and correct the record rather than revert it. Decide before quoting any staleness count from this phase.
 - OPEN (orchestrator, 2026-08-29 11:47Z): `pnpm damage:summary -- --match <id>` OOM-killed the Postgres backend (signal 9, auto-recovered via WAL redo, no data loss) on a fully-populated row. The query reassembles the whole payload by concatenating every jsonb column, and rows are materially larger now that the streams land. This is `STATE.md`'s own "Broken window 2" reaching a second consumer. Plan 05's `replay:streams` must read per-column, never via a payload re-join, or it will kill the database in front of the founder.
