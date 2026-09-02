@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: executing
-stopped_at: Phase 1.5 context gathered
-last_updated: "2026-09-02T08:31:16.246Z"
+stopped_at: Completed 01.5-01-PLAN.md
+last_updated: "2026-09-02T09:02:23.176Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 execution started
-state_head: de81a11c04e40faf3a4b0609432a00d69df810bc
+state_head: daccd5e000f08dec6edfa941bf2c31a84cf63c3e
 progress:
   total_phases: 14
   completed_phases: 5
   total_plans: 75
-  completed_plans: 68
+  completed_plans: 69
   percent: 36
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 01.5
+Plan: 2 of 7
+Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -69,7 +69,7 @@ Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown`
 
 Last activity: 2026-09-02 — Phase 01.5 execution started
 
-Progress: [███░░░░░░░] 31%
+Progress: [████░░░░░░] 36%
 
 ## Performance Metrics
 
@@ -158,6 +158,7 @@ _Updated after each plan completion_
 | Phase 01.7 P13                    | ~14 min commit span (preceded by substantial investigation)                      | 3 tasks | 22 files |
 | Phase 01.7 P14                    | ~28 min original commit span + close-out session                                 | 3 tasks | 11 files |
 | Phase 01.7 P15                    | ~20.5 min active (checkpoint-split)                                              | 3 tasks | 5 files  |
+| Phase 01.5 P01 | 28min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -352,6 +353,9 @@ Recent decisions affecting current work:
 - [Phase 01.7]: The delete-a-record structural check (Task 3's own acceptance criterion) was performed during 01.7-14's close-out, not evidenced in the interrupted executing session — No commit or SUMMARY existed to confirm it had run; performed fresh -- lint/meaning-audit went red naming the deleted record, green and byte-identical to HEAD after restore
 - [Phase 01.7]: 01.7-15: Sitting 3 (D-18, last of three) closed with two founder rejections -- BACKLOG all 13 messages/game-events routes at equal priority (rejected a 3-way split), and a named PRECONDITION on Phase 1.5's planning requiring the messages parser to be widened from a census to a real banked stream FIRST -- does not retract D-19 or the 5 bars already earned — Recorded verbatim per D-19/D-18 discipline; his own selected-option text quoted for both rejections, no priority ordering smuggled back in
 - [Phase 01.7]: 01.7-15: Phase 01.7 CLOSED (15/15 plans, all six success criteria satisfied). docs/REPLAY-INVENTORY.md trimmed to pointers per D-20; docs/BACKLOG.md standing replay-audit request row moved to Done — 1945/1945 names carry a provenance across 26 covered groups, enforced as an invariant on pnpm lint; ROADMAP Phase 1.7 carries the full SC1-SC6 disposition
+- [Phase 01.5]: 01.5-01: preserveDem defaults to true inside acquireReplays() itself (request.preserveDem ?? true), not only at the CLI layer -- any future caller of the acquisition loop inherits preserve-by-default.
+- [Phase 01.5]: 01.5-01: preservePlan.ts scopes population/inWindow/matchIds to matches carrying the CURRENT PARSER_VERSION (127 total, 114 in-window today) rather than every parser version ever banked (1,178/1,116, which trips the disk gate against the live corpus) -- matches CONTEXT.md's own pre-computed cost table. staleRows is a SEPARATE, wider in-window count (1,002 today), never folded into the main pair.
+- [Phase 01.5]: 01.5-01: the stale 01.4-03 entity-artifact blocker is struck in place, not deleted -- carries both the raised bound (60 MB) and the measured artifact size (17,700,414 bytes); the surviving headroom concern now lives in replay:preserve-plan's own 80%-of-bound gate.
 
 ### Pending Todos
 
@@ -390,9 +394,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-01T10:54:46.282Z
-Stopped at: Phase 1.5 context gathered
-Resume file: .planning/phases/01.5-podrobitsi-and-efekti-inserted-2026-08-25/01.5-CONTEXT.md
+Last session: 2026-09-02T09:02:21.575Z
+Stopped at: Completed 01.5-01-PLAN.md
+Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:
