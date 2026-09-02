@@ -4,6 +4,10 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../db";
 import { matchReplayDerived } from "../db/schema";
 import { loadEnvFiles } from "../env";
+import {
+  assertDerivedShape,
+  readDerivedMatchMetadataPlayers,
+} from "./readDerivedPlayback";
 import { createPostgresReplayStore } from "./postgresReplayStore";
 import { PARSER_VERSION } from "./replayParse";
 
@@ -252,5 +256,161 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
 
   it("staleDerived([]) returns an empty set", async () => {
     expect(await store.staleDerived([])).toEqual(new Set());
+  });
+
+  // Phase 1.5, 01.5-03 (D-01/D-04). The scoreboard stream's DB-backed round
+  // trip — T-01.5-03A: a DB-backed round-trip case populates EVERY optional
+  // field and asserts each survives, so a zod schema silently omitting a
+  // field is caught by DATA rather than by re-reading the schema.
+
+  /** One fully-populated scoreboard row — every optional field set. */
+  function fullMatchMetadataPlayer(teamNumber: number, playerSlot: number) {
+    return {
+      matchId: MATCH_ID,
+      teamNumber,
+      playerSlot,
+      farmScore: 12.5,
+      fightScore: 34.1,
+      pushScore: 8.2,
+      supportScore: 21.7,
+      campsStacked: 4,
+      wardsDewarded: 2,
+      couriersKilled: 1,
+      rapiersPurchased: 0,
+      aegisSnatched: 1,
+      rampages: 0,
+      tripleKills: 1,
+      observerWardsPlaced: 6,
+      sentryWardsPlaced: 3,
+      supportGoldSpent: 4200,
+      winStreak: 2,
+      bestWinStreak: 5,
+      laneSelectionFlags: 3,
+      rankMmrBoostType: 0,
+      heroXp: 25000,
+      featuredHeroStickerIndex: 7,
+      featuredHeroStickerQuality: 2,
+      teamSlot: playerSlot,
+      gamePlayerId: playerSlot,
+      netWorthRank: 3,
+      avgGpmX16: 9600,
+      avgXpmX16: 10240,
+      avgKillsX16: 96,
+      avgAssistsX16: 128,
+      avgDeathsX16: 48,
+      bestGpmX16: 12800,
+      bestXpmX16: 14336,
+      bestKillsX16: 160,
+      bestAssistsX16: 192,
+      avgStatsCalibrated: true,
+      stunDuration: 42.5,
+      abilityUpgrades: [5000, 5001, 5002],
+      graphHeroDamage: [0, 120, 480],
+      graphNetWorth: [600, 1200, 2400],
+      guildIds: [101, 202],
+      levelUpTimes: [90, 210, 340],
+      autoStyleCriteria: [{ nameToken: 7, value: 1.5 }],
+      contractProgress: [
+        {
+          guildId: 101,
+          eventId: 9,
+          challengeInstanceId: 3,
+          challengeParameter: 2,
+          contractStars: 1,
+          contractSlot: 0,
+          completed: false,
+        },
+      ],
+      eventData: [
+        {
+          eventId: 9,
+          eventPoints: 400,
+          challengeInstanceId: 3,
+          challengeQuestId: 1,
+          challengeQuestChallengeId: 2,
+          challengeCompleted: true,
+          challengeRankCompleted: 1,
+          challengeRankPreviouslyCompleted: 0,
+          eventOwned: true,
+          periodicPointAdjustments: 10,
+          activeSeasonId: 5,
+          actionsGrantedCount: 3,
+          periodicResourcesCount: 1,
+        },
+      ],
+      inventorySnapshot: [
+        {
+          itemId: [1, 2, 3],
+          gameTime: 601,
+          kills: 2,
+          deaths: 1,
+          assists: 3,
+          level: 12,
+          lastHits: 55,
+          denies: 4,
+          flags: 0,
+        },
+      ],
+      items: [{ itemId: 44, purchaseTime: 120 }],
+      kills: [{ victimSlot: 3, count: 2 }],
+      overworldRewards: { overworldId: 6, tokenCount: 2 },
+      victoryPrediction: [
+        {
+          itemId: 9001,
+          itemDefIndex: 12,
+          startingValue: 5,
+          isVictory: true,
+        },
+      ],
+    };
+  }
+
+  const TEN_PLAYERS = Array.from({ length: 10 }, (_, i) =>
+    fullMatchMetadataPlayer(i < 5 ? 2 : 3, i),
+  );
+
+  it("round-trips matchMetadataPlayers with every optional field set on all ten players", async () => {
+    const written = { ...row(5), matchMetadataPlayers: TEN_PLAYERS };
+    await store.putDerived(MATCH_ID, written);
+
+    const composed = await store.getDerived(MATCH_ID);
+    // The production door: applies matchMetadataPlayersSchema, so a field
+    // the schema omits entirely — the zod-strips-what-it-does-not-name
+    // trap — disappears HERE even though the raw jsonb still carries it.
+    const players = readDerivedMatchMetadataPlayers(composed, MATCH_ID);
+
+    expect(players).toHaveLength(10);
+    for (const [index, player] of TEN_PLAYERS.entries()) {
+      expect(players?.[index]).toEqual(player);
+    }
+  });
+
+  it("keeps an absent matchMetadataPlayers stream absent — undefined, not []", async () => {
+    await store.putDerived(MATCH_ID, row(6));
+
+    const composed = await store.getDerived(MATCH_ID);
+    expect(readDerivedMatchMetadataPlayers(composed, MATCH_ID)).toBeUndefined();
+  });
+
+  it("a legacy row with matchMetadataPlayers NULL is untouched — assertDerivedShape does not throw, other streams still read", async () => {
+    // A row banked before this column existed: the column is NULL, and
+    // that must read as "the parser predates this stream", never as
+    // corruption or a fabricated empty answer.
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
+      creepDeaths: [],
+      // matchMetadataPlayers intentionally omitted — the column stays NULL.
+    });
+
+    const composed = await store.getDerived(MATCH_ID);
+    expect(() => assertDerivedShape(composed, MATCH_ID)).not.toThrow();
+    expect(readDerivedMatchMetadataPlayers(composed, MATCH_ID)).toBeUndefined();
+    // The other streams on the same row still read — a legacy row is a
+    // partial answer, never a corrupt one.
+    expect(
+      (composed as { positions?: unknown[] } | undefined)?.positions,
+    ).toEqual([{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }]);
   });
 });
