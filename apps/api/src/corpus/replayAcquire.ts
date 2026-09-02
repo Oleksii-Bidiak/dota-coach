@@ -355,6 +355,23 @@ async function acquireOne(
  * `pnpm replay:reparse-local` at 0 vendor calls. `--no-preserve-dem`
  * restores the original delete-after-store behaviour.
  */
+/**
+ * Bound on how much of a caught error's message is ever logged or stored as
+ * an attempt's `detail` (2026-09-02, discovered debugging `--refresh-stale`).
+ *
+ * Drizzle's own `DrizzleQueryError` embeds the ENTIRE failed query,
+ * including every bound parameter, into `.message` — for a large-payload
+ * write that is tens to hundreds of MB, not a normal error string. Passing
+ * that whole thing on to `markAttempt`'s `detail` column risks a SECOND
+ * failure on the attempt record itself, and constructing THAT failure's own
+ * error message (which re-embeds the already-huge `detail` parameter) can
+ * exceed V8's absolute max string length — an uncatchable `RangeError`
+ * thrown from inside error-formatting code that no `catch` in this loop can
+ * see, which is the exact chain that turned one failed write into a silent,
+ * unrecoverable process hang. A few KB is plenty to identify a failure.
+ */
+const MAX_ATTEMPT_DETAIL_LENGTH = 4000;
+
 async function parseAndStore(
   deps: ReplayAcquireDeps,
   matchId: number,
@@ -366,10 +383,17 @@ async function parseAndStore(
     await deps.replays.putDerived(matchId, await deps.parser.parse(path));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    await deps.replays.markAttempt(matchId, "failed", message);
+    const detail = message.slice(0, MAX_ATTEMPT_DETAIL_LENGTH);
+    await deps.replays.markAttempt(matchId, "failed", detail);
     summary.failed += 1;
     summary.retained += 1;
-    deps.log(`match ${matchId}: ${message} — replay kept for the next run`);
+    deps.log(
+      `match ${matchId}: ${detail}` +
+        (message.length > detail.length
+          ? ` … (${message.length.toLocaleString("en-US")} chars total, truncated)`
+          : "") +
+        " — replay kept for the next run",
+    );
     return;
   }
   // `no-salt` is the NORMAL first outcome — requested on one run, collected

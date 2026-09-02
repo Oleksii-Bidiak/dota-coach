@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 
 import { derivedPayload } from "../db/derivedPayload";
 import type { createDb } from "../db";
@@ -91,6 +91,37 @@ function streamColumnValues(raw: unknown): Record<DerivedColumnKey, unknown> {
   const values = {} as Record<DerivedColumnKey, unknown>;
   for (const { key, column } of DERIVED_STREAMS) {
     values[column] = key in payload ? payload[key] : null;
+  }
+  return values;
+}
+
+/**
+ * The SET half of `putDerived`'s upsert for every stream column, referencing
+ * `excluded."<column>"` — Postgres's own name, inside an `ON CONFLICT DO
+ * UPDATE`, for "the row this statement was about to insert" — instead of
+ * re-passing the same JS value a second time (fixed 2026-09-02, discovered
+ * debugging `--refresh-stale`).
+ *
+ * Before this fix, `putDerived` spread the SAME `streamValues` object into
+ * both `.values()` and `.onConflictDoUpdate({ set })`, so postgres.js had to
+ * bind and transmit every jsonb stream TWICE — once per placeholder, and a
+ * bound parameter is bytes on the wire regardless of whether the two
+ * placeholders happen to hold the same reference. For an ordinary match
+ * (a few MB total) that doubling is invisible. For a long, event-heavy one
+ * it is not: measured live on match 8896917660 (`--refresh-stale`, both
+ * streams-of-record columns combined ≈155 MB raw), the doubled ≈310 MB
+ * single INSERT…ON CONFLICT statement reliably OOM-killed the local dev
+ * Postgres backend mid-write — byte-identical 318,535,362-byte failures on
+ * two separate clean attempts, `the database system is in recovery mode`ing
+ * on every retry. `excluded.<col>` costs Postgres nothing extra to read (the
+ * row is already materialised for the INSERT arm) and nothing extra to
+ * transmit, because it is never sent as a parameter at all.
+ */
+function excludedStreamValues(): Record<DerivedColumnKey, SQL> {
+  const values = {} as Record<DerivedColumnKey, SQL>;
+  for (const { column } of DERIVED_STREAMS) {
+    values[column] =
+      sql`excluded.${sql.identifier(matchReplayDerived[column].name)}`;
   }
   return values;
 }
@@ -273,12 +304,18 @@ export function createPostgresReplayStore(
           // on a re-bank would leave a stream that disappeared from a newer
           // parse stale beside a fresh manifest that no longer claims it,
           // which is the same class of bug as the `fetchedAt` mistake above.
+          //
+          // The stream columns reference `excluded.<col>` rather than
+          // `...streamValues` a second time — see `excludedStreamValues`'s
+          // own comment for why re-spreading the same values here doubles
+          // the wire payload of every upsert, harmlessly for an ordinary
+          // match and catastrophically for a large one.
           set: {
             raw: residue,
             parserVersion: PARSER_VERSION,
             fetchedAt: new Date(),
             streamManifest,
-            ...streamValues,
+            ...excludedStreamValues(),
           },
         });
     },

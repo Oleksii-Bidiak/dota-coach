@@ -248,7 +248,17 @@ try {
   if (error instanceof DataBudgetExceededError) fail(error.message);
   throw error;
 } finally {
-  await db.$client.end();
+  // Bounded (2026-09-02, discovered debugging `--refresh-stale`): a plain
+  // `db.$client.end()` waits INDEFINITELY for every in-flight query to
+  // settle. When a query failed because the connection itself died mid
+  // write, postgres.js can be left with nothing left to wait for that will
+  // ever resolve — this `finally` then hangs forever, Node eventually
+  // reports "unsettled top-level await" pointing at THIS line and exits 13,
+  // and whatever real error was thrown above never gets a chance to print
+  // (it is still queued behind this same `finally`). A 5 s timeout forces
+  // the connection closed either way, so the real error above always
+  // surfaces and the process always exits.
+  await db.$client.end({ timeout: 5 });
 }
 
 /** Wires the real ports. Kept out of the `try` above so the file reads as
