@@ -62,11 +62,27 @@ export interface ReplayAcquisitionSummary {
    */
   reused: number;
   /**
-   * Deletions. The invariant is now `deleted === parsed`: a `.dem` is removed
-   * only once its row is stored, so every parsed match gives its file back and
-   * nothing else does.
+   * Deletions. ~~The invariant is now `deleted === parsed`: a `.dem` is
+   * removed only once its row is stored, so every parsed match gives its
+   * file back and nothing else does.~~ (Struck 2026-09-02, D-05:
+   * preservation now defaults ON, so most successful parses no longer
+   * delete at all.) The invariant is now `deleted + preserved === parsed`:
+   * every parsed match either gives its file back or keeps it on disk, and
+   * there is no third outcome.
    */
   deleted: number;
+  /**
+   * Kept on disk after a SUCCESSFUL parse (D-05, 2026-09-02) — the default
+   * outcome as of this change; `--preserve-dem`/`--no-preserve-dem` control
+   * it. This is deliberately NOT `retained`: `retained` means the parse
+   * FAILED and the download is waiting for a retry. Folding a successful
+   * preservation into that counter would hide a climbing parser-failure
+   * rate behind a policy change. A preserved `.dem` costs ~56 MB against
+   * `DOTACOACH_DATA_BUDGET_GB` (default 20 GB) and buys a future parser
+   * widening a free re-parse via `pnpm replay:reparse-local` — 0 vendor
+   * calls, 0 transfer.
+   */
+  preserved: number;
   /**
    * Downloads kept on disk because the parse failed. These are NOT a leak —
    * they are a paid-for transfer waiting for the next run — but they are the
@@ -101,6 +117,7 @@ const emptySummary = (): ReplayAcquisitionSummary => ({
   parsed: 0,
   reused: 0,
   deleted: 0,
+  preserved: 0,
   retained: 0,
   expired: 0,
   noSalt: 0,
@@ -115,10 +132,21 @@ export async function acquireReplays(
     matchIds?: number[];
     maxMatches?: number;
     refreshStale?: boolean;
+    /**
+     * Keep the `.dem` after a successful parse rather than delete it.
+     * Defaults to `true` (D-05, 2026-09-02): the corpus was evaporating on
+     * every successful parse, bounding every future parser widening to a
+     * full re-download inside ADR-0013's 57-day window. Costs ~56 MB per
+     * match against `DOTACOACH_DATA_BUDGET_GB` (default 20 GB cap) — the
+     * CLI's `--no-preserve-dem` is the opt-out for an operator short of
+     * disk.
+     */
+    preserveDem?: boolean;
   },
 ): Promise<ReplayAcquisitionSummary> {
   const plan = await planReplayAcquisition(deps, request);
   const summary = emptySummary();
+  const preserveDem = request.preserveDem ?? true;
   // A ceiling in MATCHES rather than calls, unlike every other CLI here. The
   // scarce thing in this loop is not quota — it is a 56 MB transfer and a
   // parse per match, so "how many matches" is the number an operator can
@@ -153,7 +181,7 @@ export async function acquireReplays(
         // progress line that reads as a bug in the very output that exists to
         // prove the run is healthy.
         deps.log(`[${touched}/${totalQueued}] match ${matchId}: requesting`);
-        await acquireOne(deps, matchId, summary);
+        await acquireOne(deps, matchId, summary, preserveDem);
       } catch (error) {
         // ONE match failing is that match's problem, not the run's. Measured
         // 2026-08-06 on the first public-cohort runs, twice, in two different
@@ -248,6 +276,7 @@ async function acquireOne(
   deps: ReplayAcquireDeps,
   matchId: number,
   summary: ReplayAcquisitionSummary,
+  preserveDem: boolean,
 ): Promise<void> {
   const path = deps.files.pathFor(matchId);
   // A replay an earlier run downloaded and could not parse is worth more than
@@ -258,7 +287,7 @@ async function acquireOne(
       `match ${matchId}: replay already on disk, parsing without a call`,
     );
     summary.reused += 1;
-    await parseAndStore(deps, matchId, path, summary);
+    await parseAndStore(deps, matchId, path, summary, preserveDem);
     return;
   }
   // Outside every catch below: a budget refusal must end the RUN, not be
@@ -300,12 +329,13 @@ async function acquireOne(
   }
   summary.downloaded += 1;
   deps.log(`match ${matchId}: downloaded, parsing`);
-  await parseAndStore(deps, matchId, path, summary);
+  await parseAndStore(deps, matchId, path, summary, preserveDem);
 }
 
 /**
- * Parses a replay that is ON DISK and deletes it **only once its row is
- * stored** (founder decision, 2026-08-06).
+ * Parses a replay that is ON DISK and, once its row is stored, either
+ * PRESERVES it or deletes it — never before the row is stored (founder
+ * decision, 2026-08-06).
  *
  * This reverses the rule SPEC-0037 §C called the line the whole storage policy
  * hangs on — "a failed parse that leaves a 56 MB file behind fills the disk in
@@ -316,14 +346,21 @@ async function acquireOne(
  *
  * The disk argument is answered by machinery that already exists rather than by
  * hoping: `guardDataBudget` refuses to start a run whose `data/` directory is
- * over the cap, so retained replays cannot silently fill a disk — they stop the
- * next run instead, with a message naming them.
+ * over the cap, so retained (or preserved) replays cannot silently fill a
+ * disk — they stop the next run instead, with a message naming them.
+ *
+ * **Since D-05 (2026-09-02) the delete on a SUCCESSFUL parse is itself
+ * conditional**: preservation defaults ON, so most successful parses skip
+ * the delete entirely and the file survives for a future
+ * `pnpm replay:reparse-local` at 0 vendor calls. `--no-preserve-dem`
+ * restores the original delete-after-store behaviour.
  */
 async function parseAndStore(
   deps: ReplayAcquireDeps,
   matchId: number,
   path: string,
   summary: ReplayAcquisitionSummary,
+  preserveDem: boolean,
 ): Promise<void> {
   try {
     await deps.replays.putDerived(matchId, await deps.parser.parse(path));
@@ -342,7 +379,15 @@ async function parseAndStore(
   summary.parsed += 1;
   // After the row, never before: a delete that ran first would turn a failed
   // write into a lost replay, which is the whole failure this change exists to
-  // stop.
+  // stop. The delete itself is now conditional (D-05) — preservation is the
+  // default, so most successful parses reach `preserved` instead.
+  if (preserveDem) {
+    summary.preserved += 1;
+    deps.log(
+      `match ${matchId}: parsed — replay kept on disk (0 calls next time)`,
+    );
+    return;
+  }
   await deps.files.remove(path);
   summary.deleted += 1;
 }

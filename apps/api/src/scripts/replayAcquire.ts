@@ -86,6 +86,8 @@ const { values } = parseArgs({
     "max-matches": { type: "string" },
     "dry-run": { type: "boolean" },
     "refresh-stale": { type: "boolean" },
+    "preserve-dem": { type: "boolean" },
+    "no-preserve-dem": { type: "boolean" },
   },
 });
 
@@ -142,6 +144,18 @@ const refreshStale = values["refresh-stale"] === true;
 if (refreshStale && matchIds === undefined) {
   fail("--refresh-stale is valid only with --match <id[,id...]>");
 }
+
+/**
+ * Keep the `.dem` after a successful parse. Defaults to PRESERVE (D-05,
+ * 2026-09-02, ~56 MB/match against `DOTACOACH_DATA_BUDGET_GB`, default
+ * 20 GB) — `--no-preserve-dem` is the opt-out for an operator short of
+ * disk. `--preserve-dem` is accepted too, for a run that wants to state the
+ * default explicitly.
+ */
+if (values["preserve-dem"] === true && values["no-preserve-dem"] === true) {
+  fail("Pass at most one of --preserve-dem / --no-preserve-dem");
+}
+const preserveDem = values["no-preserve-dem"] !== true;
 
 const steamAccountId = Number(values.account);
 if (
@@ -216,7 +230,9 @@ try {
           ? [accountCohort(steamAccountId)]
           : [await requireKnownCohort(values.cohort)];
   const request =
-    matchIds !== undefined ? { cohorts, matchIds, refreshStale } : { cohorts };
+    matchIds !== undefined
+      ? { cohorts, matchIds, refreshStale, preserveDem }
+      : { cohorts, preserveDem };
   const replays = createPostgresReplayStore(db);
 
   if (dryRun) {
@@ -243,6 +259,7 @@ async function run(
     cohorts: string[];
     matchIds?: number[];
     refreshStale?: boolean;
+    preserveDem?: boolean;
   },
 ): Promise<ReplayAcquisitionSummary> {
   // The launch mode (built binary vs `go run`) is decided by measurement in
@@ -296,6 +313,7 @@ function printSummary(summary: ReplayAcquisitionSummary): void {
       `downloaded:    ${summary.downloaded}`,
       `reused:        ${summary.reused} (already on disk, 0 calls, 0 transfer)`,
       `deleted:       ${summary.deleted}`,
+      `preserved:     ${summary.preserved} (kept on disk for re-parse, 0 calls next time)`,
       `kept on disk:  ${summary.retained} (parse failed — next run skips the download)`,
       `parse requested (no salt yet): ${summary.requested}`,
       `parse failed:  ${summary.failed}`,
@@ -303,12 +321,14 @@ function printSummary(summary: ReplayAcquisitionSummary): void {
       `EXPIRED:       ${summary.expired}`,
     ].join("\n"),
   );
-  if (summary.deleted !== summary.parsed) {
-    // Equal by construction since 2026-08-06: a `.dem` is removed only after
-    // its row is stored. A mismatch means files are piling up in data/replays
-    // for a reason nothing here accounts for.
+  if (summary.deleted + summary.preserved !== summary.parsed) {
+    // Equal by construction since 2026-08-06, widened 2026-09-02 (D-05): a
+    // `.dem` is removed OR preserved only after its row is stored, and every
+    // parsed match takes exactly one of those two paths. A mismatch means
+    // files are piling up in data/replays for a reason nothing here accounts
+    // for.
     log(
-      `\n⚠ parsed ${summary.parsed} but deleted ${summary.deleted} — check data/replays for leftovers`,
+      `\n⚠ parsed ${summary.parsed} but deleted+preserved ${summary.deleted + summary.preserved} — check data/replays for leftovers`,
     );
   }
   if (summary.retained > 0) {

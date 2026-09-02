@@ -82,7 +82,7 @@ function makeDeps(
 }
 
 describe("acquireReplays", () => {
-  it("downloads, parses, stores and then deletes the .dem", async () => {
+  it("downloads, parses, stores and PRESERVES the .dem by default (D-05)", async () => {
     const store = createMemoryReplayStore([candidate(101)]);
     const { deps, removed } = makeDeps(store);
 
@@ -91,6 +91,31 @@ describe("acquireReplays", () => {
     expect(summary).toMatchObject({
       downloaded: 1,
       parsed: 1,
+      preserved: 1,
+      deleted: 0,
+      retained: 0,
+      expired: 0,
+      failed: 0,
+    });
+    expect(store.derived.get(101)).toEqual(PARSED);
+    // Preservation is the default (D-05, 2026-09-02) — `files.remove` is
+    // never called on a successful parse unless the caller opts out.
+    expect(removed).toEqual([]);
+  });
+
+  it("deletes the .dem when preservation is explicitly OFF, exactly as before D-05", async () => {
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store);
+
+    const summary = await acquireReplays(deps, {
+      cohorts: [COHORT],
+      preserveDem: false,
+    });
+
+    expect(summary).toMatchObject({
+      downloaded: 1,
+      parsed: 1,
+      preserved: 0,
       deleted: 1,
       expired: 0,
       failed: 0,
@@ -99,7 +124,7 @@ describe("acquireReplays", () => {
     expect(removed).toEqual(["/tmp/101.dem"]);
   });
 
-  it("KEEPS the .dem when the parse throws, so the transfer is not paid twice", async () => {
+  it("KEEPS the .dem when the parse throws, so the transfer is not paid twice (preservation ON)", async () => {
     // Reversed on 2026-08-06 by founder decision. The old rule deleted here to
     // protect the disk; it cost six fully downloaded replays in one run when
     // Application Control refused the parser launch, which on the operator's
@@ -117,6 +142,34 @@ describe("acquireReplays", () => {
       downloaded: 1,
       parsed: 0,
       deleted: 0,
+      preserved: 0,
+      retained: 1,
+      failed: 1,
+    });
+    expect(store.attempts.get(101)).toBe("failed");
+    expect(store.derived.has(101)).toBe(false);
+  });
+
+  it("KEEPS the .dem when the parse throws even with preservation OFF — a failed parse never deletes", async () => {
+    // `retained` and `preserved` are separate counters with separate
+    // meanings (T-01.5-01B): a FAILED parse must never land in `preserved`,
+    // under either setting.
+    const store = createMemoryReplayStore([candidate(101)]);
+    const { deps, removed } = makeDeps(store, {
+      parse: () => Promise.reject(new Error("corrupt entity stream")),
+    });
+
+    const summary = await acquireReplays(deps, {
+      cohorts: [COHORT],
+      preserveDem: false,
+    });
+
+    expect(removed).toEqual([]);
+    expect(summary).toMatchObject({
+      downloaded: 1,
+      parsed: 0,
+      deleted: 0,
+      preserved: 0,
       retained: 1,
       failed: 1,
     });
@@ -126,10 +179,15 @@ describe("acquireReplays", () => {
 
   it("reuses a replay already on disk — no vendor call, no transfer", async () => {
     // The payoff of keeping it: the retry costs a parse, not ten minutes.
+    // preserveDem: false pins the pre-D-05 deletion assertions below; the
+    // reuse behaviour itself is independent of the preservation setting.
     const store = createMemoryReplayStore([candidate(101)]);
     const { deps, removed } = makeDeps(store, { onDisk: ["/tmp/101.dem"] });
 
-    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+    const summary = await acquireReplays(deps, {
+      cohorts: [COHORT],
+      preserveDem: false,
+    });
 
     expect(summary).toMatchObject({
       reused: 1,
@@ -147,6 +205,7 @@ describe("acquireReplays", () => {
   it("deletes only AFTER the row is stored", async () => {
     // Order matters: deleting first would turn a failed write into a lost
     // replay, which is the exact failure this policy exists to prevent.
+    // preserveDem: false so a delete actually happens for this ordering test.
     const store = createMemoryReplayStore([candidate(101)]);
     const { deps, removed } = makeDeps(store);
     const originalPut = store.putDerived.bind(store);
@@ -155,7 +214,10 @@ describe("acquireReplays", () => {
       return originalPut(matchId, raw);
     };
 
-    const summary = await acquireReplays(deps, { cohorts: [COHORT] });
+    const summary = await acquireReplays(deps, {
+      cohorts: [COHORT],
+      preserveDem: false,
+    });
 
     expect(summary).toMatchObject({ parsed: 1, deleted: 1 });
     expect(removed).toEqual(["/tmp/101.dem"]);
