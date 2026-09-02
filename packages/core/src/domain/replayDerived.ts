@@ -1059,6 +1059,239 @@ export interface DerivedGameStateEvent {
   value: number;
 }
 
+/**
+ * Phase 1.5, 01.5-02/01.5-03 (D-01/D-04). One entry of a player's own
+ * `kills` list — how many times THIS player killed a given victim slot,
+ * across the whole match. Distinct from `metadata.teams.kills` (the
+ * team-wide kill feed, out of scope — not part of `players[*]`).
+ */
+export interface DerivedMatchMetadataKillEntry {
+  victimSlot?: number;
+  count?: number;
+}
+
+/**
+ * One entry of a player's own `items` list — an item bought and when, as
+ * the SCOREBOARD itself recorded it. Distinct from the combat-log-derived
+ * `DerivedItemPurchase` stream this parser already emits.
+ */
+export interface DerivedMatchMetadataItemPurchase {
+  itemId?: number;
+  purchaseTime?: number;
+}
+
+/**
+ * One entry of a player's own `inventory_snapshot` list — a full inventory
+ * + stat reading at one `game_time`. Only the nine leaf fields the message
+ * census actually observed are carried; `backpackItemId`/`neutralItemId`/
+ * `neutralEnhancementId` are declared on the proto but never observed under
+ * this callback and are not decoded.
+ */
+export interface DerivedMatchMetadataInventorySnapshot {
+  itemId?: number[];
+  gameTime?: number;
+  kills?: number;
+  deaths?: number;
+  assists?: number;
+  level?: number;
+  /**
+   * THE NAMED COLLISION. A whole-match reading AS OF this snapshot's own
+   * `gameTime`, a DIFFERENT quantity from the combat log's per-event
+   * last-hit increments. The two may never inherit each other's meaning.
+   */
+  lastHits?: number;
+  denies?: number;
+  flags?: number;
+}
+
+/** One entry of a player's own `auto_style_criteria` list. */
+export interface DerivedMatchMetadataAutoStyleCriterion {
+  nameToken?: number;
+  /**
+   * THE NAMED COLLISION. A per-player, per-criterion reading, a DIFFERENT
+   * quantity from the combat log's own per-event `value` carried by every
+   * combat-log entry type. The two may never inherit each other's meaning.
+   */
+  value?: number;
+}
+
+/** One entry of a player's own `contract_progress` list. */
+export interface DerivedMatchMetadataContractProgress {
+  guildId?: number;
+  eventId?: number;
+  challengeInstanceId?: number;
+  challengeParameter?: number;
+  contractStars?: number;
+  contractSlot?: number;
+  completed?: boolean;
+}
+
+/**
+ * One entry of a player's own `event_data` list. Only the eleven scalar
+ * leaves plus the two repeated-message leaves the message census actually
+ * observed are carried — `eventData` declares 27 fields on the proto; the
+ * fifteen never observed under this callback are left undecoded.
+ */
+export interface DerivedMatchMetadataEventData {
+  eventId?: number;
+  eventPoints?: number;
+  challengeInstanceId?: number;
+  challengeQuestId?: number;
+  challengeQuestChallengeId?: number;
+  challengeCompleted?: boolean;
+  challengeRankCompleted?: number;
+  challengeRankPreviouslyCompleted?: number;
+  eventOwned?: boolean;
+  periodicPointAdjustments?: number;
+  activeSeasonId?: number;
+  /**
+   * Observed by the message census as a repeated MESSAGE field but never
+   * walked past its own child fields (the census's own nesting-depth
+   * bound). Carried as an element COUNT rather than a fabricated
+   * sub-struct — this repo does not decode a shape the census never
+   * actually saw.
+   */
+  actionsGrantedCount: number;
+  /** Same census-depth limit as `actionsGrantedCount` above. */
+  periodicResourcesCount: number;
+}
+
+/** One entry of a player's own `victory_prediction` list. */
+export interface DerivedMatchMetadataVictoryPrediction {
+  itemId?: number;
+  itemDefIndex?: number;
+  startingValue?: number;
+  isVictory?: boolean;
+}
+
+/**
+ * A player's own `overworld_rewards` — singular on the proto, unlike every
+ * other nested structure above, which are repeated lists.
+ */
+export interface DerivedMatchMetadataOverworldRewards {
+  overworldId?: number;
+  /**
+   * Observed by the message census as a singular MESSAGE field but never
+   * walked past its own `token_counts` list, for the identical
+   * census-depth reason `DerivedMatchMetadataEventData.actionsGrantedCount`
+   * states. Carried as an element count of `token_counts`, never a
+   * fabricated sub-struct.
+   */
+  tokenCount: number;
+}
+
+/**
+ * Phase 1.5, 01.5-02/01.5-03 (D-01/D-04). One row of
+ * `OnCDOTAMatchMetadataFile`'s `metadata.teams.players[*]` — the Dota
+ * client's own post-match scoreboard, ten rows per replay (two teams of
+ * five), keyed by `matchId`/`teamNumber`/`playerSlot`. Mirrors
+ * `services/replay-parser/internal/parse/metadatafile.go`'s
+ * `MatchMetadataPlayer` field for field, never guessed from a name.
+ *
+ * **Every field below is OPTIONAL** except the three join keys — this
+ * decoder has no population yet to apply `combatlogfloor.go`'s measured
+ * plain/pointer rule to (set on EVERY entry of its type => required; set
+ * on a SUBSET => optional). 01.5-05's wider pass is what earns
+ * `setOn`/`entries` pairs; until then, optional is the honest state.
+ *
+ * **The four-way name-collision clause** (mandatory,
+ * `docs/REPLAY-FIELD-BARS.md` § "The message-layer bar"). Four leaf names
+ * collide with a combat-log field's bare name, none observed under
+ * `OnCMsgDOTACombatLogEntry` — a scoreboard's whole-match per-player total
+ * may never inherit a combat-log field's per-event meaning:
+ * `stunDuration` (this interface, the NAMED case — see its own doc
+ * comment), `value` (nested, `autoStyleCriteria[].value`), `lastHits`
+ * (nested, `inventorySnapshot[].lastHits`), and `type`
+ * (`metadata.mvp_data.mvps.accolades.type`, OUT OF SCOPE — not part of
+ * `metadata.teams.players[*]` and not decoded anywhere in this parser).
+ *
+ * **`*X16` fields are carried EXACTLY as the wire sends them**, never
+ * divided by sixteen — the suffix is a scaling CLAIM read off a name,
+ * never a fact; its rung-1 tie is recorded UNBUILDABLE in
+ * `docs/REPLAY-FIELD-BARS.md`. 01.5-07 is where an agreement number, if
+ * any, gets computed.
+ */
+export interface DerivedMatchMetadataPlayer {
+  // --- Join keys — always present: a row nobody can join to anything else
+  // is not worth carrying. ---
+  matchId: number;
+  teamNumber: number;
+  playerSlot: number;
+
+  // --- The per-player score family. ---
+  farmScore?: number;
+  fightScore?: number;
+  pushScore?: number;
+  supportScore?: number;
+
+  // --- The per-player counters family. ---
+  campsStacked?: number;
+  wardsDewarded?: number;
+  couriersKilled?: number;
+  rapiersPurchased?: number;
+  aegisSnatched?: number;
+  rampages?: number;
+  tripleKills?: number;
+  observerWardsPlaced?: number;
+  sentryWardsPlaced?: number;
+  supportGoldSpent?: number;
+  winStreak?: number;
+  bestWinStreak?: number;
+  /** Raw bitmask, banked opaque and undecoded here. */
+  laneSelectionFlags?: number;
+  /** `EDOTAMMRBoostType` enum, carried as its raw integer — no decode claimed. */
+  rankMmrBoostType?: number;
+  heroXp?: number;
+  featuredHeroStickerIndex?: number;
+  featuredHeroStickerQuality?: number;
+  /** Which slot within its team — distinct from the `teamNumber` join key. */
+  teamSlot?: number;
+  gamePlayerId?: number;
+
+  // --- The ranking family. `*X16` fields are carried EXACTLY as the wire
+  // sends them — see this interface's own doc comment. ---
+  netWorthRank?: number;
+  avgGpmX16?: number;
+  avgXpmX16?: number;
+  avgKillsX16?: number;
+  avgAssistsX16?: number;
+  avgDeathsX16?: number;
+  bestGpmX16?: number;
+  bestXpmX16?: number;
+  bestKillsX16?: number;
+  bestAssistsX16?: number;
+  avgStatsCalibrated?: boolean;
+
+  /**
+   * THE NAMED COLLISION. A per-player, whole-match total, a DIFFERENT
+   * quantity from the combat log's per-event
+   * `DerivedPlayerStatsEvent.stunDuration`. The two may never inherit
+   * each other's meaning; 01.5-07 measures their agreement, never
+   * assumes it.
+   */
+  stunDuration?: number;
+
+  // --- The residual: repeated scalars, then the nested structures. ---
+  abilityUpgrades?: number[];
+  graphHeroDamage?: number[];
+  graphNetWorth?: number[];
+  guildIds?: number[];
+  levelUpTimes?: number[];
+
+  /** Carries the named `value` collision (see this field's own type). */
+  autoStyleCriteria?: DerivedMatchMetadataAutoStyleCriterion[];
+  contractProgress?: DerivedMatchMetadataContractProgress[];
+  eventData?: DerivedMatchMetadataEventData[];
+  /** Carries the named `lastHits` collision (see this field's own type). */
+  inventorySnapshot?: DerivedMatchMetadataInventorySnapshot[];
+  items?: DerivedMatchMetadataItemPurchase[];
+  /** This player's own kill breakdown — distinct from the team-wide kill feed. */
+  kills?: DerivedMatchMetadataKillEntry[];
+  /** Singular, not a list. */
+  overworldRewards?: DerivedMatchMetadataOverworldRewards;
+  victoryPrediction?: DerivedMatchMetadataVictoryPrediction[];
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -1200,6 +1433,17 @@ export interface DerivedReplay {
    * at every observed second), distinct from a parse that never looked.
    */
   ownedUnitSamples?: DerivedOwnedUnitSample[];
+  /**
+   * Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+   * scoreboard, ten rows per replay, keyed by match and player — absent on
+   * every row parsed before this version, NOT backfilled, `hasDerived`
+   * deliberately unextended, and `pnpm replay:reparse-local` is the door to
+   * the replays still on disk. Absent means "this row was banked before the
+   * parser learned this stream"; an empty array is a real answer (a
+   * scoreboard the message census still saw despite zero real per-player
+   * rows) and the two must not collapse.
+   */
+  matchMetadataPlayers?: DerivedMatchMetadataPlayer[];
 }
 
 /**
@@ -1293,6 +1537,18 @@ export interface ParsedReplay {
    * the read floor is complete. A test pins that nothing does.
    */
   ownedUnitSamples?: readonly DerivedOwnedUnitSample[];
+  /**
+   * Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+   * scoreboard, on the same absence terms as every stream above: absent
+   * when the parse never looked, `[]` when it looked and named no player
+   * row — and the two must stay distinct on the same "this parse never
+   * looked" principle the streams above already state. Unlike the streams
+   * this parser stopped wiring into `ParsedReplay` (heals, abilityCasts,
+   * ...), this ONE reaches the analyzer's own type — a scoreboard row is
+   * the eventual dialogue-evidence input this plan's objective names,
+   * not a read-floor stream with no consumer yet.
+   */
+  matchMetadataPlayers?: readonly DerivedMatchMetadataPlayer[];
 }
 
 /**

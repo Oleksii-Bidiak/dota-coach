@@ -1417,10 +1417,11 @@ describe("the parser contract", () => {
     // SPEC-0085 (01.3-06): itemStateSlot (13th) was replaced by TWO entries,
     // itemStateDescriptor and itemStateDelta. SPEC-0086, D-13 part 1
     // (01.3-08) then added the eleven read-floor streams (14 -> 25).
-    // SPEC-0086 Task 2/3 (01.3-09) added ownedUnitSample (25 -> 26) — the
+    // SPEC-0086 Task 2/3 (01.3-09) added ownedUnitSample (25 -> 26). Phase
+    // 1.5, 01.5-03 (D-01/D-04) added matchMetadataPlayer (26 -> 27) — the
     // hardcoded count has gone stale before and will again; update it here
     // when it does, per the running note in this file's own history.
-    expect(Object.keys(contract.streams).length).toBe(26);
+    expect(Object.keys(contract.streams).length).toBe(27);
     expect(fields.length).toBeGreaterThanOrEqual(15);
   });
 });

@@ -104,6 +104,9 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		"buyback":          reflect.TypeOf(parse.Buyback{}),
 		"firstBlood":       reflect.TypeOf(parse.FirstBlood{}),
 		"gameState":        reflect.TypeOf(parse.GameStateEvent{}),
+		// Phase 1.5, 01.5-03 (D-01/D-04). The one message-layer stream — see
+		// snakeCaseStreams below for why its comparison branches.
+		"matchMetadataPlayer": reflect.TypeOf(parse.MatchMetadataPlayer{}),
 	}
 	if len(types) != len(c.Streams) {
 		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))
@@ -118,10 +121,61 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 				t.Errorf("stream %q maps to %s, contract says %s", name, got, stream.GoType)
 			}
 			required, optional := tagsOf(goType)
+			if snakeCaseStreams[name] {
+				// Phase 1.5, 01.5-03 (D-01/D-04). Message-layer field names
+				// are documented in the WIRE's own snake_case in
+				// contract.json — matching the message-layer vocabulary
+				// docs/REPLAY-FIELD-BARS.md and this phase's own CONTEXT.md
+				// already use throughout (net_worth_rank, camps_stacked,
+				// stun_duration, ...) — rather than the Go json tag's
+				// camelCase every combat-log-entry stream above uses. The
+				// comparison translates the REAL tag before asserting
+				// equality, so a renamed/dropped field still fails this test
+				// exactly as it would for any other stream; only the casing
+				// convention differs, deliberately.
+				required = camelToSnakeAll(required)
+				optional = camelToSnakeAll(optional)
+			}
 			assertSameFields(t, "required", required, stream.Required)
 			assertSameFields(t, "optional", optional, stream.Optional)
 		})
 	}
+}
+
+// snakeCaseStreams names every stream whose contract.json field list is
+// documented in wire snake_case rather than the Go json tag's camelCase —
+// today, the message layer only. See TestJSONTagsMatchTheContract's use of
+// it for why.
+var snakeCaseStreams = map[string]bool{
+	"matchMetadataPlayer": true,
+}
+
+// camelToSnakeAll converts every element of names with camelToSnake.
+func camelToSnakeAll(names []string) []string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		out[i] = camelToSnake(n)
+	}
+	return out
+}
+
+// camelToSnake converts a lowerCamelCase Go json tag (e.g. "netWorthRank")
+// to the wire's own snake_case spelling ("net_worth_rank") — the inverse of
+// what a Go struct tag already encodes, needed only to compare against a
+// contract.json entry documented in the wire's own convention.
+func camelToSnake(s string) string {
+	var b strings.Builder
+	for i, r := range s {
+		if r >= 'A' && r <= 'Z' {
+			if i > 0 {
+				b.WriteByte('_')
+			}
+			b.WriteRune(r - 'A' + 'a')
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // tagsOf splits a struct's json tags by whether they carry `omitempty` —
