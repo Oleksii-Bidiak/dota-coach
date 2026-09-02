@@ -43,7 +43,7 @@ var DeclaredMessages = []DeclaredMessage{
 		Enum:     "EDotaUserMessages_DOTA_UM_MatchMetadata",
 		Family:   "EDotaUserMessages",
 		Domain:   true,
-		Read:     false,
+		Read:     true,
 		New:      func() proto.Message { return &dota.CDOTAMatchMetadataFile{} },
 		Register: func(c *manta.Callbacks, sink MessageSink) {
 			c.OnCDOTAMatchMetadataFile(func(m *dota.CDOTAMatchMetadataFile) error {

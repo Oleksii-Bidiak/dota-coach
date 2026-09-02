@@ -50,9 +50,9 @@ import "github.com/dotabuff/manta/dota"
 //     combat log's per-event `PlayerStatsEvent.StunDuration`. 01.5-07
 //     measures their agreement; nothing here assumes it.
 //   - `value` (`MatchMetadataAutoStyleCriterion.Value`, this file) — a
-//     per-player auto-style-criterion reading, distinct from every
-//     combat-log entry type's own opaque `value` (see `combatlogfloor.go`'s
-//     package header on that field).
+//     per-player, per-criterion reading, distinct from the combat log's own
+//     per-event `value` carried by every combat-log entry type (see
+//     `combatlogfloor.go`'s package header on that field).
 //   - `last_hits` (`MatchMetadataInventorySnapshot.LastHits`, this file) —
 //     a whole-match reading at one inventory snapshot's own `game_time`,
 //     distinct from the combat log's per-event last-hit increments.
@@ -61,7 +61,7 @@ import "github.com/dotabuff/manta/dota"
 //     (D-01 scopes this plan to the per-player scoreboard only) and is not
 //     decoded here. Named for completeness, on the same terms as the three
 //     above: a future MVP/accolade decoder may never read this `type` as
-//     the combat log's own discriminator.
+//     the combat log's own per-event discriminator.
 //
 // **Interpret nothing.** Every field is read straight off the typed proto
 // accessor and banked; no division, no unit conversion, no classification,
@@ -131,11 +131,11 @@ type MatchMetadataAutoStyleCriterion struct {
 	/** name_token. */
 	NameToken *uint32 `json:"nameToken,omitempty"`
 	/**
-	 * value — THE NAMED COLLISION. A per-criterion reading distinct from
-	 * every combat-log entry type's own opaque `value` (see
-	 * `combatlogfloor.go`'s package header on that field); the two are
-	 * different fields on different messages entirely and may never
-	 * inherit each other's meaning.
+	 * value — THE NAMED COLLISION. A per-player, per-criterion reading, a
+	 * DIFFERENT quantity from the combat log's own per-event `value`
+	 * carried by every combat-log entry type (see `combatlogfloor.go`'s
+	 * package header on that field). The two may never inherit each
+	 * other's meaning.
 	 */
 	Value *float32 `json:"value,omitempty"`
 }
