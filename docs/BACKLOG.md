@@ -267,6 +267,11 @@ census to a real banked stream) lands.**
       inside a shared 20 GB pool and starts refusing dumps instead.
 
 - [ ] **The entity inventory is frozen and says so nowhere.**
+      _Update 2026-09-03 (ADR-0030):_ the artifact no longer gates anything
+      on the acquisition path — the value accumulator moved to
+      `data/inventory/` ungated, and the committed file is a 5 MB names
+      projection (8.1% of the 60 MB bound). The staleness-signal half of this
+      row (a frozen inventory has no signal of its own) is still open.
       `docs/generated/replay-inventory-entities.json` has been stuck at 6,233,219 bytes
       since 2026-08-25 14:56, against `ENTITY_ARTIFACT_BYTE_BOUND` = 6,291,456 — it landed
       at **99.1% of its own ceiling**, so every replay since has been correctly refused by

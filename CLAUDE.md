@@ -67,6 +67,12 @@ but never observed may be NAMED, marked `declared-only`, never claimed as
 available; observed may be cited as available; neither means it is not in
 the inventory. Entity properties have no declared column at all —
 manta does not export the serializer — so `m_*` names stay observed-only.
+Since ADR-0030 (2026-09-03) the committed entities file is the NAMES
+projection only; the per-property value statistics it used to carry (and
+rewrote by ~600 k lines per merged replay) accumulate in
+`data/inventory/replay-inventory-entities.json`, gitignored, regenerable
+from the preserved `.dem` files. A name question reads git; a value
+question reads `data/`.
 Agreeing with a plausible field name is how a field nobody ever saw enters a
 doc and gets cited as evidence; this parser has twice read a field as the
 thing its name suggested and been wrong (`value` on a death entry is not

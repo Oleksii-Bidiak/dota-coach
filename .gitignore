@@ -47,3 +47,9 @@ services/replay-parser/.bin/
 
 # Working screenshots from walkthrough sittings — large, and not project source
 screens/
+
+# ADR-0030: the entity inventory VALUE accumulator (per-property statistics,
+# rewritten by every merged replay). Its NAMES projection is the committed
+# docs/generated/replay-inventory-entities.json; this half is regenerable from
+# the preserved .dem files via `pnpm replay:reparse-local -- --census-only`.
+data/inventory/

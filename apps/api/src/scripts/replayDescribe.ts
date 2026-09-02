@@ -108,6 +108,8 @@ const outputPath =
 interface InventoryIndexLayer {
   layer: string;
   file: string;
+  /** The uncommitted full-statistics accumulator, when the layer has one (ADR-0030). */
+  valuesFile?: string;
 }
 interface InventoryIndex {
   generatedOn: string;
@@ -128,7 +130,13 @@ function layerFile(layerName: string): string | undefined {
 }
 
 const combatLogFile = layerFile("combatLog");
-const entitiesFile = layerFile("entities");
+// This tool mints descriptions from per-property VALUE rows (presentOn,
+// valueSet), so it needs the accumulator, not the committed names projection
+// (ADR-0030). An index written before the split names no `valuesFile`, and
+// the fixtures under testdata/ carry full rows in `file` — hence the fallback.
+const entitiesFile =
+  index.layers.find((l) => l.layer === "entities")?.valuesFile ??
+  layerFile("entities");
 const messagesFile = layerFile("messages");
 if (
   combatLogFile === undefined ||

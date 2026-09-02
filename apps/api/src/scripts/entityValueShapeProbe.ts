@@ -12,6 +12,7 @@ import {
   type EnumeratedFamilySample,
   type FamilyShape,
 } from "../corpus/entityValueShape";
+import { ENTITY_VALUES_FILE } from "../corpus/inventoryMerge";
 import type {
   EntityClassInventoryEntry,
   EntityInventory,
@@ -26,7 +27,7 @@ import type {
  * The rung-1 batch referee for the entity-layer batch bar
  * (`docs/REPLAY-FIELD-BARS.md` § "The entity-layer batch bar", 01.7-09),
  * pre-registered BEFORE this script's first run. **0 vendor calls.** Reads
- * `docs/generated/replay-inventory-entities.json` only — a census value-count
+ * `data/inventory/replay-inventory-entities.json` (the uncommitted value accumulator, ADR-0030) only — a census value-count
  * histogram, never a live match. Default scope: `CDOTAGamerulesProxy` (the
  * 139 `m_pGameRules.*` families this plan measures); `--class`/`--family`
  * scope a run to a different class or a single family, for reuse by
@@ -71,14 +72,16 @@ const targetClass = values.class as string;
 const targetFamily = values.family as string | undefined;
 const asJson = values.json === true;
 
-const entitiesPath = join(
-  repoRoot,
-  "docs/generated/replay-inventory-entities.json",
-);
+// The VALUES accumulator, not the committed names projection (ADR-0030):
+// this probe reads presentOn/valueSet rows, which only the uncommitted
+// file carries.
+const entitiesPath = join(repoRoot, ENTITY_VALUES_FILE);
 
 if (!existsSync(entitiesPath)) {
   console.error(
-    `${entitiesPath} is missing — run \`pnpm replay:inventory\` first.`,
+    `${entitiesPath} is missing — it is the uncommitted value accumulator ` +
+      "(ADR-0030); run `pnpm replay:reparse-local -- --census-only` to rebuild " +
+      "it from the preserved .dem files.",
   );
   process.exit(1);
 }

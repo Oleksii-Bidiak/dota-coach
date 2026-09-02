@@ -41,9 +41,15 @@
     "Nothing from this layer is BANKED: no contract.json entry, no zod",
     "schema, no packages/core type, no DERIVED_STREAMS entry, no",
     "database column, no migration, no PARSER_VERSION bump. This phase",
-    "inventories layer 3 and stops there."
+    "inventories layer 3 and stops there.",
+    "",
+    "acknowledgements: D-09's recorded halts. An entry applies ONLY to",
+    "the exact set difference it names and FAILS the drift check",
+    "(inventoryDrift.ts) the moment that difference stops matching -- the",
+    "same falsifiability ABSENT_BY_RECORD already carries",
+    "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
-  "generatedOn": "2026-08-25",
+  "generatedOn": "2026-09-02",
   "manta": "v1.5.0",
   "messages": {
     "OnCDOTAMatchMetadataFile": {
@@ -15075,5 +15081,6 @@
         "mergedAt": "2026-08-25"
       }
     ]
-  }
+  },
+  "acknowledgements": []
 }

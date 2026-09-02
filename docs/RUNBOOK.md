@@ -959,6 +959,20 @@ game build), `docs/generated/replay-inventory-entities.json` (шар 2 — ди�
 
 ### Шар 2 — сутності (entities), з 01.3-11
 
+> **З ADR-0030 (2026-09-03) цей шар — ДВА файли з одного накопичення.**
+> `docs/generated/replay-inventory-entities.json` (у git, ~5 МБ) несе лише
+> ІМЕНА: класи, назви властивостей, у яких білдах їх бачено; `properties`
+> у кожному класі порожній за побудовою. Повний акумулятор зі статистикою
+> значень (`presentOn`/`ofSamples`/`valueSet`/`min`/`max`), який кожен
+> злитий реплей переписує, живе в
+> `data/inventory/replay-inventory-entities.json` — поза git, без воріт
+> розміру, відновлюваний із збережених `.dem` через
+> `pnpm replay:reparse-local -- --census-only`. `probe:hero-entity`,
+> `probe:entity-shapes` і `replay:describe` читають саме його і голосно
+> падають, якщо файлу немає; `docs:field-audit` та решта читають git.
+> Цей файл НЕ входить у `pnpm db:backup` — його копія це `.dem`-файли плюс
+> історія git (останній повний коміт `e1990f7`).
+
 `docs/generated/replay-inventory-entities.json` — та сама трьохколонкова
 модель, застосована до entity-класів і їхніх властивостей. `declared` тут не
 булеве значення, а ЛІТЕРАЛЬНИЙ рядок «unavailable — manta does not export the

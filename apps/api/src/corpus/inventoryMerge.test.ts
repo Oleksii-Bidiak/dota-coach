@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CensusValidationError,
   ENTITY_DECLARED,
+  ENTITY_VALUES_FILE,
   INVENTORY_LAYERS,
   SignatureModeMismatchError,
   UnkeyableObservationError,
@@ -10,6 +11,7 @@ import {
   entityClassSignatureScope,
   mergeCombatLogObservation,
   mergeEntityObservation,
+  projectEntityNames,
   renderCombatLogInventory,
   renderEntityInventory,
   renderInventoryIndex,
@@ -1021,3 +1023,61 @@ const _typeCheck: CensusClass = {
   properties: {},
 };
 void _typeCheck;
+
+describe("projectEntityNames — the committed half of the entity layer (ADR-0030)", () => {
+  function renderedFixture() {
+    const { merged } = mergeEntityObservation({
+      previous: undefined,
+      census: entityCensus(),
+      observedOn: "2026-08-24",
+    });
+    return renderEntityInventory({
+      accumulated: merged,
+      readPatterns: ["m_iHealth"],
+      sampling: entityCensus().sampling as NonNullable<
+        CensusDocument["sampling"]
+      >,
+      generatedOn: "2026-08-24",
+    });
+  }
+
+  it("keeps every class, every propertyName, signatureScope and the class-level build ledger, and empties every per-property row", () => {
+    const rendered = renderedFixture();
+    const projected = projectEntityNames(rendered);
+    expect(Object.keys(projected.classes)).toEqual(
+      Object.keys(rendered.classes),
+    );
+    for (const [className, cls] of Object.entries(rendered.classes)) {
+      const out = projected.classes[className];
+      expect(out?.propertyNames).toEqual(cls.propertyNames);
+      expect(out?.signatureScope).toBe(cls.signatureScope);
+      expect(out?.observed).toEqual(cls.observed);
+      expect(out?.properties).toEqual({});
+    }
+    // The full-scope class DID carry per-property rows before projection —
+    // otherwise this test would pass on an inventory with nothing to strip.
+    expect(
+      Object.keys(rendered.classes.CDOTA_Unit_Hero_Pudge?.properties ?? {})
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("is a valid seed: the projection round-trips through the accumulator without losing a name", () => {
+    const projected = projectEntityNames(renderedFixture());
+    // Mirrors `entityAccumulatedFromArtifact` (replayInventory.ts): a class's
+    // propertyNames re-seed empty byBuild rows, so nothing named disappears.
+    for (const cls of Object.values(projected.classes)) {
+      const reseeded = new Set(Object.keys(cls.properties));
+      for (const name of cls.propertyNames) reseeded.add(name);
+      expect([...reseeded].sort()).toEqual([...cls.propertyNames].sort());
+    }
+  });
+
+  it("names the values file in its own $comment and does not mutate its input", () => {
+    const rendered = renderedFixture();
+    const before = JSON.stringify(rendered);
+    const projected = projectEntityNames(rendered);
+    expect(projected.$comment.join("\n")).toContain(ENTITY_VALUES_FILE);
+    expect(JSON.stringify(rendered)).toBe(before);
+  });
+});

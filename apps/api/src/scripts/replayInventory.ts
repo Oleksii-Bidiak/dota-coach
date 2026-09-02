@@ -9,11 +9,13 @@ import { sql } from "drizzle-orm";
 import { extractEntityPropertyLiterals } from "../corpus/entityReadSet";
 import { spawnGoParser } from "../corpus/goParserLauncher";
 import {
+  ENTITY_VALUES_FILE,
   currentFullSignatureClasses,
   mergeCombatLogObservation,
   mergeEntityObservation,
   mergeMessageObservation,
   messageCountsOf,
+  projectEntityNames,
   renderCombatLogInventory,
   renderEntityInventory,
   renderInventoryIndex,
@@ -89,6 +91,13 @@ export const entitiesArtifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-entities.json",
 );
+/**
+ * ADR-0030: the entity layer's FULL accumulator — every per-property value
+ * statistic, rewritten by every merged replay — lives here, under `data/`
+ * and out of git. `entitiesArtifactPath` above is its NAMES projection
+ * (`projectEntityNames`), the only half that is committed.
+ */
+export const entitiesValuesPath = join(repoRoot, ENTITY_VALUES_FILE);
 export const messagesArtifactPath = join(
   repoRoot,
   "docs/generated/replay-inventory-messages.json",
@@ -240,13 +249,23 @@ export function declaredFromArtifact(
 
 // --- LAYER 2: entities (Task 4, 01.3-11, D-01/D-03) ------------------------
 
+/**
+ * The accumulated entity state a merge or a re-render starts from. Prefers
+ * the full accumulator under `data/` (ADR-0030); falls back to the committed
+ * names projection when no accumulator exists yet — a fresh clone, or the
+ * one-time migration — so no NAME is ever lost, only per-property statistics
+ * that then re-accumulate from the next parse onward.
+ */
 export async function readEntityArtifactIfPresent(): Promise<
   EntityInventory | undefined
 > {
-  if (!existsSync(entitiesArtifactPath)) return undefined;
-  const parsed = JSON.parse(
-    await readFile(entitiesArtifactPath, "utf8"),
-  ) as EntityInventory;
+  const source = existsSync(entitiesValuesPath)
+    ? entitiesValuesPath
+    : existsSync(entitiesArtifactPath)
+      ? entitiesArtifactPath
+      : undefined;
+  if (source === undefined) return undefined;
+  const parsed = JSON.parse(await readFile(source, "utf8")) as EntityInventory;
   // See readArtifactIfPresent's own comment (Rule 1, Plan 13, 01.3-13).
   parsed.acknowledgements ??= [];
   return parsed;
@@ -347,17 +366,23 @@ export function entityCountsOf(
 }
 
 /**
- * Written to a sibling temp path and renamed, like `writeJSONAtomic` below —
- * but with the SIZE GATE this artifact alone carries (Task 4, 01.3-11): a
- * HALT, not a note. 45,920 class×property pairs against a 31 MB `.git` is a
- * cost this phase states rather than discovers; a file over the bound is
- * refused rather than committed, naming the two levers an operator has
- * (narrow `signatureScope`, or lower `censusValueSetCap`).
+ * Two writes from one render (ADR-0030). The FULL accumulator goes under
+ * `data/` first, ungated — an acquisition pass never waits on a
+ * documentation artifact (ADR-0029 D5.1). Then its NAMES projection is
+ * written to the committed path, to a sibling temp file and renamed like
+ * `writeJSONAtomic` below, with the SIZE GATE only that committed file
+ * carries (Task 4, 01.3-11): a HALT, not a note. The projection measured
+ * ~5 MB against the 60 MB bound on the day of the split, so the gate binds
+ * only if the NAME layer itself outgrows what a reader can parse whole —
+ * which is the one thing it was ever meant to protect.
  */
 export async function writeEntityArtifactChecked(
   rendered: EntityInventory,
 ): Promise<void> {
-  const json = `${JSON.stringify(rendered, null, 2)}\n`;
+  await writeJSONAtomic(entitiesValuesPath, rendered);
+
+  const projected = projectEntityNames(rendered);
+  const json = `${JSON.stringify(projected, null, 2)}\n`;
   const bytes = Buffer.byteLength(json, "utf8");
   if (bytes > ENTITY_ARTIFACT_BYTE_BOUND) {
     throw new Error(

@@ -1345,6 +1345,45 @@ export function renderEntityInventory({
   };
 }
 
+/**
+ * The NAMES projection of a rendered entity inventory — the half that goes
+ * into git (ADR-0030). Same shape as the full render, so every reader that
+ * only ever looked at `classes[*].propertyNames`, `signatureScope` or the
+ * class-level `observed.byBuild` keeps working unchanged; the difference is
+ * that every class's per-property `properties` map is EMPTY here. Those
+ * per-property rows are the value statistics every merged replay rewrites,
+ * and they stay in the accumulator under `data/` (`ENTITY_VALUES_FILE`).
+ *
+ * Round-trip guarantee: `entityAccumulatedFromArtifact` (replayInventory.ts)
+ * already seeds an empty `byBuild` for every `propertyNames` entry, so a
+ * fresh clone that has only this projection re-accumulates statistics from
+ * zero WITHOUT losing a single name — the projection is a valid seed, not a
+ * dead end. `signatureScope` is kept verbatim so the widening ratchet
+ * (`currentFullSignatureClasses`) reads the same answer from either file.
+ */
+export function projectEntityNames(rendered: EntityInventory): EntityInventory {
+  const classes: Record<string, EntityClassInventoryEntry> = {};
+  for (const [className, cls] of Object.entries(rendered.classes)) {
+    classes[className] = { ...cls, properties: {} };
+  }
+  return {
+    ...rendered,
+    $comment: [
+      "NAMES PROJECTION (ADR-0030). This committed file carries every entity",
+      "class, every property name observed on it, and the class-level build",
+      "ledger — and NO per-property value statistics: `properties` is empty",
+      "on every class by construction. The full accumulator with presentOn /",
+      `ofSamples / valueSet / min / max lives at ${ENTITY_VALUES_FILE}`,
+      "(uncommitted; regenerable from the preserved .dem files via",
+      "`pnpm replay:reparse-local -- --census-only`). A tool that needs",
+      "values opens that file; a tool that needs names opens this one.",
+      "",
+      ...rendered.$comment,
+    ],
+    classes,
+  };
+}
+
 // --- LAYER 3: messages — accumulate (Task 2, 01.3-12, D-01/D-02/D-04) -----
 
 /**
@@ -1777,9 +1816,26 @@ export type InventoryLayerName = "combatLog" | "entities" | "messages";
  * their own arrays — a second registry would be a second place a layer
  * could be declared and forgotten in the other.
  */
+/**
+ * ADR-0030: the entity layer is TWO files rendered from ONE accumulation.
+ * `file` (in git) carries the NAMES — every class, every property name,
+ * which builds saw them — and is what the «declared / observed / neither»
+ * rule and `pnpm docs:field-audit` need. `valuesFile` (under `data/`, never
+ * committed) is the full accumulator with every per-property value
+ * statistic (`presentOn`, `ofSamples`, `valueSet`, `min`/`max`, `sample`),
+ * which every merged replay REWRITES across every property it touches —
+ * measured 2026-09-02 at ~600,000 changed lines per merged replay, on a
+ * 59 MB file. Readers that need values open `valuesFile`; readers that
+ * need names open `file`.
+ */
+export const ENTITY_VALUES_FILE =
+  "data/inventory/replay-inventory-entities.json";
+
 export const INVENTORY_LAYERS: readonly {
   layer: InventoryLayerName;
   file: string;
+  /** The uncommitted full-statistics accumulator, when a layer has one (ADR-0030). */
+  valuesFile?: string;
   description: string;
 }[] = [
   {
@@ -1790,6 +1846,7 @@ export const INVENTORY_LAYERS: readonly {
   {
     layer: "entities",
     file: "docs/generated/replay-inventory-entities.json",
+    valuesFile: ENTITY_VALUES_FILE,
     description: "entity classes and their property keys",
   },
   {
@@ -1854,11 +1911,18 @@ export interface MessageInventoryLayerCounts {
   };
 }
 
+interface InventoryIndexRowBase {
+  layer: InventoryLayerName;
+  file: string;
+  /** See `INVENTORY_LAYERS[*].valuesFile` (ADR-0030). */
+  valuesFile?: string;
+}
+
 export type InventoryIndexRow =
-  | ({ layer: InventoryLayerName; file: string } & InventoryLayerCounts)
-  | ({ layer: InventoryLayerName; file: string } & EntityInventoryLayerCounts)
-  | ({ layer: InventoryLayerName; file: string } & MessageInventoryLayerCounts)
-  | { layer: InventoryLayerName; file: string; state: string };
+  | (InventoryIndexRowBase & InventoryLayerCounts)
+  | (InventoryIndexRowBase & EntityInventoryLayerCounts)
+  | (InventoryIndexRowBase & MessageInventoryLayerCounts)
+  | (InventoryIndexRowBase & { state: string });
 
 /**
  * PatchRecord is D-11's patch-identity leg (Task 3, 01.3-13) — the newest
@@ -1956,16 +2020,19 @@ export function renderInventoryIndex(
   patch?: PatchRecord,
 ): InventoryIndex {
   const layers: InventoryIndexRow[] = INVENTORY_LAYERS.map(
-    ({ layer, file }) => {
+    ({ layer, file, valuesFile }) => {
+      const base: InventoryIndexRowBase =
+        valuesFile === undefined
+          ? { layer, file }
+          : { layer, file, valuesFile };
       const counts = summaries[layer];
       if (counts === undefined) {
         return {
-          layer,
-          file,
+          ...base,
           state: "not yet emitted — see ADR-0025 § the three layers",
         };
       }
-      return { layer, file, ...counts };
+      return { ...base, ...counts };
     },
   );
   return {

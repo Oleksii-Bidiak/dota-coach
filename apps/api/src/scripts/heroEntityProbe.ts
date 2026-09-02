@@ -12,6 +12,7 @@ import {
   type EnumeratedFamilySample,
   type FamilyShape,
 } from "../corpus/entityValueShape";
+import { ENTITY_VALUES_FILE } from "../corpus/inventoryMerge";
 import type {
   EntityInventory,
   EntityPropertyInventoryEntry,
@@ -28,7 +29,7 @@ import type {
  * sub-bars (01.7-11)"), reusing `01.7-09`'s classifier
  * (`apps/api/src/corpus/entityValueShape.ts`) and its own printing discipline
  * (`entityValueShapeProbe.ts`). **0 vendor calls** — reads
- * `docs/generated/replay-inventory-entities.json` only.
+ * `data/inventory/replay-inventory-entities.json` (the uncommitted value accumulator, ADR-0030) only.
  *
  * **The hero-class set is read LIVE from the artifact, never hardcoded.**
  * `apps/api/src/scripts/familyCensus.ts` hardcodes the ORIGINAL ten
@@ -68,14 +69,16 @@ const repoRoot =
 const targetSubgroup = values.subgroup as string | undefined;
 const asJson = values.json === true;
 
-const entitiesPath = join(
-  repoRoot,
-  "docs/generated/replay-inventory-entities.json",
-);
+// The VALUES accumulator, not the committed names projection (ADR-0030):
+// this probe reads per-property shapes (min/max/valueSet), which only the
+// uncommitted file carries.
+const entitiesPath = join(repoRoot, ENTITY_VALUES_FILE);
 
 if (!existsSync(entitiesPath)) {
   console.error(
-    `${entitiesPath} is missing — run \`pnpm replay:inventory\` first.`,
+    `${entitiesPath} is missing — it is the uncommitted value accumulator ` +
+      "(ADR-0030); run `pnpm replay:reparse-local -- --census-only` to rebuild " +
+      "it from the preserved .dem files.",
   );
   process.exit(1);
 }

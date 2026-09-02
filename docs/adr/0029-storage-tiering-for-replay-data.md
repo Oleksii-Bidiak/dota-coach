@@ -1,6 +1,8 @@
 # 0029. Storage tiering for replay data: the stream is the unit, the `.dem` is the axis
 
-- **Status:** accepted
+- **Status:** accepted; **D5 superseded in part by ADR-0030** (2026-09-03 —
+  the entity artifact's NAME half stays in git, its VALUE half moves to
+  `data/inventory/`; D1–D4 and D6 stand)
 - **Date:** 2026-09-02
 - **Deciders:** founder
 - **Supersedes:** nothing. This ADR **EXTENDS ADR-0026**, it does not reverse
