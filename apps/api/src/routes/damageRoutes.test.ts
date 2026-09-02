@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { buildApp } from "../app";
 import { createMemorySessionStore } from "../auth/sessionStore";
 import { createMemoryVendorCache } from "../cache/vendorCache";
-import { createMemoryDerivedReplayReader } from "../corpus/derivedReplayReader";
+import {
+  createMemoryDerivedReplayReader,
+  type DerivedReplayReader,
+} from "../corpus/derivedReplayReader";
 
 const STEAM_ID = 222;
 const MATCH_ID = 8_916_184_791;
@@ -251,6 +254,40 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     expect(body.unattributed).toEqual([
       { unit: "npc_dota_creep_badguys_melee", value: 77, events: 1 },
     ]);
+  });
+
+  it("requests only the damage stream from the reader — never the composed payload", async () => {
+    // Task 1's own truth: the OOM path (`getDerived`'s whole-payload
+    // composition, STATE.md 2026-08-29) must never be on this route at all,
+    // not just narrowed. A reader whose `getDerived` throws still serves the
+    // request correctly, and the recorded key set proves `getStreams` was
+    // asked for exactly `["damage"]` — the caller-visible request, before
+    // the reader's own internal `positions` addition.
+    const cache = createMemoryVendorCache();
+    await cache.putMatch(MATCH_ID, rawMatch());
+    const requestedKeys: string[][] = [];
+    const replays: DerivedReplayReader = {
+      getDerived: async () => {
+        throw new Error(
+          "must not call getDerived — that composes every stream and is the OOM path this plan removes",
+        );
+      },
+      getStreams: async (_matchId, keys) => {
+        requestedKeys.push([...keys]);
+        return { positions: [], damage: [damageEvent()] };
+      },
+    };
+    const app = buildApp({
+      sessions,
+      replays,
+      deps: { dotaClient: vendorlessClient(), cache },
+    });
+
+    const response = await getDamage(app);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().coverage).toBe("ok");
+    expect(requestedKeys).toEqual([["damage"]]);
   });
 
   it("refuses another player's account", async () => {

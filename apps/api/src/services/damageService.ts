@@ -64,7 +64,12 @@ export async function buildMatchDamage(
   const match = mapStratzMatch(rawMatch);
 
   if (deps.replays === undefined) return none("no-parse");
-  const raw = await deps.replays.getDerived(matchId);
+  // `getStreams` (01.5-06) — a narrow SELECT of the one column this service
+  // reads, never the composed payload that OOM-killed Postgres on a
+  // fully-banked row (STATE.md, 2026-08-29). See its own doc comment for
+  // why `positions` still shows up on the returned object without being
+  // asked for.
+  const raw = await deps.replays.getStreams(matchId, ["damage"]);
   if (raw === undefined) return none("no-parse");
 
   // One shared door into a stored row (SPEC-0043 §D), so this service and the

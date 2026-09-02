@@ -1,8 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 
 import type { createDb } from "../db";
-import { derivedPayload } from "../db/derivedPayload";
+import { derivedPayload, derivedStreamColumn } from "../db/derivedPayload";
 import { matchReplayDerived } from "../db/schema";
+import type { DerivedStreamKey } from "./streamManifest";
 
 /**
  * Read-only access to a banked parse (SPEC-0039), and a SEPARATE module from
@@ -39,6 +40,28 @@ export interface DerivedReplayReader {
    * exactly like `PlaybackStore.getPlayback`.
    */
   getDerived(matchId: number): Promise<unknown>;
+
+  /**
+   * A per-stream door (01.5-06, the D-23 tracer): projects ONLY the
+   * requested stream columns via `derivedStreamColumn`, never the whole
+   * composed payload `getDerived` builds. `match_replay_derived` stands at
+   * gigabytes and that composition OOM-killed the Postgres backend on a
+   * fully-banked row (STATE.md, dated 2026-08-29) — a caller that needs
+   * exactly one stream must have a door that costs exactly one stream.
+   *
+   * `positions` is always in the returned object, whether or not the caller
+   * asked for it — `readParsedReplay`'s own `readDerivedPlayback` call
+   * requires it unconditionally to identify the row, on every read path
+   * that goes through the shared door. Callers never see this addition;
+   * they request only the streams they actually read.
+   *
+   * Same absence contract as `getDerived`: `undefined` = never parsed —
+   * data, not error.
+   */
+  getStreams(
+    matchId: number,
+    keys: readonly DerivedStreamKey[],
+  ): Promise<unknown>;
 }
 
 export function createPostgresDerivedReplayReader(
@@ -48,6 +71,30 @@ export function createPostgresDerivedReplayReader(
     async getDerived(matchId) {
       const rows = await db
         .select({ raw: derivedPayload() })
+        .from(matchReplayDerived)
+        .where(eq(matchReplayDerived.matchId, matchId))
+        .limit(1);
+      return rows[0]?.raw;
+    },
+    async getStreams(matchId, keys) {
+      const requested: readonly DerivedStreamKey[] = keys.includes("positions")
+        ? keys
+        : [...keys, "positions"];
+      // The same `case when col is null then '{}' else jsonb_build_object(...)
+      // end` merge `derivedPayload()` uses, but folded starting from an
+      // EMPTY object rather than the `raw` residue column — this door never
+      // reads `raw`, so it never risks the whole-payload cost `raw` can
+      // still carry for a row parsed before SPEC-0085's per-column split.
+      // Only the columns actually requested are ever named in the query.
+      const composed = requested.reduce<SQL<unknown>>(
+        (acc, key) => {
+          const column = derivedStreamColumn(key);
+          return sql`(${acc} || case when ${column} is null then '{}'::jsonb else jsonb_build_object(${key}::text, ${column}) end)`;
+        },
+        sql`'{}'::jsonb`,
+      );
+      const rows = await db
+        .select({ raw: composed })
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);
@@ -64,6 +111,23 @@ export function createMemoryDerivedReplayReader(
     rows,
     getDerived(matchId) {
       return Promise.resolve(rows.get(matchId));
+    },
+    getStreams(matchId, keys) {
+      const stored = rows.get(matchId);
+      if (stored === undefined) return Promise.resolve(undefined);
+      const requested: readonly DerivedStreamKey[] = keys.includes("positions")
+        ? keys
+        : [...keys, "positions"];
+      const source = stored as Record<string, unknown>;
+      // A memory adapter that returned every key regardless of `keys` would
+      // let a unit test pass on behaviour production does not have — the
+      // Postgres adapter above genuinely narrows the SQL projection, so this
+      // one narrows the object too.
+      const projected: Record<string, unknown> = {};
+      for (const key of requested) {
+        if (key in source) projected[key] = source[key];
+      }
+      return Promise.resolve(projected);
     },
   };
 }
