@@ -4684,3 +4684,53 @@ replay:fields`, no flags, "by subject" line; every one of the 1945 names
   `LessonSource` member and no detector, only field-level meaning and
   routing — but that expectation is UNCONFIRMED by a live run this session,
   and is stated as an expectation, not fabricated as a measured zero.
+
+## The game-events payload budget (01.5-04)
+
+Written BEFORE any measuring code exists —
+`services/replay-parser/internal/parse/gameevents.go` does not exist at the
+commit that lands this section, and this task's own `<verify>` checks that
+absence directly, so `git log` witnesses the order. Phase 1.7's own D-06
+precedent governs here exactly as it did at `§ "The message-layer bar"`:
+«git тоді свідок: зміна планки після виміру видна в діфі» — a budget written
+in the SAME commit as its measurement is not a budget.
+
+**1. The bound.** The game-events stream's serialised JSONL, measured on a
+single replay, may not exceed **20%** of that same replay's existing derived
+payload — the size that same replay's row already occupies in
+`match_replay_derived` before this stream is added. Both halves are printed
+as a **pair** with the replay id — never the percentage alone — on the SAME
+quote-the-pair doctrine `formatCoveragePair`
+(`apps/api/src/corpus/streamManifest.ts`) already enforces for every other
+coverage figure in this codebase: excluding the awkward half of a
+denominator is the defect that doctrine exists to name, and a size budget is
+a denominator too.
+
+**2. The lever, named in advance.** If the bound is exceeded, the stream is
+BOUNDED rather than abandoned: banked for a subset of event names taken from
+the replay's OWN descriptor table, chosen by measured **fire count** — the
+highest-volume names excluded first — and the excluded names are RECORDED in
+this section, in a follow-up edit, with their own fire counts. A
+hand-written list of "interesting" event names is forbidden: ADR-0015 and
+SPEC-0035 both ban a hand-written class/name table standing in for a
+measured one, and choosing which of the 364 declared names to keep by
+guessing at relevance rather than by counting fires would be exactly that
+table wearing a different hat.
+
+**3. The expectation, stated in advance.** The population behind this
+measurement is ONE replay — below the 5-replay minimum every other bar in
+this file (`§ "The message-layer bar"`, `§ "The game-events bar"`) is held
+to. This is a SIZING decision, not a claim about which events matter or how
+many replays a meaning verdict needs — say so here, in writing, before the
+number exists, so a future reader does not mistake a budget measurement for
+a field verdict the way the "2 of 364 observed" figure was mistaken for one
+at Sitting 3, the correction D-02 records.
+
+**4. What it does not do.** This budget says nothing about any event's
+MEANING. Meaning requires a referee — rung 1, rung 2, or the rung-3 lab
+(`§ "The referee ladder (D-05)"`) — and none of the 364 declared game-event
+names has one yet. A name passing this budget is banked as evidence; it is
+interpreted by nothing.
+
+**The measurement itself lands in Task 2, in its OWN commit, after this
+section already exists in git.**
