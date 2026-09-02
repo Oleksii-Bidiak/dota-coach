@@ -645,7 +645,7 @@ Plans:
 
 **Wave 2** _(blocked on Wave 1 completion)_
 
-- [ ] 01.5-03-PLAN.md — Wave 2: the metadata stream's whole bank chain in one commit — contract, domain type, zod, column, migration `0020`, manifest, payload map, parser wiring — plus the `PARSER_VERSION` bump
+- [x] 01.5-03-PLAN.md — Wave 2: the metadata stream's whole bank chain in one commit — contract, domain type, zod, column, migration `0020`, manifest, payload map, parser wiring — plus the `PARSER_VERSION` bump
 
 **Wave 3** _(blocked on Wave 2 completion)_
 
