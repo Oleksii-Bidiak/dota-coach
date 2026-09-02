@@ -31,7 +31,6 @@ const UNUSED = [
   "Breadcrumbs",
   "Callout",
   "Checkbox",
-  "DataTable",
   "Dialog",
   "IconButton",
   "Input",
@@ -58,6 +57,9 @@ const IN_USE = [
   // the room chronology adopted it in its landing commit.
   "ChronologyAxis",
   "Chip",
+  // 01.5-06 (D-25) — the «Шкода» match view adopted this, inside an
+  // overflow-x-auto wrapper, for the per-hero damage figures.
+  "DataTable",
   // Phase 1.2 Plan 07 — the report's findings band, MIGRATED (not
   // transcribed) from `apps/web/src/components/ReportView.tsx`, so the
   // rule-of-three exemption's "no screen uses this yet" mark never applied

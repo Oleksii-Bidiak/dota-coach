@@ -35,11 +35,20 @@ export interface UiStrings {
   surfaceSubscription: string;
   viewReport: string;
   /**
-   * The other three views of one match (SPEC-0061). «Кімната» is deliberately
-   * not here: a tab with no screen behind it is noise, not a promise.
+   * The other views of one match (SPEC-0061, D-20's six-view target). Three
+   * of them are not here yet — «Мітигація», «Хіл», «Ефекти» arrive in Phase
+   * 1.9 with the finders they render, on `routing.ts`'s own «Кімната»
+   * precedent: a tab with no screen behind it is noise, not a promise.
    */
   viewTimeline: string;
-  viewBreakdown: string;
+  /**
+   * The renamed «Подробиці» (01.5-06) — the same damage table. Visible text
+   * is «Шкода», per SPEC-0075's glossary rule (`glossary.test.ts` bans the
+   * word Valve's own tab uses for this, and CONTEXT.md's D-20 had named the
+   * view after that same word); the founder's earlier, tested correction
+   * governs USER-FACING text — see this key's `uk` value.
+   */
+  viewDamage: string;
   matchScreenName: (matchId: number) => string;
   /** Every view of a match belongs to an account, so every view says so once. */
   matchSignedOut: string;
@@ -53,9 +62,9 @@ export interface UiStrings {
   momentKiller: (hero: string) => string;
   momentYou: string;
   momentBracketAverage: string;
-  /** «Подробиці» — the whole match's damage, by source. */
-  regionBreakdown: string;
-  breakdownLead: string;
+  /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
+  regionDamageView: string;
+  damageViewLead: string;
   /**
    * The damage TYPE column. It holds a place and no values: `damageCategory`
    * carries 382 distinct numbers and SPEC-0056 closed on «не називати», so the
@@ -290,6 +299,8 @@ export interface UiStrings {
    */
   damageHeading: string;
   damageNoStream: string;
+  /** The hero column's own header, in the DataTable adopted by 01.5-06. */
+  damageHeroColumnLabel: string;
   /** Own hands plus owned units — the number the Dota client shows. */
   damageTotalToHeroes: string;
   damageDealtToHeroes: string;
@@ -389,7 +400,7 @@ const en: UiStrings = {
   surfaceSubscription: "Subscription",
   viewReport: "Report",
   viewTimeline: "Timeline",
-  viewBreakdown: "Breakdown",
+  viewDamage: "Damage",
   matchScreenName: (matchId) => `Match ${matchId}`,
   matchSignedOut:
     "This match belongs to an account. Sign in through Steam to open it.",
@@ -403,8 +414,8 @@ const en: UiStrings = {
   momentKiller: (hero) => `damage source: ${hero}`,
   momentYou: "you",
   momentBracketAverage: "bracket average",
-  regionBreakdown: "Damage breakdown",
-  breakdownLead:
+  regionDamageView: "Damage breakdown",
+  damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
   damageTypeHeading: "Damage type",
   damageTypeUnnamed: "<unnamed>",
@@ -616,6 +627,7 @@ const en: UiStrings = {
   damageHeading: "Damage: all ten players",
   damageNoStream:
     "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
+  damageHeroColumnLabel: "Hero",
   damageTotalToHeroes: "To heroes, total",
   damageDealtToHeroes: "By their own hands",
   damageFromOwnedUnits: "Through their units",
@@ -700,7 +712,9 @@ const uk: UiStrings = {
   surfaceSubscription: "Підписка",
   viewReport: "Звіт",
   viewTimeline: "Хронологія",
-  viewBreakdown: "Подробиці",
+  // SPEC-0075's glossary rule (glossary.test.ts) — see this key's own doc
+  // comment in UiStrings above.
+  viewDamage: "Шкода",
   matchScreenName: (matchId) => `Матч ${matchId}`,
   matchSignedOut:
     "Матч належить акаунту. Увійди через Steam, щоб його відкрити.",
@@ -714,8 +728,8 @@ const uk: UiStrings = {
   momentKiller: (hero) => `джерело шкоди: ${hero}`,
   momentYou: "ти",
   momentBracketAverage: "середнє брекету",
-  regionBreakdown: "Подробиці про шкоду",
-  breakdownLead:
+  regionDamageView: "Подробиці про шкоду",
+  damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",
   damageTypeHeading: "Тип шкоди",
   damageTypeUnnamed: "<не названо>",
@@ -926,6 +940,7 @@ const uk: UiStrings = {
   damageHeading: "Шкода: усі десятеро",
   damageNoStream:
     "Для цього матчу потік шкоди не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав шкоди».",
+  damageHeroColumnLabel: "Герой",
   damageTotalToHeroes: "По героях, разом",
   damageDealtToHeroes: "Власноруч",
   damageFromOwnedUnits: "Від його юнітів",

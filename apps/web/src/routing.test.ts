@@ -150,15 +150,24 @@ describe("parseHashRoute — the room page (SPEC-0073)", () => {
   });
 });
 
-describe("MATCH_VIEW_IDS — the view row (SPEC-0061)", () => {
-  it("names exactly the four views that exist", () => {
+describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06)", () => {
+  it("names exactly the three views shipped so far", () => {
     // Named rather than counted, and «room» is the reason. It was the one
     // view the founder drew and deliberately left out — and when its spec
     // landed (SPEC-0073) it arrived as an ADDRESSED PAGE, `#/room/<token>`,
     // not as a view: a room link must work for a guest who has no match page
     // to stand on. The pin now guards that it never becomes a view.
-    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "breakdown"]);
+    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "damage"]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
+  });
+
+  it("keeps the Phase-1.9 views out until they have content (D-20)", () => {
+    // D-20 names SIX views; only three ship here. The other three — the
+    // finders they render live in Phase 1.9 — must not arrive by accident,
+    // on the same shape this file already uses for «room».
+    for (const notYet of ["mitigation", "healing", "effects"]) {
+      expect(MATCH_VIEW_IDS).not.toContain(notYet);
+    }
   });
 
   it("round-trips every view through its own address", () => {

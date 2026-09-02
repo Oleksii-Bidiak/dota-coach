@@ -4,14 +4,17 @@ import { DamageSection } from "../components/DamageSection";
 import { useUiStrings } from "../i18n";
 
 /**
- * The «Подробиці» view (SPEC-0046, given its own address by SPEC-0061):
- * who dealt how much over the whole game.
+ * The renamed match view (SPEC-0046, given its own address by SPEC-0061;
+ * renamed from «Подробиці» by 01.5-06, D-20): who dealt how much over the
+ * whole game — the same damage table. Its visible label is «Шкода», not
+ * D-20's «Урон» — see `i18n.tsx`'s `viewDamage` for why (SPEC-0075's
+ * glossary rule).
  *
  * It is a separate view rather than a section of the report because it answers
  * a different question — comparing heroes across a match is not the same thing
  * as understanding one moment, which is the timeline's job.
  */
-export function MatchBreakdownView({
+export function MatchDamageView({
   steamAccountId,
   matchId,
 }: {
@@ -20,8 +23,8 @@ export function MatchBreakdownView({
 }) {
   const t = useUiStrings();
   return (
-    <section aria-label={t.regionBreakdown} className="flex flex-col gap-4">
-      <p className="max-w-[66ch] text-copy-sm text-muted">{t.breakdownLead}</p>
+    <section aria-label={t.regionDamageView} className="flex flex-col gap-4">
+      <p className="max-w-[66ch] text-copy-sm text-muted">{t.damageViewLead}</p>
       <DamageSection steamAccountId={steamAccountId} matchId={matchId} />
       <DamageTypePlaceholder />
     </section>

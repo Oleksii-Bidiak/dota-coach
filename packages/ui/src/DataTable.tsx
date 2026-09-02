@@ -24,7 +24,9 @@ export interface DataTableProps<Row> {
 /**
  * Rows of figures under named columns.
  *
- * **No screen uses this yet** (SPEC-0062 §b).
+ * **First adopted 2026-09-02** (01.5-06, D-25) — the «Шкода» match view
+ * renders per-hero damage figures through this component, inside an
+ * `overflow-x-auto` wrapper with a `min-w-` floor.
  *
  * **A real `<table>`, which is where this port departs from the design system
  * most.** The drawn version is a CSS grid of `div`s, which looks identical and

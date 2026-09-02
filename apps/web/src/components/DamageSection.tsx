@@ -1,5 +1,11 @@
 import { displayNameForKey } from "@dotacoach/core";
-import { Card, Chip, SectionHeading } from "@dotacoach/ui";
+import {
+  Card,
+  Chip,
+  DataTable,
+  SectionHeading,
+  type DataColumn,
+} from "@dotacoach/ui";
 
 import { HeroPortrait } from "./HeroPortrait";
 import { useQuery } from "@tanstack/react-query";
@@ -9,7 +15,7 @@ import {
   type DamageHero,
   type MatchDamageResponse,
 } from "../api";
-import { useUiStrings } from "../i18n";
+import { useUiStrings, type UiStrings } from "../i18n";
 
 /**
  * The match damage view (SPEC-0046): all ten players, over the stream our own
@@ -47,80 +53,120 @@ function prettifySource(inflictor: string, plainAttack: string): string {
   );
 }
 
-function HeroRow({ hero, isViewer }: { hero: DamageHero; isViewer: boolean }) {
-  const t = useUiStrings();
-  return (
-    <li className="border-t border-hairline py-3">
-      <p className="flex items-center gap-2 font-medium text-hi">
-        {/* Portrait per the canonical ракурс (SPEC-0075) — alt stays empty
-            because the name rides beside it (HeroPortrait's contract). */}
-        <HeroPortrait heroId={hero.heroId} />
-        {hero.heroName}
-        {isViewer && <Chip tone="neutral">{t.youChip}</Chip>}
-      </p>
-      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-body sm:grid-cols-5">
-        {/* `total` leads, because it is the number this player saw on their own
-            end-of-match screen. `dealtToHeroes` stays beside it rather than
-            behind the breakdown: which half a player moved is the fact worth
-            keeping, and a support whose wards did the work should see that. */}
-        <div>
-          <dt className="text-muted">{t.damageTotalToHeroes}</dt>
-          <dd className="font-medium text-hi">{hero.total.toLocaleString()}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t.damageDealtToHeroes}</dt>
-          <dd>{hero.dealtToHeroes.toLocaleString()}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t.damageTakenFromHeroes}</dt>
-          <dd>{hero.takenFromHeroes.toLocaleString()}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t.damageToBuildings}</dt>
-          <dd>{hero.dealtToBuildings.toLocaleString()}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">{t.damageToOther}</dt>
-          <dd>{hero.dealtToOther.toLocaleString()}</dd>
-        </div>
-        {/* All three rendered only when they happened: a column of zeros on
-            eight of ten heroes is noise around the one number worth seeing.
-            They exist as their own fields because each is excluded from
-            `dealtToHeroes` — which is what makes that column the player's own
-            hands — so dropping them would hide damage the player spent. */}
-        {hero.fromOwnedUnits > 0 && (
-          <div>
-            <dt className="text-muted">{t.damageFromOwnedUnits}</dt>
-            <dd>{hero.fromOwnedUnits.toLocaleString()}</dd>
-          </div>
-        )}
-        {hero.selfInflicted > 0 && (
-          <div>
-            <dt className="text-muted">{t.damageSelfInflicted}</dt>
-            <dd>{hero.selfInflicted.toLocaleString()}</dd>
-          </div>
-        )}
-        {hero.dealtToIllusions > 0 && (
-          <div>
-            <dt className="text-muted">{t.damageToIllusions}</dt>
-            <dd>{hero.dealtToIllusions.toLocaleString()}</dd>
-          </div>
-        )}
-      </dl>
-      {hero.bySource.length > 0 && (
-        <p className="mt-1 text-sm text-muted">
-          <span className="text-dim">{t.damageSourcesLabel}: </span>
-          {hero.bySource
-            .slice(0, 3)
-            .map(
-              (source) =>
-                `${prettifySource(source.inflictor, t.damagePlainAttack)} ${source.value.toLocaleString()}`,
-            )
-            .join(" · ")}
-        </p>
-      )}
-    </li>
-  );
+/**
+ * The columns `DataTable` (packages/ui) renders per hero (01.5-06, D-25's
+ * wide-table adoption). `total` leads, because it is the number this player
+ * saw on their own end-of-match screen; `dealtToHeroes` stays beside it
+ * rather than behind a breakdown, because which half a player moved is the
+ * fact worth keeping.
+ *
+ * `fromOwnedUnits`/`selfInflicted`/`dealtToIllusions` render as a BLANK cell
+ * rather than "0" when a hero has none — the header still names the column
+ * (unlike the old `<dl>` layout, a table's header exists once for the whole
+ * side rather than once per hero), but a column of zeros on most heroes
+ * would still be noise around the number worth seeing. Every value here is
+ * displayed verbatim off `DamageHero` — never summed, averaged or rounded —
+ * which is what lets criterion 2's tracing test hold for this section.
+ */
+function heroColumns(
+  t: UiStrings,
+  viewerAccountId: number | undefined,
+): DataColumn<DamageHero>[] {
+  const numeric = (
+    key: string,
+    label: string,
+    value: (hero: DamageHero) => number,
+    blankWhenZero: boolean,
+  ): DataColumn<DamageHero> => ({
+    key,
+    label,
+    mono: true,
+    align: "right",
+    render: (hero) => {
+      const n = value(hero);
+      if (blankWhenZero && n <= 0) return "";
+      return n.toLocaleString();
+    },
+  });
+
+  return [
+    {
+      key: "hero",
+      label: t.damageHeroColumnLabel,
+      render: (hero) => (
+        <span className="flex items-center gap-2 font-medium text-hi">
+          {/* Portrait per the canonical ракурс (SPEC-0075) — alt stays empty
+              because the name rides beside it (HeroPortrait's contract). */}
+          <HeroPortrait heroId={hero.heroId} />
+          {hero.heroName}
+          {viewerAccountId !== undefined &&
+            hero.steamAccountId === viewerAccountId && (
+              <Chip tone="neutral">{t.youChip}</Chip>
+            )}
+        </span>
+      ),
+    },
+    numeric("total", t.damageTotalToHeroes, (hero) => hero.total, false),
+    numeric(
+      "dealtToHeroes",
+      t.damageDealtToHeroes,
+      (hero) => hero.dealtToHeroes,
+      false,
+    ),
+    numeric(
+      "takenFromHeroes",
+      t.damageTakenFromHeroes,
+      (hero) => hero.takenFromHeroes,
+      false,
+    ),
+    numeric(
+      "dealtToBuildings",
+      t.damageToBuildings,
+      (hero) => hero.dealtToBuildings,
+      false,
+    ),
+    numeric(
+      "dealtToOther",
+      t.damageToOther,
+      (hero) => hero.dealtToOther,
+      false,
+    ),
+    // These three are excluded from `dealtToHeroes`, which is what makes that
+    // column equal Valve's own counter — so each stays its own column rather
+    // than folding into the total silently.
+    numeric(
+      "fromOwnedUnits",
+      t.damageFromOwnedUnits,
+      (hero) => hero.fromOwnedUnits,
+      true,
+    ),
+    numeric(
+      "selfInflicted",
+      t.damageSelfInflicted,
+      (hero) => hero.selfInflicted,
+      true,
+    ),
+    numeric(
+      "dealtToIllusions",
+      t.damageToIllusions,
+      (hero) => hero.dealtToIllusions,
+      true,
+    ),
+    {
+      key: "sources",
+      label: t.damageSourcesLabel,
+      render: (hero) =>
+        hero.bySource.length === 0
+          ? ""
+          : hero.bySource
+              .slice(0, 3)
+              .map(
+                (source) =>
+                  `${prettifySource(source.inflictor, t.damagePlainAttack)} ${source.value.toLocaleString()}`,
+              )
+              .join(" · "),
+    },
+  ];
 }
 
 export function DamageSection({
@@ -159,25 +205,27 @@ export function DamageSectionBody({
   const radiant = data.heroes.filter((hero) => hero.isRadiant === true);
   const dire = data.heroes.filter((hero) => hero.isRadiant === false);
   const unsided = data.heroes.filter((hero) => hero.isRadiant === undefined);
+  const columns = heroColumns(t, viewerAccountId);
 
-  const sideList = (label: string, heroes: typeof data.heroes) =>
+  // D-25's floor: every wide table scrolls inside its own `overflow-x-auto`
+  // container — never the page body — and the inner `min-w-` keeps the
+  // columns from crushing together before the scrollbar appears
+  // (`MetricsTableSection.tsx`'s own pattern). `DataTable`'s own `empty`
+  // string is never reached here: a side with no heroes renders no table at
+  // all, on the same "absence is an answer, not an empty grid" rule the
+  // coverage branch below already carries.
+  const sideTable = (label: string, heroes: readonly DamageHero[]) =>
     heroes.length === 0 ? null : (
-      <div>
-        <p className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
-          {label}
-        </p>
-        <ul aria-label={label}>
-          {heroes.map((hero) => (
-            <HeroRow
-              key={hero.heroId}
-              hero={hero}
-              isViewer={
-                viewerAccountId !== undefined &&
-                hero.steamAccountId === viewerAccountId
-              }
-            />
-          ))}
-        </ul>
+      <div className="overflow-x-auto">
+        <div className="min-w-[880px]">
+          <DataTable
+            label={label}
+            columns={columns}
+            rows={heroes}
+            rowKey={(hero) => String(hero.heroId)}
+            empty={t.damageNoStream}
+          />
+        </div>
       </div>
     );
 
@@ -200,15 +248,11 @@ export function DamageSectionBody({
             {t.damageTypeHeading}: {t.damageTypeUnnamed}
           </p>
           <div className="flex flex-col gap-4">
-            {sideList("Radiant", radiant)}
-            {sideList("Dire", dire)}
-            {unsided.length > 0 && (
-              <ul>
-                {unsided.map((hero) => (
-                  <HeroRow key={hero.heroId} hero={hero} isViewer={false} />
-                ))}
-              </ul>
-            )}
+            {/* Side is «Radiant»/«Dire» verbatim — the game's own words, on
+                the same rule `roomNetworthFinal` already follows. */}
+            {sideTable("Radiant", radiant)}
+            {sideTable("Dire", dire)}
+            {sideTable(t.damageHeading, unsided)}
           </div>
           {data.unattributed.length > 0 && (
             <div className="mt-4 border-t border-hairline pt-3">

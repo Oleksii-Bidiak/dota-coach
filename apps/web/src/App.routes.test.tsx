@@ -410,7 +410,7 @@ describe("the match page (SPEC-0060)", () => {
 
     const views = [
       ["timeline", "Хронологія"],
-      ["breakdown", "Подробиці про шкоду"],
+      ["damage", "Подробиці про шкоду"],
     ] as const;
     for (const [viewId, region] of views) {
       window.location.hash = `#/match/8879735392/${viewId}`;

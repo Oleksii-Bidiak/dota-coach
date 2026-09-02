@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { renderWithProviders } from "../test/renderWithProviders";
-import { MatchBreakdownView } from "./MatchBreakdownView";
+import { MatchDamageView } from "./MatchDamageView";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -20,13 +20,13 @@ beforeEach(() => {
   });
 });
 
-describe("MatchBreakdownView (SPEC-0061)", () => {
+describe("MatchDamageView (SPEC-0061, renamed from MatchBreakdownView by 01.5-06)", () => {
   it("is its own named landmark", async () => {
     // Every view is addressable by a screen reader on its own terms. This one
     // reached review without a landmark, which is how its dictionary entry
     // ended up orphaned.
     renderWithProviders(
-      <MatchBreakdownView steamAccountId={1088267496} matchId={8879735392} />,
+      <MatchDamageView steamAccountId={1088267496} matchId={8879735392} />,
     );
     expect(
       await screen.findByRole("region", { name: "Подробиці про шкоду" }),
@@ -39,7 +39,7 @@ describe("MatchBreakdownView (SPEC-0061)", () => {
     // guess at physical/magical/pure is a plausible invented fact, and those
     // are the ones that destroy trust.
     renderWithProviders(
-      <MatchBreakdownView steamAccountId={1088267496} matchId={8879735392} />,
+      <MatchDamageView steamAccountId={1088267496} matchId={8879735392} />,
     );
     const section = await screen.findByRole("region", {
       name: "Подробиці про шкоду",

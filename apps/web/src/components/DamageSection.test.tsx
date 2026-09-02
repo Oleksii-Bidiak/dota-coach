@@ -18,6 +18,11 @@ function hero(over: Partial<api.DamageHero> = {}): api.DamageHero {
   return {
     heroId: 8,
     heroName: "Juggernaut",
+    // Radiant by default (01.5-06) — the DataTable adoption groups by side,
+    // and a fixture with no side would land in the "unsided" fallback
+    // reserved for a malformed roster, which is not what these cases mean
+    // to exercise.
+    isRadiant: true,
     total: 13963,
     dealtToHeroes: 13963,
     fromOwnedUnits: 0,
@@ -181,7 +186,10 @@ describe("DamageSection", () => {
     expect(within(section).getByText(/2\D797/)).toBeInTheDocument();
     // And the client's number leads, for both heroes.
     expect(within(section).getByText(/6\D640/)).toBeInTheDocument();
-    expect(within(section).getAllByText(/По героях, разом/)).toHaveLength(2);
+    // The label is a table HEADER now (01.5-06's DataTable adoption) — it
+    // names the column once for the whole side, not once per hero the way
+    // the old <dl> layout repeated it.
+    expect(within(section).getAllByText(/По героях, разом/)).toHaveLength(1);
   });
 
   it("names the damage source instead of showing Valve's key", async () => {

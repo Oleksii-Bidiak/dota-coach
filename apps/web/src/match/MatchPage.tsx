@@ -4,18 +4,19 @@ import { useAccount } from "../account";
 import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
-import { MatchBreakdownView } from "./MatchBreakdownView";
+import { MatchDamageView } from "./MatchDamageView";
 import { MatchReportView } from "./MatchReportView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 
 /**
- * One match, three ways to look at it (SPEC-0060, filled in by SPEC-0061; a
- * fourth lens this comment used to name retired with SPEC-0072 — see
- * `routing.ts`'s own comment for the full history).
+ * One match, three ways to look at it SO FAR (SPEC-0060, filled in by
+ * SPEC-0061; a fourth lens this comment used to name retired with SPEC-0072
+ * — see `routing.ts`'s own comment for the full history, including D-20's
+ * six-view target and why only three ship here).
  *
  * The views are LENSES on one subject, not pages: «Хронологія» lays the
- * report's own findings out in time, «Подробиці» answers "who dealt how much"
+ * report's own findings out in time, «Шкода» answers "who dealt how much"
  * for the whole game. None of them introduces a fact the report does not
  * already carry.
  *
@@ -40,9 +41,9 @@ export function MatchPage({
       href: matchHref(matchId, "timeline"),
     },
     {
-      id: "breakdown",
-      label: t.viewBreakdown,
-      href: matchHref(matchId, "breakdown"),
+      id: "damage",
+      label: t.viewDamage,
+      href: matchHref(matchId, "damage"),
     },
   ];
 
@@ -98,9 +99,9 @@ function MatchView({
         storyForReport={storyForReport}
       />
     );
-  if (viewId === "breakdown")
+  if (viewId === "damage")
     return (
-      <MatchBreakdownView steamAccountId={steamAccountId} matchId={matchId} />
+      <MatchDamageView steamAccountId={steamAccountId} matchId={matchId} />
     );
   return (
     <MatchReportView

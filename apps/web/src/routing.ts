@@ -1,25 +1,45 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * The views a match page offers — «Звіт», «Хронологія», «Подробиці»
+ * The views a match page offers. ~~«Звіт», «Хронологія», «Подробиці»
  * (SPEC-0060, appended by SPEC-0061; «Стоп-кадри» left with SPEC-0072). The
  * URL grammar did not move when they landed or left, which is the property
- * that made both cheap.
+ * that made both cheap.~~ **Superseded 2026-09-02 (Phase 1.5, D-20).** The
+ * struck paragraph above was true from SPEC-0061 until this phase, and is
+ * kept in place — struck, not deleted — so the change is recorded rather
+ * than drifted.
+ *
+ * **The target set is now SIX** (D-20): «Звіт», «Хронологія», «Шкода»,
+ * «Мітигація», «Хіл», «Ефекти». CONTEXT.md's D-20 spelled the third one
+ * «Урон» (Valve's own tab name) — the visible label is «Шкода» instead,
+ * because `glossary.test.ts` (SPEC-0075, founder correction 2026-08-18)
+ * already governs that exact word for user-facing text; see `i18n.tsx`'s
+ * `viewDamage` for the full reasoning. «Подробиці» BECOMES this view (the
+ * SAME damage table, renamed — SPEC-0046's view already was this table).
+ * Only THREE ship here — «Мітигація», «Хіл» and «Ефекти» arrive in Phase
+ * 1.9 with the finders they render — because this file's own «Кімната»
+ * precedent forbids shipping a tab with no screen behind it: «a shipped tab
+ * that does nothing is noise for however long that spec takes».
+ * `routing.test.ts` asserts the three ids below AND asserts the three
+ * Phase-1.9 ids are absent, so they cannot arrive by accident before their
+ * content does — the same shape this file already used for `"room"`.
  *
  * **«Кімната» is deliberately absent** (founder, 2026-08-13). The room is a
  * large spec of its own and this row appends with no URL migration, so waiting
- * costs nothing — while a shipped tab that does nothing is noise for however
- * long that spec takes. A `proposal` chip is honest inside Design; in a product
- * it is not. `routing.test.ts` names these three so the room cannot arrive by
- * accident before its spec does. _The spec arrived (SPEC-0073, 2026-08-18):
- * the room landed as an ADDRESSED PAGE — `#/room/<token>` below — not a match
- * view, exactly because a room link must work for a guest who has no match
- * page to stand on. The three-view pin stays._
+ * costs nothing. A `proposal` chip is honest inside Design; in a product
+ * it is not. _The spec arrived (SPEC-0073, 2026-08-18): the room landed as an
+ * ADDRESSED PAGE — `#/room/<token>` below — not a match view, exactly because
+ * a room link must work for a guest who has no match page to stand on._
  */
 // «frames» died with the freeze-frames layer (SPEC-0072): the reconstruction
 // lives inside the report's episode cards, not as a view of its own. An old
 // `#/match/<id>/frames` bookmark resolves to the report, like any unknown id.
-export const MATCH_VIEW_IDS = ["report", "timeline", "breakdown"] as const;
+//
+// «breakdown» is RENAMED to «damage» (01.5-06, D-20): the same view, the
+// Valve-tab spelling. `#/match/<id>/breakdown` is retired and resolves to the
+// report via the `?? "report"` fallback below, unchanged — no redirect, no
+// URL migration, exactly like an old `frames` bookmark.
+export const MATCH_VIEW_IDS = ["report", "timeline", "damage"] as const;
 export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
 
 /**
