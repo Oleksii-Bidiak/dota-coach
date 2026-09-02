@@ -36,16 +36,31 @@ import {
  * than imported because `replay:horizon` is cohort-scoped and this report is
  * not, but the PREDICATE itself must never disagree between the two tools.
  *
- * The pass's own queue is matches carrying the CURRENT `PARSER_VERSION`'s
+ * The pass's own queue is matches carrying a chosen TARGET `PARSER_VERSION`'s
  * derived row — CONTEXT.md's own "matches carrying the current
- * PARSER_VERSION" figure — because those are already correctly parsed and a
- * re-download is pure preservation, no reparse required. A match carrying
- * only an OLDER version's row is reported separately (`staleRows` below),
- * never folded into the queue or either gate: re-downloading it alone would
- * not clear its staleness, so it is not this pass's job.
+ * PARSER_VERSION" figure at the moment this file was written — because those
+ * are already correctly parsed and a re-download is pure preservation, no
+ * reparse required. A match carrying only an OLDER version's row is reported
+ * separately (`staleRows` below), never folded into the queue or either
+ * gate: re-downloading it alone would not clear its staleness, so it is not
+ * this pass's job.
+ *
+ * **The target version is NEVER the live `PARSER_VERSION` import by
+ * default.** That was this file's own bug (found executing 01.5-05): a
+ * later plan in the SAME phase (01.5-03, 01.5-04) bumps `PARSER_VERSION` as
+ * part of ITS OWN work, which silently re-points this pre-flight at a door
+ * with zero banked rows the moment it runs — reporting "0 of 0" even though
+ * 114 real matches sit banked one version behind, still inside the window,
+ * still exactly what this pass exists to preserve. A criterion keyed off a
+ * constant this phase's own later plans mutate destroys itself. The default
+ * is instead computed FROM THE DATA (`pickDefaultParserVersion` — the
+ * version with the most banked rows), and an operator who wants a specific
+ * door can name it explicitly with `--parser-version <version>`, which this
+ * file's own regression tests exercise directly against that 2026-09-02
+ * bug shape.
  *
  * Answers, and refuses (non-zero exit) if either gate fails:
- *   1. the id list, oldest first, of in-window matches carrying the CURRENT
+ *   1. the id list, oldest first, of in-window matches carrying the TARGET
  *      `PARSER_VERSION`'s derived row — the pass's own queue, printed as a
  *      pair with its denominator (in-window / total carrying that version's
  *      row, any window state);
@@ -62,6 +77,18 @@ import {
  * Run BEFORE the preservation pass (Wave 3 of this phase) — never before
  * 01.5-01, 01.5-03 and 01.5-04 have all landed (this plan's own
  * `must_haves.prohibitions`).
+ *
+ * ```
+ * pnpm replay:preserve-plan -- --json --parser-version 2026-08-29.stream-column-mapping
+ * ```
+ *
+ * `--parser-version <version>` names the door explicitly — the ONLY way to
+ * get a stable target across a multi-batch pass (01.5-05 Task 2's own
+ * pre-flight-before-every-batch loop): as batches land, rows migrate from
+ * the old door to the new one, and an auto-picked "most populated" default
+ * would eventually flip mid-pass. Omit the flag for a one-off report, where
+ * the auto-picked default (the version with the most banked rows today) is
+ * the reasonable answer.
  */
 
 /**
@@ -100,12 +127,15 @@ export interface PreservePlanRow {
 }
 
 export interface PreservePlanReport {
+  /** The door this report priced — either `--parser-version` or the auto-picked default. See `buildPreservePlan`'s own doc comment for why this is never silently the live `PARSER_VERSION` import. */
+  parserVersion: string;
   /**
-   * Matches carrying the CURRENT `PARSER_VERSION`'s derived row, any window
+   * Matches carrying `parserVersion`'s derived row, any window
    * state — CONTEXT.md's own "matches carrying the current PARSER_VERSION"
-   * row. This, not the whole corpus, is the pass's target: these are already
-   * correctly parsed, so re-downloading them is pure preservation — no
-   * reparse required to make the `.dem` useful.
+   * row at the time this file was written. This, not the whole corpus, is
+   * the pass's target: these are already correctly parsed, so re-downloading
+   * them is pure preservation — no reparse required to make the `.dem`
+   * useful.
    */
   population: number;
   /** Subset of `population` still inside the retention window — the pass's actual queue size. */
@@ -132,13 +162,59 @@ export interface PreservePlanReport {
 }
 
 /**
+ * The default door when the operator does not name one with
+ * `--parser-version`: the `parserVersion` carried by the MOST rows in
+ * `rows` (nulls excluded — a row banked before the column existed is never
+ * a candidate door). A genuine tie breaks toward the lexicographically
+ * GREATEST version string, since this repo's `PARSER_VERSION` values are
+ * date-prefixed (`2026-09-01.message-layer`), so lexicographic order is
+ * chronological order and the newer door wins a tie rather than depending
+ * on `Map` iteration order.
+ *
+ * Deliberately data-derived, never the live `PARSER_VERSION` import — that
+ * was this file's own bug (found executing 01.5-05): a later plan in the
+ * SAME phase bumps the constant as part of its own unrelated work, which
+ * would silently re-point this pre-flight at an empty door the moment it
+ * runs. Returns `undefined` only when `rows` is empty or every row is
+ * `parserVersion: null` — the caller falls back to the live constant in
+ * that degenerate case, where the population is 0 regardless of which
+ * string is used.
+ */
+export function pickDefaultParserVersion(
+  rows: readonly PreservePlanRow[],
+): string | undefined {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (row.parserVersion === null) continue;
+    counts.set(row.parserVersion, (counts.get(row.parserVersion) ?? 0) + 1);
+  }
+
+  let best: string | undefined;
+  let bestCount = -1;
+  for (const [version, count] of counts) {
+    const isNewLeader = count > bestCount;
+    const isTieBreakWinner =
+      count === bestCount && best !== undefined && version > best;
+    if (isNewLeader || isTieBreakWinner) {
+      best = version;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/**
  * Pure — no Postgres, no filesystem. Every measured quantity (rows, disk
  * usage, artifact size) is INJECTED so the unit tests never touch either.
  *
  * `rows` carries EVERY match with a derived row, any `PARSER_VERSION` — ONE
- * query backs both halves of the report: the current-version subset becomes
- * `population`/`inWindow`/`matchIds` (the pass's queue), and the in-window
- * complement becomes `staleRows` (informational — see its own doc comment).
+ * query backs both halves of the report: the `params.parserVersion` subset
+ * becomes `population`/`inWindow`/`matchIds` (the pass's queue), and the
+ * in-window complement becomes `staleRows` (informational — see its own doc
+ * comment). The caller chooses `params.parserVersion` — see
+ * `pickDefaultParserVersion` for the recommended default; this function
+ * itself takes whatever string it is given and never reads the live
+ * `PARSER_VERSION` constant.
  */
 export function buildPreservePlan(params: {
   rows: readonly PreservePlanRow[];
@@ -193,6 +269,7 @@ export function buildPreservePlan(params: {
   const projectedHours = (inWindow * minutesPerMatch) / 60;
 
   return {
+    parserVersion: params.parserVersion,
     population,
     inWindow,
     matchIds,
@@ -217,8 +294,13 @@ export function formatPair(numerator: number, denominator: number): string {
 function printReport(report: PreservePlanReport): void {
   console.log(
     `preservation-pass queue — ${formatPair(report.inWindow, report.population)} matches ` +
-      `carrying the current PARSER_VERSION's derived row are still inside the ` +
-      `${REPLAY_WINDOW_DAYS}-day window (ADR-0013), the same predicate \`pnpm replay:horizon\` uses.\n`,
+      `carrying "${report.parserVersion}"'s derived row are still inside the ` +
+      `${REPLAY_WINDOW_DAYS}-day window (ADR-0013), the same predicate \`pnpm replay:horizon\` uses.` +
+      (report.parserVersion === PARSER_VERSION
+        ? ""
+        : ` (the live PARSER_VERSION is "${PARSER_VERSION}" — different; pass ` +
+          `--parser-version ${PARSER_VERSION} explicitly if that door is what you meant to price.)`) +
+      "\n",
   );
   console.log("oldest first:");
   const shown = report.matchIds.slice(0, 10);
@@ -256,10 +338,11 @@ function printReport(report: PreservePlanReport): void {
 
   console.log(
     `\nstaleness (informational, not queued by this pass): ${report.staleRows.toLocaleString("en-US")} ` +
-      `additional in-window rows carry an OLDER parser version than "${PARSER_VERSION}" — separate ` +
-      `from the ${report.inWindow} queued above. STATE.md records the 2026-08-29 PARSER_VERSION bump ` +
-      "(2026-08-29.stream-column-mapping) as having INFLATED this figure by re-flagging previously-" +
-      "healthy rows as stale — read this count with that bias, never quote it clean.",
+      `additional in-window rows carry a DIFFERENT parser version than "${report.parserVersion}" ` +
+      `(the door this report priced) — separate from the ${report.inWindow} queued above. STATE.md ` +
+      "records the 2026-08-29 PARSER_VERSION bump (2026-08-29.stream-column-mapping) as having " +
+      "INFLATED this figure by re-flagging previously-healthy rows as stale — read this count with " +
+      "that bias, never quote it clean.",
   );
 
   if (report.diskGateFailed || report.entityGateFailed) {
@@ -286,9 +369,11 @@ async function main(): Promise<number> {
     args: process.argv.slice(2).filter((arg) => arg !== "--"),
     options: {
       json: { type: "boolean" },
+      "parser-version": { type: "string" },
     },
   });
   const asJson = values.json === true;
+  const explicitParserVersion = values["parser-version"];
 
   loadEnvFiles();
   const env = loadEnv();
@@ -324,11 +409,21 @@ async function main(): Promise<number> {
       ? statSync(entitiesArtifactPath).size
       : 0;
 
+    // Never the live PARSER_VERSION import by default — see
+    // pickDefaultParserVersion's own doc comment for why (the 2026-09-02 bug
+    // this fixes). Falls back to the live constant only in the degenerate
+    // case where no row carries any named version — population is 0 either
+    // way there, so the choice is inert.
+    const targetParserVersion =
+      explicitParserVersion ??
+      pickDefaultParserVersion(planRows) ??
+      PARSER_VERSION;
+
     const report = buildPreservePlan({
       rows: planRows,
       nowSeconds: Math.floor(Date.now() / 1000),
       windowDays: REPLAY_WINDOW_DAYS,
-      parserVersion: PARSER_VERSION,
+      parserVersion: targetParserVersion,
       usedBytes: usage.usedBytes,
       budgetBytes: usage.capBytes,
       entityArtifactBytes,

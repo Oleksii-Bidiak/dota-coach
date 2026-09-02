@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPreservePlan,
   formatPair,
+  pickDefaultParserVersion,
   type PreservePlanRow,
 } from "./preservePlan";
 
@@ -146,5 +147,83 @@ describe("formatPair", () => {
   it("prints a pair without dividing, including 0 of 0", () => {
     expect(formatPair(0, 0)).toBe("0 of 0");
     expect(formatPair(3, 10)).toBe("3 of 10");
+  });
+});
+
+// 2026-09-02: the actual bug found executing 01.5-05. preservePlan.ts used to
+// pass the LIVE `PARSER_VERSION` import straight into buildPreservePlan.
+// 01.5-03/04 bumped that constant twice as part of THEIR OWN unrelated work
+// (message-layer widening), which silently re-pointed this pre-flight at a
+// door with zero banked rows — reporting "0 of 0" even though 114 real,
+// still-in-window matches sat banked one version behind. These tests pin the
+// fix (pickDefaultParserVersion) directly against that failure shape so it
+// cannot recur silently.
+describe("pickDefaultParserVersion — the door destroys itself if it is a live constant", () => {
+  it("picks the most-populated banked version, never an empty one just because a later plan bumped PARSER_VERSION", () => {
+    const rows: PreservePlanRow[] = [
+      ...Array.from({ length: 114 }, (_, i) =>
+        row({
+          matchId: i + 1,
+          parserVersion: "2026-08-29.stream-column-mapping",
+        }),
+      ),
+      // The live PARSER_VERSION has already moved on and carries exactly
+      // ONE row — the shape 01.5-04's own measurement replay left behind.
+      row({ matchId: 9999, parserVersion: "2026-09-01.message-layer" }),
+    ];
+
+    expect(pickDefaultParserVersion(rows)).toBe(
+      "2026-08-29.stream-column-mapping",
+    );
+  });
+
+  it("returns undefined on an empty or all-null population — never throws", () => {
+    expect(pickDefaultParserVersion([])).toBeUndefined();
+    expect(
+      pickDefaultParserVersion([row({ parserVersion: null })]),
+    ).toBeUndefined();
+  });
+
+  it("breaks a genuine tie toward the lexicographically greatest (newest, date-prefixed) version", () => {
+    const rows: PreservePlanRow[] = [
+      row({ matchId: 1, parserVersion: "2026-08-01.older" }),
+      row({ matchId: 2, parserVersion: "2026-09-01.newer" }),
+    ];
+    expect(pickDefaultParserVersion(rows)).toBe("2026-09-01.newer");
+  });
+});
+
+describe("buildPreservePlan — never empties merely because a live constant advanced", () => {
+  it("prices a non-zero queue against the auto-picked door, reproducing (and pinning the fix for) the 2026-09-02 defect", () => {
+    const rows: PreservePlanRow[] = Array.from({ length: 114 }, (_, i) =>
+      row({
+        matchId: i + 1,
+        parserVersion: "2026-08-29.stream-column-mapping",
+      }),
+    );
+
+    const target = pickDefaultParserVersion(rows)!;
+    const report = basePlan({ rows, parserVersion: target });
+
+    expect(report.parserVersion).toBe("2026-08-29.stream-column-mapping");
+    expect(report.population).toBe(114);
+    expect(report.inWindow).toBe(114);
+
+    // The BUG this test exists to catch: pricing against a DIFFERENT,
+    // more-recently-bumped constant empties the queue even though 114 real
+    // matches are banked and reachable. buildPreservePlan itself still
+    // takes whatever parserVersion it is given — the fix lives in the
+    // CALLER (main()) never defaulting to the live import, which is what
+    // pickDefaultParserVersion and its own tests above pin.
+    const staleTargetReport = basePlan({
+      rows,
+      parserVersion: "2026-09-01.message-layer",
+    });
+    expect(staleTargetReport.population).toBe(0);
+  });
+
+  it("carries the target parserVersion on the report for transparency", () => {
+    const report = basePlan({ parserVersion: "some-explicit-door" });
+    expect(report.parserVersion).toBe("some-explicit-door");
   });
 });
