@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.5-06-PLAN.md
-last_updated: "2026-09-02T12:09:23.566Z"
+stopped_at: Completed 01.5-05-PLAN.md
+last_updated: "2026-09-02T13:08:29.614Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 execution started
-state_head: e341f6f73665d1b37c9193b63f783c8d59d122a2
+state_head: 7649d1ca1c8e968d502e17b6729b3e3597a46e05
 progress:
   total_phases: 14
   completed_phases: 5
   total_plans: 75
-  completed_plans: 73
+  completed_plans: 74
   percent: 36
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -163,6 +163,7 @@ _Updated after each plan completion_
 | Phase 01.5 P03                    | ~19 min commit span                                                              | 3 tasks | 14 files |
 | Phase 01.5 P04                    | ~40 min commit span                                                              | 3 tasks | 22 files |
 | Phase 01.5 P06                    | ~34 min commit span                                                              | 3 tasks | 16 files |
+| Phase 01.5 P05 | ~26 min commit span | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -372,6 +373,9 @@ Recent decisions affecting current work:
 - [Phase 01.5]: 01.5-06: getStreams narrows the damage read path off the OOM-risking composed payload (getDerived); the view is addressed at #/match/<id>/damage; coveragePair.ts is the one computation both the CLI and the web render.
 - [Phase 01.5]: 01.5-06: used the Ukrainian word for damage (shkoda), not CONTEXT.md D-20's word matching Valve's own tab, for the renamed view label -- SPEC-0075's glossary rule (glossary.test.ts) already bans that word in user-facing text; flagged for founder review (WINDOWS.md #19).
 - [Phase 01.5]: 01.5-06: the damage stream's coverage pair on the view uses data.events verbatim on all three positions (no new API route permitted, criterion 2 requires every number to trace to the match payload) -- a construed, tautological reading flagged for founder review (WINDOWS.md #20).
+- [Phase 01.5]: 01.5-05: founder approved run-now over freshly measured numbers (114->113 in-window, ~14.9GB projected disk, entity headroom 39.8%, 2-19h range) -- recorded verbatim.
+- [Phase 01.5]: 01.5-05: preservePlan.ts's door-selection default fixed in two rounds during execution, both found by testing against the live corpus -- prefer live PARSER_VERSION if it has in-window rows, else fall back by IN-WINDOW population never overall population.
+- [Phase 01.5]: 01.5-05: the pass stopped at 14/113 landed because pnpm replay:preserve-plan's entity-artifact gate correctly refused a further batch (82.4% of its 60 MB bound) -- a designed stop per threat T-01.5-05B, not a failure; continuation needs a bound/scope decision outside this plan.
 
 ### Pending Todos
 
@@ -411,8 +415,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-02T12:09:22.953Z
-Stopped at: Completed 01.5-06-PLAN.md
+Last session: 2026-09-02T13:08:29.104Z
+Stopped at: Completed 01.5-05-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

@@ -653,7 +653,7 @@ Plans:
 
 **Wave 4** _(blocked on Wave 3 completion)_
 
-- [ ] 01.5-05-PLAN.md — Wave 4: `checkpoint:decision` (one-way), then the preservation pass over the in-window corpus, oldest-first and sequential in gated batches — and a report of what LANDED, read off the disk and the database rather than off the run's own summary (the 01.3-15 precedent)
+- [x] 01.5-05-PLAN.md — Wave 4: `checkpoint:decision` (one-way), then the preservation pass over the in-window corpus, oldest-first and sequential in gated batches — and a report of what LANDED, read off the disk and the database rather than off the run's own summary (the 01.3-15 precedent)
 - [x] 01.5-06-PLAN.md — Wave 4, TRACER: the Damage slice end to end — `getStreams` narrows the read to one column and takes the recorded Postgres OOM off this path, «Подробиці» becomes «Урон», `formatCoveragePair`'s computation moves to `packages/core` with two renderers (D-21), and criterion 2 is proven by a test that fails if the renderer computes anything. Runs in PARALLEL with the pass, which is D-23's «preservation pass in the background → ONE complete slice» read literally
 
 **Wave 5** _(blocked on Wave 4 completion)_
