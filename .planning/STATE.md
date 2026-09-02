@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 01.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
-status: executing
-stopped_at: Completed 01.5-05-PLAN.md
-last_updated: "2026-09-02T13:08:29.614Z"
+status: verifying
+stopped_at: Completed 01.5-07-PLAN.md
+last_updated: "2026-09-02T13:40:58.411Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 execution started
-state_head: 7649d1ca1c8e968d502e17b6729b3e3597a46e05
+state_head: e2d96ef157f6096fa4d7768f4791508fd79c1163
 progress:
   total_phases: 14
   completed_phases: 5
   total_plans: 75
-  completed_plans: 74
+  completed_plans: 75
   percent: 36
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
@@ -164,6 +164,7 @@ _Updated after each plan completion_
 | Phase 01.5 P04                    | ~40 min commit span                                                              | 3 tasks | 22 files |
 | Phase 01.5 P06                    | ~34 min commit span                                                              | 3 tasks | 16 files |
 | Phase 01.5 P05 | ~26 min commit span | 3 tasks | 6 files |
+| Phase 01.5 P07 | ~11 min commit span (preceded by substantial context reading) | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -376,6 +377,8 @@ Recent decisions affecting current work:
 - [Phase 01.5]: 01.5-05: founder approved run-now over freshly measured numbers (114->113 in-window, ~14.9GB projected disk, entity headroom 39.8%, 2-19h range) -- recorded verbatim.
 - [Phase 01.5]: 01.5-05: preservePlan.ts's door-selection default fixed in two rounds during execution, both found by testing against the live corpus -- prefer live PARSER_VERSION if it has in-window rows, else fall back by IN-WINDOW population never overall population.
 - [Phase 01.5]: 01.5-05: the pass stopped at 14/113 landed because pnpm replay:preserve-plan's entity-artifact gate correctly refused a further batch (82.4% of its 60 MB bound) -- a designed stop per threat T-01.5-05B, not a failure; continuation needs a bound/scope decision outside this plan.
+- [Phase 01.5]: [Phase 01.5]: 01.5-07: all three frozen message-layer ties (net_worth_rank, camps_stacked, stun_duration) are BUILDABLE on the 15-replay corpus (14 contributing replays each) and all three KILL their >=90% bar -- 85.0%, 5.0%, 2.9%. stun_duration gains no rung-1 referee; Phase 1.9's D-08 rung-2 swing carries the whole weight for that field, unchanged by this plan.
+- [Phase 01.5]: [Phase 01.5]: 01.5-07: net_worth_rank's counterpart ranking is per-team (0-indexed), not global 1-10 -- a first-pass global ranking scored 5.7% (worse than chance) before a live sample, read before recording any verdict, showed the scoreboard field's real per-team shape. Re-ranked correctly, agreement rose to 85.0%. Rule 1 deviation, fixed and committed before the verdict was recorded.
 
 ### Pending Todos
 
@@ -415,8 +418,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-02T13:08:29.104Z
-Stopped at: Completed 01.5-05-PLAN.md
+Last session: 2026-09-02T13:40:57.739Z
+Stopped at: Completed 01.5-07-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

@@ -658,7 +658,7 @@ Plans:
 
 **Wave 5** _(blocked on Wave 4 completion)_
 
-- [ ] 01.5-07-PLAN.md — Wave 5: criterion 6 — the three frozen ties answered as pairs with their denominators against the ≥90% two-sided bar, with `UNBUILDABLE` as a third outcome so a `0/0` pair can never read as a pass
+- [x] 01.5-07-PLAN.md — Wave 5: criterion 6 — the three frozen ties answered as pairs with their denominators against the ≥90% two-sided bar, with `UNBUILDABLE` as a third outcome so a `0/0` pair can never read as a pass
 
 **One consequence of the split, recorded here rather than left to drift.** D-20 names SIX match views. Three of them render finders that now live in Phase 1.9, and `apps/web/src/routing.ts`'s own «Кімната» precedent forbids shipping a tab that does nothing. So `01.5-06` ships THREE views and records the six-view target in that file's doc comment with Phase 1.9 named as where the rest arrive. The SET is unchanged; its delivery is split, exactly as the phase was.
 
