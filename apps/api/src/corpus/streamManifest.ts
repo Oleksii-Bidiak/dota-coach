@@ -26,6 +26,8 @@
  * quote-the-pair doctrine exists to name, applied here to storage.
  */
 
+import { computeCoveragePair, type CoveragePairInput } from "@dotacoach/core";
+
 /**
  * One array stream the parser writes, in the order `assertDerivedShape`
  * validates its OPTIONAL streams, with `positions` (validated unconditionally,
@@ -225,17 +227,20 @@ export function streamState(
   return rowCount > 0 ? "present" : "empty";
 }
 
-export interface CoveragePairInput {
-  stream: string;
-  banked: number;
-  bankedAny: number;
-  population: number;
-}
+export type { CoveragePairInput };
 
 /**
  * Renders SPEC-0085's literal coverage pair — "N of M rows banked <stream> /
  * K of M in total" — with thousands separators, so it reads as `1,178` the
  * way every measured figure in this phase's documents does.
+ *
+ * **The English CLI string, over the shared core computation (01.5-06,
+ * D-21).** The four raw counts are computed once, by
+ * `computeCoveragePair` in `@dotacoach/core` — the SAME function the «Шкода»
+ * match view's Ukrainian formatter reads. This function only turns that
+ * structured pair into words; it must never diverge from the numbers the
+ * core function returns, which is what keeps this CLI line and the web's
+ * Ukrainian line unable to disagree about a figure.
  *
  * The parameter object is deliberately TOTAL: there is no overload that
  * omits a denominator, because a half-quote must be IMPOSSIBLE rather than
@@ -251,12 +256,8 @@ export interface CoveragePairInput {
  * report's centre, ADR-0020). Excluding the awkward half of a denominator is
  * the defect `.claude/rules/analysis-quality.md` exists to name.
  */
-export function formatCoveragePair({
-  stream,
-  banked,
-  bankedAny,
-  population,
-}: CoveragePairInput): string {
+export function formatCoveragePair(input: CoveragePairInput): string {
+  const { stream, banked, bankedAny, population } = computeCoveragePair(input);
   const fmt = (n: number): string => n.toLocaleString("en-US");
   return (
     `${fmt(banked)} of ${fmt(population)} rows banked ${stream} / ` +

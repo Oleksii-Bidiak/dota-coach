@@ -1,6 +1,7 @@
 import {
   heroName,
   ukPlural,
+  type CoveragePair,
   type FocusGroupId,
   type FocusProgress,
   type Locale,
@@ -301,6 +302,14 @@ export interface UiStrings {
   damageNoStream: string;
   /** The hero column's own header, in the DataTable adopted by 01.5-06. */
   damageHeroColumnLabel: string;
+  /**
+   * The damage stream's coverage pair (01.5-06, D-21) — the SAME structured
+   * pair `apps/api/src/corpus/streamManifest.ts`'s `formatCoveragePair`
+   * renders as its English CLI line, over the shared `computeCoveragePair`
+   * from `@dotacoach/core`. Shaped like `matchScreenName`: a typed
+   * formatter, never a second computation of the numbers.
+   */
+  damageCoveragePairLine: (pair: CoveragePair) => string;
   /** Own hands plus owned units — the number the Dota client shows. */
   damageTotalToHeroes: string;
   damageDealtToHeroes: string;
@@ -628,6 +637,8 @@ const en: UiStrings = {
   damageNoStream:
     "No damage stream was banked for this match. Our parser started recording it on 2026-08-11 and never fills it in backwards, so older matches carry none — this is «nobody looked», not «nobody dealt damage».",
   damageHeroColumnLabel: "Hero",
+  damageCoveragePairLine: (pair) =>
+    `Damage stream: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} events banked`,
   damageTotalToHeroes: "To heroes, total",
   damageDealtToHeroes: "By their own hands",
   damageFromOwnedUnits: "Through their units",
@@ -941,6 +952,8 @@ const uk: UiStrings = {
   damageNoStream:
     "Для цього матчу потік шкоди не забанковано. Парсер почав його писати 11.08.2026 і назад не заповнює, тож старіші матчі його не несуть — це «ніхто не дивився», а не «ніхто не завдав шкоди».",
   damageHeroColumnLabel: "Герой",
+  damageCoveragePairLine: (pair) =>
+    `Потік шкоди: ${pair.banked.toLocaleString()} з ${pair.population.toLocaleString()} подій забанковано`,
   damageTotalToHeroes: "По героях, разом",
   damageDealtToHeroes: "Власноруч",
   damageFromOwnedUnits: "Від його юнітів",

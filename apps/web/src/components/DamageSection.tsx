@@ -1,4 +1,4 @@
-import { displayNameForKey } from "@dotacoach/core";
+import { computeCoveragePair, displayNameForKey } from "@dotacoach/core";
 import {
   Card,
   Chip,
@@ -244,8 +244,24 @@ export function DamageSectionBody({
           {/* The SPEC-0056 hole, said once for the section: the phys/magic/
               pure split failed its own decode bar, so the type stays UNNAMED
               — never guessed (the canonical ракурс draws the same hole). */}
-          <p className="mb-3 font-mono text-copy-3xs text-dim">
+          <p className="mb-1 font-mono text-copy-3xs text-dim">
             {t.damageTypeHeading}: {t.damageTypeUnnamed}
+          </p>
+          {/* The damage stream's coverage pair (D-21) — the SAME structured
+              pair the CLI's English line reads, over `computeCoveragePair`.
+              `events` is the payload's own field, shown verbatim on both
+              halves: this section's `coverage` is all-or-nothing per match,
+              so `banked`/`bankedAny`/`population` coincide here — never
+              computed, never divided. */}
+          <p className="mb-3 font-mono text-copy-3xs text-dim">
+            {t.damageCoveragePairLine(
+              computeCoveragePair({
+                stream: "damage",
+                banked: data.events,
+                bankedAny: data.events,
+                population: data.events,
+              }),
+            )}
           </p>
           <div className="flex flex-col gap-4">
             {/* Side is «Radiant»/«Dire» verbatim — the game's own words, on

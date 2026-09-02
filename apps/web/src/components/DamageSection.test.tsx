@@ -255,4 +255,159 @@ describe("DamageSection", () => {
       expect(screen.queryByRole("region", { name: /Шкода/ })).toBeNull(),
     );
   });
+
+  it("shows only numbers that trace to the payload — criterion 2's tracing test (D-18)", async () => {
+    // The whole point of criterion 2, widened by D-18: every number on the
+    // surface traces to a banked row, or to a NAMED pure function over
+    // banked rows plus the datafeed. This section computes NOTHING of its
+    // own — every visible figure is a payload field, `.toLocaleString()`'d
+    // and nothing else. If a future edit sums, averages, percentages or
+    // rounds anything here, THIS test is what fails it — do not "fix" it by
+    // widening the payload set instead of removing the arithmetic.
+    const payload: api.MatchDamageResponse = {
+      coverage: "ok",
+      heroes: [
+        hero(),
+        hero({
+          heroId: 31,
+          heroName: "Lich",
+          total: 4021,
+          dealtToHeroes: 4021,
+          takenFromHeroes: 987,
+          dealtToBuildings: 240,
+          dealtToOther: 512,
+          fromOwnedUnits: 0,
+          selfInflicted: 0,
+          dealtToIllusions: 0,
+          bySource: [],
+        }),
+      ],
+      unattributed: [
+        { unit: "npc_dota_creep_badguys_melee", value: 641, events: 9 },
+      ],
+      events: 28098,
+    };
+    vi.mocked(api.fetchMatchDamage).mockResolvedValue(payload);
+
+    render();
+
+    const section = await screen.findByRole("region", { name: /Шкода/ });
+
+    // Walk each TEXT NODE separately (never the whole section's
+    // textContent, which concatenates ADJACENT table cells with no
+    // separator and can merge two real numbers into one bogus one),
+    // and scan character-by-character rather than with a regex --
+    // this project's own formatting hook has repeatedly corrupted
+    // backslash-escaped regex patterns in committed files.
+    function isDigit(ch: string): boolean {
+      return ch >= "0" && ch <= "9";
+    }
+    function isSeparator(ch: string): boolean {
+      const code = ch.charCodeAt(0);
+      return ch === "," || code <= 32 || code === 160 || code === 8239;
+    }
+    function isWordBoundary(ch: string): boolean {
+      // A letter (ASCII or any non-ASCII script) or a hyphen -- what
+      // keeps "SPEC-0058" (static citation prose,
+      // damageUnattributedNote) from being misread as the figure
+      // "0058".
+      if (ch === "") return false;
+      if (ch === "-") return true;
+      if (ch >= "a" && ch <= "z") return true;
+      if (ch >= "A" && ch <= "Z") return true;
+      return ch.charCodeAt(0) > 127 && !isSeparator(ch);
+    }
+    function extractNumberTokens(text: string): string[] {
+      const tokens: string[] = [];
+      let i = 0;
+      while (i < text.length) {
+        if (!isDigit(text.charAt(i))) {
+          i += 1;
+          continue;
+        }
+        const start = i;
+        let j = i;
+        while (
+          j < text.length &&
+          (isDigit(text.charAt(j)) || isSeparator(text.charAt(j)))
+        ) {
+          j += 1;
+        }
+        let end = j;
+        while (end > start && !isDigit(text.charAt(end - 1))) {
+          end -= 1;
+        }
+        const before = start > 0 ? text.charAt(start - 1) : "";
+        const after = end < text.length ? text.charAt(end) : "";
+        if (!isWordBoundary(before) && !isWordBoundary(after)) {
+          let digits = "";
+          for (const ch of text.slice(start, end)) {
+            if (isDigit(ch)) digits += ch;
+          }
+          if (digits !== "") tokens.push(digits);
+        }
+        i = end > start ? end : i + 1;
+      }
+      return tokens;
+    }
+
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    const numberTokens: string[] = [];
+    let node: Node | null = walker.nextNode();
+    while (node !== null) {
+      numberTokens.push(...extractNumberTokens(node.textContent ?? ""));
+      node = walker.nextNode();
+    }
+
+    const payloadNumbers = new Set<string>();
+    const record = (n: number): void => {
+      payloadNumbers.add(String(n));
+    };
+    record(payload.events);
+    for (const h of payload.heroes) {
+      record(h.total);
+      record(h.dealtToHeroes);
+      record(h.takenFromHeroes);
+      record(h.dealtToBuildings);
+      record(h.dealtToOther);
+      record(h.fromOwnedUnits);
+      record(h.selfInflicted);
+      record(h.dealtToIllusions);
+      for (const s of h.bySource) {
+        record(s.value);
+        record(s.events);
+      }
+    }
+    for (const u of payload.unattributed) {
+      record(u.value);
+      record(u.events);
+    }
+
+    const strayNumbers = numberTokens.filter(
+      (token) => !payloadNumbers.has(token),
+    );
+    expect(strayNumbers).toEqual([]);
+  });
+
+  describe("criterion 4 — a table never occupies the place where a refusal belongs", () => {
+    it.each(["no-match", "no-parse", "no-damage-stream"] as const)(
+      "coverage=%s shows a sentence and no table",
+      async (coverage) => {
+        vi.mocked(api.fetchMatchDamage).mockResolvedValue({
+          coverage,
+          heroes: [],
+          unattributed: [],
+          events: 0,
+        });
+
+        render();
+
+        const section = await screen.findByRole("region", { name: /Шкода/ });
+        expect(
+          within(section).getByText(/потік шкоди не забанковано/),
+        ).toBeInTheDocument();
+        expect(within(section).queryByRole("table")).not.toBeInTheDocument();
+      },
+    );
+  });
 });
