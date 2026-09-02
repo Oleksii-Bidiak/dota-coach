@@ -24,6 +24,7 @@ import {
   type DerivedBuyback,
   type DerivedFirstBlood,
   type DerivedGameStateEvent,
+  type DerivedMatchMetadataPlayer,
   type Match,
   type MatchPlayback,
   type ParsedReplay,
@@ -792,6 +793,163 @@ const gameStatesSchema = z.object({
     .optional(),
 });
 
+/**
+ * Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+ * scoreboard, ten rows per replay, mirroring `DerivedMatchMetadataPlayer`
+ * field for field. Every optional Go field carries `.optional()` here — a
+ * zod object STRIPS what it does not name, so a field left out disappears
+ * from a parsed row with no error anywhere; the DB-backed round-trip cases
+ * in `postgresReplayStore.test.ts` catch this trap with real data rather
+ * than by re-reading this schema. Registered here AND in
+ * `apps/api/src/corpus/streamManifest.ts`'s `DERIVED_STREAMS` in the same
+ * commit — `streamManifest.test.ts`'s cross-file pin reads this array's
+ * text and asserts the two name the same set.
+ */
+const matchMetadataPlayersSchema = z.object({
+  matchMetadataPlayers: z
+    .array(
+      z.object({
+        matchId: z.number(),
+        teamNumber: z.number(),
+        playerSlot: z.number(),
+
+        farmScore: z.number().optional(),
+        fightScore: z.number().optional(),
+        pushScore: z.number().optional(),
+        supportScore: z.number().optional(),
+
+        campsStacked: z.number().optional(),
+        wardsDewarded: z.number().optional(),
+        couriersKilled: z.number().optional(),
+        rapiersPurchased: z.number().optional(),
+        aegisSnatched: z.number().optional(),
+        rampages: z.number().optional(),
+        tripleKills: z.number().optional(),
+        observerWardsPlaced: z.number().optional(),
+        sentryWardsPlaced: z.number().optional(),
+        supportGoldSpent: z.number().optional(),
+        winStreak: z.number().optional(),
+        bestWinStreak: z.number().optional(),
+        laneSelectionFlags: z.number().optional(),
+        rankMmrBoostType: z.number().optional(),
+        heroXp: z.number().optional(),
+        featuredHeroStickerIndex: z.number().optional(),
+        featuredHeroStickerQuality: z.number().optional(),
+        teamSlot: z.number().optional(),
+        gamePlayerId: z.number().optional(),
+
+        netWorthRank: z.number().optional(),
+        avgGpmX16: z.number().optional(),
+        avgXpmX16: z.number().optional(),
+        avgKillsX16: z.number().optional(),
+        avgAssistsX16: z.number().optional(),
+        avgDeathsX16: z.number().optional(),
+        bestGpmX16: z.number().optional(),
+        bestXpmX16: z.number().optional(),
+        bestKillsX16: z.number().optional(),
+        bestAssistsX16: z.number().optional(),
+        avgStatsCalibrated: z.boolean().optional(),
+
+        stunDuration: z.number().optional(),
+
+        abilityUpgrades: z.array(z.number()).optional(),
+        graphHeroDamage: z.array(z.number()).optional(),
+        graphNetWorth: z.array(z.number()).optional(),
+        guildIds: z.array(z.number()).optional(),
+        levelUpTimes: z.array(z.number()).optional(),
+
+        autoStyleCriteria: z
+          .array(
+            z.object({
+              nameToken: z.number().optional(),
+              value: z.number().optional(),
+            }),
+          )
+          .optional(),
+        contractProgress: z
+          .array(
+            z.object({
+              guildId: z.number().optional(),
+              eventId: z.number().optional(),
+              challengeInstanceId: z.number().optional(),
+              challengeParameter: z.number().optional(),
+              contractStars: z.number().optional(),
+              contractSlot: z.number().optional(),
+              completed: z.boolean().optional(),
+            }),
+          )
+          .optional(),
+        eventData: z
+          .array(
+            z.object({
+              eventId: z.number().optional(),
+              eventPoints: z.number().optional(),
+              challengeInstanceId: z.number().optional(),
+              challengeQuestId: z.number().optional(),
+              challengeQuestChallengeId: z.number().optional(),
+              challengeCompleted: z.boolean().optional(),
+              challengeRankCompleted: z.number().optional(),
+              challengeRankPreviouslyCompleted: z.number().optional(),
+              eventOwned: z.boolean().optional(),
+              periodicPointAdjustments: z.number().optional(),
+              activeSeasonId: z.number().optional(),
+              actionsGrantedCount: z.number(),
+              periodicResourcesCount: z.number(),
+            }),
+          )
+          .optional(),
+        inventorySnapshot: z
+          .array(
+            z.object({
+              itemId: z.array(z.number()).optional(),
+              gameTime: z.number().optional(),
+              kills: z.number().optional(),
+              deaths: z.number().optional(),
+              assists: z.number().optional(),
+              level: z.number().optional(),
+              lastHits: z.number().optional(),
+              denies: z.number().optional(),
+              flags: z.number().optional(),
+            }),
+          )
+          .optional(),
+        items: z
+          .array(
+            z.object({
+              itemId: z.number().optional(),
+              purchaseTime: z.number().optional(),
+            }),
+          )
+          .optional(),
+        kills: z
+          .array(
+            z.object({
+              victimSlot: z.number().optional(),
+              count: z.number().optional(),
+            }),
+          )
+          .optional(),
+        overworldRewards: z
+          .object({
+            overworldId: z.number().optional(),
+            tokenCount: z.number(),
+          })
+          .optional(),
+        victoryPrediction: z
+          .array(
+            z.object({
+              itemId: z.number().optional(),
+              itemDefIndex: z.number().optional(),
+              startingValue: z.number().optional(),
+              isVictory: z.boolean().optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -865,6 +1023,11 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     // commit — streamManifest.test.ts's cross-file pin reads this array's
     // text and asserts the two name the same set.
     ownedUnitSamplesSchema,
+    // Phase 1.5, 01.5-03 (D-01/D-04). Registered here AND in
+    // apps/api/src/corpus/streamManifest.ts's DERIVED_STREAMS in the same
+    // commit — streamManifest.test.ts's cross-file pin reads this array's
+    // text and asserts the two name the same set.
+    matchMetadataPlayersSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -1283,6 +1446,27 @@ export function readDerivedGameStates(
 }
 
 /**
+ * Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+ * scoreboard, in the `readDerivedOwnedUnitSamples` shape: safeParse, throw
+ * `DerivedReplayShapeError` with `describe(...)` on failure, return the
+ * parsed key. Same absence contract as every stream beside it — `undefined`
+ * for a row banked before this parser version, NOT backfilled, and an empty
+ * array is a real answer distinct from absence. Unlike the eleven read-floor
+ * readers above it, this one IS wired into `readParsedReplay` below — see
+ * that function's own comment for why.
+ */
+export function readDerivedMatchMetadataPlayers(
+  raw: unknown,
+  matchId: number,
+): DerivedMatchMetadataPlayer[] | undefined {
+  const parsed = matchMetadataPlayersSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.matchMetadataPlayers;
+}
+
+/**
  * Per-second hero possession and cooldown state as the parser banked it
  * (Phase 1.1 Tier B), RE-JOINED at this read edge into the same
  * `DerivedItemStateSample[]` shape the pre-SPEC-0085 single-key wire produced.
@@ -1425,14 +1609,23 @@ function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
  * The rule: any one stream present ⇒ a `ParsedReplay`. `creepDeaths` degrades
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
- * `modifiers`, `playerRanks`, `goldLostSteps`, `resourceSamples` and
- * `itemStates` stay ABSENT when never written — "this parse never looked" must
- * not read as "nothing happened". All ten absent ⇒ `undefined`. Throws
- * `DerivedReplayShapeError` on a malformed row: the degradation policy belongs
- * to the caller. `itemStateDescriptors` (SPEC-0085, 01.3-06) is not an
- * eleventh stream in this rule — it is the other half of `itemStates`, and
- * `readDerivedItemStates` already folds it in before this function ever sees
- * the result.
+ * `modifiers`, `playerRanks`, `goldLostSteps`, `resourceSamples`,
+ * `itemStates`, `ownedUnitSamples` and `matchMetadataPlayers` stay ABSENT
+ * when never written — "this parse never looked" must not read as "nothing
+ * happened". All twelve absent ⇒ `undefined`. Throws `DerivedReplayShapeError`
+ * on a malformed row: the degradation policy belongs to the caller.
+ * `itemStateDescriptors` (SPEC-0085, 01.3-06) is not a thirteenth stream in
+ * this rule — it is the other half of `itemStates`, and `readDerivedItemStates`
+ * already folds it in before this function ever sees the result.
+ *
+ * `matchMetadataPlayers` (Phase 1.5, 01.5-03, D-01/D-04) is the first of the
+ * eleven-read-floor-style streams to reach THIS composition — every other
+ * stream added since SPEC-0086 (`heals`, `abilityCasts`, ...) deliberately
+ * stayed off `ParsedReplay` because it had no named consumer yet
+ * (`resourceSampleHasNoConsumer.test.ts`'s own family of pins). The
+ * per-player scoreboard is different: it is the dialogue-evidence input this
+ * plan's own objective names, so it joins the composition here rather than
+ * waiting beside its siblings.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -1455,6 +1648,12 @@ export function readParsedReplay(
   // exact precedent `resourceSamples`/`playerRanks` already set inside this
   // same composition.
   const ownedUnitSamples = readDerivedOwnedUnitSamples(raw, match.matchId);
+  // Phase 1.5, 01.5-03 (D-01/D-04). See this function's own doc comment for
+  // why this stream, unlike its eleven-read-floor siblings, IS wired here.
+  const matchMetadataPlayers = readDerivedMatchMetadataPlayers(
+    raw,
+    match.matchId,
+  );
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -1466,7 +1665,8 @@ export function readParsedReplay(
     goldLostSteps === undefined &&
     resourceSamples === undefined &&
     itemStates === undefined &&
-    ownedUnitSamples === undefined
+    ownedUnitSamples === undefined &&
+    matchMetadataPlayers === undefined
   ) {
     return undefined;
   }
@@ -1483,5 +1683,6 @@ export function readParsedReplay(
     ...(resourceSamples === undefined ? {} : { resourceSamples }),
     ...(itemStates === undefined ? {} : { itemStates }),
     ...(ownedUnitSamples === undefined ? {} : { ownedUnitSamples }),
+    ...(matchMetadataPlayers === undefined ? {} : { matchMetadataPlayers }),
   };
 }

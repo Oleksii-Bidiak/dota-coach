@@ -138,6 +138,15 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
   gameState: jsonb("game_state"),
   ownedUnitSamples: jsonb("owned_unit_samples"),
   /**
+   * Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+   * scoreboard, ten rows per replay, one more nullable per-stream jsonb
+   * column on the identical convention every column above already states —
+   * NULL means "banked before this column existed" (a true and useful
+   * statement, never missing data), additive only: no existing column is
+   * altered and `raw` is untouched.
+   */
+  matchMetadataPlayers: jsonb("match_metadata_players"),
+  /**
    * The stream manifest (ADR-0026, SPEC-0085, 01.3-07).
    *
    * 1. **What it is** — the list of stream keys the WRITING parser version

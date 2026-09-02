@@ -24,6 +24,7 @@ import type {
   DerivedBuyback,
   DerivedFirstBlood,
   DerivedGameStateEvent,
+  DerivedMatchMetadataPlayer,
 } from "@dotacoach/core";
 
 import { spawnGoParser, type SpawnParser } from "./goParserLauncher";
@@ -67,6 +68,24 @@ export interface ReplayParser {
  * and nothing in a row says which parser wrote it. `killerKindRepair` cleans
  * that up on read; this bump is what stops the next one happening silently.
  *
+ * - `2026-09-01.match-metadata` — Phase 1.5, 01.5-03 (D-01/D-04). Reads the
+ *   post-match SCOREBOARD, `OnCDOTAMatchMetadataFile` — ten rows per replay,
+ *   keyed by match and player. This is the FIRST stream this parser reads off
+ *   the message layer rather than the combat log or entity state (01.5-02
+ *   decoded it; this bump is the first parse run that banks it). Nothing else
+ *   moves: every prior stream's output is byte-for-byte unchanged.
+ *
+ *   Two `PARSER_VERSION` bumps in this phase are correct, not a mistake —
+ *   01.5-04 bumps again for the game-events layer, immediately below this
+ *   entry once it lands. Nothing re-parses between them, so the cost of
+ *   having two is zero and each bump names exactly what changed.
+ *
+ *   STATE.md already records the 2026-08-29 bump immediately below as having
+ *   inflated staleness counts (every row banked before it now reads stale
+ *   against `staleDerived`, whether or not it actually lost data). This bump
+ *   compounds that same known bias rather than creating a new one — a row
+ *   banked before `2026-09-01.match-metadata` was never wrong, it simply
+ *   predates a stream nobody asked it to carry.
  * - `2026-08-29.stream-column-mapping` — 01.4-07 Task 2. Not a parser change
  *   at all: the Go binary's JSONL output is byte-for-byte unchanged. What
  *   changed is `postgresReplayStore.ts`'s `streamColumnValues()`, which built
@@ -305,7 +324,7 @@ export interface ReplayParser {
  * - (rows with NULL) — everything banked before this column existed, i.e. the
  *   149-match §F corpus and the SPEC-0040 public-cohort wave.
  */
-export const PARSER_VERSION = "2026-08-29.stream-column-mapping";
+export const PARSER_VERSION = "2026-09-01.match-metadata";
 
 /**
  * @param moduleDir the `services/replay-parser` directory — `go run` resolves
@@ -458,6 +477,8 @@ export function createGoReplayParser(
       const buybackPath = `${positionsPath}.buyback`;
       const firstBloodPath = `${positionsPath}.first-blood`;
       const gameStatePath = `${positionsPath}.game-state`;
+      // Phase 1.5, 01.5-03 (D-01/D-04). The message-layer scoreboard sink.
+      const matchMetadataPath = `${positionsPath}.match-metadata`;
       try {
         const markers = await runWithRetries(
           PARSER_ATTEMPTS,
@@ -520,6 +541,9 @@ export function createGoReplayParser(
                 firstBloodPath,
                 "--game-state-out",
                 gameStatePath,
+                // Phase 1.5, 01.5-03 (D-01/D-04).
+                "--match-metadata-out",
+                matchMetadataPath,
               ],
               spawnParser,
             ),
@@ -622,6 +646,13 @@ export function createGoReplayParser(
         const firstBloods = await readJsonl<DerivedFirstBlood>(firstBloodPath);
         const gameStates =
           await readJsonl<DerivedGameStateEvent>(gameStatePath);
+        // Phase 1.5, 01.5-03 (D-01/D-04). Emitted from the message layer, a
+        // one-shot per-replay callback, not the flush loop above — but on
+        // the same "whether a creep KILLER could be attributed says
+        // nothing about this stream" terms as the eleven read-floor
+        // streams beside it.
+        const matchMetadataPlayers =
+          await readJsonl<DerivedMatchMetadataPlayer>(matchMetadataPath);
         // Task 1/4 (01.3-10, D-10). Read and handed to the CALLBACK, AFTER
         // every other stream and BEFORE the payload is returned — and
         // deliberately NEVER added as a key on the object this function
@@ -675,6 +706,7 @@ export function createGoReplayParser(
               buybacks,
               firstBloods,
               gameStates,
+              matchMetadataPlayers,
               creepDeaths: await readJsonl<DerivedCreepDeath>(creepsPath),
             }
           : {
@@ -702,6 +734,7 @@ export function createGoReplayParser(
               buybacks,
               firstBloods,
               gameStates,
+              matchMetadataPlayers,
               creepDeathsUnavailable: markers.creepDeathsUnavailable,
             };
       } finally {
@@ -732,6 +765,7 @@ export function createGoReplayParser(
         await rm(buybackPath, { force: true });
         await rm(firstBloodPath, { force: true });
         await rm(gameStatePath, { force: true });
+        await rm(matchMetadataPath, { force: true });
       }
     },
   };

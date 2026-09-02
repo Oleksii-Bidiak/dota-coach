@@ -56,6 +56,8 @@ const COLUMN_BY_KEY: Record<DerivedStreamKey, AnyPgColumn> = {
   // SPEC-0086 Task 2/3 (01.3-09). The one new stream this plan registers —
   // key and column coincide here, unlike the eleven above.
   ownedUnitSamples: matchReplayDerived.ownedUnitSamples,
+  // Phase 1.5, 01.5-03 (D-01/D-04). Key and column coincide here too.
+  matchMetadataPlayers: matchReplayDerived.matchMetadataPlayers,
 };
 
 /**

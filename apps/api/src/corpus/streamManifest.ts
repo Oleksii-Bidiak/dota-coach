@@ -90,6 +90,12 @@ export const DERIVED_STREAMS = [
   // one would give one stream two homes with nothing failing until somebody
   // read the empty one.
   { key: "ownedUnitSamples", column: "ownedUnitSamples" },
+  // Phase 1.5, 01.5-03 (D-01/D-04). The Dota client's own post-match
+  // scoreboard — key and column coincide here, unlike the eleven above (the
+  // 01.4-07 divergence this array's own header warns about). Checked
+  // against `schema.ts`'s drizzle PROPERTY name directly rather than
+  // assumed equal, per that same warning.
+  { key: "matchMetadataPlayers", column: "matchMetadataPlayers" },
 ] as const;
 
 export type DerivedStreamKey = (typeof DERIVED_STREAMS)[number]["key"];

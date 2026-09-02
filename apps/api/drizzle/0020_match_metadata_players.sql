@@ -1,0 +1,1 @@
+ALTER TABLE "match_replay_derived" ADD COLUMN "match_metadata_players" jsonb;

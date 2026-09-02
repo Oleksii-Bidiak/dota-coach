@@ -154,6 +154,9 @@ describe("createGoReplayParser", () => {
     buyback = "",
     firstBlood = "",
     gameState = "",
+    // Phase 1.5, 01.5-03 (D-01/D-04). The message-layer scoreboard stream —
+    // written even when empty, on the same terms as every stream above.
+    matchMetadata = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -277,6 +280,15 @@ describe("createGoReplayParser", () => {
       gameState,
       "utf8",
     );
+    // Phase 1.5, 01.5-03 (D-01/D-04). The message-layer scoreboard file —
+    // the real parser always writes this once `--match-metadata-out` is
+    // passed, on the same "written even when empty" terms as every stream
+    // above.
+    await writeFile(
+      join(outDir, "positions.jsonl.match-metadata"),
+      matchMetadata,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -349,6 +361,7 @@ describe("createGoReplayParser", () => {
       buybacks: [],
       firstBloods: [],
       gameStates: [],
+      matchMetadataPlayers: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -608,6 +621,7 @@ describe("createGoReplayParser", () => {
       buybacks: [],
       firstBloods: [],
       gameStates: [],
+      matchMetadataPlayers: [],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });
@@ -781,6 +795,7 @@ describe("createGoReplayParser", () => {
         buybacks: [],
         firstBloods: [],
         gameStates: [],
+        matchMetadataPlayers: [],
         creepDeaths: [],
       });
 
