@@ -1,12 +1,12 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.7
-current_phase_name: Replay Field Audit (INSERTED 2026-08-30)
+current_phase: 01.9
+current_phase_name: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
 status: planning
-stopped_at: Phase 01.5 complete, ready to plan Phase 01.7
+stopped_at: Phase 01.5 complete, ready to plan Phase 01.9
 last_updated: "2026-09-02T16:02:06.755Z"
 last_activity: 2026-09-02
-last_activity_desc: Phase 01.5 complete, transitioned to Phase 01.7
+last_activity_desc: Phase 01.5 complete, transitioned to Phase 01.9
 state_head: 17074c4859f163d80b450d20b9efd8b22c4bb2eb
 progress:
   total_phases: 14
@@ -23,11 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.5 — ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
+**Current focus:** Phase 01.9 — ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
 
 ## Current Position
 
-Phase: 01.7 — Replay Field Audit (INSERTED 2026-08-30)
+Phase: 01.9 — ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
+<!-- Corrected 2026-09-02: `phase.complete` advanced to 01.7, which is already CLOSED
+     (completed 2026-08-31). The next INCOMPLETE phase is 01.9, and ROADMAP § Phase 1.9
+     Order states it runs BEFORE 1.6 — `Depends on` orders this roadmap, not the decimal. -->
 Plan: Not started
 Status: Ready to plan
 
