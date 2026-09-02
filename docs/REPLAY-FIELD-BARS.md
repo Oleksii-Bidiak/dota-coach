@@ -4124,8 +4124,12 @@ stream's own per-player ranking for that match; `camps_stacked` against the
 banked neutral-camp combat-log events credited to that player; a per-player
 `stun_duration` against the combat log's own per-event `stunDuration`
 summed for that player across the match. `01.7-13` does not attempt any of
-the three — each stays `undecidable` naming this exact limitation, its
-`setOn`/replay counts, and this section as `recordedIn`.
+the three — ~~each stays `undecidable` naming this exact limitation, its
+`setOn`/replay counts, and this section as `recordedIn`~~. **Superseded
+2026-09-02 (01.5-07):** 01.5-03/05 landed real per-player keying and a
+15-replay population, and all three ties are now BUILT and MEASURED — see
+§ "The three ties, answered (01.5-07)" below for the pairs, denominators
+and verdicts.
 
 **The name-collision clause, mandatory.** A message leaf path sharing its
 RIGHTMOST dotted segment (its bare leaf name) with a combat-log field name
@@ -4140,14 +4144,17 @@ collisions with a combat-log field name, none of them under
 `metadata.teams.players.inventory_snapshot.last_hits` (leaf `last_hits`).
 **`stun_duration` is the named case**: the scoreboard's per-player,
 whole-match total is a DIFFERENT quantity from the combat log's per-event
-disable length, and the two are measured SEPARATELY — per Structural
+disable length, and the two are measured SEPARATELY — ~~per Structural
 finding 2 above, THIS run cannot compute their agreement number at all (no
 per-player scoreboard sample survives the census merge to compare against),
 so the collision is recorded with a `0/0` agreement pair rather than a
-fabricated one, naming this section as the reason. The same treatment
-applies to the other three: `type`/`value`/`last_hits` are measured against
-their own combat-log namesakes' meanings, never assumed equal, and land
-`0/0` for the identical structural reason.
+fabricated one, naming this section as the reason~~. **Superseded
+2026-09-02 (01.5-07):** the two are now measured, never substituted for
+each other — see § "The three ties, answered (01.5-07)" below. The same
+treatment applies to the other three (still UNBUILDABLE, not attempted by
+this plan): `type`/`value`/`last_hits` are measured against their own
+combat-log namesakes' meanings, never assumed equal, and land `0/0` for the
+identical structural reason.
 
 **The `avg_gpm_x16` block.** The `_x16` suffix is a scaling CLAIM, not a
 fact read off the name (`.claude/rules/analysis-quality.md` § "Relative
@@ -4223,6 +4230,79 @@ independent referee buildable from this census (every one, per Structural
 finding 2), gets a shape-only record or an `undecidable` naming this probe,
 its `setOn` count, and the 1-replay population — never stretched into a
 meaning the data cannot support.
+
+### The three ties, answered (01.5-07)
+
+Measured 2026-09-02, `pnpm probe:message-ties`, **0 vendor calls**, against
+the bar frozen above on 2026-08-30 — the >=90% two-sided figure and the
+denominator definition (the count of (player, match) pairs where both sides
+resolve) are byte-unchanged from that freeze; this section only appends the
+answer. `01.5-05`'s preservation pass landed **15 distinct replays** carrying
+`matchMetadataPlayers`, clearing Structural finding 1's own >=5-replay
+minimum for the first time. Of those 15, **14** also carry the combat-log
+streams (`damage`/`heals`/`playerStats`/`creepDeaths`/`modifiers`) each tie's
+counterpart figure is read from — the fifteenth carries `matchMetadataPlayers`
+from an earlier, narrower pass with no combat-log streams alongside it, so it
+contributes 0 pairs to every tie's denominator rather than a partial one.
+
+All three ties are now **BUILDABLE** — every denominator below clears both
+inherited minimums (>=100 samples, >=5 replays). None of the three clears the
+
+> =90% agreement bar itself; all three read **KILL**, a measured failure, not
+> a minimum-driven `UNBUILDABLE` wearing a different name.
+
+| tie              | pair            | replays | verdict  |
+| ---------------- | --------------- | ------- | -------- |
+| `net_worth_rank` | 119/140 (85.0%) | 14      | **KILL** |
+| `camps_stacked`  | 7/140 (5.0%)    | 14      | **KILL** |
+| `stun_duration`  | 4/140 (2.9%)    | 14      | **KILL** |
+
+**`net_worth_rank`.** Counterpart column: the LAST known `networth` reading
+(by `timeSeconds`) for a hero across the `damage`/`heals`/`playerStats`
+streams — all three carry a per-event `networth` field, chosen because they
+are the only banked columns carrying a per-hero networth figure at all.
+Ranked WITHIN THE HERO'S OWN TEAM, 0-indexed, competition ranking. **A
+mid-measurement finding, corrected before this verdict was recorded:** a
+first pass ranked GLOBALLY across all ten players and scored 5.7% agreement —
+worse than the ~10% a global rank would hit by chance. A live sample (one
+match, ten rows) showed every scoreboard `netWorthRank` value sits in 0-4 on
+BOTH teams, never 1-10 — the field is a PER-TEAM rank, not a global one,
+exactly the "read a field as the thing its name suggested" trap this repo has
+been burned by twice before (`value` on a death entry; `is_target_hero` on a
+purchase). Re-ranked per (match, team) via the scoreboard's own `teamNumber`,
+agreement rose to 85.0% — still short of the 90% bar, so the tie reads KILL,
+but on the correct basis this time.
+
+**`camps_stacked`.** Counterpart column: count of `creepDeaths` entries whose
+`target` names a neutral unit (`npc_dota_neutral_%`) and whose
+`neutralCampType` is non-zero, attributed via `attackerHeroId`. Chosen over
+`modifiers.neutralCampTeam`/`neutralCampType` because a modifier event's
+`sourceHeroId`/`bearerHeroId` has no interpretable meaning as "this player
+stacked this camp" — a camp stack is not itself a combat-log event under
+either stream. This is a stated PROXY, not a verified camp-stack signal: the
+5.0% agreement is consistent with the proxy over-counting (most neutral-creep
+kills near a camp are ordinary farming, not a stack) rather than with a join
+defect — `neutralCampType` is independently measured elsewhere
+(`pnpm probe:neutral-camps`) as NOT a species label (only 16/45 unit names
+always carry the same value), so its non-zero/zero split was never expected
+to encode "stacked or not".
+
+**`stun_duration`.** Counterpart column: sum of `modifiers` entries'
+`stunDuration` on `event === "add"` only (a `remove` entry carries the
+DIFFERENT `modifierElapsedDuration`, the actual length — this tie compares
+the scoreboard's total against the DECLARED length on purpose, matching what
+the name-collision clause above says the two quantities are), excluding the
+`-1` sentinel, attributed via `bearerHeroId` (the hero the stun landed on).
+Tolerance 5% or 1 second, whichever is greater — the same magnitude-tolerance
+convention `damageSemanticsProbe.ts`'s A2' referee already uses, stated here
+because both quantities are continuous. **What a KILL here means and does
+not mean, stated as CONTEXT.md's own D-03 requires:** `stun_duration` gains
+NO rung-1 referee from this tie — the field remains exactly as `undecidable`
+as `01.7-05` measured it (63.7%, 61,988/97,271, against Valve's own
+per-ability duration data). Phase 1.9's D-08 rung-2 referee swing therefore
+carries the whole weight for this field, which is precisely what it was
+scoped for. No action is taken on this finding here — it is recorded as a
+fact for 1.9 to read.
 
 ## The game-events bar
 
