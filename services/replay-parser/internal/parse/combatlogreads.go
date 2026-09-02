@@ -72,6 +72,13 @@ var InventoryAndDumpFiles = map[string]string{
 	"messages_gen.go": "the GENERATED 282-row message-callback table (Task 1, 01.3-12) — " +
 		"no combat-log reads at all, and this scanner must not read it either " +
 		"(internal/gen/messages.ScanReadSites excludes it by name for the same reason)",
+	"metadatafile.go": "01.5-02 (D-01) — the message-layer scoreboard decoder, reading " +
+		"*dota.CDOTAMatchMetadataFile (the message layer) rather than " +
+		"*dota.CMsgDOTACombatLogEntry. Unlike every other entry in this map, its OWN " +
+		"reads DO reach a banked stream (MatchMetadataPlayer, via MessageSinks) — " +
+		"this map only tracks the COMBAT-LOG read column specifically, and this file " +
+		"has zero combat-log reads to report, which is why it lands here rather than " +
+		"in BankedReadFiles",
 }
 
 // combatLogTypesEnumPrefix is the prefix Go's protoc-gen-go plugin gives

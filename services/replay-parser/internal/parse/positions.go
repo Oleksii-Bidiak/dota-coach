@@ -105,6 +105,27 @@ func WithCensus(w io.Writer, replay, container string) ExtractOption {
 	}
 }
 
+// MessageSinks are the message-layer emitters (01.5-02, D-01) — a single
+// struct parameter on Extract, in FloorSinks's own shape and for its own
+// stated reason: Extract already carries thirteen positional emit funcs
+// (FloorSinks folded eleven more into one parameter already), and growing
+// the positional list further is the "diff nobody can review" FloorSinks's
+// own doc comment names. 01.5-04's game-event stream joins this SAME struct
+// rather than opening a third one. withDefaults fills every nil field with
+// a no-op, mirroring FloorSinks.withDefaults(), so Extract's body never has
+// to nil-check a field of this struct directly (the pre-withDefaults value
+// is what the caller-asked-or-not check above reads instead).
+type MessageSinks struct {
+	EmitMatchMetadataPlayer func(MatchMetadataPlayer) error
+}
+
+func (s MessageSinks) withDefaults() MessageSinks {
+	if s.EmitMatchMetadataPlayer == nil {
+		s.EmitMatchMetadataPlayer = func(MatchMetadataPlayer) error { return nil }
+	}
+	return s
+}
+
 type heroTrack struct {
 	x, y  float64
 	alive bool
@@ -310,6 +331,14 @@ func (x *extractor) verifyHandleDecoding() error {
 // replay also feeds the accumulated inventory with no second read of the
 // stream. Every existing call site compiles unchanged — the option list is
 // empty by default and nothing is allocated for a caller that does not ask.
+//
+// messages is 01.5-02's (D-01) MESSAGE-layer sibling of floor: a single
+// struct parameter rather than more positional emit funcs, on the same
+// «twenty-three positional arguments is a diff nobody can review» rule
+// FloorSinks itself states. Registration is conditional on the caller
+// actually asking (messages.EmitMatchMetadataPlayer != nil, checked BEFORE
+// withDefaults fills it with a no-op) — the same «a caller that did not ask
+// pays nothing» discipline options.census already follows below.
 func Extract(
 	r io.Reader,
 	emitSample func(Sample) error,
@@ -326,6 +355,7 @@ func Extract(
 	emitItemStateDescriptorSample func(SlotDescriptor) error,
 	emitOwnedUnitSample func(OwnedUnitSample) error,
 	floor FloorSinks,
+	messages MessageSinks,
 	opts ...ExtractOption,
 ) (Result, error) {
 	options := &extractOptions{}
@@ -333,6 +363,10 @@ func Extract(
 		opt(options)
 	}
 	floor = floor.withDefaults()
+	// 01.5-02 (D-01). Captured BEFORE withDefaults turns a nil emitter into
+	// a no-op — a defaulted no-op must never look like a request.
+	matchMetadataRequested := messages.EmitMatchMetadataPlayer != nil
+	messages = messages.withDefaults()
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
 		return Result{}, fmt.Errorf("manta: %w", err)
@@ -380,6 +414,16 @@ func Extract(
 	censusStarted := time.Now()
 	creeps := &creepCollector{parser: parser, clock: x}
 	creeps.register()
+	// 01.5-02 (D-01). Registered directly on the parser's own callbacks,
+	// coexisting with the census's callback above the same way every other
+	// registration in this function coexists — manta appends handlers to a
+	// slice, never overwrites. Gated on matchMetadataRequested (captured
+	// before withDefaults, above) so a caller that did not ask pays nothing:
+	// no collector allocated, no callback registered.
+	if matchMetadataRequested {
+		metadataCollector := &matchMetadataCollector{emit: messages.EmitMatchMetadataPlayer}
+		parser.Callbacks.OnCDOTAMatchMetadataFile(metadataCollector.onMatchMetadataFile)
+	}
 	// The bridge from manta's concrete callback to the `entity` seam. One line,
 	// and it is what lets every function below be driven by a test fixture.
 	//
