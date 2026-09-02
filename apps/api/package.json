@@ -35,6 +35,7 @@
     "docs:path-audit": "tsx src/scripts/docsPathAudit.ts",
     "replay:reach": "tsx src/scripts/replayReach.ts",
     "replay:horizon": "tsx src/scripts/replayHorizon.ts",
+    "replay:preserve-plan": "tsx src/scripts/preservePlan.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
     "replay:streams": "tsx src/scripts/replayStreams.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",

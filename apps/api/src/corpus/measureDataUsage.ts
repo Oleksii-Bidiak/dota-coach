@@ -70,11 +70,14 @@ export async function measureDataUsage(
       name: "data/",
       bytes: directoryBytes(join(paths.repoRoot, "data")),
       remedy:
-        "`.dem` files live here and are deleted after a SUCCESSFUL parse — a " +
-        "failed one keeps its replay on purpose, so the next run retries it " +
-        "without paying for the transfer again. A large `data/` therefore means " +
-        "replays the parser keeps refusing: read the run summary's `kept on " +
-        "disk` line, fix the parse, and they clear themselves.",
+        "`.dem` files live here. Since D-05 (2026-09-02) a SUCCESSFUL parse " +
+        "PRESERVES its replay by default (`--no-preserve-dem` opts out); a " +
+        "FAILED one keeps its replay too, so the next run retries it without " +
+        "paying for the transfer again either way. A large `data/` is therefore " +
+        "mostly the preserved corpus growing on purpose — `pnpm " +
+        "replay:preserve-plan` prices it before a pass runs, and the run " +
+        "summary's `kept on disk` (retained, not preserved) line is what " +
+        "still flags a genuine parser failure.",
     },
   ];
 }
