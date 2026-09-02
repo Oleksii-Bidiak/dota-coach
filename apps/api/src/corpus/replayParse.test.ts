@@ -157,6 +157,10 @@ describe("createGoReplayParser", () => {
     // Phase 1.5, 01.5-03 (D-01/D-04). The message-layer scoreboard stream —
     // written even when empty, on the same terms as every stream above.
     matchMetadata = "",
+    // Phase 1.5, 01.5-04 (D-02). The message-layer game-events stream — on
+    // the same "written even when empty, once --game-events-out is passed"
+    // terms as matchMetadata beside it.
+    gameEvents = "",
   ) {
     await writeFile(join(outDir, "positions.jsonl"), positions, "utf8");
     await writeFile(join(outDir, "positions.jsonl.creeps"), creeps, "utf8");
@@ -289,6 +293,14 @@ describe("createGoReplayParser", () => {
       matchMetadata,
       "utf8",
     );
+    // Phase 1.5, 01.5-04 (D-02). The game-events file — the real parser
+    // always writes this once `--game-events-out` is passed, on
+    // matchMetadata's own "written even when empty" terms.
+    await writeFile(
+      join(outDir, "positions.jsonl.game-events"),
+      gameEvents,
+      "utf8",
+    );
   }
 
   it("kills a parse that never finishes, and says so", async () => {
@@ -362,6 +374,7 @@ describe("createGoReplayParser", () => {
       firstBloods: [],
       gameStates: [],
       matchMetadataPlayers: [],
+      gameEvents: [],
       creepDeaths: [],
     });
     // A timer left armed would keep the process alive past the run; clearing
@@ -622,6 +635,7 @@ describe("createGoReplayParser", () => {
       firstBloods: [],
       gameStates: [],
       matchMetadataPlayers: [],
+      gameEvents: [],
       creepDeathsUnavailable: "npc_dota_lone_druid_bear1",
     });
   });
@@ -796,6 +810,7 @@ describe("createGoReplayParser", () => {
         firstBloods: [],
         gameStates: [],
         matchMetadataPlayers: [],
+        gameEvents: [],
         creepDeaths: [],
       });
 

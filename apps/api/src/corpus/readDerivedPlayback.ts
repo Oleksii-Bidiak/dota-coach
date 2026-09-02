@@ -25,6 +25,7 @@ import {
   type DerivedFirstBlood,
   type DerivedGameStateEvent,
   type DerivedMatchMetadataPlayer,
+  type DerivedGameEvent,
   type Match,
   type MatchPlayback,
   type ParsedReplay,
@@ -950,6 +951,32 @@ const matchMetadataPlayersSchema = z.object({
     .optional(),
 });
 
+/**
+ * Phase 1.5, 01.5-04 (D-02). `keys` MUST be validated with `z.record`, never
+ * `z.object({...})`. The game-events key SET is declared by the REPLAY at
+ * runtime — a fixed object schema would silently STRIP every key it does
+ * not name and bank an empty bag with no error anywhere, which is the
+ * single most likely silent failure in this stream (the same trap
+ * `z.record`'s own doc comment on `readDerivedItemStates` warns about for a
+ * differently-shaped reason). A bare scalar per key, matching the Go
+ * decoder's `MarshalJSON` (wire type dropped at serialisation).
+ */
+const gameEventsSchema = z.object({
+  gameEvents: z
+    .array(
+      z.object({
+        timeSeconds: z.number(),
+        clockSeconds: z.number(),
+        name: z.string(),
+        keys: z.record(
+          z.string(),
+          z.union([z.string(), z.number(), z.boolean()]),
+        ),
+      }),
+    )
+    .optional(),
+});
+
 export class DerivedReplayShapeError extends Error {
   constructor(matchId: number, detail: string) {
     super(
@@ -1028,6 +1055,11 @@ export function assertDerivedShape(raw: unknown, matchId: number): void {
     // commit — streamManifest.test.ts's cross-file pin reads this array's
     // text and asserts the two name the same set.
     matchMetadataPlayersSchema,
+    // Phase 1.5, 01.5-04 (D-02). Registered here AND in
+    // apps/api/src/corpus/streamManifest.ts's DERIVED_STREAMS in the same
+    // commit — streamManifest.test.ts's cross-file pin reads this array's
+    // text and asserts the two name the same set.
+    gameEventsSchema,
   ]) {
     const stream = schema.safeParse(raw);
     if (!stream.success) {
@@ -1467,6 +1499,28 @@ export function readDerivedMatchMetadataPlayers(
 }
 
 /**
+ * Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag, in
+ * `readDerivedMatchMetadataPlayers`'s own shape: safeParse, throw
+ * `DerivedReplayShapeError` with `describe(...)` on failure, return the
+ * parsed key. Same absence contract as every stream beside it — `undefined`
+ * for a row banked before this parser version, NOT backfilled, and an empty
+ * array is a real answer distinct from absence. Unlike `matchMetadataPlayers`,
+ * this one has NO named consumer yet — `readParsedReplay` below still wires
+ * it in (so a future consumer needs no plumbing change), but
+ * `resourceSampleHasNoConsumer.test.ts` pins that nothing reads it.
+ */
+export function readDerivedGameEvents(
+  raw: unknown,
+  matchId: number,
+): DerivedGameEvent[] | undefined {
+  const parsed = gameEventsSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new DerivedReplayShapeError(matchId, describe(parsed.error.issues));
+  }
+  return parsed.data.gameEvents;
+}
+
+/**
  * Per-second hero possession and cooldown state as the parser banked it
  * (Phase 1.1 Tier B), RE-JOINED at this read edge into the same
  * `DerivedItemStateSample[]` shape the pre-SPEC-0085 single-key wire produced.
@@ -1610,13 +1664,14 @@ function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
  * `modifiers`, `playerRanks`, `goldLostSteps`, `resourceSamples`,
- * `itemStates`, `ownedUnitSamples` and `matchMetadataPlayers` stay ABSENT
- * when never written — "this parse never looked" must not read as "nothing
- * happened". All twelve absent ⇒ `undefined`. Throws `DerivedReplayShapeError`
- * on a malformed row: the degradation policy belongs to the caller.
- * `itemStateDescriptors` (SPEC-0085, 01.3-06) is not a thirteenth stream in
- * this rule — it is the other half of `itemStates`, and `readDerivedItemStates`
- * already folds it in before this function ever sees the result.
+ * `itemStates`, `ownedUnitSamples`, `matchMetadataPlayers` and `gameEvents`
+ * stay ABSENT when never written — "this parse never looked" must not read
+ * as "nothing happened". All thirteen absent ⇒ `undefined`. Throws
+ * `DerivedReplayShapeError` on a malformed row: the degradation policy
+ * belongs to the caller. `itemStateDescriptors` (SPEC-0085, 01.3-06) is not
+ * a fourteenth stream in this rule — it is the other half of `itemStates`,
+ * and `readDerivedItemStates` already folds it in before this function ever
+ * sees the result.
  *
  * `matchMetadataPlayers` (Phase 1.5, 01.5-03, D-01/D-04) is the first of the
  * eleven-read-floor-style streams to reach THIS composition — every other
@@ -1626,6 +1681,14 @@ function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
  * per-player scoreboard is different: it is the dialogue-evidence input this
  * plan's own objective names, so it joins the composition here rather than
  * waiting beside its siblings.
+ *
+ * `gameEvents` (Phase 1.5, 01.5-04, D-02) joins the composition too, but for
+ * a DIFFERENT reason than `matchMetadataPlayers` — it has NO named consumer
+ * yet (no name in this layer has a referee, `docs/REPLAY-FIELD-BARS.md`
+ * § "The game-events bar"). It is wired here anyway, ahead of a consumer,
+ * so the plumbing exists once the referee work lands; until then
+ * `resourceSampleHasNoConsumer.test.ts` pins that nothing reads it, on
+ * `resourceSamples`/`itemStates`/`ownedUnitSamples`'s own precedent.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -1654,6 +1717,10 @@ export function readParsedReplay(
     raw,
     match.matchId,
   );
+  // Phase 1.5, 01.5-04 (D-02). See this function's own doc comment for why
+  // this stream is wired here too, on different terms than
+  // matchMetadataPlayers beside it.
+  const gameEvents = readDerivedGameEvents(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -1666,7 +1733,8 @@ export function readParsedReplay(
     resourceSamples === undefined &&
     itemStates === undefined &&
     ownedUnitSamples === undefined &&
-    matchMetadataPlayers === undefined
+    matchMetadataPlayers === undefined &&
+    gameEvents === undefined
   ) {
     return undefined;
   }
@@ -1684,5 +1752,6 @@ export function readParsedReplay(
     ...(itemStates === undefined ? {} : { itemStates }),
     ...(ownedUnitSamples === undefined ? {} : { ownedUnitSamples }),
     ...(matchMetadataPlayers === undefined ? {} : { matchMetadataPlayers }),
+    ...(gameEvents === undefined ? {} : { gameEvents }),
   };
 }

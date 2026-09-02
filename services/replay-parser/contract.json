@@ -1602,6 +1602,38 @@
         "overworld_rewards": "What overworld rewards did this player earn, per the client's own scoreboard — only an element COUNT of the nested token list is banked, never a fabricated sub-struct?",
         "victory_prediction": "What victory predictions did this player make across the whole match, and were they right, per the client's own scoreboard?"
       }
+    },
+    "gameEvent": {
+      "$comment": [
+        "Phase 1.5, 01.5-04 (D-02). One CMsgSource1LegacyGameEvent fire,",
+        "resolved to a NAMED key bag through the replay's OWN runtime",
+        "descriptor table (CMsgSource1LegacyGameEventList) — 364 event names",
+        "declared per replay, none of them known to a compiled proto, so the",
+        "KEY SET this stream carries is dynamic per event rather than a",
+        "fixed field list. `keys` is therefore the ONE place in this",
+        "contract whose shape is not enumerable here: its member names are",
+        "whatever THIS event's own descriptor declares, read straight off",
+        "`services/replay-parser/internal/parse/gameevents.go`.",
+        "",
+        "An event id this pass saw no descriptor for is skipped, never",
+        "counted under a synthetic name; a fire whose carried value count",
+        "disagrees with the descriptor's declared key count is skipped and",
+        "counted rather than zipped short, because a truncated zip would",
+        "bank values under the WRONG names, which looks exactly like data.",
+        "",
+        "No name in this layer has a referee yet (docs/REPLAY-FIELD-BARS.md",
+        "§ \"The game-events bar\") — this stream is banked as evidence and",
+        "interpreted by nothing."
+      ],
+      "goType": "parse.GameEvent",
+      "required": ["timeSeconds", "clockSeconds", "name", "keys"],
+      "optional": [],
+      "questions": {
+        "timeSeconds": "When, in continuous match-clock seconds, did this game event fire — the same clock convention every other per-event stream in this parser already uses?",
+        "clockSeconds": "In which whole, pause-adjusted second of the match did this game event fire?",
+        "name": "Which of the 364 runtime-declared event names fired — resolved through the replay's own descriptor table, never guessed from the fire's numeric id alone?",
+        "keys": "What did this specific event fire actually carry — a dynamic, per-event key bag whose member names are declared by the replay itself, not by this parser's own struct fields?"
+      }
     }
   }
 }

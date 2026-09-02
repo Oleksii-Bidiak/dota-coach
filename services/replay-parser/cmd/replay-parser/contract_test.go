@@ -107,6 +107,10 @@ func TestJSONTagsMatchTheContract(t *testing.T) {
 		// Phase 1.5, 01.5-03 (D-01/D-04). The one message-layer stream — see
 		// snakeCaseStreams below for why its comparison branches.
 		"matchMetadataPlayer": reflect.TypeOf(parse.MatchMetadataPlayer{}),
+		// Phase 1.5, 01.5-04 (D-02). The game-events stream — camelCase like
+		// every combat-log-entry stream above (its own struct fields, not a
+		// mirror of the wire's snake_case), so it is NOT in snakeCaseStreams.
+		"gameEvent": reflect.TypeOf(parse.GameEvent{}),
 	}
 	if len(types) != len(c.Streams) {
 		t.Fatalf("contract names %d streams, this test covers %d", len(c.Streams), len(types))

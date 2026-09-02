@@ -58,6 +58,8 @@ const COLUMN_BY_KEY: Record<DerivedStreamKey, AnyPgColumn> = {
   ownedUnitSamples: matchReplayDerived.ownedUnitSamples,
   // Phase 1.5, 01.5-03 (D-01/D-04). Key and column coincide here too.
   matchMetadataPlayers: matchReplayDerived.matchMetadataPlayers,
+  // Phase 1.5, 01.5-04 (D-02). Key and column coincide here too.
+  gameEvents: matchReplayDerived.gameEvents,
 };
 
 /**

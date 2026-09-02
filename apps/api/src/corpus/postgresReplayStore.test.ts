@@ -7,6 +7,7 @@ import { loadEnvFiles } from "../env";
 import {
   assertDerivedShape,
   readDerivedMatchMetadataPlayers,
+  readDerivedGameEvents,
 } from "./readDerivedPlayback";
 import { createPostgresReplayStore } from "./postgresReplayStore";
 import { PARSER_VERSION } from "./replayParse";
@@ -407,6 +408,69 @@ describe.skipIf(databaseUrl === undefined)("createPostgresReplayStore", () => {
     const composed = await store.getDerived(MATCH_ID);
     expect(() => assertDerivedShape(composed, MATCH_ID)).not.toThrow();
     expect(readDerivedMatchMetadataPlayers(composed, MATCH_ID)).toBeUndefined();
+    // The other streams on the same row still read — a legacy row is a
+    // partial answer, never a corrupt one.
+    expect(
+      (composed as { positions?: unknown[] } | undefined)?.positions,
+    ).toEqual([{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }]);
+  });
+
+  // Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag, on
+  // matchMetadataPlayers's own three-case terms above: a populated round
+  // trip, an absent stream reading undefined, and a legacy NULL row left
+  // untouched.
+  const SAMPLE_GAME_EVENTS = [
+    {
+      timeSeconds: 612.5,
+      clockSeconds: 612,
+      name: "dota_chase_hero",
+      keys: { target1playerid: 3, target2playerid: 7 },
+    },
+    {
+      timeSeconds: 700.1,
+      clockSeconds: 700,
+      name: "dota_player_gained_level",
+      keys: { level: true, extra: "unnamed_key" },
+    },
+  ];
+
+  it("round-trips gameEvents with a populated dynamic key bag surviving the read", async () => {
+    const written = { ...row(7), gameEvents: SAMPLE_GAME_EVENTS };
+    await store.putDerived(MATCH_ID, written);
+
+    const composed = await store.getDerived(MATCH_ID);
+    // The production door: applies gameEventsSchema (z.record), so a key
+    // NAME the schema does not enumerate (there is nothing to enumerate —
+    // that is the whole point) survives here, unlike a fixed z.object
+    // shape, which would silently strip every key it does not name.
+    const events = readDerivedGameEvents(composed, MATCH_ID);
+
+    expect(events).toHaveLength(2);
+    expect(events).toEqual(SAMPLE_GAME_EVENTS);
+  });
+
+  it("keeps an absent gameEvents stream absent — undefined, not []", async () => {
+    await store.putDerived(MATCH_ID, row(8));
+
+    const composed = await store.getDerived(MATCH_ID);
+    expect(readDerivedGameEvents(composed, MATCH_ID)).toBeUndefined();
+  });
+
+  it("a legacy row with gameEvents NULL is untouched — assertDerivedShape does not throw, other streams still read", async () => {
+    // A row banked before this column existed: the column is NULL, and
+    // that must read as "the parser predates this stream", never as
+    // corruption or a fabricated empty answer.
+    await db.insert(matchReplayDerived).values({
+      matchId: MATCH_ID,
+      raw: {},
+      positions: [{ timeSeconds: 0, heroId: 8, x: 1, y: 2 }],
+      creepDeaths: [],
+      // gameEvents intentionally omitted — the column stays NULL.
+    });
+
+    const composed = await store.getDerived(MATCH_ID);
+    expect(() => assertDerivedShape(composed, MATCH_ID)).not.toThrow();
+    expect(readDerivedGameEvents(composed, MATCH_ID)).toBeUndefined();
     // The other streams on the same row still read — a legacy row is a
     // partial answer, never a corrupt one.
     expect(

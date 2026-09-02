@@ -147,6 +147,14 @@ export const matchReplayDerived = pgTable("match_replay_derived", {
    */
   matchMetadataPlayers: jsonb("match_metadata_players"),
   /**
+   * Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag, one more
+   * nullable per-stream jsonb column on the identical convention every
+   * column above already states — NULL means "banked before this column
+   * existed" (a true and useful statement, never missing data), additive
+   * only: no existing column is altered and `raw` is untouched.
+   */
+  gameEvents: jsonb("game_events"),
+  /**
    * The stream manifest (ADR-0026, SPEC-0085, 01.3-07).
    *
    * 1. **What it is** — the list of stream keys the WRITING parser version

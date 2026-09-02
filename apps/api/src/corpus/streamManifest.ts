@@ -96,6 +96,10 @@ export const DERIVED_STREAMS = [
   // against `schema.ts`'s drizzle PROPERTY name directly rather than
   // assumed equal, per that same warning.
   { key: "matchMetadataPlayers", column: "matchMetadataPlayers" },
+  // Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag — key and
+  // column coincide here too, checked against `schema.ts` directly rather
+  // than assumed, on `matchMetadataPlayers`'s own precedent.
+  { key: "gameEvents", column: "gameEvents" },
 ] as const;
 
 export type DerivedStreamKey = (typeof DERIVED_STREAMS)[number]["key"];

@@ -1292,6 +1292,43 @@ export interface DerivedMatchMetadataPlayer {
   victoryPrediction?: DerivedMatchMetadataVictoryPrediction[];
 }
 
+/**
+ * Phase 1.5, 01.5-04 (D-02). One `CMsgSource1LegacyGameEvent` fire, resolved
+ * to a NAMED key bag through the replay's OWN runtime descriptor table
+ * (`CMsgSource1LegacyGameEventList`) — 364 event names declared per replay,
+ * none of them known to a compiled proto. Mirrors
+ * `services/replay-parser/internal/parse/gameevents.go`'s `GameEvent`
+ * field for field.
+ *
+ * **`keys` is a dynamic bag, not a fixed field list** — its member names are
+ * whatever THIS event's own descriptor declares, which is why
+ * `readDerivedPlayback.ts`'s schema validates it with `z.record`, never
+ * `z.object` (a fixed object schema would silently strip every key it does
+ * not name and bank an empty bag with no error anywhere).
+ *
+ * **No name in this layer has a referee yet**
+ * (`docs/REPLAY-FIELD-BARS.md` § "The game-events bar") — this stream is
+ * banked as evidence and interpreted by nothing;
+ * `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` pins that no
+ * route, service or analyzer reads it yet.
+ */
+export interface DerivedGameEvent {
+  /** Continuous match-clock seconds — the same convention every other per-event stream uses. */
+  timeSeconds: number;
+  /** The whole, pause-adjusted second of the match this event fired in. */
+  clockSeconds: number;
+  /** Resolved through the replay's own descriptor table, never guessed from the fire's numeric id alone. */
+  name: string;
+  /**
+   * The fire's own key bag, keyed by the descriptor's declared key NAMES —
+   * a bare scalar per key (string, number or boolean), never a
+   * `{wireType, value}` wrapper: the Go decoder's `MarshalJSON` drops the
+   * wire type at serialisation, which is what lets this reach `z.record` on
+   * the TS side as a plain value.
+   */
+  keys: Record<string, string | number | boolean>;
+}
+
 /** The `match_replay_derived` payload as our parser writes it. */
 export interface DerivedReplay {
   positions: DerivedPositionSample[];
@@ -1444,6 +1481,17 @@ export interface DerivedReplay {
    * rows) and the two must not collapse.
    */
   matchMetadataPlayers?: DerivedMatchMetadataPlayer[];
+  /**
+   * Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag, on
+   * `matchMetadataPlayers`'s own forward-only terms — absent on every row
+   * parsed before this version, NOT backfilled, `hasDerived` deliberately
+   * unextended, and `pnpm replay:reparse-local` is the door to the replays
+   * still on disk. Absent means "this row was banked before the parser
+   * learned this stream"; an empty array is a real answer (a replay whose
+   * descriptor table declared events but never fired one this parser could
+   * resolve) and the two must not collapse.
+   */
+  gameEvents?: DerivedGameEvent[];
 }
 
 /**
@@ -1549,6 +1597,18 @@ export interface ParsedReplay {
    * not a read-floor stream with no consumer yet.
    */
   matchMetadataPlayers?: readonly DerivedMatchMetadataPlayer[];
+  /**
+   * Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag, on the same
+   * absence terms as every stream above: absent when the parse never
+   * looked, `[]` when it looked and resolved no fire against the
+   * descriptor table. **No detector, report, service or route may read
+   * it** — no name in this layer has a referee yet
+   * (`docs/REPLAY-FIELD-BARS.md` § "The game-events bar"), unlike
+   * `matchMetadataPlayers` beside it, which already has a named consumer.
+   * `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts` pins that
+   * nothing does.
+   */
+  gameEvents?: readonly DerivedGameEvent[];
 }
 
 /**

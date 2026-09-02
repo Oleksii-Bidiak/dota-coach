@@ -128,6 +128,17 @@ const STREAMS = [
     reader: "readDerivedGameStates",
     payloadKey: "gameStates",
   },
+  // Phase 1.5, 01.5-04 (D-02). The dynamic game-events key bag — unlike
+  // matchMetadataPlayers beside it in readParsedReplay's composition, this
+  // stream has no named consumer yet: no name in this layer has a referee
+  // (docs/REPLAY-FIELD-BARS.md § "The game-events bar"), the identical
+  // "banked with a written question per field and NO consumer" posture the
+  // eleven read-floor streams above carry.
+  {
+    name: "game-events stream",
+    reader: "readDerivedGameEvents",
+    payloadKey: "gameEvents",
+  },
 ] as const;
 
 function sourcesIn(

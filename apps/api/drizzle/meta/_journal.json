@@ -148,6 +148,13 @@
       "when": 1788343401164,
       "tag": "0020_match_metadata_players",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1788347301601,
+      "tag": "0021_game_events",
+      "breakpoints": true
     }
   ]
 }
