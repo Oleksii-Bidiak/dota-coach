@@ -10,6 +10,7 @@
 //	      [--owned-unit-samples-out owned-unit-samples.jsonl]
 //	      [--census-out census.json]
 //	      [--match-metadata-out match-metadata.jsonl]
+//	      [--game-events-out game-events.jsonl]
 //	      [--heal-out heal.jsonl] [--ability-out ability.jsonl]
 //	      [--ability-trigger-out ability-trigger.jsonl]
 //	      [--critical-damage-out critical-damage.jsonl]
@@ -72,8 +73,14 @@
 // post-match scoreboard (Phase 1.5, 01.5-02, D-01/D-04): the FIRST stream
 // out of the MESSAGE layer rather than the combat log, keyed by match and
 // player where the message census (`--census-messages`) carries no
-// per-instance key at all.
-// All twenty-five streams (positions plus the twenty-four optional sinks
+// per-instance key at all. And with --game-events-out one line per
+// CMsgSource1LegacyGameEvent fire, resolved to a NAMED key bag through the
+// replay's OWN runtime descriptor table (Phase 1.5, 01.5-04, D-02) — 364
+// event names declared by the replay itself, none of them known to a
+// compiled proto, so the key SET is dynamic per event rather than a fixed
+// Go struct. The second stream out of the MESSAGE layer, joining the same
+// MessageSinks struct --match-metadata-out already opened.
+// All twenty-six streams (positions plus the twenty-five optional sinks
 // above) come out of ONE manta pass.
 // One binary, no server, no network (fair-play reviewed; see README).
 package main
@@ -113,6 +120,10 @@ func main() {
 	// of floorPaths: it is not one of the eleven SPEC-0086 combat-log
 	// types, it is the first stream out of the MESSAGE layer.
 	var matchMetadataOut string
+	// 01.5-04 (D-02). The second message-layer sink — the dynamic
+	// game-events key bag. Sibling of matchMetadataOut, not of floorPaths,
+	// for the identical reason.
+	var gameEventsOut string
 	var floor floorPaths
 	var census, cooldownFocus string
 	// Task 2 (01.3-11, D-03). Defaults to "adaptive" — the shipped default
@@ -333,6 +344,15 @@ func main() {
 			matchMetadataOut = args[i]
 		case strings.HasPrefix(a, "--match-metadata-out="):
 			matchMetadataOut = strings.TrimPrefix(a, "--match-metadata-out=")
+		// 01.5-04 (D-02). Parsed exactly like --match-metadata-out.
+		case a == "--game-events-out":
+			i++
+			if i >= len(args) {
+				usage()
+			}
+			gameEventsOut = args[i]
+		case strings.HasPrefix(a, "--game-events-out="):
+			gameEventsOut = strings.TrimPrefix(a, "--game-events-out=")
 		// SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor flags, in
 		// both shapes the loop above already parses.
 		case a == "--heal-out":
@@ -434,7 +454,7 @@ func main() {
 	if file == "" || (out == "" && !dump) {
 		usage()
 	}
-	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, matchMetadataOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
+	if err := run(file, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, matchMetadataOut, gameEventsOut, floor, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns); err != nil {
 		fmt.Fprintf(os.Stderr, "replay-parser: %v\n", err)
 		os.Exit(1)
 	}
@@ -477,7 +497,7 @@ func usage() {
 	os.Exit(2)
 }
 
-func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, matchMetadataOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus string, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
+func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modifiersOut, ranksOut, goldLostOut, resourcesOut, itemStateOut, itemStateDescriptorsOut, ownedUnitSamplesOut, censusOut, matchMetadataOut, gameEventsOut string, floor floorPaths, dumpUnits, census, cooldownFocus, censusKeyUnion, censusFocus string, dump, hasCensus, censusLog, censusJSON, censusMessages, dumpClock, dumpCombatLog, dumpGold, dumpCooldowns bool) error {
 	reader, container, err := dem.Open(path)
 	if err != nil {
 		return err
@@ -762,8 +782,17 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 			return err
 		}
 	}
+	// 01.5-04 (D-02). The second message-layer sink, opened through the
+	// identical discipline as matchMetadata just above.
+	var gameEvents *jsonlSink
+	if gameEventsOut != "" {
+		if gameEvents, err = openSink(gameEventsOut); err != nil {
+			return err
+		}
+	}
 	messageSinks := parse.MessageSinks{
 		EmitMatchMetadataPlayer: floorEmitter[parse.MatchMetadataPlayer](matchMetadata),
+		EmitGameEvent:           floorEmitter[parse.GameEvent](gameEvents),
 	}
 
 	result, parseErr := parse.Extract(
@@ -852,6 +881,11 @@ func run(path, out, creepsOut, deathsOut, itemsOut, itemUsesOut, damageOut, modi
 	// parser reaches the creep-stream verdict.
 	if matchMetadata != nil {
 		fmt.Fprintf(os.Stderr, "match metadata: %d → %s\n", matchMetadata.lines, matchMetadataOut)
+	}
+	// 01.5-04 (D-02). Same placement and the same reason as matchMetadata
+	// just above.
+	if gameEvents != nil {
+		fmt.Fprintf(os.Stderr, "game events: %d → %s\n", gameEvents.lines, gameEventsOut)
 	}
 	// SPEC-0086, D-13 part 1 (01.3-08). Same placement and the same reason as
 	// the entity-state streams above: the eleven read-floor streams are

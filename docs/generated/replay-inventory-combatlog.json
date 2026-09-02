@@ -27,7 +27,7 @@
     "ABSENT_BY_RECORD already carries",
     "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
-  "generatedOn": "2026-08-31",
+  "generatedOn": "2026-09-02",
   "types": {
     "DOTA_COMBATLOG_ABILITY": {
       "declared": true,

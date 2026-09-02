@@ -2801,7 +2801,7 @@ var DeclaredMessages = []DeclaredMessage{
 		Enum:     "EBaseGameEvents_GE_Source1LegacyGameEvent",
 		Family:   "EBaseGameEvents",
 		Domain:   false,
-		Read:     false,
+		Read:     true,
 		New:      func() proto.Message { return &dota.CMsgSource1LegacyGameEvent{} },
 		Register: func(c *manta.Callbacks, sink MessageSink) {
 			c.OnCMsgSource1LegacyGameEvent(func(m *dota.CMsgSource1LegacyGameEvent) error {
@@ -2815,7 +2815,7 @@ var DeclaredMessages = []DeclaredMessage{
 		Enum:     "EBaseGameEvents_GE_Source1LegacyGameEventList",
 		Family:   "EBaseGameEvents",
 		Domain:   false,
-		Read:     false,
+		Read:     true,
 		New:      func() proto.Message { return &dota.CMsgSource1LegacyGameEventList{} },
 		Register: func(c *manta.Callbacks, sink MessageSink) {
 			c.OnCMsgSource1LegacyGameEventList(func(m *dota.CMsgSource1LegacyGameEventList) error {

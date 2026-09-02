@@ -79,6 +79,14 @@ var InventoryAndDumpFiles = map[string]string{
 		"this map only tracks the COMBAT-LOG read column specifically, and this file " +
 		"has zero combat-log reads to report, which is why it lands here rather than " +
 		"in BankedReadFiles",
+	"gameevents.go": "01.5-04 (D-02) — the game-events decoder, reading " +
+		"*dota.CMsgSource1LegacyGameEvent / *dota.CMsgSource1LegacyGameEventList " +
+		"(the message layer's own game-event mechanism) rather than " +
+		"*dota.CMsgDOTACombatLogEntry. On metadatafile.go's own precedent: its OWN " +
+		"reads DO reach a banked stream (GameEvent, via MessageSinks) — this map " +
+		"only tracks the COMBAT-LOG read column specifically, and this file has " +
+		"zero combat-log reads to report, which is why it lands here rather than " +
+		"in BankedReadFiles",
 }
 
 // combatLogTypesEnumPrefix is the prefix Go's protoc-gen-go plugin gives

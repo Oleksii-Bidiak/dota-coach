@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/dotabuff/manta"
+	"github.com/dotabuff/manta/dota"
 
 	"dotacoach/replay-parser/internal/grid"
 )
@@ -110,18 +111,26 @@ func WithCensus(w io.Writer, replay, container string) ExtractOption {
 // stated reason: Extract already carries thirteen positional emit funcs
 // (FloorSinks folded eleven more into one parameter already), and growing
 // the positional list further is the "diff nobody can review" FloorSinks's
-// own doc comment names. 01.5-04's game-event stream joins this SAME struct
-// rather than opening a third one. withDefaults fills every nil field with
-// a no-op, mirroring FloorSinks.withDefaults(), so Extract's body never has
-// to nil-check a field of this struct directly (the pre-withDefaults value
-// is what the caller-asked-or-not check above reads instead).
+// own doc comment names. 01.5-04's game-event stream (D-02) joins this SAME
+// struct rather than opening a third one, exactly as planned when
+// EmitMatchMetadataPlayer was added. withDefaults fills every nil field
+// with a no-op, mirroring FloorSinks.withDefaults(), so Extract's body
+// never has to nil-check a field of this struct directly (the
+// pre-withDefaults value is what the caller-asked-or-not check above reads
+// instead).
 type MessageSinks struct {
 	EmitMatchMetadataPlayer func(MatchMetadataPlayer) error
+	// 01.5-04 (D-02). The dynamic key→value game-events stream —
+	// gameevents.go's GameEventCollector.
+	EmitGameEvent func(GameEvent) error
 }
 
 func (s MessageSinks) withDefaults() MessageSinks {
 	if s.EmitMatchMetadataPlayer == nil {
 		s.EmitMatchMetadataPlayer = func(MatchMetadataPlayer) error { return nil }
+	}
+	if s.EmitGameEvent == nil {
+		s.EmitGameEvent = func(GameEvent) error { return nil }
 	}
 	return s
 }
@@ -338,7 +347,8 @@ func (x *extractor) verifyHandleDecoding() error {
 // FloorSinks itself states. Registration is conditional on the caller
 // actually asking (messages.EmitMatchMetadataPlayer != nil, checked BEFORE
 // withDefaults fills it with a no-op) — the same «a caller that did not ask
-// pays nothing» discipline options.census already follows below.
+// pays nothing» discipline options.census already follows below. 01.5-04
+// (D-02) joins the SAME struct with EmitGameEvent, on the identical gate.
 func Extract(
 	r io.Reader,
 	emitSample func(Sample) error,
@@ -366,6 +376,10 @@ func Extract(
 	// 01.5-02 (D-01). Captured BEFORE withDefaults turns a nil emitter into
 	// a no-op — a defaulted no-op must never look like a request.
 	matchMetadataRequested := messages.EmitMatchMetadataPlayer != nil
+	// 01.5-04 (D-02). Captured on the identical terms — a caller that did
+	// not ask for game events pays nothing: no collector allocated, no
+	// callback registered.
+	gameEventsRequested := messages.EmitGameEvent != nil
 	messages = messages.withDefaults()
 	parser, err := manta.NewStreamParser(r)
 	if err != nil {
@@ -423,6 +437,30 @@ func Extract(
 	if matchMetadataRequested {
 		metadataCollector := &matchMetadataCollector{emit: messages.EmitMatchMetadataPlayer}
 		parser.Callbacks.OnCDOTAMatchMetadataFile(metadataCollector.onMatchMetadataFile)
+	}
+	// 01.5-04 (D-02). Registered directly on the parser's own callbacks, on
+	// the SAME two callback names `messagecensus.go`'s `gameEventCensus`
+	// already registers when a census is folded onto this pass — manta
+	// appends handlers to a slice, so both registrations coexist safely
+	// (that file's own comment on this exact point). Gated on
+	// gameEventsRequested (captured before withDefaults, above), so a
+	// caller that did not ask pays nothing: no collector allocated, no
+	// callback registered.
+	//
+	// timeSeconds/clockSeconds are computed HERE, off the fire's own
+	// `server_tick` — the only clock field CMsgSource1LegacyGameEvent
+	// carries (unlike a combat-log entry, which carries its own wall-clock
+	// `timestamp`) — through the SAME pause-adjustment `x.effectiveTicks()`
+	// already applies, via `effectiveTicksAt` below.
+	if gameEventsRequested {
+		gameEvents := newGameEventCollector(messages.EmitGameEvent)
+		parser.Callbacks.OnCMsgSource1LegacyGameEventList(gameEvents.onGameEventList)
+		parser.Callbacks.OnCMsgSource1LegacyGameEvent(func(m *dota.CMsgSource1LegacyGameEvent) error {
+			tick := m.GetServerTick()
+			timeSeconds := float64(tick)/float64(ticksPerSecond) - x.startTime
+			clockSeconds := x.clockFromTicks(x.effectiveTicksAt(tick))
+			return gameEvents.onGameEvent(m, timeSeconds, clockSeconds)
+		})
 	}
 	// The bridge from manta's concrete callback to the `entity` seam. One line,
 	// and it is what lets every function below be driven by a test fixture.
@@ -948,6 +986,18 @@ func (x *extractor) effectiveTicks() int64 {
 		return x.pauseStartTick - x.pausedTicks
 	}
 	return int64(x.parser.NetTick) - x.pausedTicks
+}
+
+// effectiveTicksAt is effectiveTicks's sibling for a caller that already
+// holds a specific tick rather than reading x.parser.NetTick — 01.5-04
+// (D-02) needs it because a game-event fire carries its OWN `server_tick`
+// rather than relying on whatever x.parser.NetTick happens to read when the
+// Go callback runs. Same pause adjustment either way.
+func (x *extractor) effectiveTicksAt(tick int32) int64 {
+	if x.paused {
+		return x.pauseStartTick - x.pausedTicks
+	}
+	return int64(tick) - x.pausedTicks
 }
 
 // clockFromTicks applies the horn offset. Kept separate from the reading of
