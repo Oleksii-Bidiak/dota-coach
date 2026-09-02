@@ -287,6 +287,16 @@ pnpm probe:laning-trade   # the laning cs@10 trade-context predicate (SPEC-0082,
                           # read against its frozen bar — base rate, usefulness
                           # floor/ceiling, a placebo-window control. 0 vendor
                           # calls, reads matches.raw + the benchmarks cache
+pnpm probe:message-ties [-- --json]
+                          # the message-layer bar's three frozen ties (01.5-07):
+                          # net_worth_rank, camps_stacked, stun_duration against
+                          # their combat-log/vendor-roster counterparts, read
+                          # against the >=90% two-sided bar frozen 2026-08-30.
+                          # Three outcomes, not two — UNBUILDABLE is a verdict
+                          # distinct from PASS/KILL, checked before any ratio is
+                          # computed (denominator < 100 samples or < 5 replays).
+                          # 0 vendor calls, every stream read via
+                          # derivedStreamColumn, never the composed payload
 pnpm beta:stats           # closed-beta funnel per tester (SPEC-0008) — events
                           # table only, 0 vendor calls
 pnpm report:candidates    # golden-set candidate table + detector fire rates —
