@@ -29,7 +29,7 @@
       "layer": "entities",
       "file": "docs/generated/replay-inventory-entities.json",
       "declared": "unavailable — manta does not export the serializer",
-      "classes": 1284,
+      "classes": 1288,
       "fullSignatureClasses": 79,
       "distinctPropertyNames": 4283,
       "pairs": 19864,
