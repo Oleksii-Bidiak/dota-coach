@@ -158,29 +158,110 @@ describe("formatPair", () => {
 // still-in-window matches sat banked one version behind. These tests pin the
 // fix (pickDefaultParserVersion) directly against that failure shape so it
 // cannot recur silently.
+//
+// A SECOND, related defect was found and fixed the same day, before this
+// plan's execution finished: an earlier version of this fix picked the door
+// with the most OVERALL population (any window state) — which, against the
+// live corpus, recommended a door with 426 rows, every one of them already
+// outside ADR-0013's window (measured 2026-09-02, the single largest
+// population in the whole table). in-window population, not overall
+// population, is the relevant count — a door nobody can re-download from
+// is not a reasonable default no matter how many historical rows it carries.
+const OPTS = { nowSeconds: NOW, windowDays: WINDOW_DAYS };
+
 describe("pickDefaultParserVersion — the door destroys itself if it is a live constant", () => {
-  it("picks the most-populated banked version, never an empty one just because a later plan bumped PARSER_VERSION", () => {
+  it("prefers the live PARSER_VERSION when it has any in-window rows (the ordinary, unflagged case)", () => {
     const rows: PreservePlanRow[] = [
-      ...Array.from({ length: 114 }, (_, i) =>
-        row({
-          matchId: i + 1,
-          parserVersion: "2026-08-29.stream-column-mapping",
-        }),
+      ...Array.from({ length: 20 }, (_, i) =>
+        row({ matchId: i + 1, parserVersion: "an-older-version" }),
       ),
-      // The live PARSER_VERSION has already moved on and carries exactly
-      // ONE row — the shape 01.5-04's own measurement replay left behind.
-      row({ matchId: 9999, parserVersion: "2026-09-01.message-layer" }),
+      row({ matchId: 9999, parserVersion: "the-live-version" }),
     ];
 
-    expect(pickDefaultParserVersion(rows)).toBe(
-      "2026-08-29.stream-column-mapping",
-    );
+    expect(
+      pickDefaultParserVersion(rows, {
+        ...OPTS,
+        preferredVersion: "the-live-version",
+      }),
+    ).toBe("the-live-version");
   });
 
-  it("returns undefined on an empty or all-null population — never throws", () => {
-    expect(pickDefaultParserVersion([])).toBeUndefined();
+  it("falls back to the most-populated IN-WINDOW version once the live constant has zero rows at all — never an empty door just because a later plan bumped PARSER_VERSION", () => {
+    const rows: PreservePlanRow[] = Array.from({ length: 114 }, (_, i) =>
+      row({
+        matchId: i + 1,
+        parserVersion: "2026-08-29.stream-column-mapping",
+      }),
+    );
+    // The live PARSER_VERSION ("2026-09-01.message-layer") carries NO row at
+    // all here — the exact shape of the real 2026-09-02 bug: population 0,
+    // inWindow 0, even though 114 real, still-in-window matches sit banked
+    // one version behind.
+
     expect(
-      pickDefaultParserVersion([row({ parserVersion: null })]),
+      pickDefaultParserVersion(rows, {
+        ...OPTS,
+        preferredVersion: "2026-09-01.message-layer",
+      }),
+    ).toBe("2026-08-29.stream-column-mapping");
+  });
+
+  it("also falls back once the live constant's only rows are OUT of window — a live row existing somewhere is not the same as it being reachable today", () => {
+    const rows: PreservePlanRow[] = [
+      ...Array.from({ length: 20 }, (_, i) =>
+        row({ matchId: i + 1, parserVersion: "the-actionable-version" }),
+      ),
+      row({
+        matchId: 9999,
+        startDateTime: NOW - 200 * DAY, // expired — ADR-0013
+        parserVersion: "the-live-version",
+      }),
+    ];
+
+    expect(
+      pickDefaultParserVersion(rows, {
+        ...OPTS,
+        preferredVersion: "the-live-version",
+      }),
+    ).toBe("the-actionable-version");
+  });
+
+  it("falls back by IN-WINDOW population, never overall population — the second 2026-09-02 defect", () => {
+    const rows: PreservePlanRow[] = [
+      // The larger OVERALL population — but every one of its rows is
+      // outside the window. A door nobody can act on must never win.
+      ...Array.from({ length: 400 }, (_, i) =>
+        row({
+          matchId: i + 1,
+          startDateTime: NOW - 200 * DAY, // long expired (ADR-0013's 57-day window)
+          parserVersion: "an-ancient-version",
+        }),
+      ),
+      // The smaller OVERALL population, but genuinely in-window and
+      // therefore the only one worth pricing a pass against.
+      ...Array.from({ length: 10 }, (_, i) =>
+        row({
+          matchId: 1000 + i,
+          parserVersion: "the-actionable-version",
+        }),
+      ),
+    ];
+
+    expect(
+      pickDefaultParserVersion(rows, {
+        ...OPTS,
+        preferredVersion: "a-live-version-with-zero-rows",
+      }),
+    ).toBe("the-actionable-version");
+  });
+
+  it("returns undefined on an empty or all-out-of-window population — never throws", () => {
+    expect(pickDefaultParserVersion([], OPTS)).toBeUndefined();
+    expect(
+      pickDefaultParserVersion([row({ parserVersion: null })], OPTS),
+    ).toBeUndefined();
+    expect(
+      pickDefaultParserVersion([row({ startDateTime: NOW - 200 * DAY })], OPTS),
     ).toBeUndefined();
   });
 
@@ -189,7 +270,11 @@ describe("pickDefaultParserVersion — the door destroys itself if it is a live 
       row({ matchId: 1, parserVersion: "2026-08-01.older" }),
       row({ matchId: 2, parserVersion: "2026-09-01.newer" }),
     ];
-    expect(pickDefaultParserVersion(rows)).toBe("2026-09-01.newer");
+    expect(pickDefaultParserVersion(rows, OPTS)).toBe("2026-09-01.newer");
+  });
+
+  it("defaults nowSeconds/windowDays to the real clock and REPLAY_WINDOW_DAYS when omitted — never throws without options", () => {
+    expect(() => pickDefaultParserVersion([])).not.toThrow();
   });
 });
 
@@ -202,7 +287,10 @@ describe("buildPreservePlan — never empties merely because a live constant adv
       }),
     );
 
-    const target = pickDefaultParserVersion(rows)!;
+    const target = pickDefaultParserVersion(rows, {
+      ...OPTS,
+      preferredVersion: "2026-09-01.message-layer",
+    })!;
     const report = basePlan({ rows, parserVersion: target });
 
     expect(report.parserVersion).toBe("2026-08-29.stream-column-mapping");

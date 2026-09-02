@@ -163,35 +163,70 @@ export interface PreservePlanReport {
 
 /**
  * The default door when the operator does not name one with
- * `--parser-version`: the `parserVersion` carried by the MOST rows in
- * `rows` (nulls excluded — a row banked before the column existed is never
- * a candidate door). A genuine tie breaks toward the lexicographically
+ * `--parser-version`. Two-step, in this order:
+ *
+ * 1. **Prefer `opts.preferredVersion` (the live `PARSER_VERSION` import) IF
+ *    it carries at least one IN-WINDOW row.** This is the ordinary case —
+ *    nothing has bumped the constant past the corpus yet — and keeps the
+ *    tool's un-flagged behaviour unchanged for it.
+ * 2. **Otherwise, fall back to the version with the most IN-WINDOW rows** —
+ *    never overall population. Deliberately narrower than "most rows ever
+ *    banked": this repo's corpus carries thousands of rows on ancient,
+ *    long-expired parser versions (measured 2026-09-02: 426 rows on a
+ *    2026-08-09 version, the single largest population in the whole table),
+ *    and an overall-population default would recommend pricing a pass
+ *    against a door where EVERY row already left ADR-0013's window and
+ *    cannot be preserved at all. In-window population is what is actually
+ *    actionable today.
+ *
+ * Nulls are excluded from candidacy (a row banked before the column existed
+ * is never a door). A genuine tie breaks toward the lexicographically
  * GREATEST version string, since this repo's `PARSER_VERSION` values are
  * date-prefixed (`2026-09-01.message-layer`), so lexicographic order is
  * chronological order and the newer door wins a tie rather than depending
  * on `Map` iteration order.
  *
- * Deliberately data-derived, never the live `PARSER_VERSION` import — that
- * was this file's own bug (found executing 01.5-05): a later plan in the
- * SAME phase bumps the constant as part of its own unrelated work, which
- * would silently re-point this pre-flight at an empty door the moment it
- * runs. Returns `undefined` only when `rows` is empty or every row is
- * `parserVersion: null` — the caller falls back to the live constant in
+ * Deliberately data-derived, never blindly the live `PARSER_VERSION` import
+ * — that was this file's own bug (found executing 01.5-05): a later plan in
+ * the SAME phase bumps the constant as part of its own unrelated work,
+ * which silently re-points this pre-flight at a door with zero IN-WINDOW
+ * rows the moment it runs. Returns `undefined` only when no row (of any
+ * version) is in-window — the caller falls back to the live constant in
  * that degenerate case, where the population is 0 regardless of which
  * string is used.
  */
 export function pickDefaultParserVersion(
   rows: readonly PreservePlanRow[],
+  opts?: {
+    preferredVersion?: string;
+    nowSeconds?: number;
+    windowDays?: number;
+  },
 ): string | undefined {
-  const counts = new Map<string, number>();
+  const nowSeconds = opts?.nowSeconds ?? Math.floor(Date.now() / 1000);
+  const windowDays = opts?.windowDays ?? REPLAY_WINDOW_DAYS;
+  const since = nowSeconds - windowDays * 24 * 60 * 60;
+
+  const inWindowCounts = new Map<string, number>();
   for (const row of rows) {
     if (row.parserVersion === null) continue;
-    counts.set(row.parserVersion, (counts.get(row.parserVersion) ?? 0) + 1);
+    if (row.startDateTime < since) continue;
+    inWindowCounts.set(
+      row.parserVersion,
+      (inWindowCounts.get(row.parserVersion) ?? 0) + 1,
+    );
+  }
+
+  if (
+    opts?.preferredVersion !== undefined &&
+    (inWindowCounts.get(opts.preferredVersion) ?? 0) > 0
+  ) {
+    return opts.preferredVersion;
   }
 
   let best: string | undefined;
   let bestCount = -1;
-  for (const [version, count] of counts) {
+  for (const [version, count] of inWindowCounts) {
     const isNewLeader = count > bestCount;
     const isTieBreakWinner =
       count === bestCount && best !== undefined && version > best;
@@ -409,19 +444,28 @@ async function main(): Promise<number> {
       ? statSync(entitiesArtifactPath).size
       : 0;
 
-    // Never the live PARSER_VERSION import by default — see
-    // pickDefaultParserVersion's own doc comment for why (the 2026-09-02 bug
-    // this fixes). Falls back to the live constant only in the degenerate
-    // case where no row carries any named version — population is 0 either
-    // way there, so the choice is inert.
+    const nowSeconds = Math.floor(Date.now() / 1000);
+
+    // Prefer the live PARSER_VERSION when it has in-window rows (the
+    // ordinary case, unchanged behaviour); fall back to the most-populated
+    // IN-WINDOW door otherwise — see pickDefaultParserVersion's own doc
+    // comment for why this is never "most rows ever banked" (the 2026-09-02
+    // bug this fixes) and never blindly the live constant either (that bug's
+    // own root cause). Falls back to the live constant only in the truly
+    // degenerate case where NO row of any version is in-window — population
+    // is 0 either way there, so the choice is inert.
     const targetParserVersion =
       explicitParserVersion ??
-      pickDefaultParserVersion(planRows) ??
+      pickDefaultParserVersion(planRows, {
+        preferredVersion: PARSER_VERSION,
+        nowSeconds,
+        windowDays: REPLAY_WINDOW_DAYS,
+      }) ??
       PARSER_VERSION;
 
     const report = buildPreservePlan({
       rows: planRows,
-      nowSeconds: Math.floor(Date.now() / 1000),
+      nowSeconds,
       windowDays: REPLAY_WINDOW_DAYS,
       parserVersion: targetParserVersion,
       usedBytes: usage.usedBytes,
