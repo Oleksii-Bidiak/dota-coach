@@ -53,10 +53,19 @@ import { loadEnv, loadEnvFiles } from "../env";
  *  - `net_worth_rank` — the LAST known `networth` reading (by `timeSeconds`)
  *    for a hero across the `damage`/`heals`/`playerStats` streams (all three
  *    carry a per-event `networth` field on `DerivedDamageEvent`/
- *    `DerivedHealEvent`/`DerivedPlayerStatsEvent`), ranked descending per
- *    match via Postgres's own `rank()` (standard competition ranking, ties
- *    share a rank). Compared for EXACT rank equality against the
- *    scoreboard's `netWorthRank`.
+ *    `DerivedHealEvent`/`DerivedPlayerStatsEvent`), ranked descending WITHIN
+ *    THE HERO'S OWN TEAM, 0-indexed (competition ranking — ties share a
+ *    rank, the next distinct value skips). **A live sample read BEFORE this
+ *    column was finalised showed the scoreboard's own `netWorthRank` is
+ *    per-team, not a global 1-10 rank across all ten players** — every
+ *    observed value sat in 0-4 on BOTH teams, which a global ranking would
+ *    never produce; ranking globally first and comparing gave 5.7%
+ *    agreement (worse than the ~10% a global rank would hit by chance),
+ *    exactly the "read a field as the thing its name suggested" trap this
+ *    repo has been burned by twice before. Team comes from the scoreboard's
+ *    own `teamNumber` (joined via the SAME roster below), never assumed.
+ *    Compared for EXACT rank equality against the scoreboard's
+ *    `netWorthRank`.
  *  - `camps_stacked` — count of `creepDeaths` entries whose `target` names a
  *    neutral unit (`npc_dota_neutral_%`) and whose `neutralCampType` is
  *    non-zero, attributed via `attackerHeroId`. This is a PROXY, not a
@@ -154,9 +163,34 @@ interface PopulationRow {
 interface ScoreboardRow {
   matchId: number;
   playerSlot: number;
+  teamNumber: number;
   netWorthRank: number | undefined;
   campsStacked: number | undefined;
   stunDuration: number | undefined;
+}
+
+/**
+ * Standard competition ranking (0-indexed): the highest value gets 0, a tied
+ * value shares the same rank, and the next DISTINCT value's rank is its
+ * position in the sorted list (ties are not compressed) — the same shape
+ * Postgres's own `rank()` produces, reproduced in JS because the ranking
+ * here is scoped per (match, team), a grouping the SQL side does not carry
+ * (the combat-log streams have no team on every record; the team comes from
+ * the scoreboard join instead).
+ */
+function competitionRank(
+  items: readonly { key: string; value: number }[],
+): Map<string, number> {
+  const sorted = [...items].sort((a, b) => b.value - a.value);
+  const ranks = new Map<string, number>();
+  sorted.forEach((item, index) => {
+    if (index > 0 && sorted[index - 1]!.value === item.value) {
+      ranks.set(item.key, ranks.get(sorted[index - 1]!.key)!);
+    } else {
+      ranks.set(item.key, index);
+    }
+  });
+  return ranks;
 }
 
 interface PairAccumulator {
@@ -253,12 +287,14 @@ export async function computeTies(
   const scoreboardRows = await db.execute<{
     match_id: string;
     player_slot: number;
+    team_number: number;
     net_worth_rank: string | null;
     camps_stacked: string | null;
     stun_duration: string | null;
   }>(sql`
     select match_id::text as match_id,
       (elem->>'playerSlot')::int as player_slot,
+      (elem->>'teamNumber')::int as team_number,
       elem->>'netWorthRank' as net_worth_rank,
       elem->>'campsStacked' as camps_stacked,
       elem->>'stunDuration' as stun_duration
@@ -268,16 +304,19 @@ export async function computeTies(
   const scoreboard: ScoreboardRow[] = scoreboardRows.map((r) => ({
     matchId: Number(r.match_id),
     playerSlot: r.player_slot,
+    teamNumber: r.team_number,
     netWorthRank: parseNum(r.net_worth_rank),
     campsStacked: parseNum(r.camps_stacked),
     stunDuration: parseNum(r.stun_duration),
   }));
 
   // ------------------------------------------------ net_worth_rank source
+  // Fetched WITHOUT a rank — the ranking is scoped per (match, team), and
+  // team is a fact the scoreboard join carries, not this stream.
   const netWorthRows = await db.execute<{
     match_id: string;
     hero_id: number;
-    computed_rank: string;
+    networth: string;
   }>(sql`
     with samples as (
       select match_id, (elem->>'attackerHeroId')::int as hero_id,
@@ -303,19 +342,41 @@ export async function computeTies(
       where match_id in (${matchIdList})
         and ${derivedStreamColumn("playerStats")} is not null
         and elem->>'attackerHeroId' is not null and elem->>'networth' is not null
-    ),
-    last_networth as (
+    )
+    select match_id::text as match_id, hero_id, networth::text as networth
+    from (
       select distinct on (match_id, hero_id) match_id, hero_id, networth
       from samples
       order by match_id, hero_id, t desc
-    )
-    select match_id::text as match_id, hero_id,
-      rank() over (partition by match_id order by networth desc) as computed_rank
-    from last_networth
+    ) last_networth
   `);
-  const netWorthRankMap = new Map<string, number>();
+
+  // Team comes from the roster + scoreboard join — a hero has a team only
+  // when its (match, playerSlot) resolved to a hero id AND that playerSlot's
+  // own scoreboard row carries teamNumber (always true here, teamNumber is
+  // a required join key on DerivedMatchMetadataPlayer).
+  const heroTeamMap = new Map<string, number>(); // `${matchId}|${heroId}` -> teamNumber
+  for (const row of scoreboard) {
+    const heroId = rosterMap.get(`${row.matchId}|${row.playerSlot}`);
+    if (heroId === undefined) continue;
+    heroTeamMap.set(`${row.matchId}|${heroId}`, row.teamNumber);
+  }
+
+  const byMatchTeam = new Map<string, { key: string; value: number }[]>();
   for (const r of netWorthRows) {
-    netWorthRankMap.set(`${r.match_id}|${r.hero_id}`, Number(r.computed_rank));
+    const heroKey = `${r.match_id}|${r.hero_id}`;
+    const team = heroTeamMap.get(heroKey);
+    if (team === undefined) continue; // no identity — cannot place in a team group
+    const groupKey = `${r.match_id}|${team}`;
+    const list = byMatchTeam.get(groupKey) ?? [];
+    list.push({ key: heroKey, value: Number(r.networth) });
+    byMatchTeam.set(groupKey, list);
+  }
+  const netWorthRankMap = new Map<string, number>();
+  for (const list of byMatchTeam.values()) {
+    for (const [key, rank] of competitionRank(list)) {
+      netWorthRankMap.set(key, rank);
+    }
   }
 
   // -------------------------------------------------- camps_stacked source
@@ -433,9 +494,9 @@ function buildReports(
   return [
     {
       claim: "net_worth_rank",
-      bar: `${FROZEN_BAR}; computed side: the LAST known per-hero networth (by timeSeconds) across damage/heals/playerStats records, ranked descending per match (Postgres rank(), ties share a rank); exact rank match required, no tolerance`,
+      bar: `${FROZEN_BAR}; computed side: the LAST known per-hero networth (by timeSeconds) across damage/heals/playerStats records, ranked descending WITHIN THE HERO'S OWN TEAM, 0-indexed (competition ranking, ties share a rank) — corrected from an initial global 1-10 ranking after a live sample showed every scoreboard netWorthRank value sits in 0-4 on BOTH teams; exact rank match required, no tolerance`,
       column:
-        "damage.networth / heals.networth / playerStats.networth (per-hero, last-known-value), joined to the scoreboard's netWorthRank via matches.raw.players[].playerSlot->heroId",
+        "damage.networth / heals.networth / playerStats.networth (per-hero, last-known-value), ranked per (match, team) via the scoreboard's own teamNumber, joined to the scoreboard's netWorthRank via matches.raw.players[].playerSlot->heroId",
       measured: `${num(netWorthAcc.agreed)}/${num(netWorthAcc.denominator)} pairs agree (${pct(netWorth.agreementRate)}), ${num(netWorthAcc.replays.size)} replays`,
       verdict: netWorth.verdict,
       agreed: netWorthAcc.agreed,
