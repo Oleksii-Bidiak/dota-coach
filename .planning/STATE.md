@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.5-04-PLAN.md
-last_updated: "2026-09-02T11:23:11.379Z"
+stopped_at: Completed 01.5-06-PLAN.md
+last_updated: "2026-09-02T12:09:23.566Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 execution started
-state_head: 61e20d2552da260ba23c0aa7401d410846fb1b53
+state_head: e341f6f73665d1b37c9193b63f783c8d59d122a2
 progress:
   total_phases: 14
   completed_phases: 5
   total_plans: 75
-  completed_plans: 72
+  completed_plans: 73
   percent: 36
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -162,6 +162,7 @@ _Updated after each plan completion_
 | Phase 01.5 P02 | ~18 min commit span (preceded by substantial proto/design investigation) | 3 tasks | 6 files |
 | Phase 01.5 P03 | ~19 min commit span | 3 tasks | 14 files |
 | Phase 01.5 P04 | ~40 min commit span | 3 tasks | 22 files |
+| Phase 01.5 P06 | ~34 min commit span | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -368,6 +369,9 @@ Recent decisions affecting current work:
 - [Phase 01.5]: 01.5-04: gameEvents key bag validated with z.record (never z.object) - the runtime-declared key set would be silently stripped and banked empty by a fixed schema, with no error anywhere.
 - [Phase 01.5]: 01.5-04: gameEvents reaches ParsedReplay (per plan instruction) but has NO named consumer - resourceSampleHasNoConsumer.test.ts extended to pin it, matching every other no-referee stream's own precedent.
 - [Phase 01.5]: 01.5-04: the payload measurement used a REAL acquisition (match 8887112482, --refresh-stale) rather than a skip - 159,556 / 80,017,246 bytes, 0.20% of the 20% budget, no lever needed. data/replays access is denied to the agent by settings.json; measured via a throwaway scratchpad script mirroring replaySchemaDump.ts's own indirection.
+- [Phase 01.5]: 01.5-06: getStreams narrows the damage read path off the OOM-risking composed payload (getDerived); the view is addressed at #/match/<id>/damage; coveragePair.ts is the one computation both the CLI and the web render.
+- [Phase 01.5]: 01.5-06: used the Ukrainian word for damage (shkoda), not CONTEXT.md D-20's word matching Valve's own tab, for the renamed view label -- SPEC-0075's glossary rule (glossary.test.ts) already bans that word in user-facing text; flagged for founder review (WINDOWS.md #19).
+- [Phase 01.5]: 01.5-06: the damage stream's coverage pair on the view uses data.events verbatim on all three positions (no new API route permitted, criterion 2 requires every number to trace to the match payload) -- a construed, tautological reading flagged for founder review (WINDOWS.md #20).
 
 ### Pending Todos
 
@@ -406,8 +410,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-02T11:23:10.937Z
-Stopped at: Completed 01.5-04-PLAN.md
+Last session: 2026-09-02T12:09:22.953Z
+Stopped at: Completed 01.5-06-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

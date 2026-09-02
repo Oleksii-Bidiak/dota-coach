@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 9
+open_count: 11
 waived_count: 0
 fixed_count: 9
-total_count: 18
-last_updated: 2026-08-31T22:59:51.046Z
+total_count: 20
+last_updated: 2026-09-02T12:05:43.612Z
 ---
 
 # Broken Windows Ledger
@@ -33,6 +33,8 @@ last_updated: 2026-08-31T22:59:51.046Z
 | 16 | 01.7 | deviation | docs/generated/replay-field-descriptions.json |  | The 5 routes carrying a docs/REPLAY-FIELD-BARS.md Route bar section still read status:candidate in the JSON, never updated to pre-registered (pre-existing gap from 01.7-12, left as-is per scope boundary) | open |  | 2026-08-31T22:59:42.270Z |  |
 | 17 | 01.7 | unrun-verify |  |  | pnpm report:candidates could not complete this session -- hit the pre-existing derivedPayload() OOM (docker logs confirmed, WAL auto-recovery, zero data lost); last confirmed coaching/mechanism figures cited with an expected-not-confirmed ZERO delta | open |  | 2026-08-31T22:59:42.756Z |  |
 | 18 | 01.7 | deviation | docs/DATA-VERDICTS.md |  | No row for the game-events layer or the container/pointer-segment group, despite 01.7-11's own precedent of one row per batch-mint action; recorded as a deliberate, documented omission at phase close rather than un-requested scope growth | open |  | 2026-08-31T22:59:51.046Z |  |
+| 19 | 01.5 | deviation | apps/web/src/i18n.tsx |  | CONTEXT.md D-20 named the renamed damage view «Урон» (Valve's tab spelling); SPEC-0075's glossary rule bans that word for user-facing text, so the visible label ships as «Шкода» instead — flagged for founder review | open |  | 2026-09-02T12:05:36.616Z |  |
+| 20 | 01.5 | deviation | apps/web/src/components/DamageSection.tsx |  | the damage stream's coverage pair for a single-match view has no natural corpus-scale meaning (no new API route was permitted, and criterion 2 requires every visible number to trace to the match payload) — construed as data.events verbatim on all three positions (banked=bankedAny=population); flagged for founder review of whether a genuinely corpus-wide statistic was intended | open |  | 2026-09-02T12:05:43.612Z |  |
 
 ````json
 [
@@ -250,6 +252,30 @@ last_updated: 2026-08-31T22:59:51.046Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-08-31T22:59:51.046Z",
+    "resolved_at": null
+  },
+  {
+    "id": 19,
+    "kind": "deviation",
+    "phase": "01.5",
+    "file": "apps/web/src/i18n.tsx",
+    "line": null,
+    "description": "CONTEXT.md D-20 named the renamed damage view «Урон» (Valve's tab spelling); SPEC-0075's glossary rule bans that word for user-facing text, so the visible label ships as «Шкода» instead — flagged for founder review",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-02T12:05:36.616Z",
+    "resolved_at": null
+  },
+  {
+    "id": 20,
+    "kind": "deviation",
+    "phase": "01.5",
+    "file": "apps/web/src/components/DamageSection.tsx",
+    "line": null,
+    "description": "the damage stream's coverage pair for a single-match view has no natural corpus-scale meaning (no new API route was permitted, and criterion 2 requires every visible number to trace to the match payload) — construed as data.events verbatim on all three positions (banked=bankedAny=population); flagged for founder review of whether a genuinely corpus-wide statistic was intended",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-02T12:05:43.612Z",
     "resolved_at": null
   }
 ]
