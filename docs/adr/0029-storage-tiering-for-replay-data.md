@@ -139,6 +139,24 @@ while the disk it was competing for sat at 8.85 of 20 GB. The artifact's
 multiplier is not `backups/`'s ×2.1 either: it is every clone of the repository,
 plus every historical version in the pack, forever.
 
+> ⚠️ **The sentence above was written un-measured, and the measurement that
+> followed cut it down — corrected in place 2026-09-02, the same day, in the
+> ADR-0013 style rather than by silent rewrite.** The direction holds (git
+> keeps every version and a clone fetches all of them) but the MAGNITUDE was
+> overstated. Measured: the artifact's six committed versions occupy
+> **3,338,903 bytes — 3.34 MB — of a 21 MB `.git` across 1,288 commits**.
+> Two reasons, both structural: this JSON compresses **21.5×** (the current
+> 51,825,260-byte blob is 2,411,595 bytes stored), and git stores similar
+> versions as deltas — the three near-identical 6.2 MB versions cost 191, 205
+> and 2,339 BYTES each. The expensive half is the WORKING COPY, not the
+> history: 49 MB materialised on every checkout and read whole into memory by
+> every tool that opens it. **D5 is unchanged and this makes it safer, not
+> weaker** — keeping the artifact in git turns out to cost less than assumed.
+> What changes is D5.3's rationale: the 250 MB bound is not protecting the
+> repository from bloat, it is protecting the READERS. The audit script parses
+> this file whole, in a repo that has twice had a backend killed by signal 9
+> on an oversized payload.
+
 ### The tension, both directions
 
 Raw streams are kept so a NEW detector can re-derive them from OLD matches.
@@ -269,13 +287,17 @@ Three changes, in the order they matter:
    `pnpm replay:inventory` merges staging into the git artifact as a deliberate
    operator step under the bound. No observation is lost when the bound binds;
    only the git artifact's freshness waits.
-3. **`ENTITY_ARTIFACT_BYTE_BOUND` rises to 250 MB**, and it stays a HALT so the
-   repository cannot be doubled silently. At the measured **~1.79 MB per merged
-   replay** that is ~110 further merges of headroom, against ~6 today. Both
-   levers the halt names are already spent (`censusValueSetCap` = 32,
-   `signatureScope` narrowed to a closed 12-class set), so the next binding is
-   a real decision about what accumulates — which is why it must halt and not
-   warn.
+3. **`ENTITY_ARTIFACT_BYTE_BOUND` rises to 250 MB**, and it stays a HALT. At
+   the measured **~1.79 MB per merged replay** that is ~110 further merges of
+   headroom, against ~6 today. What the bound protects is the READERS, not the
+   repository — the correction note in Context measured the git cost of the
+   artifact's whole history at 3.34 MB, so "the repo must not be doubled" is
+   not the reason it exists. The reason is that every tool opening this file
+   parses it whole, in a codebase that has twice had a Postgres backend killed
+   by signal 9 on an oversized payload. Both levers the halt names are already
+   spent (`censusValueSetCap` = 32, `signatureScope` narrowed to a closed
+   12-class set), so the next binding is a real decision about what
+   accumulates — which is why it must halt and not warn.
 
 ### D6 — The same tiers for the operator and for a paying user, and no retention promise yet
 
