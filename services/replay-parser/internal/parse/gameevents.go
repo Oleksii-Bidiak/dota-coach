@@ -113,6 +113,19 @@ type GameEvent struct {
 	ClockSeconds int                       `json:"clockSeconds"`
 	Name         string                    `json:"name"`
 	Keys         map[string]GameEventValue `json:"keys"`
+
+	// Working state, never on the wire — the same two-phase split SPEC-0042
+	// §A introduced for item purchases and every other per-event stream in
+	// this package (CR-01, 01.5 review): `rawTick` is the fire's own
+	// `server_tick`, and `effectiveTicks` is that tick's pause-adjusted
+	// form, captured LIVE at fire time via `x.effectiveTicksAt` — the pause
+	// state itself is only ever correct in the moment. Both are banked here
+	// and converted to TimeSeconds/ClockSeconds by `resolveGameEvents`,
+	// AFTER `parser.Start()` returns, against the FINAL `startTime`:
+	// `m_flGameStartTime` reads 0 until the horn, so converting inline at
+	// fire time silently subtracts zero from every pre-horn fire.
+	rawTick        int32
+	effectiveTicks int64
 }
 
 // gameEventCollector resolves game-event fires into named key bags. Its
@@ -131,6 +144,11 @@ type gameEventCollector struct {
 	// directly; not itself emitted anywhere yet, since nothing downstream
 	// asks for it.
 	mismatched int
+	// events buffers every resolved fire, RAW — CR-01: emission itself must
+	// wait for resolveGameEvents/flushGameEvents, run from Extract's tail
+	// once startTime is final, on the same terms as `x.goldLost`/
+	// `creeps.itemPurchases` elsewhere in this package.
+	events []GameEvent
 }
 
 func newGameEventCollector(emit func(GameEvent) error) *gameEventCollector {
@@ -158,13 +176,16 @@ func (g *gameEventCollector) onGameEventList(m *dota.CMsgSource1LegacyGameEventL
 }
 
 // onGameEvent resolves one fire against the descriptor table and zips its
-// positional values against the declared key names. timeSeconds/clockSeconds
+// positional values against the declared key names. tick and effectiveTicks
 // are supplied by the CALLER (Extract, off the replay's own clock — see
-// `positions.go`'s registration of this collector) rather than computed
-// here, which is what keeps this method testable with arbitrary times and
-// no replay clock at all.
+// `positions.go`'s registration of this collector) rather than converted to
+// a time here, which is what keeps this method testable with arbitrary
+// ticks and no replay clock at all. The resolved row is BUFFERED, never
+// emitted directly (CR-01, 01.5 review): converting tick -> time needs the
+// FINAL `startTime`, which is not known until `parser.Start()` returns, so
+// emission itself waits for `resolveGameEvents`/`flushGameEvents`.
 func (g *gameEventCollector) onGameEvent(
-	m *dota.CMsgSource1LegacyGameEvent, timeSeconds float64, clockSeconds int,
+	m *dota.CMsgSource1LegacyGameEvent, tick int32, effectiveTicks int64,
 ) error {
 	name, ok := g.byID[m.GetEventid()]
 	if !ok {
@@ -184,10 +205,41 @@ func (g *gameEventCollector) onGameEvent(
 	for i, k := range decl.keys {
 		keys[k.name] = newGameEventValue(k.wireType, fired[i])
 	}
-	return g.emit(GameEvent{
-		TimeSeconds:  timeSeconds,
-		ClockSeconds: clockSeconds,
-		Name:         name,
-		Keys:         keys,
+	g.events = append(g.events, GameEvent{
+		Name:           name,
+		Keys:           keys,
+		rawTick:        tick,
+		effectiveTicks: effectiveTicks,
 	})
+	return nil
+}
+
+// resolveGameEvents fills TimeSeconds/ClockSeconds once the parse is over,
+// on the exact two-phase shape `resolveGoldLostSteps`/`resolveItemPurchases`
+// already use (CR-01, 01.5 review): `startTime` is only final now, so a
+// fire banked from the pre-horn strategy window converts correctly instead
+// of silently subtracting zero.
+//
+// The arithmetic is unchanged from the original (buggy) inline computation
+// — `tick/ticksPerSecond - startTime` for TimeSeconds, `clock(effectiveTicks)`
+// for ClockSeconds — only the TIMING moved. effectiveTicks is NOT
+// recomputed here: it was captured live, at fire time, because the pause
+// state it depends on (`x.paused`/`x.pausedTicks`) is a running total that
+// is only correct in the moment a fire happens, unlike startTime, which is
+// set once and stays fixed for the rest of the match.
+func resolveGameEvents(events []GameEvent, clock func(effectiveTicks int64) int, startTime float64) {
+	for i := range events {
+		events[i].TimeSeconds = float64(events[i].rawTick)/ticksPerSecond - startTime
+		events[i].ClockSeconds = clock(events[i].effectiveTicks)
+	}
+}
+
+// flushGameEvents emits the resolved events in fire order.
+func flushGameEvents(events []GameEvent, emit func(GameEvent) error) error {
+	for _, e := range events {
+		if err := emit(e); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -447,19 +447,24 @@ func Extract(
 	// caller that did not ask pays nothing: no collector allocated, no
 	// callback registered.
 	//
-	// timeSeconds/clockSeconds are computed HERE, off the fire's own
-	// `server_tick` — the only clock field CMsgSource1LegacyGameEvent
-	// carries (unlike a combat-log entry, which carries its own wall-clock
-	// `timestamp`) — through the SAME pause-adjustment `x.effectiveTicks()`
-	// already applies, via `effectiveTicksAt` below.
+	// CR-01 (01.5 review): timeSeconds/clockSeconds are NOT computed here.
+	// `x.startTime` (m_flGameStartTime) reads 0 until the horn — per this
+	// file's own `effectiveTicks` comment, this is the exact SPEC-0042 §A
+	// trap, and the replay's strategy-window fires happen BEFORE the horn.
+	// Only the fire's own `server_tick` and its pause-adjusted effective
+	// ticks (via `effectiveTicksAt` below — the pause state is live and
+	// correct right now) are captured; the `- startTime` subtraction and
+	// the `clockFromTicks` call are deferred to `resolveGameEvents`, run
+	// from Extract's tail after `parser.Start()` returns with the FINAL
+	// `startTime` — the same two-phase shape
+	// `resolveGoldLostSteps`/`resolveItemPurchases` already use.
+	var gameEvents *gameEventCollector
 	if gameEventsRequested {
-		gameEvents := newGameEventCollector(messages.EmitGameEvent)
+		gameEvents = newGameEventCollector(messages.EmitGameEvent)
 		parser.Callbacks.OnCMsgSource1LegacyGameEventList(gameEvents.onGameEventList)
 		parser.Callbacks.OnCMsgSource1LegacyGameEvent(func(m *dota.CMsgSource1LegacyGameEvent) error {
 			tick := m.GetServerTick()
-			timeSeconds := float64(tick)/float64(ticksPerSecond) - x.startTime
-			clockSeconds := x.clockFromTicks(x.effectiveTicksAt(tick))
-			return gameEvents.onGameEvent(m, timeSeconds, clockSeconds)
+			return gameEvents.onGameEvent(m, tick, x.effectiveTicksAt(tick))
 		})
 	}
 	// The bridge from manta's concrete callback to the `entity` seam. One line,
@@ -551,6 +556,18 @@ func Extract(
 	resolveGoldLostSteps(x.goldLost, &x.heroID, x.clockFromTicks, x.startTime)
 	if err := flushGoldLostSteps(x.goldLost, emitGoldLostStep); err != nil {
 		return result, err
+	}
+	// 01.5-04 (D-02), CR-01 fix (01.5 review). Beside the gold-lost resolve
+	// for the same reason: game events owe nothing to the combat log or the
+	// hero table, only to `startTime` — final only now. Guarded on
+	// `gameEvents != nil` because the collector is allocated only when a
+	// caller asked (gameEventsRequested, captured above before
+	// `messages.withDefaults()`).
+	if gameEvents != nil {
+		resolveGameEvents(gameEvents.events, x.clockFromTicks, x.startTime)
+		if err := flushGameEvents(gameEvents.events, gameEvents.emit); err != nil {
+			return result, err
+		}
 	}
 	byName := heroIDByName(x.heroClass, x.heroID)
 	creeps.probe(byName)
