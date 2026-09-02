@@ -641,7 +641,7 @@ Plans:
 **Wave 1**
 
 - [x] 01.5-01-PLAN.md — Wave 1: stop deleting the `.dem` after a successful parse (D-05 first half), add a `preserved` counter distinct from `retained`, and ship `pnpm replay:preserve-plan` to price the pass at 0 vendor calls before it spends anything
-- [ ] 01.5-02-PLAN.md — Wave 1, tracer: the typed `OnCDOTAMatchMetadataFile` per-player decoder (D-01/D-04) — ten scoreboard rows per replay, with the `_x16` scaling claim and the four name collisions refused in source. PATTERNS.md flags this as having no analog
+- [x] 01.5-02-PLAN.md — Wave 1, tracer: the typed `OnCDOTAMatchMetadataFile` per-player decoder (D-01/D-04) — ten scoreboard rows per replay, with the `_x16` scaling claim and the four name collisions refused in source. PATTERNS.md flags this as having no analog
 
 **Wave 2** _(blocked on Wave 1 completion)_
 

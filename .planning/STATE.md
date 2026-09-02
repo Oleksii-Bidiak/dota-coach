@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 01.5
 current_phase_name: ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)
 status: executing
-stopped_at: Completed 01.5-01-PLAN.md
-last_updated: "2026-09-02T09:02:23.176Z"
+stopped_at: Completed 01.5-02-PLAN.md
+last_updated: "2026-09-02T09:43:17.783Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 execution started
-state_head: daccd5e000f08dec6edfa941bf2c31a84cf63c3e
+state_head: 302b97fa24aa512f0a4b1cdb58ef2c7904811ac0
 progress:
   total_phases: 14
   completed_phases: 5
   total_plans: 75
-  completed_plans: 69
+  completed_plans: 70
   percent: 36
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 01.5 (ПОДРОБИЦІ and ЕФЕКТИ (INSERTED 2026-08-25)) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
@@ -159,6 +159,7 @@ _Updated after each plan completion_
 | Phase 01.7 P14                    | ~28 min original commit span + close-out session                                 | 3 tasks | 11 files |
 | Phase 01.7 P15                    | ~20.5 min active (checkpoint-split)                                              | 3 tasks | 5 files  |
 | Phase 01.5 P01 | 28min | 3 tasks | 11 files |
+| Phase 01.5 P02 | ~18 min commit span (preceded by substantial proto/design investigation) | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -356,6 +357,10 @@ Recent decisions affecting current work:
 - [Phase 01.5]: 01.5-01: preserveDem defaults to true inside acquireReplays() itself (request.preserveDem ?? true), not only at the CLI layer -- any future caller of the acquisition loop inherits preserve-by-default.
 - [Phase 01.5]: 01.5-01: preservePlan.ts scopes population/inWindow/matchIds to matches carrying the CURRENT PARSER_VERSION (127 total, 114 in-window today) rather than every parser version ever banked (1,178/1,116, which trips the disk gate against the live corpus) -- matches CONTEXT.md's own pre-computed cost table. staleRows is a SEPARATE, wider in-window count (1,002 today), never folded into the main pair.
 - [Phase 01.5]: 01.5-01: the stale 01.4-03 entity-artifact blocker is struck in place, not deleted -- carries both the raised bound (60 MB) and the measured artifact size (17,700,414 bytes); the surviving headroom concern now lives in replay:preserve-plan's own 80%-of-bound gate.
+- [Phase 01.5]: [Phase 01.5]: 01.5-02: TeamNumber (the row's join key) is read from the PLAYER's own team_number field (player.GetTeamNumber()), not derived from the team array's index -- it is both the join key AND the counters-family leaf the message-layer bar names, so no duplicate representation exists.
+- [Phase 01.5]: [Phase 01.5]: 01.5-02: MatchID/TeamNumber/PlayerSlot are the only plain (non-pointer) fields on MatchMetadataPlayer; every other scalar is a pointer, since this decoder has run against zero real per-player population -- even the one probe replay's census only ever walked player 0 of team 0 (messagecensus.go's own first-element-only descent).
+- [Phase 01.5]: [Phase 01.5]: 01.5-02: EventData.ActionsGranted/PeriodicResources and OverworldRewards.Tokens are banked as element COUNTS, not fabricated sub-structs -- the message census's nesting-depth bound never actually observed their own child fields on the probe replay.
+- [Phase 01.5]: [Phase 01.5]: 01.5-02 Task 1 (type=tracer): the tracer feedback gate was resolved by re-running the tracer's own <verify> block (all green) and continuing directly to the expansion tasks rather than halting for a checkpoint -- no live orchestrator was present to relay a checkpoint back to a human in this single-shot sequential run.
 
 ### Pending Todos
 
@@ -394,8 +399,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-02T09:02:21.575Z
-Stopped at: Completed 01.5-01-PLAN.md
+Last session: 2026-09-02T09:43:16.820Z
+Stopped at: Completed 01.5-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
