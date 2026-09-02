@@ -112,7 +112,8 @@
     "probe:hero-entity": "pnpm --filter @dotacoach/api probe:hero-entity",
     "replay:mint-undecidable": "pnpm --filter @dotacoach/api replay:mint-undecidable",
     "probe:message-samples": "pnpm --filter @dotacoach/api probe:message-samples",
-    "probe:game-events": "pnpm --filter @dotacoach/api probe:game-events"
+    "probe:game-events": "pnpm --filter @dotacoach/api probe:game-events",
+    "probe:message-ties": "pnpm --filter @dotacoach/api probe:message-ties"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
