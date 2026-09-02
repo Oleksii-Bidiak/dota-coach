@@ -4257,6 +4257,16 @@ inherited minimums (>=100 samples, >=5 replays). None of the three clears the
 | `camps_stacked`  | 7/140 (5.0%)    | 14      | **KILL** |
 | `stun_duration`  | 4/140 (2.9%)    | 14      | **KILL** |
 
+**Re-measured 2026-09-02 on a doubled population.** `pnpm replay:reparse-local`, run to repair CR-01 (the game-event pre-horn clock), re-banked the 16 `.dem` files already on disk alongside 01.5-05’s 14 — taking the message-layer population from 14 replays to 30 (31 banked rows; 2 files failed to parse). The ties were re-run on that population. **No verdict changed, and the tie closest to the bar moved AWAY from it**, which is what a pre-registered bar exists to catch:
+
+| tie              | pair (14 replays) | pair (30 replays) | verdict    |
+| ---------------- | ----------------- | ----------------- | ---------- |
+| `net_worth_rank` | 119/140 (85.0%)   | 234/300 (78.0%)   | **KILL** both |
+| `camps_stacked`  | 7/140 (5.0%)      | 15/300 (5.0%)     | **KILL** both |
+| `stun_duration`  | 4/140 (2.9%)      | 5/300 (1.7%)      | **KILL** both |
+
+Both readings stay on record. The n=140 reading is the pre-registered answer to Phase 1.5 criterion 6; the n=300 reading is a larger-population confirmation, not a replacement. It was run because the population changed structurally, never because a number sat near its bar — and 85.0% → 78.0% shows that nearness had been small-sample optimism.
+
 **`net_worth_rank`.** Counterpart column: the LAST known `networth` reading
 (by `timeSeconds`) for a hero across the `damage`/`heals`/`playerStats`
 streams — all three carry a per-event `networth` field, chosen because they
