@@ -649,7 +649,7 @@ Plans:
 
 **Wave 3** _(blocked on Wave 2 completion)_
 
-- [ ] 01.5-04-PLAN.md — Wave 3: the game-events layer (D-02), under a payload budget frozen in its OWN commit before the decoder exists; the harder no-analog decoder (runtime-declared keys, not a static struct), then its bank chain and the final `2026-09-01.message-layer` version
+- [x] 01.5-04-PLAN.md — Wave 3: the game-events layer (D-02), under a payload budget frozen in its OWN commit before the decoder exists; the harder no-analog decoder (runtime-declared keys, not a static struct), then its bank chain and the final `2026-09-01.message-layer` version
 
 **Wave 4** _(blocked on Wave 3 completion)_
 
