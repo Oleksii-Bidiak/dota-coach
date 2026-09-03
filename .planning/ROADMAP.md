@@ -110,9 +110,6 @@ teaching (last one: `episode-rule`, 2026-08-15).**
 - [x] **Phase 1.5: ПОДРОБИЦІ and ЕФЕКТИ** (INSERTED 2026-08-25) - ~~Compute the damage, mitigation, healing and control-duration evidence layer, and render it as a browsable per-match surface~~ **SPLIT 2026-09-01** — Open the messages and game-events streams, preserve the corpus, and render the DAMAGE half of the evidence layer end to end. The other three finders are **Phase 1.9**. (completed 2026-09-02)
       **Visible:** YES — the big table the founder wants to poke at after a game. Deliberately ordered BEFORE the dialogue: a table is a deterministic render of computed data with no LLM in the path, so a thin evidence layer becomes visible here rather than after a conversational surface is built on top of it.
 
-- [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
-      **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
-
 - [x] **Phase 1.7: Replay Field Audit** (INSERTED 2026-08-30) - Describe every field the replay carries, measured rather than guessed, and what each can be processed into against the project goal (completed 2026-08-31 — all six success criteria satisfied; SITTING 3's own ruling adds a named precondition to Phase 1.5, recorded there, not a phase failure)
       **Visible:** NO, declared in advance — a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on a screen; what changes is what Phases 1.5 and 1.6 have to compute FROM. Planned BEFORE 1.5 (see the Order line in its entry) — the decimal is 1.7 only because 1.5 and 1.6 were already reserved.
 
@@ -163,8 +160,12 @@ product will be able to say when it closes._
 
 ### Віха «Доставка»
 
-_Unchanged phases, re-grouped. Phase 1.6 moves BEHIND «Судження»: a dialogue
-needs computed findings to answer from, and «Судження» is what computes them._
+_Existing phases, re-grouped. Phase 1.6 moves out of the 1.x block: a dialogue
+answers FROM computed findings, and «Судження» is what computes them._
+
+- [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
+      **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
+      **Order (revised 2026-09-03):** runs **immediately after Phase 9**, not after all of «Судження». One real counterfactual is enough to make this a product; over Phase 7's parity tables ALONE it would be a chat interface on top of restated statistics, which is the single thing the founder named as what this must not become. Phases 10–12 then extend a LIVE intent union instead of a planned one — ADR-0027 §"Intents are a closed union" already makes commit-by-commit growth the designed path, and this phase's own criterion 1 forbids the resolver inventing a member. Its criterion 5 anticipated exactly this question: a high refusal rate «says the ORDER was wrong and returns the work to finders».
 
 
 
@@ -745,7 +746,9 @@ Plans:
 
 **Goal**: The reader can ask, and the product answers from computed findings — or says plainly that it did not measure that.
 
-**Depends on**: Phase 1.5 (the evidence layer is what answers), ADR-0027 (accepted 2026-08-25).
+**Depends on**: Phase 9 (the first computed counterfactual is what it answers from), Phase 7 (the parity tables an answer is checked against), ADR-0027 (accepted 2026-08-25). _Revised 2026-09-03: was Phase 1.5. A dialogue over the evidence tables alone restates statistics; it needs at least one finder that says what could have been done instead._
+
+**Order**: after Phase 9, before Phases 10-12 — they add intents to a surface that already runs.
 
 **Requirements**: TBD
 
@@ -928,7 +931,17 @@ first place a number appears.
    rows plus the datafeed with its patch stamp; the renderer computes nothing.
 4. Coverage prints as a pair with its denominator, never a bare percentage; a
    value the parser could not read is absent, never zero.
-5. **The founder opens match `8978267656` and confirms the record is complete
+5. **Control durations carry their verdict number as a visible label, and an
+   unverified duration is fenced STRUCTURALLY — a field in the type, not a
+   comment — so a test fails if it reaches a `CoachInsight` or a Phase 1.6
+   answer payload.** When a referee for `stun_duration` exists, the flag is
+   removed in ONE place and the number opens everywhere. _Recovered 2026-09-03:
+   this is dissolved Phase 1.9's criterion 3 (founder's own «і тривалості теж,
+   із явною міткою», taken over the safer verified-half option), and it was
+   dropped by accident when 1.9's three finders were relocated. Unlike 1.9's
+   criterion 2 — the pre-registered bar and kill rule — this one is a
+   requirement on the RESULT and survives the doctrine change intact._
+6. **The founder opens match `8978267656` and confirms the record is complete
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 

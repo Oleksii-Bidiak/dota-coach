@@ -37,8 +37,10 @@ Status: ready
 what competitors already have, because the founder's own ruling is that these
 «і так лежатимуть в основі». **«Судження»**: four phases, each one class of
 counterfactual carrying its consequence, each about all ten players. **«Доставка»**: the dialogue and the existing deploy/mechanics/vendor/beta phases,
-unchanged, with the dialogue moved BEHIND «Судження» because it needs findings to answer
-from.
+unchanged. **The dialogue (1.6) runs immediately after Phase 9**, not after all of
+«Судження» — one real counterfactual makes it a product, while a dialogue over
+Phase 7's parity tables alone would be a chat interface on restated statistics.
+Phases 10-12 then extend a live intent union rather than a planned one.
 
 **What produced the restructure, in numbers.** Phase C's clause-1 gate was met
 on 2026-08-18 at covered mechanism-rate 64.7% (121/187). In the fifteen days
