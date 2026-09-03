@@ -18,11 +18,16 @@ import {
   mapStratzPlayback,
 } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
+import {
+  DERIVED_STREAMS,
+  type DerivedStreamKey,
+} from "../corpus/streamManifest";
 import { createDb } from "../db";
-import { derivedPayload } from "../db/derivedPayload";
+import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
 import {
   corpusLabels,
   matches,
@@ -229,30 +234,132 @@ if (env.DATABASE_URL === undefined) {
 const db = createDb(env.DATABASE_URL);
 const cache = createPostgresVendorCache(db);
 
+/**
+ * Every registered stream as its OWN selected column, plus the `raw` residue
+ * — never `derivedPayload()`'s composed `||` chain (fixed 2026-09-03).
+ *
+ * The composed SELECT builds one jsonb value per row out of all 28 columns.
+ * Run across a whole cohort in a single statement that is not a per-row cost
+ * but a per-RESULT-SET one: the founder's cohort is 176 derived rows holding
+ * 974 MB of streams COMPRESSED on disk, and Postgres has to detoast, compose
+ * and materialise all of it before the first row reaches the client.
+ * Measured 2026-09-03: the local dev backend was `signal 9: Killed`
+ * mid-query, the client saw `write CONNECTION_CLOSED`, and the script printed
+ * nothing at all (see the close comment at the bottom of this file for the
+ * second half of that silence). Same class as the `putDerived` doubling
+ * fixed in 327393e and the `--refresh-stale` failure in
+ * `.planning/debug/resolved/`.
+ *
+ * Built by REDUCING over `DERIVED_STREAMS`, exactly as `derivedPayload()`
+ * itself is — a stream registered there joins this read with no edit here, so
+ * this projection cannot silently fall behind the composition it replaces.
+ */
+const derivedSelection: Record<"raw" | DerivedStreamKey, AnyPgColumn> = {
+  raw: rawResidueColumn(),
+  ...(Object.fromEntries(
+    DERIVED_STREAMS.map(({ key }) => [key, derivedStreamColumn(key)]),
+  ) as Record<DerivedStreamKey, AnyPgColumn>),
+};
+
+/**
+ * ONE match's derived row, folded back into the payload shape
+ * `readParsedReplay` reads — the JS equivalent of `derivedPayload()`'s SQL
+ * fold, and deliberately equivalent rather than merely similar:
+ *
+ * - it starts from `raw` (the whole payload on a legacy row, only the residue
+ *   on a decomposed one), so both shapes reconstruct through one path;
+ * - a NULL column contributes NOTHING, mirroring the `case when ... is null
+ *   then '{}'::jsonb` arm — never a key holding `null`, which
+ *   `readParsedReplay`'s absence rule would read as a present-but-empty
+ *   stream;
+ * - a non-null column OVERWRITES a same-named key in `raw`, mirroring `||`'s
+ *   right-hand precedence.
+ *
+ * `null` out (rather than `undefined`) when the match has no derived row at
+ * all, because `hasParse` and the `readParsedReplay` guard below both already
+ * test `=== null` — the same answer `derivedPayload()` gave for a missed left
+ * join, reached without the join.
+ */
+async function readDerivedStreams(
+  matchId: number,
+): Promise<Record<string, unknown> | null> {
+  const [row] = await db
+    .select(derivedSelection)
+    .from(matchReplayDerived)
+    .where(eq(matchReplayDerived.matchId, matchId));
+  if (row === undefined) return null;
+  const payload: Record<string, unknown> = {
+    ...(row.raw as Record<string, unknown>),
+  };
+  for (const { key } of DERIVED_STREAMS) {
+    const value = (row as Record<string, unknown>)[key];
+    if (value !== null && value !== undefined) payload[key] = value;
+  }
+  return payload;
+}
+
+/**
+ * At most this many characters of any ONE error message reach the console.
+ *
+ * A postgres.js `Failed query` carries the entire statement text in its
+ * message, and the statement this script used to run was the 28-column
+ * composed payload — thousands of characters of SQL burying the one line
+ * that says what went wrong. The bound is on each message separately, and
+ * what it cut is always stated, so a truncation can never be mistaken for
+ * the whole message.
+ *
+ * Declared ABOVE the `try` below rather than beside the helpers a hoisted
+ * function declaration would allow: a `const` read from the `catch` clause
+ * before its own line has executed is a temporal-dead-zone ReferenceError,
+ * which would replace the real failure with a second, sillier one at exactly
+ * the moment this repair exists to make the first one visible.
+ */
+const MAX_ERROR_CHARS = 600;
+
+function truncate(text: string): string {
+  return text.length <= MAX_ERROR_CHARS
+    ? text
+    : `${text.slice(0, MAX_ERROR_CHARS)}… [+${text.length - MAX_ERROR_CHARS} chars]`;
+}
+
+/**
+ * A thrown value as bounded text, cause chain included — the cause is where
+ * the real reason lives (`write CONNECTION_CLOSED` under a `Failed query`),
+ * and printing only the outermost message is a second way to lose it.
+ */
+function describeFailure(error: unknown): string {
+  const lines: string[] = [];
+  let current: unknown = error;
+  for (let depth = 0; current !== undefined && current !== null; depth += 1) {
+    const message =
+      current instanceof Error
+        ? `${current.name}: ${current.message}`
+        : String(current);
+    lines.push(
+      depth === 0
+        ? `report:candidates failed — ${truncate(message)}`
+        : `  caused by: ${truncate(message)}`,
+    );
+    current =
+      current instanceof Error
+        ? (current as { cause?: unknown }).cause
+        : undefined;
+  }
+  return lines.join("\n");
+}
+
 try {
   const cohort = `account:${account}`;
-  const rows = await db
-    .select({
-      matchId: corpusLabels.matchId,
-      raw: matches.raw,
-      playbackRaw: matchPlayback.raw,
-      derivedRaw: derivedPayload(),
-    })
+  // Ids only. The payloads are read one match at a time inside the loop
+  // below; this query exists to fix the population and its order, and it
+  // keeps the `innerJoin` the old composed query had — a label whose match
+  // payload was never cached is not a candidate, and never was.
+  const labelled = await db
+    .select({ matchId: corpusLabels.matchId })
     .from(corpusLabels)
     .innerJoin(matches, eq(matches.matchId, corpusLabels.matchId))
-    // Left: tier-3 coverage is partial by nature (SPEC-0026 window) and a
-    // match without playback still produces its tier-1/2 report.
-    .leftJoin(matchPlayback, eq(matchPlayback.matchId, corpusLabels.matchId))
-    // Left, and much sparser: 149 of 2427 labels have a parsed replay
-    // (SPEC-0039). That 6.1% is what bounds any coaching-rate movement this
-    // source can produce, so it is stated rather than left to be inferred
-    // from a small delta.
-    .leftJoin(
-      matchReplayDerived,
-      eq(matchReplayDerived.matchId, corpusLabels.matchId),
-    )
     .where(eq(corpusLabels.cohort, cohort));
-  console.log(`${rows.length} corpus matches in cohort ${cohort}\n`);
+  console.log(`${labelled.length} corpus matches in cohort ${cohort}\n`);
 
   // Keyed by role too: one payload carries every position, and reading it as
   // pos1 or as the pooled series yields different numbers (SPEC-0009).
@@ -289,7 +396,36 @@ try {
 
   const candidates: CandidateRow[] = [];
   let skipped = 0;
-  for (const row of rows) {
+  for (const { matchId } of labelled) {
+    // The two vendor payloads for THIS match. Left join on playback for the
+    // same reason the composed query used one: tier-3 coverage is partial by
+    // nature (SPEC-0026 window) and a match without playback still produces
+    // its tier-1/2 report.
+    const [vendor] = await db
+      .select({ raw: matches.raw, playbackRaw: matchPlayback.raw })
+      .from(matches)
+      .leftJoin(matchPlayback, eq(matchPlayback.matchId, matches.matchId))
+      .where(eq(matches.matchId, matchId));
+    if (vendor === undefined) {
+      // The id query inner-joined `matches`, so this is impossible rather
+      // than rare — and a `continue` here would quietly shrink every
+      // denominator this tool prints. A measurement instrument that drops
+      // rows silently is the defect this whole repair is about.
+      throw new Error(
+        `match ${matchId} is corpus-labelled and was joined to a cached ` +
+          "payload moments ago, but its row is gone — the corpus changed mid-run",
+      );
+    }
+    const row = {
+      matchId,
+      raw: vendor.raw,
+      playbackRaw: vendor.playbackRaw,
+      // Much sparser than the other two: 176 of the 1,633 labels in the
+      // founder's cohort have a parsed replay (measured 2026-09-03). That
+      // 10.8% is what bounds any coaching-rate movement this source can
+      // produce, so it is stated rather than inferred from a small delta.
+      derivedRaw: await readDerivedStreams(matchId),
+    };
     // A stored payload the current mapper cannot read counts as "no
     // playback" — the same degradation the report service applies.
     let playback: MatchPlayback | undefined;
@@ -637,6 +773,26 @@ try {
       `observation-only: ${observationOnly}`,
     ].join("\n"),
   );
+} catch (error) {
+  // Printed HERE, before the `finally` below, and BOUNDED (2026-09-03).
+  //
+  // What this replaces: the whole body used to be a bare `try { ... }
+  // finally { await db.$client.end() }`. When a query failed because the
+  // server died mid-statement, postgres.js was left with nothing to wait for
+  // that would ever settle, the unbounded `end()` hung, and Node killed the
+  // process with "Detected unsettled top-level await ... exit 13" — pointing
+  // at the CLOSE, while the real error (`write CONNECTION_CLOSED`) was still
+  // queued behind that same `finally` and never printed. The tool reported
+  // no numbers and no reason. `replayAcquire.ts` (327393e) fixed the
+  // identical shape; this is the same fix, in the tool that measures the
+  // floor.
+  console.error(describeFailure(error));
+  process.exitCode = 1;
 } finally {
-  await db.$client.end();
+  // Bounded for the reason above: a plain `end()` waits INDEFINITELY for
+  // in-flight queries to settle, which is exactly what cannot happen when
+  // the connection itself is what died. 5 s forces it closed either way, so
+  // the message above always reaches the console and the process always
+  // exits.
+  await db.$client.end({ timeout: 5 });
 }

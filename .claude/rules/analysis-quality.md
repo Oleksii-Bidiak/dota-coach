@@ -47,7 +47,17 @@ in the process counted that as a problem.
   `pnpm report:candidates`. Baseline 2026-07-30: **21.2% (338/1591)** — and
   read it honestly: only 10.0% carry a §1 mechanism; the §3 remainder is a
   bracket comparison restated as an imperative. Both halves are printed, so
-  quote the pair, not the flattering one. Current floor (2026-08-18, after
+  quote the pair, not the flattering one. **Current floor (2026-09-03, the
+  first reading since the tool was repaired — `pnpm report:candidates` could
+  not complete at all between 2026-08-31 and this date, killing the Postgres
+  backend on its own composed 28-column read): 26.9% (439/1633) corpus and
+  74.9% (146/195) of the tier-3-covered reports**; §1 stays **165 (10.1%)**,
+  byte-identical. The +7 reports over the 2026-08-25 reference (**26.5%,
+  432/1,633** / 139/195) is COVERAGE, not a new source, and it was measured
+  rather than assumed: 127 of the founder's 176 derived rows were re-banked
+  on 2026-08-29 and 2026-09-02, and the 49 still on an older parser carry
+  ZERO of the eight streams `episodeFacts` reads while all 127 carry all
+  eight. The 2026-08-18 record (after
   the v3 review shipped six measurement-aimed rules): **25.9% (421/1625)**
   — +13 reports, all `episode-rule`; §1 stays 164 (10.1%). The 2026-08-16
   record (the KB batch sitting flipped nine episode rules to shipped):
@@ -76,9 +86,17 @@ in the process counted that as a problem.
   number cannot be bought by moving a threshold, only by adding a teaching
   source. Baseline 2026-08-11: **13.7% of the corpus (222/1621)** and
   **50.3% of the tier-3-covered reports (92/183)**, by source
-  `matchup-knowledge 150, explicit-rule 77, death-attribution 14`. Current
-  (2026-08-18, after the v3 review): **15.4% (251/1625)** corpus and
-  **64.7% (121/187)** covered — **the Phase C clause-1 gate (60%) is
+  `matchup-knowledge 150, explicit-rule 77, death-attribution 14`.
+  **Current (2026-09-03): 16.5% (270/1633)** corpus and **71.8% (140/195)**
+  covered, by source `matchup-knowledge 150, episode-rule 97, explicit-rule
+82, death-attribution 15`. The move over the 2026-08-25 reference (15.8%,
+  258/1,633 / 65.6%, 128/195) is **+12 reports carried by `episode-rule`
+  alone** — 78 → 97, with the other three source counts byte-identical. It
+  is coverage, not a sixth source: the closed union gained no member, and
+  the two figures differ (+19 rules, +12 reports) because one report can
+  carry two sources. The 2026-08-18 record
+  (after the v3 review): **15.4% (251/1625)** corpus and
+  **64.7% (121/187)** covered — **the Phase C clause-1 gate (60%) was
   CROSSED for the first time** (+8.0 pp in one review), by source
   `matchup-knowledge 150, explicit-rule 79, episode-rule 74,
 death-attribution 14`; explicit-rule 80 → 79 is the 7-insight cap
