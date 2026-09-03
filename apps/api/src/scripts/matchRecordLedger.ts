@@ -410,9 +410,25 @@ export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
  * when absent on THIS match. The threshold may only cut what sits ABOVE
  * parity, never the parity floor itself.
  *
- * The measured fire rates land here in a separate, later commit — after
- * `docs/generated/match-record-ledger.json` exists — so the bar this
- * constant states is visibly in git BEFORE the number it judges.
+ * **Measured fire rate — of all 44 candidate rows in the committed ledger,
+ * by each row's OWN measured `matchesWithField / matchesRead` against the
+ * bar, independent of the D-05 floor override above (that override is a
+ * separate mechanism, already recorded per-row as `floor`; folding it into
+ * this count would hide exactly the gap the rejected value creates):**
+ *
+ * Fire rate at 0.50: 44 of 44
+ * Fire rate at the rejected 0.90: 42 of 44
+ *
+ * The two rows the 0.90 bar would have missed on their own fill rate —
+ * `role` (1463/1667, 87.8%) and `lastHitsByMinute` (1187/1667, 71.2%) — are
+ * both `floor: true` and so are built either way; a non-floor field at the
+ * same fill rate would have been killed outright by 0.90 and saved only by
+ * 0.50. This is the shape D-02's rejection of 0.90 predicted, on this
+ * account's own 1,667-match cohort.
+ *
+ * Measured 2026-09-03 against account 1088267496 (the founder's own banked
+ * matches, `docs/generated/match-record-ledger.json`). Reproduce both
+ * counts with `pnpm record:ledger -- --account <steam32>`.
  */
 export const BUILD_THRESHOLD = 0.5;
 
