@@ -42,6 +42,7 @@
     "replay:preserve-plan": "pnpm --filter @dotacoach/api replay:preserve-plan",
     "damage:summary": "pnpm --filter @dotacoach/api damage:summary",
     "replay:streams": "pnpm --filter @dotacoach/api replay:streams",
+    "record:ledger": "pnpm --filter @dotacoach/api record:ledger",
     "probe:death-state": "pnpm --filter @dotacoach/api probe:death-state",
     "probe:disable-crowd": "pnpm --filter @dotacoach/api probe:disable-crowd",
     "probe:rank-agreement": "pnpm --filter @dotacoach/api probe:rank-agreement",

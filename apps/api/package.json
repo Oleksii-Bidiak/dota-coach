@@ -38,6 +38,7 @@
     "replay:preserve-plan": "tsx src/scripts/preservePlan.ts",
     "damage:summary": "tsx src/scripts/damageSummary.ts",
     "replay:streams": "tsx src/scripts/replayStreams.ts",
+    "record:ledger": "tsx src/scripts/matchRecordLedger.ts",
     "probe:death-state": "tsx src/scripts/deathStateProbe.ts",
     "probe:disable-crowd": "tsx src/scripts/disableCrowdProbe.ts",
     "probe:rank-agreement": "tsx src/scripts/rankAgreementProbe.ts",
