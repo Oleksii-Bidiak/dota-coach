@@ -945,6 +945,17 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
+**Plans**: 8 plans, 5 waves
+
+- [ ] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
+- [ ] 07-02-PLAN.md — TRACER: «Табло» end to end at the Dota-client parity floor, the seventh view and first in the row
+- [ ] 07-03-PLAN.md — «Табло» above parity: counters, Valve's four scores, the ten-player coverage pair, and the «—» vs «0» convention
+- [ ] 07-04-PLAN.md — Tasks 1-3: the mitigation, healing and control-duration finders in packages/core, with criterion 5's structural unverified fence
+- [ ] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
+- [ ] 07-06-PLAN.md — three session-scoped endpoints over the three finders, API-only
+- [ ] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
+- [ ] 07-08-PLAN.md — the three finder views, D-20's summary columns, criterion 5's visible label and criterion 6's coverage checklist
+
 ### Phase 8: Драфт і мета (Віха «База», 2026-09-03)
 
 **Goal**: The draft is readable as a set of demands on each player rather than a
