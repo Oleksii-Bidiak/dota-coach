@@ -61,14 +61,35 @@ rule or a higher-bracket comparison. **Advice never exceeds its data tier**,
 and a row's tier is the ceiling on what its lesson may say, not a promise it
 gets there.
 
-**Status** is one of four:
+**Status** is one of five:
 
-| status   | meaning                                                                |
-| -------- | ---------------------------------------------------------------------- |
-| `spec'd` | a spec owns it; the row links the spec                                 |
-| `open`   | nobody has claimed it; the next step is a probe, not an implementation |
-| `killed` | measured and closed; the row links what killed it                      |
-| `gated`  | blocked on a named condition; the row names the gate and who opens it  |
+| status      | meaning                                                                 |
+| ----------- | ----------------------------------------------------------------------- |
+| `spec'd`    | a spec owns it; the row links the spec                                  |
+| `open`      | nobody has claimed it; the next step is a probe, not an implementation  |
+| `killed`    | measured and closed; the row links what killed it                       |
+| `gated`     | blocked on a named condition; the row names the gate and who opens it   |
+| `candidate` | left alive by a kill, or born of a dissenting cell; carries its own bar |
+
+**`leaves open` — required on every row added from 2026-09-03, and NOT
+backfilled** (founder ruling, 2026-09-03, after an audit of thirteen closed
+specs). A new `killed` or `gated` row names the TUPLE it closed — claim,
+instrument, population, window, bar — and then, explicitly, what survives it:
+the field, the mechanic, the deductive per-episode form of the same idea, and
+any other subset of the population. A new `candidate` row names the bar it has
+to clear. **Older rows stay exactly as written**: reconstructing a survivors
+list for a kill measured months ago would manufacture the one thing this
+ruling exists to prevent, a claim with no measurement under it. The rule and
+its four worked examples are in `.claude/rules/analysis-quality.md`
+§ Detector rules; the spec-side obligation is `docs/specs/TEMPLATE.md`
+§ Verification protocol, where «Leaves open» and «Re-test trigger» are
+required sub-items of the pre-registered kill rule.
+
+A `candidate` row lives in the topical section that owns its source, marked
+`candidate` rather than `open` so the difference stays visible: `open` was
+never measured, while `candidate` carries a measurement that closed something
+ELSE — a population bar that says nothing about a per-episode deductive claim,
+or a per-leg cell that dissented loudly enough to deserve its own bar.
 
 **Reach** is stated as a POPULATION plus its growth law, because a route's
 value is dominated by which of these it lands in. The populations, once, so

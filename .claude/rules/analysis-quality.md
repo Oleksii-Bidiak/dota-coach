@@ -139,6 +139,26 @@ death-attribution 14, episode-rule 5` — the first NEW member of the
   probe-first waves (SPEC-0064…0067) closed on their own bars for the price
   of a probe each; that is this rule working, and the reason it is now a
   rule rather than a habit.
+- **A kill names what it leaves open (founder ruling, 2026-09-03, after an
+  audit of thirteen closed specs).** (а) A kill on a POPULATION bar — lift,
+  reach, an absolute floor — does NOT kill the deductive per-episode form of
+  the same idea, which becomes a `candidate` row automatically: a claim
+  refereed by game mechanics is true or false about ONE episode and never
+  needed the population that just failed (see «Deductive lane» below). (б) A
+  loud dissenting cell in a per-leg split is not filed as «not a finding» — it
+  becomes a NEW `candidate` row in `docs/ANALYSIS-ROUTES.md` carrying its own
+  pre-registered bar, and the four this ruling was written from are SPEC-0066's
+  `30:00+` bucket at **−10.2 pp** (the sign flipped against the other two
+  phases), SPEC-0065's crusader bracket at **1.43× (n 41/55)**, SPEC-0081's
+  **23 of 23** Tinker slots carrying the wrong array length, and SPEC-0064's
+  source that is **97.1%** accurate where it speaks while reaching **9.9%**.
+  (в) The word «permanently» is BANNED from a kill record: SPEC-0043 refused a
+  rung with it twice (§A.4 rung 2, and again under Non-goals) and its own next
+  measurement found the sentence underneath it false — the combat log carries
+  ~700 `DOTA_COMBATLOG_ITEM` entries per match, so the refusal had been about
+  our collector, not about the data. The spec TEMPLATE makes both halves —
+  «Leaves open» and «Re-test trigger» — required sub-items of the
+  pre-registered kill rule.
 - **Conservative triggers.** Fire only when the state is unambiguous;
   missing data ⇒ the detector stays silent and the gap is reported via the
   data-coverage note. Numbers are never fabricated.

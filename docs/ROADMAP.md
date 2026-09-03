@@ -21,6 +21,15 @@ every phase-level shift instead of growing more update blocks below.
 > DIRECTION** (mechanisms → patch resilience → external contact → retention).
 > A–D sequence work ACROSS the build phases; neither renames the other.
 
+- **The unit of work is one match, one lesson — founder ruling 2026-09-03, and
+  phase insertion is FROZEN.** Phase C's clause-1 gate was met on 2026-08-18 at
+  covered mechanism-rate 64.7%; seven phases were then INSERTED (1.1…1.9) while
+  the last NEW teaching source stayed 2026-08-15, and `packages/core/src/analysis`
+  took 0 commits in week 35 and 1 in week 36 against 233 and 155 repo-wide. The
+  next unit of work is ONE of the founder's own matches carrying ONE lesson, or a
+  written kill naming what the data cannot carry; insertion resumes after three
+  such lessons fire. Numbers and the pause itself: `.planning/STATE.md`
+  § Current Position.
 - **Phases 0–1 are built**, except two named leftovers: the **deploy**
   (Phase 0 gate; parked by the founder three times, knowingly — his standing
   principle is recorded in the STRATEGY-2026H2 header, 2026-08-15) and the

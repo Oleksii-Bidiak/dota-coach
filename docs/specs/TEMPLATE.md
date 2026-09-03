@@ -51,7 +51,23 @@ number exists:
 - [ ] **The bar and the kill rule, pre-registered** — the threshold that must
       be cleared and the outcome that closes the direction, written into this
       spec before the probe runs. A kill rule written after the numbers is
-      not a kill rule.
+      not a kill rule. **It has two REQUIRED halves, and the next two items
+      are those halves, not optional extras** (founder ruling, 2026-09-03).
+- [ ] **Leaves open — REQUIRED half of the kill rule.** The kill names the
+      TUPLE it kills (claim, instrument, population, window, bar) and then
+      lists, explicitly, what stays ALIVE: the field, the mechanic, the
+      deductive per-episode form of the same idea, and any other subset of the
+      population. A kill with no survivors listed reads as a kill of the topic,
+      and the `killed` table has never once said a coaching question was not
+      worth answering — every kill there names a broken CONTROL, BAR or REFEREE
+      (`.claude/rules/analysis-quality.md` § Deductive lane). Sharpest case:
+      SPEC-0055's own control reproduced its run to the unit, and the idea
+      shipped anyway through a different instrument (SPEC-0058).
+- [ ] **Re-test trigger — REQUIRED half of the kill rule.** The event that
+      automatically returns the route to `candidate` in
+      `docs/ANALYSIS-ROUTES.md`: a new stream, a second bracket band on disk, a
+      new instrument. Written before the probe runs, so reopening is a named
+      condition being met rather than someone happening to remember.
 - [ ] **At least one control** matched to the claim's failure shape:
       a **placebo** (same computation, shifted/random target — SPEC-0065's
       window) for «we localised something»; a **shuffled/swapped assignment**

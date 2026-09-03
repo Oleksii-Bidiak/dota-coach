@@ -60,6 +60,24 @@ screen was right, because both its rule routes closed on their own pre-registere
 bars and there was nothing to show. It requires only that the answer be stated
 in advance.
 
+**No phase may be INSERTED before a met gate — the second rule (founder ruling,
+2026-09-03).** Once a gate is MET, the next unit of work is a lesson on the
+founder's own match, or a written kill saying what the data cannot carry. It is
+not another phase. Insertion after a met gate needs his word, and today it does
+not have it: phase insertion is FROZEN until three lessons fire on his own
+matches.
+
+**What produced the second rule, measured rather than felt.** Phase C's clause-1
+gate was met on **2026-08-18**, at covered mechanism-rate
+**64.7% (121/187)** against a 60% bar. **Seven phases were then INSERTED** — 1.1
+through 1.9 — and across those fifteen days the product gained **no new teaching
+source**; the last one is still `episode-rule`, 2026-08-15. `packages/core/src/analysis`
+took **0 commits in week 35** and **1 in week 36**, against **233** and **155**
+commits repo-wide. Insertion is how a met gate quietly stops producing lessons
+without anyone deciding that it should. The first rule catches a phase that shows
+nothing; this one catches a phase that should never have been opened. Full
+numbers: `.planning/STATE.md` § Current Position.
+
 The declaration is the `**Visible:**` line in each phase entry below.
 
 - [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
@@ -88,6 +106,7 @@ The declaration is the `**Visible:**` line in each phase entry below.
 
 - [ ] **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** (INSERTED 2026-09-01, the second half of the Phase 1.5 split) - Answer the three probe swings, then ship the remaining three finders and their views on the template Phase 1.5's tracer proved
       **Visible:** YES — three more views on the match page. Runs BEFORE Phase 1.6 (`Depends on` orders it, not the decimal — Phase 1.7's precedent); the number is 1.9 because 1.8 is reserved by the founder's own words for the whole-message-layer phase.
+      **Paused:** 2026-09-03 (founder) — see STATE.md
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
@@ -795,6 +814,8 @@ Plans:
 - **SC6 — SATISFIED.** All three sittings held (`docs/REPLAY-FIELD-BARS.md` §§ "Sitting 1 — combat log", "Sitting 2 — entity families", "Sitting 3 — messages and game events"); the founder named the routes worth building at every one. D-19's count is **5** routes with a pre-registered bar (well past "at least one") plus **19** BACKLOG rows and **2** killed — stated honestly, not a manufactured «нічого цінного». Sitting 3 additionally produced a named PRECONDITION on Phase 1.5's own planning (see that phase's entry above), recorded as its own kind of result rather than folded into the D-19 count.
 
 ### Phase 1.9: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
+
+**Paused:** 2026-09-03 (founder) — see STATE.md
 
 **Goal**: The mitigation, healing and control-duration evidence exists as computed findings — each one's amount either measured against a bar it registered first, or standing as a named hole — and all three are browsable on the match page beside «Урон».
 

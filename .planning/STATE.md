@@ -2,8 +2,9 @@
 gsd_state_version: 1.0
 current_phase: 01.9
 current_phase_name: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
-status: planning
-stopped_at: Phase 01.5 complete, ready to plan Phase 01.9
+status: paused
+stopped_at: Phase 01.5 complete; Phase 01.9 planning PAUSED by founder ruling 2026-09-03
+paused_at: "Founder ruling 2026-09-03 — one match, one lesson; no phase insertion until three lessons fire on the founder's own matches"
 last_updated: "2026-09-02T16:02:06.755Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 01.5 complete, transitioned to Phase 01.9
@@ -32,7 +33,9 @@ Phase: 01.9 — ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01
      (completed 2026-08-31). The next INCOMPLETE phase is 01.9, and ROADMAP § Phase 1.9
      Order states it runs BEFORE 1.6 — `Depends on` orders this roadmap, not the decimal. -->
 Plan: Not started
-Status: Ready to plan
+Status: PAUSED by founder ruling 2026-09-03 — one-match-one-lesson loop runs first; no phase insertion until three lessons fire on the founder's own matches
+
+**Why it is paused, in numbers rather than in mood.** Phase C's clause-1 gate was MET on 2026-08-18 — covered mechanism-rate **64.7% (121/187)** against a 60% bar. In the fifteen days since that gate, **seven phases were INSERTED** (1.1 through 1.9) and the product gained **no new source of teaching**: the last one is `episode-rule`, 2026-08-15. The commit record says it without being asked — `packages/core/src/analysis` took **0 commits in week 35** (2026-08-24…30) and **1 in week 36** (2026-08-31…09-06), against **233** and **155** commits repo-wide in the same two weeks. The effort is real and it is landing everywhere except where a lesson is made, which is what the founder means by «продукт констатує факти». So the unit of work is no longer a phase: it is **one of his own matches carrying one lesson**, or a written kill naming what the data cannot carry. Phase insertion resumes only after **three** such lessons fire on his own matches. Until then Phase 1.9 is not the next thing to plan and `/gsd:plan-phase 1.9` is not the next command to run.
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,
