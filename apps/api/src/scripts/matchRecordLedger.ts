@@ -381,6 +381,41 @@ export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
   d04Claim: raw.d04Claim ?? null,
 }));
 
+// ---------------------------------------------------------------------------
+// D-02's BUILD threshold — a calibrated threshold, category 3 of
+// `.claude/rules/analysis-quality.md` § "Relative beats absolute".
+// ---------------------------------------------------------------------------
+
+/**
+ * D-02 (07-01): a fill-rate threshold deciding whether to **BUILD** a column
+ * at all on the parity record. Presence on **this** match decides whether to
+ * **SHOW** a value once the column exists — that second decision lives in
+ * the renderer (07-03), never here.
+ *
+ * **Candidate threshold:** BUILD a column when
+ * `matchesWithField >= BUILD_THRESHOLD * matchesRead`, measured on the
+ * founder's own banked matches (`docs/generated/match-record-ledger.json`).
+ *
+ * **Rejected value: 0.90** — this repo's habitual bar (`01.5-07` ran three
+ * ties against it). Rejected here because a >=90% bar on a stream banked
+ * forward-only would kill columns whose absence is the ROW's age (a field
+ * banked only after some parser version) rather than Valve's silence.
+ *
+ * **Kill rule:** a field below the threshold is not built as a column. It is
+ * not a hole and gets no dash — it simply has no column, because a column
+ * that can never fill is the permanently-dead column D-02 exists to prevent.
+ *
+ * **D-05 override:** `floor: true` (see `FieldSpec`) beats this threshold
+ * unconditionally. A floor field is built at any fill rate and renders `—`
+ * when absent on THIS match. The threshold may only cut what sits ABOVE
+ * parity, never the parity floor itself.
+ *
+ * The measured fire rates land here in a separate, later commit — after
+ * `docs/generated/match-record-ledger.json` exists — so the bar this
+ * constant states is visibly in git BEFORE the number it judges.
+ */
+export const BUILD_THRESHOLD = 0.5;
+
 const ZERO_COUNTS: PresenceCounts = {
   matchesWithField: 0,
   matchesRead: 0,
