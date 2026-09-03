@@ -61,7 +61,12 @@ is the judgement layer on top. See `.claude/rules/analysis-quality.md`.
 Contracts are hand-written and small; journals are generated. A spec is needed
 only when there is a contract someone must implement against, and it carries a
 **Premise** and a **Verify** command. `docs/archive/` is HISTORICAL and may
-never be cited to justify or refuse work. Full rule:
+never be cited to justify or refuse work.
+
+**A sentence that blocks work carries the command that re-checks it, or it does
+not block.** This applies to `.planning/phases/**` too — those journals were
+not quarantined, so they are the last place an expired premise can still govern
+today. When you check one, stamp the outcome in place with its date. Full rule:
 `.claude/rules/documentation.md`.
 
 ## Quality bar

@@ -40,6 +40,38 @@ was tried, what a number was on a date — and it may never be cited to justify
 or refuse work. A sentence there is not a rule, a prohibition, or a licence.
 Git holds the full history either way.
 
+## Planning artifacts age too — a blocker carries a Verify command
+
+`.planning/phases/**/*.md` — CONTEXT, RESEARCH, PLAN, SUMMARY, LEARNINGS — are
+hand-written journals. They were deliberately NOT quarantined, because GSD reads
+them and a phase's own decisions are worth keeping. That makes them the one
+remaining place where an expired premise can still govern today's work.
+
+**A sentence that BLOCKS or GATES future work carries a Premise and a Verify
+command, or it does not block.** Without a command, "this cannot be planned
+yet" is a note about how things looked on the day it was written, and the next
+reader has no way to tell a live blocker from a discharged one except by
+re-deriving it.
+
+- **Premise:** what must be true for the block to hold.
+- **Verify:** the command that answers it today, in one line.
+- **When it is checked, stamp the outcome in place** — date, command, result —
+  so the next reader inherits an answer instead of a question.
+
+**The case that produced this rule.** `01.9-CONTEXT.md` § "The one thing that
+must be true before this phase can be planned honestly" carried two premises
+and no command. Checked 2026-09-03: one was DISCHARGED (the preservation pass
+ran — 40 `.dem` on disk) and the other was STILL TRUE but never a blocker (the
+`stun_duration` referee is unbuilt because `messages` is not a banked stream,
+which gates one rung of one task — and the founder's own D-06 ruling already
+chose to ship durations behind a structural label rather than wait for it). The
+sentence read as a hard stop on a whole phase; neither half of it was one. It
+took a measurement to find that out, and the measurement was two greps.
+
+This is the same failure the doc quarantine addressed, in the one directory the
+quarantine could not touch. The fix is not to archive planning artifacts — it is
+to make their blocking claims checkable.
+
 ## One home per fact (unified 2026-09-03)
 
 Two roadmaps existed with colliding phase numbers — "Phase 2" meant «Depth +
