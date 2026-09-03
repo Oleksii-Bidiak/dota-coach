@@ -461,18 +461,52 @@ function presentOnVendorPlayer(
   }
 }
 
+function addCounts(a: PresenceCounts, b: PresenceCounts): PresenceCounts {
+  return {
+    matchesWithField: a.matchesWithField + b.matchesWithField,
+    matchesRead: a.matchesRead + b.matchesRead,
+    playerRowsWithField: a.playerRowsWithField + b.playerRowsWithField,
+    playerRowsRead: a.playerRowsRead + b.playerRowsRead,
+  };
+}
+
+/**
+ * Deviation (Rule 1/3, 07-01 Task 2): the founder's own cohort is 1,667
+ * matches, not the handful this script was first measured against. A single
+ * `IN (...)` query pulling every match's full vendor-cache `raw` payload at
+ * once OOM-killed Node at ~3.6 GB heap on the first real run — the same class
+ * of failure this file's own module comment already names for
+ * `match_replay_derived` (`report:candidates`, `probe:attribution`), just on
+ * the OTHER cache table. `reportCandidates.ts`'s own per-match query is the
+ * established discipline; this batches by `VENDOR_CACHE_BATCH_SIZE` instead
+ * of one-at-a-time purely for round-trip count, and discards each batch's
+ * rows (and the `Match` objects `mapStratzMatch` builds from them) before
+ * the next batch is fetched, bounding peak memory to one batch's payloads
+ * rather than the whole cohort's.
+ */
+const VENDOR_CACHE_BATCH_SIZE = 100;
+
 async function measureVendorCache(
   db: ReturnType<typeof createDb>,
   matchIds: readonly number[],
 ): Promise<Map<VendorCacheField, PresenceCounts>> {
-  const perField = new Map<VendorCacheField, PresenceMatch[]>();
-  for (const field of VENDOR_CACHE_FIELDS) perField.set(field, []);
+  const totals = new Map<VendorCacheField, PresenceCounts>();
+  for (const field of VENDOR_CACHE_FIELDS)
+    totals.set(field, { ...ZERO_COUNTS });
 
-  if (matchIds.length > 0) {
+  for (
+    let start = 0;
+    start < matchIds.length;
+    start += VENDOR_CACHE_BATCH_SIZE
+  ) {
+    const batchIds = matchIds.slice(start, start + VENDOR_CACHE_BATCH_SIZE);
     const rows = await db
       .select({ matchId: matches.matchId, raw: matches.raw })
       .from(matches)
-      .where(inArray(matches.matchId, matchIds));
+      .where(inArray(matches.matchId, batchIds));
+
+    const perField = new Map<VendorCacheField, PresenceMatch[]>();
+    for (const field of VENDOR_CACHE_FIELDS) perField.set(field, []);
 
     for (const row of rows) {
       let match: Match;
@@ -488,13 +522,18 @@ async function measureVendorCache(
         perField.get(field)!.push({ players: presence });
       }
     }
+
+    for (const field of VENDOR_CACHE_FIELDS) {
+      totals.set(
+        field,
+        addCounts(totals.get(field)!, countPresence(perField.get(field)!)),
+      );
+    }
+    // `rows` and `perField` fall out of scope here — eligible for GC before
+    // the next batch is fetched.
   }
 
-  const result = new Map<VendorCacheField, PresenceCounts>();
-  for (const field of VENDOR_CACHE_FIELDS) {
-    result.set(field, countPresence(perField.get(field)!));
-  }
-  return result;
+  return totals;
 }
 
 // ---------------------------------------------------------------------------
@@ -590,6 +629,16 @@ function distinctAttributedHeroes(
   return Math.min(ids.size, PLAYERS_PER_MATCH);
 }
 
+/**
+ * Deviation (Rule 1/3, 07-01 Task 2): `itemStates` alone measured 43.71 MB
+ * (compressed, `pg_column_size`) on a SINGLE fully-banked match row
+ * (STATE.md, 2026-08-24) — an order of magnitude heavier per row than the
+ * vendor cache. A batch size this small is deliberate: even a handful of
+ * fully-parsed matches in one batch can carry tens of MB apiece across the
+ * eight stream columns combined.
+ */
+const STREAM_FAMILY_BATCH_SIZE = 20;
+
 async function measureStreamFamily(
   db: ReturnType<typeof createDb>,
   matchIds: readonly number[],
@@ -598,58 +647,67 @@ async function measureStreamFamily(
   for (const field of STREAM_FIELDS) result.set(field, { ...ZERO_COUNTS });
   if (matchIds.length === 0) return result;
 
-  const rows = await db
-    .select({
-      matchId: matchReplayDerived.matchId,
-      streamManifest: matchReplayDerived.streamManifest,
-      itemPurchases: derivedStreamColumn("itemPurchases"),
-      heroDeaths: derivedStreamColumn("heroDeaths"),
-      buybacks: derivedStreamColumn("buybacks"),
-      abilityCasts: derivedStreamColumn("abilityCasts"),
-      itemStates: derivedStreamColumn("itemStates"),
-      goldLostSteps: derivedStreamColumn("goldLostSteps"),
-      resourceSamples: derivedStreamColumn("resourceSamples"),
-      playerStats: derivedStreamColumn("playerStats"),
-    })
-    .from(matchReplayDerived)
-    .where(inArray(matchReplayDerived.matchId, matchIds));
+  for (
+    let start = 0;
+    start < matchIds.length;
+    start += STREAM_FAMILY_BATCH_SIZE
+  ) {
+    const batchIds = matchIds.slice(start, start + STREAM_FAMILY_BATCH_SIZE);
+    const rows = await db
+      .select({
+        matchId: matchReplayDerived.matchId,
+        streamManifest: matchReplayDerived.streamManifest,
+        itemPurchases: derivedStreamColumn("itemPurchases"),
+        heroDeaths: derivedStreamColumn("heroDeaths"),
+        buybacks: derivedStreamColumn("buybacks"),
+        abilityCasts: derivedStreamColumn("abilityCasts"),
+        itemStates: derivedStreamColumn("itemStates"),
+        goldLostSteps: derivedStreamColumn("goldLostSteps"),
+        resourceSamples: derivedStreamColumn("resourceSamples"),
+        playerStats: derivedStreamColumn("playerStats"),
+      })
+      .from(matchReplayDerived)
+      .where(inArray(matchReplayDerived.matchId, batchIds));
 
-  for (const row of rows) {
-    const manifest = readStreamManifest(row.streamManifest);
-    // An explicit homogeneous record — never `row[field]` directly, which
-    // resolves each key's own (structurally distinct-to-the-compiler)
-    // literal type instead of the single `unknown` this loop needs.
-    const columns: Record<StreamField, unknown> = {
-      itemPurchases: row.itemPurchases,
-      heroDeaths: row.heroDeaths,
-      buybacks: row.buybacks,
-      abilityCasts: row.abilityCasts,
-      itemStates: row.itemStates,
-      goldLostSteps: row.goldLostSteps,
-      resourceSamples: row.resourceSamples,
-      playerStats: row.playerStats,
-    };
-    for (const field of STREAM_FIELDS) {
-      const column = columns[field];
-      const events = Array.isArray(column) ? column : undefined;
-      const payloadHasKey = events !== undefined;
-      const rowCount = events?.length ?? 0;
-      const state = streamState(manifest, field, payloadHasKey, rowCount);
-      if (state === "unattempted") continue;
+    for (const row of rows) {
+      const manifest = readStreamManifest(row.streamManifest);
+      // An explicit homogeneous record — never `row[field]` directly, which
+      // resolves each key's own (structurally distinct-to-the-compiler)
+      // literal type instead of the single `unknown` this loop needs.
+      const columns: Record<StreamField, unknown> = {
+        itemPurchases: row.itemPurchases,
+        heroDeaths: row.heroDeaths,
+        buybacks: row.buybacks,
+        abilityCasts: row.abilityCasts,
+        itemStates: row.itemStates,
+        goldLostSteps: row.goldLostSteps,
+        resourceSamples: row.resourceSamples,
+        playerStats: row.playerStats,
+      };
+      for (const field of STREAM_FIELDS) {
+        const column = columns[field];
+        const events = Array.isArray(column) ? column : undefined;
+        const payloadHasKey = events !== undefined;
+        const rowCount = events?.length ?? 0;
+        const state = streamState(manifest, field, payloadHasKey, rowCount);
+        if (state === "unattempted") continue;
 
-      const counts = result.get(field)!;
-      counts.matchesRead += 1;
-      counts.playerRowsRead += PLAYERS_PER_MATCH;
-      if (state === "present") {
-        counts.matchesWithField += 1;
-        const attributionKey = ATTRIBUTION_KEY[field];
-        counts.playerRowsWithField +=
-          attributionKey === null || events === undefined
-            ? PLAYERS_PER_MATCH // no per-hero attribution field on this stream (see module doc comment)
-            : distinctAttributedHeroes(events, attributionKey);
+        const counts = result.get(field)!;
+        counts.matchesRead += 1;
+        counts.playerRowsRead += PLAYERS_PER_MATCH;
+        if (state === "present") {
+          counts.matchesWithField += 1;
+          const attributionKey = ATTRIBUTION_KEY[field];
+          counts.playerRowsWithField +=
+            attributionKey === null || events === undefined
+              ? PLAYERS_PER_MATCH // no per-hero attribution field on this stream (see module doc comment)
+              : distinctAttributedHeroes(events, attributionKey);
+        }
       }
     }
+    // `rows` falls out of scope here — eligible for GC before the next batch.
   }
+
   return result;
 }
 
