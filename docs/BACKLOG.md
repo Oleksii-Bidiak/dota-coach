@@ -208,6 +208,18 @@ census to a real banked stream) lands.**
 
 ## Storage & operations — open (raised 2026-08-30, after the 125/125 run)
 
+- [x] **The composed `derivedPayload()` read is off every production path
+      (2026-09-03).** Reproduced on ONE fresh `2026-09-01.message-layer` row
+      (6.6–9.6 MB on disk): `probe:episodes` got the local backend
+      `terminated by signal 9` four runs out of four, through
+      `derivedReplayReader.getDerived` — the same reader `reportService` uses
+      for the live match report. `derivedRowSelection()` + `foldDerivedRow()`
+      (`db/derivedPayload.ts`) now serve `derivedReplayReader` (both doors),
+      `postgresReplayStore.getDerived` and `report:candidates`; verified on
+      all seven matches acquired that day, 0 kills. **Still composing:** the
+      ~24 probe scripts that call `derivedPayload()` directly — each meets
+      this failure the first time it reads a fresh row; migrate on contact.
+
 - [ ] **⚠ P0-for-beta — storage does not scale past a handful of accounts. Needs an ADR, not a patch.**
       Measured 2026-08-30 on 77 current-parser rows: **8.0 MB per match**, of which
       `item_states` 3.17 MB (39%), `modifiers` 1.82 MB (22%), `damage` 1.55 MB (19%),

@@ -18,16 +18,11 @@ import {
   mapStratzPlayback,
 } from "@dotacoach/dota-client";
 import { eq } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
-import {
-  DERIVED_STREAMS,
-  type DerivedStreamKey,
-} from "../corpus/streamManifest";
 import { createDb } from "../db";
-import { derivedStreamColumn, rawResidueColumn } from "../db/derivedPayload";
+import { derivedRowSelection, foldDerivedRow } from "../db/derivedPayload";
 import {
   corpusLabels,
   matches,
@@ -250,30 +245,11 @@ const cache = createPostgresVendorCache(db);
  * fixed in 327393e and the `--refresh-stale` failure in
  * `.planning/debug/resolved/`.
  *
- * Built by REDUCING over `DERIVED_STREAMS`, exactly as `derivedPayload()`
- * itself is — a stream registered there joins this read with no edit here, so
- * this projection cannot silently fall behind the composition it replaces.
- */
-const derivedSelection: Record<"raw" | DerivedStreamKey, AnyPgColumn> = {
-  raw: rawResidueColumn(),
-  ...(Object.fromEntries(
-    DERIVED_STREAMS.map(({ key }) => [key, derivedStreamColumn(key)]),
-  ) as Record<DerivedStreamKey, AnyPgColumn>),
-};
-
-/**
- * ONE match's derived row, folded back into the payload shape
- * `readParsedReplay` reads — the JS equivalent of `derivedPayload()`'s SQL
- * fold, and deliberately equivalent rather than merely similar:
- *
- * - it starts from `raw` (the whole payload on a legacy row, only the residue
- *   on a decomposed one), so both shapes reconstruct through one path;
- * - a NULL column contributes NOTHING, mirroring the `case when ... is null
- *   then '{}'::jsonb` arm — never a key holding `null`, which
- *   `readParsedReplay`'s absence rule would read as a present-but-empty
- *   stream;
- * - a non-null column OVERWRITES a same-named key in `raw`, mirroring `||`'s
- *   right-hand precedence.
+ * The selection and the fold are the shared ones every production reader
+ * uses since 2026-09-03 (`derivedRowSelection` / `foldDerivedRow` in
+ * `db/derivedPayload.ts`) — this script was the first repair, and the same
+ * kill then reproduced on ONE fresh row through `derivedReplayReader`, so the
+ * code moved to where both could reach it.
  *
  * `null` out (rather than `undefined`) when the match has no derived row at
  * all, because `hasParse` and the `readParsedReplay` guard below both already
@@ -284,18 +260,11 @@ async function readDerivedStreams(
   matchId: number,
 ): Promise<Record<string, unknown> | null> {
   const [row] = await db
-    .select(derivedSelection)
+    .select(derivedRowSelection())
     .from(matchReplayDerived)
     .where(eq(matchReplayDerived.matchId, matchId));
   if (row === undefined) return null;
-  const payload: Record<string, unknown> = {
-    ...(row.raw as Record<string, unknown>),
-  };
-  for (const { key } of DERIVED_STREAMS) {
-    const value = (row as Record<string, unknown>)[key];
-    if (value !== null && value !== undefined) payload[key] = value;
-  }
-  return payload;
+  return foldDerivedRow(row as Record<string, unknown>);
 }
 
 /**

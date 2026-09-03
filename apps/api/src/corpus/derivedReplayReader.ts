@@ -1,7 +1,11 @@
-import { eq, sql, type SQL } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import type { createDb } from "../db";
-import { derivedPayload, derivedStreamColumn } from "../db/derivedPayload";
+import {
+  derivedRowSelection,
+  derivedStreamSelection,
+  foldDerivedRow,
+} from "../db/derivedPayload";
 import { matchReplayDerived } from "../db/schema";
 import type { DerivedStreamKey } from "./streamManifest";
 
@@ -25,9 +29,14 @@ import type { DerivedStreamKey } from "./streamManifest";
  * here. The pin now covers this file too, including a check that it never
  * grows a writer.
  *
- * Since SPEC-0085 (01.3-07) the stored row carries one column per stream, so
- * this reader composes them back into one payload with `derivedPayload()` —
- * still a single read, still nothing more.
+ * Since SPEC-0085 (01.3-07) the stored row carries one column per stream.
+ * Until 2026-09-03 this reader composed them back into one payload IN SQL
+ * (`derivedPayload()`'s 28-step `||` chain) — and on a row parsed by the
+ * current parser (6.6–9.6 MB) that single statement got the local Postgres
+ * backend killed by signal 9, one row at a time, four runs out of four. It
+ * now selects every column separately and folds them in JS
+ * (`foldDerivedRow`) — still a single read, and Postgres only ever streams
+ * bytes it already has on disk.
  *
  * (The module paths it forbids are deliberately not spelled out above — the
  * pin is a substring search over the source, and naming them in prose would
@@ -70,35 +79,32 @@ export function createPostgresDerivedReplayReader(
   return {
     async getDerived(matchId) {
       const rows = await db
-        .select({ raw: derivedPayload() })
+        .select(derivedRowSelection())
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);
-      return rows[0]?.raw;
+      const row = rows[0];
+      return row === undefined
+        ? undefined
+        : foldDerivedRow(row as Record<string, unknown>);
     },
     async getStreams(matchId, keys) {
       const requested: readonly DerivedStreamKey[] = keys.includes("positions")
         ? keys
         : [...keys, "positions"];
-      // The same `case when col is null then '{}' else jsonb_build_object(...)
-      // end` merge `derivedPayload()` uses, but folded starting from an
-      // EMPTY object rather than the `raw` residue column — this door never
-      // reads `raw`, so it never risks the whole-payload cost `raw` can
-      // still carry for a row parsed before SPEC-0085's per-column split.
-      // Only the columns actually requested are ever named in the query.
-      const composed = requested.reduce<SQL<unknown>>(
-        (acc, key) => {
-          const column = derivedStreamColumn(key);
-          return sql`(${acc} || case when ${column} is null then '{}'::jsonb else jsonb_build_object(${key}::text, ${column}) end)`;
-        },
-        sql`'{}'::jsonb`,
-      );
+      // Folded from an EMPTY object rather than the `raw` residue column —
+      // this door never reads `raw`, so it never pays the whole-payload cost
+      // `raw` still carries for a row parsed before SPEC-0085's per-column
+      // split. Only the columns actually requested are named in the query.
       const rows = await db
-        .select({ raw: composed })
+        .select(derivedStreamSelection(requested))
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);
-      return rows[0]?.raw;
+      const row = rows[0];
+      return row === undefined
+        ? undefined
+        : foldDerivedRow(row as Record<string, unknown>, requested);
     },
   };
 }

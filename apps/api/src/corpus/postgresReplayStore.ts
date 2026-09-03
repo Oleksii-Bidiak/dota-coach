@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 
-import { derivedPayload } from "../db/derivedPayload";
+import { derivedRowSelection, foldDerivedRow } from "../db/derivedPayload";
 import type { createDb } from "../db";
 import {
   corpusLabels,
@@ -321,12 +321,17 @@ export function createPostgresReplayStore(
     },
 
     async getDerived(matchId) {
+      // Per-column select + JS fold, never the composed SQL payload — see
+      // `derivedPayload()`'s own note (2026-09-03) for the measured reason.
       const rows = await db
-        .select({ raw: derivedPayload() })
+        .select(derivedRowSelection())
         .from(matchReplayDerived)
         .where(eq(matchReplayDerived.matchId, matchId))
         .limit(1);
-      return rows[0]?.raw;
+      const row = rows[0];
+      return row === undefined
+        ? undefined
+        : foldDerivedRow(row as Record<string, unknown>);
     },
 
     async observeCluster(matchId, cluster) {

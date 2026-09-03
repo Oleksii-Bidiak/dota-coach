@@ -92,10 +92,79 @@ export function rawResidueColumn(): AnyPgColumn {
 }
 
 /**
+ * Every stream column plus the `raw` residue as ONE drizzle selection — one
+ * column each, never composed in SQL (2026-09-03). This is what every
+ * production reader selects; `foldDerivedRow` below turns the row it returns
+ * into the payload shape `readParsedReplay` reads.
+ */
+export type DerivedRowSelection = Record<"raw" | DerivedStreamKey, AnyPgColumn>;
+
+export function derivedRowSelection(): DerivedRowSelection {
+  return {
+    raw: matchReplayDerived.raw,
+    ...derivedStreamSelection(DERIVED_STREAMS.map((stream) => stream.key)),
+  };
+}
+
+/** The requested stream columns only — the per-stream door's selection. */
+export function derivedStreamSelection(
+  keys: readonly DerivedStreamKey[],
+): Record<DerivedStreamKey, AnyPgColumn> {
+  return Object.fromEntries(
+    keys.map((key) => [key, COLUMN_BY_KEY[key]]),
+  ) as Record<DerivedStreamKey, AnyPgColumn>;
+}
+
+/**
+ * The JS equivalent of `derivedPayload()`'s SQL fold, and deliberately
+ * equivalent rather than merely similar:
+ *
+ * - it starts from `raw` when the row carries one (the whole payload on a
+ *   legacy row, only the residue on a decomposed one), so both shapes
+ *   reconstruct through one path; a row selected without `raw` (the
+ *   per-stream door) starts from an empty object;
+ * - a NULL column contributes NOTHING, mirroring the `case when ... is null
+ *   then '{}'::jsonb` arm — never a key holding `null`, which
+ *   `readParsedReplay`'s absence rule would read as a present-but-empty
+ *   stream;
+ * - a non-null column OVERWRITES a same-named key in `raw`, mirroring `||`'s
+ *   right-hand precedence.
+ *
+ * `keys` names which stream columns the row was selected with; a key the
+ * row does not carry at all is skipped exactly like a NULL one.
+ */
+export function foldDerivedRow(
+  row: Record<string, unknown>,
+  keys: readonly DerivedStreamKey[] = DERIVED_STREAMS.map((s) => s.key),
+): Record<string, unknown> {
+  const raw = row.raw;
+  const payload: Record<string, unknown> =
+    raw !== null && typeof raw === "object"
+      ? { ...(raw as Record<string, unknown>) }
+      : {};
+  for (const key of keys) {
+    const value = row[key];
+    if (value !== null && value !== undefined) payload[key] = value;
+  }
+  return payload;
+}
+
+/**
  * Reconstructs the whole derived payload — `raw` plus every non-null stream
  * column, folded back into ONE jsonb object with the streams' original key
  * names — so every existing `readDerived*` function keeps reading the exact
- * shape it always has. `raw` holds the whole payload for a LEGACY row and
+ * shape it always has.
+ *
+ * **NOT for a production read path any more (measured 2026-09-03).** The
+ * `||` chain below makes Postgres deserialise and re-serialise the growing
+ * object once per stream, 28 times; on a row parsed by
+ * `2026-09-01.message-layer` (6.6–9.6 MB on disk) that composition alone got
+ * the local backend `terminated by signal 9: Killed` — four times in a row,
+ * once per `probe:episodes` run, on ONE row each. `derivedReplayReader` and
+ * `postgresReplayStore.getDerived` now select `derivedRowSelection()` and
+ * fold in JS (`foldDerivedRow`); this function remains only for the probe
+ * scripts that still compose over small legacy rows, and each of them is a
+ * migration waiting to happen the first time it meets a fresh row. `raw` holds the whole payload for a LEGACY row and
  * only the non-stream residue for a DECOMPOSED one, so concatenating the two
  * is correct on both shapes without the caller needing to know which one a
  * given row is.

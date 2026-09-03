@@ -27,7 +27,7 @@
     "ABSENT_BY_RECORD already carries",
     "(apps/api/src/scripts/docsFieldAudit.ts)."
   ],
-  "generatedOn": "2026-09-02",
+  "generatedOn": "2026-09-03",
   "types": {
     "DOTA_COMBATLOG_ABILITY": {
       "declared": true,
@@ -214,6 +214,20 @@
             "entries": 4351,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 7187,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 6122,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -383,6 +397,20 @@
             "entries": 50,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 2,
+            "entries": 29,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 1,
+            "entries": 9,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -598,6 +626,20 @@
             "entries": 18,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 18,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 6,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -788,6 +830,20 @@
             "entries": 181,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 181,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 102,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -978,6 +1034,20 @@
             "entries": 59599,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 110418,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 89727,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -1168,6 +1238,20 @@
             "entries": 9283,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 15413,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 9497,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -1368,6 +1452,20 @@
             "entries": 2,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 4,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 3,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -1558,6 +1656,20 @@
             "entries": 20,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 37,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 30,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -1748,6 +1860,20 @@
             "entries": 7128,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 11739,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 7484,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -1938,6 +2064,20 @@
             "entries": 16129,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 20549,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 15875,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -2143,6 +2283,20 @@
             "entries": 2981,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 4802,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 3273,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -2333,6 +2487,20 @@
             "entries": 69,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 111,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 87,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -2543,6 +2711,20 @@
             "entries": 25628,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 45345,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 30762,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -2733,6 +2915,20 @@
             "entries": 25463,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 45004,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 30446,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -2923,6 +3119,20 @@
             "entries": 8384,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 20682,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 29059,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -3113,6 +3323,20 @@
             "entries": 39,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 56,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 42,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -3323,6 +3547,20 @@
             "entries": 1010,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 1643,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 1116,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -3513,6 +3751,20 @@
             "entries": 1187,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 2006,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 1286,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -3723,6 +3975,20 @@
             "entries": 56,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 114,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 88,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -3928,6 +4194,20 @@
             "entries": 9574,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "entries": 18339,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "entries": 10794,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -4120,6 +4400,20 @@
             "setOn": 7382,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 12018,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 9404,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -4310,6 +4604,20 @@
             "setOn": 1385,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 792,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 828,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -4520,6 +4828,20 @@
             "setOn": 21317,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 36429,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 33243,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -4710,6 +5032,20 @@
             "setOn": 68882,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 125831,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 99224,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -4900,6 +5236,20 @@
             "setOn": 68882,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 125831,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 99224,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -5095,6 +5445,20 @@
             "setOn": 148301,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 267270,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 215190,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -5285,6 +5649,20 @@
             "setOn": 139859,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 253560,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 204632,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -5475,6 +5853,20 @@
             "setOn": 7020,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 14750,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 9622,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -5665,6 +6057,20 @@
             "setOn": 10535,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 13310,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 7630,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -5855,6 +6261,20 @@
             "setOn": 68882,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 125831,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 99224,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -6045,6 +6465,20 @@
             "setOn": 137620,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 248731,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 201303,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -6235,6 +6669,20 @@
             "setOn": 68882,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 125831,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 99224,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -6425,6 +6873,20 @@
             "setOn": 9283,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 15413,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 9497,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -6615,6 +7077,20 @@
             "setOn": 7128,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 11739,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 7484,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -6810,6 +7286,20 @@
             "setOn": 16129,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 20549,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 15875,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7000,6 +7490,20 @@
             "setOn": 16129,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 20549,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 15875,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7190,6 +7694,20 @@
             "setOn": 147262,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 261038,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 207216,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7380,6 +7898,20 @@
             "setOn": 59475,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 111031,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 90267,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7514,6 +8046,13 @@
             "setOn": 381,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 2,
+            "setOn": 984,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7704,6 +8243,20 @@
             "setOn": 107575,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 194567,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 166082,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -7894,6 +8447,20 @@
             "setOn": 464,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 702,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 194,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -8084,6 +8651,20 @@
             "setOn": 503,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 3,
+            "setOn": 150,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 663,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -8274,6 +8855,20 @@
             "setOn": 503,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 3,
+            "setOn": 150,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 663,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -8464,6 +9059,20 @@
             "setOn": 147183,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 265460,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 213945,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -8654,6 +9263,20 @@
             "setOn": 147183,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 265460,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 213945,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -8849,6 +9472,20 @@
             "setOn": 85192,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 146561,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 115201,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9039,6 +9676,20 @@
             "setOn": 147262,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 261038,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 207216,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9229,6 +9880,20 @@
             "setOn": 147262,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 261038,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 207216,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9419,6 +10084,20 @@
             "setOn": 40717,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 71494,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 66399,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9609,6 +10288,20 @@
             "setOn": 131460,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 221455,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 183462,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9799,6 +10492,20 @@
             "setOn": 126022,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 222512,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 185154,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -9994,6 +10701,20 @@
             "setOn": 93403,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 160041,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 125619,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -10184,6 +10905,20 @@
             "setOn": 16702,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 30078,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 18278,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -10374,6 +11109,20 @@
             "setOn": 16702,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 30078,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 18278,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -10564,6 +11313,20 @@
             "setOn": 355,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 501,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 335,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -10754,6 +11517,20 @@
             "setOn": 55237,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 98623,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 81854,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -10944,6 +11721,20 @@
             "setOn": 28083,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 63371,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 60378,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -11134,6 +11925,20 @@
             "setOn": 25463,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 45004,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 30446,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -11324,6 +12129,20 @@
             "setOn": 59475,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 111031,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 90267,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -11514,6 +12333,20 @@
             "setOn": 173,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 169,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 113,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -11704,6 +12537,20 @@
             "setOn": 173,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 169,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 113,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -11894,6 +12741,20 @@
             "setOn": 25463,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 45004,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 30446,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -12084,6 +12945,20 @@
             "setOn": 173,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 170,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 113,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -12274,6 +13149,20 @@
             "setOn": 3546,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 7315,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 5740,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -12464,6 +13353,20 @@
             "setOn": 87208,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 150029,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 117501,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -12654,6 +13557,20 @@
             "setOn": 8992,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 15792,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 11756,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -12844,6 +13761,20 @@
             "setOn": 8992,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 15792,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 11756,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13020,6 +13951,20 @@
             "setOn": 37,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 2,
+            "setOn": 8,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 74,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13210,6 +14155,20 @@
             "setOn": 1010,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 1643,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 1116,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13405,6 +14364,20 @@
             "setOn": 190,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 452,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 386,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13600,6 +14573,20 @@
             "setOn": 570,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 601,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 2,
+            "setOn": 146,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13790,6 +14777,20 @@
             "setOn": 3786,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 6772,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 5753,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -13985,6 +14986,20 @@
             "setOn": 34201,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 65160,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 58496,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -14175,6 +15190,20 @@
             "setOn": 59475,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 111031,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 90267,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -14365,6 +15394,20 @@
             "setOn": 3036,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 4783,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 3095,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -14560,6 +15603,20 @@
             "setOn": 151868,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 269429,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 214770,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -14750,6 +15807,20 @@
             "setOn": 166325,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 295046,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 228113,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -14940,6 +16011,20 @@
             "setOn": 86310,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 148371,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 116446,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -15130,6 +16215,20 @@
             "setOn": 144723,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 257706,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 205556,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -15320,6 +16419,20 @@
             "setOn": 171152,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 303677,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 235808,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -15510,6 +16623,20 @@
             "setOn": 171152,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 303677,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 235808,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -15700,6 +16827,20 @@
             "setOn": 75,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 116,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 88,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -15895,6 +17036,20 @@
             "setOn": 171152,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 303677,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 235808,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -16085,6 +17240,20 @@
             "setOn": 5936,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 8026,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 4358,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -16275,6 +17444,20 @@
             "setOn": 97,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 3,
+            "setOn": 168,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 115,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -16465,6 +17648,20 @@
             "setOn": 164321,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 291834,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 227073,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -16655,6 +17852,20 @@
             "setOn": 9283,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 15413,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 9497,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -16845,6 +18056,20 @@
             "setOn": 9574,
             "firstSeen": "2026-08-29",
             "lastSeen": "2026-08-29"
+          },
+          {
+            "build": 6918,
+            "replays": 4,
+            "setOn": 18339,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
+          },
+          {
+            "build": 6919,
+            "replays": 3,
+            "setOn": 10794,
+            "firstSeen": "2026-09-03",
+            "lastSeen": "2026-09-03"
           }
         ]
       },
@@ -17572,6 +18797,41 @@
         "replay": "8954878340.dem.bz2",
         "gameBuild": 6907,
         "mergedAt": "2026-08-29"
+      },
+      {
+        "replay": "8978000115.dem.bz2",
+        "gameBuild": 6918,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8978107958.dem.bz2",
+        "gameBuild": 6918,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8978177126.dem.bz2",
+        "gameBuild": 6918,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8978267656.dem.bz2",
+        "gameBuild": 6918,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8979553357.dem.bz2",
+        "gameBuild": 6919,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8979629710.dem.bz2",
+        "gameBuild": 6919,
+        "mergedAt": "2026-09-03"
+      },
+      {
+        "replay": "8979696387.dem.bz2",
+        "gameBuild": 6919,
+        "mergedAt": "2026-09-03"
       }
     ]
   },
