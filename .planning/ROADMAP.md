@@ -114,8 +114,8 @@ teaching (last one: `episode-rule`, 2026-08-15).**
       **Visible:** NO, declared in advance — a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on a screen; what changes is what Phases 1.5 and 1.6 have to compute FROM. Planned BEFORE 1.5 (see the Order line in its entry) — the decimal is 1.7 only because 1.5 and 1.6 were already reserved.
 
 - [~] **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** (INSERTED 2026-09-01) - ~~Answer the three probe swings, then ship the remaining three finders and their views~~ **DISSOLVED 2026-09-03 by founder ruling into Phase 7 Tasks 1-3.** Struck in place rather than deleted: the WORK survives verbatim (three pure functions over streams that are already banked — `HEAL` 1,041,794 entries and `PLAYERSTATS` 58,671 are read and in the bank today), only its status as a phase does not. A phase is now named by what the product can SAY, and "answer three probe swings" is not a sentence the product says.
-      **Visible:** YES — three more views on the match page. Runs BEFORE Phase 1.6 (`Depends on` orders it, not the decimal — Phase 1.7's precedent); the number is 1.9 because 1.8 is reserved by the founder's own words for the whole-message-layer phase.
-      **Paused:** 2026-09-03 (founder) — see STATE.md
+  **Visible:** YES — three more views on the match page. Runs BEFORE Phase 1.6 (`Depends on` orders it, not the decimal — Phase 1.7's precedent); the number is 1.9 because 1.8 is reserved by the founder's own words for the whole-message-layer phase.
+  **Paused:** 2026-09-03 (founder) — see STATE.md
 
 ---
 
@@ -166,8 +166,6 @@ answers FROM computed findings, and «Судження» is what computes them._
 - [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
       **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
       **Order (revised 2026-09-03):** runs **immediately after Phase 9**, not after all of «Судження». One real counterfactual is enough to make this a product; over Phase 7's parity tables ALONE it would be a chat interface on top of restated statistics, which is the single thing the founder named as what this must not become. Phases 10–12 then extend a LIVE intent union instead of a planned one — ADR-0027 §"Intents are a closed union" already makes commit-by-commit growth the designed path, and this phase's own criterion 1 forbids the resolver inventing a member. Its criterion 5 anticipated exactly this question: a high refusal rate «says the ORDER was wrong and returns the work to finders».
-
-
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
@@ -945,7 +943,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 8 plans, 5 waves
+**Plans**: 9 plans, 6 waves
 
 - [ ] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
 - [ ] 07-02-PLAN.md — TRACER: «Табло» end to end at the Dota-client parity floor, the seventh view and first in the row
@@ -954,7 +952,8 @@ first place a number appears.
 - [ ] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
 - [ ] 07-06-PLAN.md — three session-scoped endpoints over the three finders, API-only
 - [ ] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
-- [ ] 07-08-PLAN.md — the three finder views, D-20's summary columns, criterion 5's visible label and criterion 6's coverage checklist
+- [ ] 07-08-PLAN.md — the three finder views and sections, seven view ids, and criterion 5's visible verdict label
+- [ ] 07-09-PLAN.md — D-20's three summary columns on «Табло» and criterion 6's coverage checklist for match 8978267656
 
 ### Phase 8: Драфт і мета (Віха «База», 2026-09-03)
 
