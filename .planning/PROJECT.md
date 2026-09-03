@@ -1,5 +1,11 @@
 # DotaCoach (working name — see ADR-0018)
 
+> **Boundary, set 2026-09-03.** This file is GSD's project reference: the
+> shortest description an executor needs before planning a phase. The product
+> itself — personas, stories, success criteria, anti-stories, horizons — is
+> owned by `docs/PRODUCT.md` and is not restated here. When the two disagree,
+> `docs/PRODUCT.md` wins and this file is corrected.
+
 ## What This Is
 
 DotaCoach — **an explicitly WORKING name; ADR-0018 has already decided the

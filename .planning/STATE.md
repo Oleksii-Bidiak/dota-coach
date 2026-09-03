@@ -1,13 +1,13 @@
 ---
 gsd_state_version: 1.0
 current_phase: 07
-current_phase_name: Повний запис матчу (Milestone A, added 2026-09-03)
+current_phase_name: Повний запис матчу (віха «База», 2026-09-03)
 status: ready
 stopped_at: Roadmap restructured 2026-09-03 (founder approved); Phase 07 not yet planned
 paused_at: ""
 last_updated: "2026-09-03T00:00:00.000Z"
 last_activity: 2026-09-03
-last_activity_desc: Doc corpus quarantined, tooling added, roadmap restructured into Milestones A/B/C
+last_activity_desc: Doc corpus quarantined, tooling added, roadmap restructured into віхи База / Судження / Доставка
 state_head: 17074c4859f163d80b450d20b9efd8b22c4bb2eb
 progress:
   total_phases: 18
@@ -24,21 +24,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 07 — Повний запис матчу (Milestone A)
+**Current focus:** Phase 07 — Повний запис матчу (віха «База»)
 
 ## Current Position
 
-Phase: 07 — Повний запис матчу (Milestone A, added 2026-09-03)
+Phase: 07 — Повний запис матчу (віха «База», 2026-09-03)
 Plan: Not started
 Status: ready
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
-milestones. **A — База**: post-match statistics, drafts and meta at parity with
+віхи. **«База»**: post-match statistics, drafts and meta at parity with
 what competitors already have, because the founder's own ruling is that these
-«і так лежатимуть в основі». **B — Судження**: four phases, each one class of
-counterfactual carrying its consequence, each about all ten players. **C —
-Доставка**: the dialogue and the existing deploy/mechanics/vendor/beta phases,
-unchanged, with the dialogue moved BEHIND B because it needs findings to answer
+«і так лежатимуть в основі». **«Судження»**: four phases, each one class of
+counterfactual carrying its consequence, each about all ten players. **«Доставка»**: the dialogue and the existing deploy/mechanics/vendor/beta phases,
+unchanged, with the dialogue moved BEHIND «Судження» because it needs findings to answer
 from.
 
 **What produced the restructure, in numbers.** Phase C's clause-1 gate was met

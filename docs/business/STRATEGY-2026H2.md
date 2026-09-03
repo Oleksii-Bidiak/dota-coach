@@ -23,7 +23,7 @@
 > it rises only by honest paths.
 >
 > Companion docs: `GO-TO-MARKET.md` (ICP, pricing, channels),
-> `docs/ROADMAP.md` (phase plan), `docs/BACKLOG.md` (task queue). One fact,
+> `.planning/ROADMAP.md` (the one phase plan), `docs/BACKLOG.md` (task queue). One fact,
 > one home: this doc owns the competitive picture and the H2 direction; it
 > does not restate pricing or phase mechanics.
 
@@ -151,9 +151,10 @@ free substrate we do. The moat is interpretation quality plus the loop.
 
 ## 4. Direction — Phases A–D (quality first, external contact trigger-gated)
 
-> Not the same vocabulary as `docs/ROADMAP.md`: its numbered Phases 0–5 are
-> the BUILD plan; A–D here are the H2 DIRECTION and sequence work across
-> those build phases. The bridge note lives in ROADMAP §Where we are.
+> **A–D here are DIRECTIONS, not phases** (clarified 2026-09-03 when the two
+> roadmaps were unified). The one numbered phase plan is `.planning/ROADMAP.md`;
+> these letters sequence work ACROSS it and never rename it. They also predate
+> and are unrelated to that roadmap's віхи «База»/«Судження»/«Доставка».
 
 **Phase A — mechanisms from EPISODES (re-scoped 2026-08-15, ADR-0020; the
 original «from item data» framing below is kept as the record of a bet the

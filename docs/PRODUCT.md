@@ -63,7 +63,7 @@ explicitly. A report that only ever grades its own subject cannot see either hal
 > хорошій грі.»
 
 This settles a contradiction the docs were carrying: §2 put the team layer on
-the «now» horizon while `docs/ROADMAP.md` put synergy/draft in Phase 3. His
+the «now» horizon while the old second roadmap put synergy/draft in a «Phase 3». His
 ruling resolves it by REFRAMING rather than by picking a side — there is no
 separate team surface to schedule. The report already reads the whole match;
 withholding what the other nine players did is a self-imposed limit with no
@@ -253,3 +253,38 @@ bar.
   a founder decision with a date) — never by drift.
 - When a story becomes work, the spec links back to its story id, and the
   «missing» cell updates to point at the spec.
+
+## 7. Horizons — beyond the execution roadmap
+
+_Moved here 2026-09-03 from `docs/ROADMAP.md`, which was a SECOND roadmap
+whose phase numbers collided with `.planning/ROADMAP.md`'s: "Phase 2" meant
+«Depth + features» in one file and «Deploy» in the other, "Phase 1.5" meant
+«Closed beta» and «ПОДРОБИЦІ». These three are product HORIZONS — directions
+with no committed phase — and they are deliberately unnumbered so nothing
+collides again. Committed work lives in `.planning/ROADMAP.md` and nowhere
+else._
+
+### Команди
+
+- Shared VOD review, role-discipline tracking, synergy/draft analysis, scrim
+  notes, team goals. Multi-user permissions.
+
+### Нові оболонки (коли попит реальний)
+
+- **Desktop (Tauri):** same web UI + read-only GSI listener for post-match
+  capture. **Fair-play reviewer must sign off.**
+- **Mobile (Expo):** reuse `core` + `ui`; review-on-the-go, dashboards, quizzes.
+
+### Кастомна гра — лабораторія механік (окремий трек)
+
+- **Primary purpose now: the M3 mechanics lab** (ADR-0015 addendum) — scripted,
+  repeatable verification scenarios for engine/unit-AI truths (tower aggro,
+  Break interactions, timings) that today cost the founder a hand-built demo
+  lobby each. Doubles as marketing: a shareable "test what you think you know"
+  toy. Trigger: the M3 queue exceeds ~5 unverified claims, or shipped content
+  is blocked on an M3 fact.
+- The original trainer idea (adaptive last-hit/under-tower drills scored into
+  progress tracking) stays secondary: only if we can beat existing trainers.
+- Either way: a `dota-custom/` workshop project (Lua + Panorama), its own
+  sub-project and toolchain, and the one place the fair-play invariant allows
+  everything (CLAUDE.md invariant 2).

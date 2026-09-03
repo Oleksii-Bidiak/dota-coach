@@ -122,13 +122,13 @@ teaching (last one: `episode-rule`, 2026-08-15).**
 
 ---
 
-### Milestone A — База (parity with what competitors already have)
+### Віха «База» — parity with what competitors already have
 
 _Added 2026-09-03, founder approved. Post-match statistics, drafts and meta are
 the BASE of the product and ship as a matter of course — the founder's own
 words: they «і так лежатимуть в основі». They are table stakes, not the
 differentiator, and they are built FIRST because they make every judgement
-claim in Milestone B checkable by the reader against a table on the same page._
+claim in «Судження» checkable by the reader against a table on the same page._
 
 - [ ] **Phase 7: Повний запис матчу** - All ten players at Dota Plus parity: damage, mitigation, healing and control-duration tables, the itemisation timeline, and per-minute economy
       **Visible:** YES — the match page stops being partial. Absorbs dissolved Phase 1.9 as Tasks 1–3.
@@ -138,7 +138,7 @@ claim in Milestone B checkable by the reader against a table on the same page._
       **Visible:** YES — a draft view on the match page.
       **Depends on**: Phase 7 (the same page), the datafeed with its patch stamp. No new parsing.
 
-### Milestone B — Судження (the product)
+### Віха «Судження» — the product
 
 _Each phase is ONE class of counterfactual carrying its consequence, and each is
 about all ten players rather than only the requesting one — «не лише про себе»,
@@ -161,10 +161,10 @@ product will be able to say when it closes._
       **Visible:** YES — the founder's own canonical example (Earth Spirit + SF, game of 2026-08-20) becomes expressible. This is the clause «союзники, вороги, ПАРИ гравців, команди» closing.
       **Depends on**: Phase 10 (episode structure), Phase 11 (positional roles).
 
-### Milestone C — Доставка
+### Віха «Доставка»
 
-_Unchanged phases, re-grouped. Phase 1.6 moves BEHIND Milestone B: a dialogue
-needs computed findings to answer from, and Milestone B is what computes them._
+_Unchanged phases, re-grouped. Phase 1.6 moves BEHIND «Судження»: a dialogue
+needs computed findings to answer from, and «Судження» is what computes them._
 
 
 
@@ -910,7 +910,7 @@ Plans:
 
 **Plans**: TBD
 
-### Phase 7: Повний запис матчу (Milestone A, added 2026-09-03)
+### Phase 7: Повний запис матчу (Віха «База», 2026-09-03)
 
 **Goal**: The match page shows, for all ten players, everything the Dota client's
 own post-match screen shows and more — so that no later judgement claim is the
@@ -932,7 +932,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-### Phase 8: Драфт і мета (Milestone A, added 2026-09-03)
+### Phase 8: Драфт і мета (Віха «База», 2026-09-03)
 
 **Goal**: The draft is readable as a set of demands on each player rather than a
 list of ten portraits.
@@ -948,7 +948,7 @@ list of ten portraits.
 4. **A real sentence from match `8978267656`** appears in the criterion when
    this phase is planned.
 
-### Phase 9: Реконструкція стану + планувальник економіки (Milestone B, added 2026-09-03)
+### Phase 9: Реконструкція стану + планувальник економіки (Віха «Судження», 2026-09-03)
 
 **Goal**: The product can say what was AVAILABLE to take and what it would have
 been worth — the first claim of the form «що можна було б і які наслідки».
@@ -970,7 +970,7 @@ been worth — the first claim of the form «що можна було б і як
 5. **The founder reads the sentence produced for match `8978267656` — his own
    Doom pos3 farm complaint — and says whether it teaches him something.**
 
-### Phase 10: Здійсненність епізодів (Milestone B, added 2026-09-03)
+### Phase 10: Здійсненність епізодів (Віха «Судження», 2026-09-03)
 
 **Goal**: For a death or a lost fight, the product says whether an out existed
 and what it would have cost.
@@ -992,7 +992,7 @@ and what it would have cost.
 5. **A real episode, with its match id and clock, in the criterion at planning
    time.**
 
-### Phase 11: Простір і роль (Milestone B, added 2026-09-03)
+### Phase 11: Простір і роль (Віха «Судження», 2026-09-03)
 
 **Goal**: The product can say where each player was against where their role
 needed them — including the founder's supports, which no stat line describes.
@@ -1011,7 +1011,7 @@ needed them — including the founder's supports, which no stat line describes.
 4. **The founder reads the output for his Jakiro pos5 game `8978000115` and
    says whether it names what he actually did wrong.**
 
-### Phase 12: Пари і команди (Milestone B, added 2026-09-03)
+### Phase 12: Пари і команди (Віха «Судження», 2026-09-03)
 
 **Goal**: The product can say who enabled whom — the pairwise and team structure
 the founder says is invisible in every stat row.

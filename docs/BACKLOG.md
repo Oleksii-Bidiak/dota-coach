@@ -18,7 +18,7 @@ NUMBER behind a decision so a later session does not re-derive it.
   (write-spec skill for the non-trivial ones), and moves the line to Done
   with the commit hash — in the same commit as the work when practical.
 - Adding/reordering is cheap: edit this file, one-line rationale in the
-  commit message. Anything phase-sized goes to `ROADMAP.md` instead.
+  commit message. Anything phase-sized goes to `.planning/ROADMAP.md` instead.
 - Entries are continuous prose. No tables, code fences, or any other block
   that needs a blank line may sit inside a `- [ ]`/`- [x]` entry: the format
   hook's prettier (3.9.4) re-indents such a block by +4 spaces on EVERY save,

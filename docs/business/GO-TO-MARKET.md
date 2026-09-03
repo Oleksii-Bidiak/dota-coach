@@ -152,7 +152,7 @@ Ranked by expected CAC efficiency for this audience:
 
 ## 7. Path to commercial (phases → revenue)
 
-Maps onto `docs/ROADMAP.md`:
+Maps onto `.planning/ROADMAP.md`:
 
 - **Closed beta (free).** Goal: validate that reports change behaviour and that
   retention cadence is real. Harvest testimonials + before/after stories

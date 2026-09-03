@@ -38,7 +38,7 @@ import { loadEnv, loadEnvFiles } from "../env";
  * candidate rule, so the probe can run values the shipped code would refuse and
  * the constants that eventually ship can cite this output.
  *
- * **The claim under test.** `docs/ROADMAP.md` says the remaining 🔴 creep-wave
+ * **The claim under test.** `docs/archive/journals/ROADMAP-v1.md` (archived 2026-09-03) said the remaining 🔴 creep-wave
  * rows of the skill catalog need creep POSITIONS, which the parser does not
  * bank — another extraction and another re-parse. For lane equilibrium that may
  * be false, and if so this family is reachable on data already banked:

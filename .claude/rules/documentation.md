@@ -40,6 +40,31 @@ was tried, what a number was on a date — and it may never be cited to justify
 or refuse work. A sentence there is not a rule, a prohibition, or a licence.
 Git holds the full history either way.
 
+## One home per fact (unified 2026-09-03)
+
+Two roadmaps existed with colliding phase numbers — "Phase 2" meant «Depth +
+features» in `docs/ROADMAP.md` and «Deploy» in `.planning/ROADMAP.md`. The
+split is now by LIFECYCLE: `.planning/` is execution state that changes every
+phase; `docs/` is product truth that changes rarely.
+
+| fact | its one home |
+| --- | --- |
+| Committed phases, goals, success criteria | `.planning/ROADMAP.md` |
+| Which phase is open and why | `.planning/STATE.md` |
+| Requirements traced to phases | `.planning/REQUIREMENTS.md` |
+| Cross-phase defects blocking a ship | `.planning/WINDOWS.md` |
+| What an executor must know before planning | `.planning/PROJECT.md` (bounded by `docs/PRODUCT.md`) |
+| Personas, stories, success criteria, horizons | `docs/PRODUCT.md` |
+| Unphased work, one line each | `docs/BACKLOG.md` |
+| System shape and portability seams | `docs/ARCHITECTURE.md` |
+| Operator procedures | `docs/RUNBOOK.md` |
+| Measurements, inventories, coverage | `docs/generated/` (computed) |
+| History | `docs/archive/` (non-normative) |
+
+**Numbered phases exist in exactly one file.** A direction with no committed
+phase is a horizon in `docs/PRODUCT.md` § 7 and carries no number. The
+strategy document's Phases A–D are DIRECTIONS, not phases, and say so.
+
 ## Standards
 
 - Prose plus tables, not walls of text. One fact, one home; link, don't repeat.

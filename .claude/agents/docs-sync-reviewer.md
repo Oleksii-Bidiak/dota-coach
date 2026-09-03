@@ -17,7 +17,7 @@ Steps:
      facing behaviour) without the spec being updated?
    - Do code examples in docs still match real signatures?
    - Did an architectural decision get made implicitly that deserves an ADR?
-4. If `docs/ARCHITECTURE.md` or `docs/ROADMAP.md` is now stale, say which lines.
+4. If `docs/ARCHITECTURE.md` or `.planning/ROADMAP.md` is now stale, say which lines.
 
 Output: a short list of drifts (file + what's out of sync + the doc edit needed),
 or "in sync" if clean. If a new decision was made without an ADR, draft a

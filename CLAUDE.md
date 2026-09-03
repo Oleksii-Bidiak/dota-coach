@@ -128,7 +128,7 @@ not when one is created — creation-critical rules stay in this file.
 
 ## Where to look
 
-- Task queue → `docs/BACKLOG.md` · Phased plan → `docs/ROADMAP.md`
+- Task queue → `docs/BACKLOG.md` · Phases → `.planning/ROADMAP.md` (the ONLY roadmap)
 - Who it's for → `docs/PRODUCT.md` · Architecture → `docs/ARCHITECTURE.md`
 - Running things by hand → `docs/RUNBOOK.md` (uk)
 - What a `.dem` holds → `docs/REPLAY-INVENTORY.md` + `docs/generated/`
