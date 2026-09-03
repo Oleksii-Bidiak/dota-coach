@@ -21,7 +21,16 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(gh pr:*)",
-      "Bash(gh issue:*)"
+      "Bash(gh issue:*)",
+      "Bash(docker compose ps *)",
+      "Bash(docker compose logs *)",
+      "Bash(docker compose config *)",
+      "Bash(pnpm docs:field-audit *)",
+      "Bash(pnpm docs:meaning-audit *)",
+      "Bash(pnpm replay:reparse-local -- --dry-run *)",
+      "Bash(pnpm replay:preserve-plan *)",
+      "Bash(pnpm replay:horizon *)",
+      "Bash(pnpm --filter @dotacoach/api test *)"
     ],
     "deny": [
       "Read(./.env)",
