@@ -133,8 +133,10 @@ not when one is created — creation-critical rules stay in this file.
 - Running things by hand → `docs/RUNBOOK.md` (uk)
 - What a `.dem` holds → `docs/REPLAY-INVENTORY.md` + `docs/generated/`
 - Decisions → `docs/adr/` · Specs → `docs/specs/` · History → `docs/archive/`
-- Skills: `dota-domain`, `coach-report`, `write-spec`, `implement-spec`,
-  `stratz-graphql`. Subagents: `code-reviewer`, `docs-sync-reviewer`,
+- Skills: `replay-analysis` (interrogate the corpus), `analysis-design`
+  (design the computation), `dota-domain`, `coach-report`, `write-spec`,
+  `implement-spec`, `stratz-graphql`. Subagents: `data-reviewer` (review a
+  NUMBER before believing it), `code-reviewer`, `docs-sync-reviewer`,
   `fair-play-reviewer`, `replay-analyst`, `stratz-schema-explorer`.
 
 ## Context policy
