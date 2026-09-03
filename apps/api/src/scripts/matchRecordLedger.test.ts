@@ -1,13 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   buildLedgerRow,
   countPresence,
   FIELD_SPECS,
+  isThresholdGoverned,
+  scanLivePins,
+  specsWithLivePins,
   type FieldSpec,
   type LedgerRow,
   type PresenceMatch,
 } from "./matchRecordLedger";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const REAL_CORPUS_DIR = resolve(here, "../corpus");
 
 /**
  * Task 1 (07-01) — the pure row-shaping function, exercised without a
@@ -98,12 +109,13 @@ describe("buildLedgerRow", () => {
 });
 
 describe("FIELD_SPECS", () => {
-  it("marks exactly two fields as pinned — goldLostSteps and resourceSamples", () => {
-    const pinned = FIELD_SPECS.filter((spec) => spec.pin !== null)
-      .map((spec) => spec.field)
-      .sort();
-
-    expect(pinned).toEqual(["goldLostSteps", "resourceSamples"]);
+  it("carries pin: null on every row until merged with a live scan — the ledger is computed, not hand-written", () => {
+    // 07-01 Task 3 founder ruling (2026-09-04): pins are no longer hardcoded
+    // literals on RAW_SPECS. FIELD_SPECS itself stays pin-free; only
+    // `specsWithLivePins` attaches real pin paths, from the live gate files.
+    for (const spec of FIELD_SPECS) {
+      expect(spec.pin).toBeNull();
+    }
   });
 
   it("marks every vendor-cache field as floor (D-05: the parity floor)", () => {
@@ -124,5 +136,171 @@ describe("FIELD_SPECS", () => {
       expect(seen.has(key)).toBe(false);
       seen.add(key);
     }
+  });
+});
+
+describe("scanLivePins", () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function makeFixtureDir(files: Record<string, string>): string {
+    const dir = mkdtempSync(join(tmpdir(), "scan-live-pins-"));
+    tempDirs.push(dir);
+    for (const [name, content] of Object.entries(files)) {
+      writeFileSync(join(dir, name), content, "utf8");
+    }
+    return dir;
+  }
+
+  it('extracts the single-stream shape (const PAYLOAD_KEY = "...";)', () => {
+    const dir = makeFixtureDir({
+      "widgetHasNoConsumer.test.ts": `
+        const READER = "readDerivedWidget";
+        const PAYLOAD_KEY = "widget";
+      `,
+    });
+
+    const pins = scanLivePins(dir);
+
+    expect(pins.get("widget")).toBe(
+      "apps/api/src/corpus/widgetHasNoConsumer.test.ts",
+    );
+  });
+
+  it("extracts every payloadKey from the multi-stream STREAMS-array shape", () => {
+    const dir = makeFixtureDir({
+      "manyStreamsHasNoConsumer.test.ts": `
+        const STREAMS = [
+          { name: "alpha", reader: "readDerivedAlpha", payloadKey: "alpha" },
+          { name: "beta", reader: "readDerivedBeta", payloadKey: "beta" },
+        ] as const;
+      `,
+    });
+
+    const pins = scanLivePins(dir);
+
+    expect(pins.get("alpha")).toBe(
+      "apps/api/src/corpus/manyStreamsHasNoConsumer.test.ts",
+    );
+    expect(pins.get("beta")).toBe(
+      "apps/api/src/corpus/manyStreamsHasNoConsumer.test.ts",
+    );
+  });
+
+  it("ignores files that do not end in HasNoConsumer.test.ts", () => {
+    const dir = makeFixtureDir({
+      "notAPin.test.ts": `const PAYLOAD_KEY = "shouldNotAppear";`,
+    });
+
+    const pins = scanLivePins(dir);
+
+    expect(pins.size).toBe(0);
+  });
+
+  it("first file found wins deterministically on a collision, never throws", () => {
+    const dir = makeFixtureDir({
+      "aHasNoConsumer.test.ts": `const PAYLOAD_KEY = "shared";`,
+      "bHasNoConsumer.test.ts": `const PAYLOAD_KEY = "shared";`,
+    });
+
+    const pins = scanLivePins(dir);
+
+    // readdirSync + .sort() is alphabetical, so "a..." is scanned first.
+    expect(pins.get("shared")).toBe(
+      "apps/api/src/corpus/aHasNoConsumer.test.ts",
+    );
+  });
+
+  it("against the REAL corpus dir: exactly five of the eight Family-3 stream fields are pinned today", () => {
+    // 07-01 Task 3 (2026-09-04): after retiring goldLostHasNoConsumer.test.ts,
+    // the live gate is resourceSampleHasNoConsumer.test.ts's own STREAMS
+    // array — this is the founder-verified count from that same sitting.
+    const pins = scanLivePins(REAL_CORPUS_DIR);
+    const streamFields = [
+      "itemPurchases",
+      "heroDeaths",
+      "buybacks",
+      "abilityCasts",
+      "itemStates",
+      "goldLostSteps",
+      "resourceSamples",
+      "playerStats",
+    ] as const;
+
+    const pinned = streamFields.filter((field) => pins.has(field)).sort();
+
+    expect(pinned).toEqual(
+      [
+        "abilityCasts",
+        "buybacks",
+        "itemStates",
+        "playerStats",
+        "resourceSamples",
+      ].sort(),
+    );
+    expect(pins.get("goldLostSteps")).toBeUndefined();
+    expect(pins.get("itemPurchases")).toBeUndefined();
+    expect(pins.get("heroDeaths")).toBeUndefined();
+  });
+});
+
+describe("specsWithLivePins", () => {
+  it("attaches a pin to a matching stream-family spec, leaves vendor-cache/matchMetadataPlayers untouched", () => {
+    const specs: readonly FieldSpec[] = [
+      {
+        field: "resourceSamples",
+        source: "resourceSamples",
+        floor: false,
+        pin: null,
+        d04Claim: null,
+      },
+      {
+        field: "kills",
+        source: "vendor-cache",
+        floor: true,
+        pin: null,
+        d04Claim: null,
+      },
+      {
+        field: "farmScore",
+        source: "matchMetadataPlayers",
+        floor: false,
+        pin: null,
+        d04Claim: null,
+      },
+    ];
+    const livePins = new Map([
+      ["resourceSamples", "apps/api/src/corpus/fake.test.ts"],
+      // A field name collision with a non-stream source must never leak in —
+      // this key should be ignored for the vendor-cache/matchMetadataPlayers
+      // rows even though it happens to share their field name.
+      ["kills", "apps/api/src/corpus/shouldNeverApply.test.ts"],
+      ["farmScore", "apps/api/src/corpus/shouldNeverApply.test.ts"],
+    ]);
+
+    const merged = specsWithLivePins(specs, livePins);
+
+    expect(merged.find((s) => s.field === "resourceSamples")?.pin).toBe(
+      "apps/api/src/corpus/fake.test.ts",
+    );
+    expect(merged.find((s) => s.source === "vendor-cache")?.pin).toBeNull();
+    expect(
+      merged.find((s) => s.source === "matchMetadataPlayers")?.pin,
+    ).toBeNull();
+  });
+});
+
+describe("isThresholdGoverned", () => {
+  it("is true for vendor-cache and matchMetadataPlayers, false for every stream source", () => {
+    expect(isThresholdGoverned("vendor-cache")).toBe(true);
+    expect(isThresholdGoverned("matchMetadataPlayers")).toBe(true);
+    expect(isThresholdGoverned("resourceSamples")).toBe(false);
+    expect(isThresholdGoverned("itemStates")).toBe(false);
+    expect(isThresholdGoverned("goldLostSteps")).toBe(false);
   });
 });

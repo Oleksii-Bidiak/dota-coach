@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -54,12 +54,24 @@ import {
  * 3. **stream keys** (`itemPurchases`, `heroDeaths`, `buybacks`,
  *    `abilityCasts`, `itemStates`, `goldLostSteps`, `resourceSamples`,
  *    `playerStats`) — D-04's named sources outside `matchMetadataPlayers`.
- *    Two of these are pinned by a live `*HasNoConsumer` test
- *    (`goldLostHasNoConsumer.test.ts`, `resourceSampleHasNoConsumer.test.ts`);
- *    this script is the measurement PROBE those pins exempt by name — it
- *    lives in `apps/api/src/scripts/`, which neither pin's test scans
- *    (`apps/api/src/routes`, `apps/api/src/services`,
+ *    Some of these are pinned by a live `*HasNoConsumer` test forbidding a
+ *    route/service/analyzer from reading them. **The `pin` column is
+ *    COMPUTED from those live test files (`scanLivePins`), never a
+ *    hand-written list** — founder ruling, 07-01 Task 3 (2026-09-04): the
+ *    first version of this script hardcoded two literals
+ *    (`goldLostSteps`, `resourceSamples`) while the live gate already
+ *    covered four more of these eight fields (`buybacks`, `abilityCasts`,
+ *    `itemStates`, `playerStats`, all pinned by
+ *    `resourceSampleHasNoConsumer.test.ts`'s own `STREAMS` array), silently
+ *    under-reporting them. This script is the measurement PROBE every pin
+ *    exempts by name — it lives in `apps/api/src/scripts/`, which no pin's
+ *    test scans (`apps/api/src/routes`, `apps/api/src/services`,
  *    `packages/core/src/analysis` are the forbidden zones).
+ *
+ * **`BUILD_THRESHOLD` governs families 1 and 2 only, never family 3** —
+ * see `isThresholdGoverned` and `BUILD_THRESHOLD`'s own doc comment
+ * (founder ruling, 07-01 Task 3, 2026-09-04). A stream field's fill rate
+ * measures OUR attribution quality, not the field's own worth.
  *
  * **Every rate stays a pair.** `matchesWithField`/`matchesRead` and
  * `playerRowsWithField`/`playerRowsRead` are counts, never a percentage and
@@ -171,10 +183,6 @@ export function countPresence(
 // ---------------------------------------------------------------------------
 // The field roster — enumerated by name, per the plan's three families.
 // ---------------------------------------------------------------------------
-
-const GOLD_LOST_PIN = "apps/api/src/corpus/goldLostHasNoConsumer.test.ts";
-const RESOURCE_SAMPLE_PIN =
-  "apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts";
 
 interface RawFieldSpec {
   field: string;
@@ -361,18 +369,28 @@ const RAW_SPECS: readonly RawFieldSpec[] = [
   {
     field: "goldLostSteps",
     source: "goldLostSteps",
-    pin: GOLD_LOST_PIN,
     d04Claim: "died-a-lot",
   },
   {
     field: "resourceSamples",
     source: "resourceSamples",
-    pin: RESOURCE_SAMPLE_PIN,
     d04Claim: "could-not-farm",
   },
   { field: "playerStats", source: "playerStats" },
 ];
 
+/**
+ * `pin` is deliberately absent from `RawFieldSpec` above — see
+ * `scanLivePins`/`specsWithLivePins` below. Founder ruling, 07-01 Task 3
+ * (2026-09-04): a hand-written pin list is exactly the "hand-written table
+ * of results" `.claude/rules/documentation.md` forbids for a generated
+ * journal. The first version of this file hardcoded two literals
+ * (`goldLostSteps`, `resourceSamples`) while the live gate
+ * (`resourceSampleHasNoConsumer.test.ts`'s own `STREAMS` array) already
+ * covered fourteen streams, six of which are this ledger's own Family-3
+ * fields — the hardcoded list silently under-reported four of them
+ * (`buybacks`, `abilityCasts`, `itemStates`, `playerStats`).
+ */
 export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
   field: raw.field,
   source: raw.source,
@@ -380,6 +398,63 @@ export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
   pin: raw.pin ?? null,
   d04Claim: raw.d04Claim ?? null,
 }));
+
+// ---------------------------------------------------------------------------
+// The pin column — computed from the live `*HasNoConsumer.test.ts` gates,
+// never a hand-written list (founder ruling, 07-01 Task 3, 2026-09-04).
+// ---------------------------------------------------------------------------
+
+/**
+ * Scans every `*HasNoConsumer.test.ts` file in `corpusDir` and extracts the
+ * payload key(s) it forbids a route/service/analyzer from reading — the
+ * multi-stream shape (`payloadKey: "..."` entries inside a `STREAMS` array,
+ * `resourceSampleHasNoConsumer.test.ts`'s own shape) and the single-stream
+ * shape (`const PAYLOAD_KEY = "...";`, every other pin file's shape). Returns
+ * a map of payload key -> the pinning file's repo-relative path.
+ *
+ * A stream this repo pins twice would collide here; none does today, and if
+ * one ever does, the FIRST file found (alphabetical, via `readdirSync`'s own
+ * sort) wins deterministically rather than the scan throwing.
+ */
+export function scanLivePins(corpusDir: string): ReadonlyMap<string, string> {
+  const pins = new Map<string, string>();
+  const files = readdirSync(corpusDir)
+    .filter((file) => file.endsWith("HasNoConsumer.test.ts"))
+    .sort();
+  for (const file of files) {
+    const source = readFileSync(join(corpusDir, file), "utf8");
+    const keys = new Set<string>();
+    for (const match of source.matchAll(/payloadKey:\s*"([^"]+)"/g)) {
+      keys.add(match[1]!);
+    }
+    const single = source.match(/PAYLOAD_KEY\s*=\s*"([^"]+)"/);
+    if (single !== null) keys.add(single[1]!);
+    for (const key of keys) {
+      if (!pins.has(key)) pins.set(key, `apps/api/src/corpus/${file}`);
+    }
+  }
+  return pins;
+}
+
+/**
+ * Merges live-scanned pins onto `FIELD_SPECS`. Only `vendor-cache` and
+ * `matchMetadataPlayers` rows are left untouched — no `*HasNoConsumer` pin
+ * has ever named a vendor-cache or `matchMetadataPlayers` field, since a pin
+ * forbids reading a STREAM (a `DerivedStreamKey`), and those two families
+ * are not streams. Kept as a separate function (rather than folded into
+ * `FIELD_SPECS` itself) so the pure spec list stays importable and testable
+ * without touching the filesystem.
+ */
+export function specsWithLivePins(
+  specs: readonly FieldSpec[],
+  livePins: ReadonlyMap<string, string>,
+): readonly FieldSpec[] {
+  return specs.map((spec) =>
+    spec.source === "vendor-cache" || spec.source === "matchMetadataPlayers"
+      ? spec
+      : { ...spec, pin: livePins.get(spec.field) ?? null },
+  );
+}
 
 // ---------------------------------------------------------------------------
 // D-02's BUILD threshold — a calibrated threshold, category 3 of
@@ -410,6 +485,22 @@ export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
  * when absent on THIS match. The threshold may only cut what sits ABOVE
  * parity, never the parity floor itself.
  *
+ * **Scope ruling (07-01 Task 3, founder, 2026-09-04): `BUILD_THRESHOLD`
+ * governs `vendor-cache` and `matchMetadataPlayers` fields ONLY. It must
+ * NEVER cut a Family-3 `STREAM_FIELDS` row** — «вимір ішов за частотою
+ * появи, але не відповідає на питання, яку інформацію несе це поле» ("the
+ * measurement went by frequency of appearance, but doesn't answer what
+ * information this field carries"). The founder's own example: `AttackerHeroID`
+ * read 64.5% unattributed on a probe of 10 real matches, and that number is a
+ * RESOLVER gap (a pure string-equality lookup of `attacker_name` against
+ * rostered hero class names misses every ability/item/modifier source name),
+ * not a measure of whether Valve recorded the underlying event — 17 of 18
+ * checkable "silent" players had real activity per `match_metadata_players`
+ * itself. A stream field's fill rate is a report on OUR attribution quality,
+ * never on the field's own worth, so this threshold does not apply to it.
+ * See `isThresholdGoverned` below — every future plan reading this ledger
+ * calls it rather than re-deriving "is this a stream field" ad hoc.
+ *
  * **Measured fire rate — of all 44 candidate rows in the committed ledger,
  * by each row's OWN measured `matchesWithField / matchesRead` against the
  * bar, independent of the D-05 floor override above (that override is a
@@ -429,8 +520,28 @@ export const FIELD_SPECS: readonly FieldSpec[] = RAW_SPECS.map((raw) => ({
  * Measured 2026-09-03 against account 1088267496 (the founder's own banked
  * matches, `docs/generated/match-record-ledger.json`). Reproduce both
  * counts with `pnpm record:ledger -- --account <steam32>`.
+ *
+ * **Kept unchanged by the 2026-09-04 scope ruling above, per the founder's
+ * own instruction** ("keep BUILD_THRESHOLD and its recorded fire rates").
+ * Both counts include the 8 Family-3 rows (all of which clear both bars on
+ * this cohort, so neither count moves if they are excluded) — recorded here
+ * so a later reader does not need to re-derive that the scope ruling does
+ * not change what was already measured, only what a future renderer may DO
+ * with a stream row's own number.
  */
 export const BUILD_THRESHOLD = 0.5;
+
+/**
+ * Whether `BUILD_THRESHOLD` governs a field of this source (07-01 Task 3
+ * founder ruling, 2026-09-04 — see `BUILD_THRESHOLD`'s own doc comment).
+ * `false` for every Family-3 `StreamField` source: a stream's fill rate
+ * measures attribution quality, not the field's worth, so the threshold
+ * must never cut it. A future renderer (07-03 onward) calls this rather
+ * than re-deriving "is this a stream field" from the source string.
+ */
+export function isThresholdGoverned(source: FieldSource): boolean {
+  return source === "vendor-cache" || source === "matchMetadataPlayers";
+}
 
 const ZERO_COUNTS: PresenceCounts = {
   matchesWithField: 0,
@@ -812,9 +923,9 @@ async function main(): Promise<number> {
       }
     }
 
-    const fields = FIELD_SPECS.map((spec) =>
-      buildLedgerRow(spec, countsFor(spec)),
-    );
+    const livePins = scanLivePins(join(repoRoot, "apps/api/src/corpus"));
+    const specs = specsWithLivePins(FIELD_SPECS, livePins);
+    const fields = specs.map((spec) => buildLedgerRow(spec, countsFor(spec)));
 
     const output = {
       $comment:
