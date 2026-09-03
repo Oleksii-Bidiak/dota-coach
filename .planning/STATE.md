@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
-status: ready
-stopped_at: Phase 7 context gathered - 20 decisions, parity half scoped
-last_updated: "2026-09-03T20:36:57.193Z"
+status: executing
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-09-03T23:18:21.381Z"
 last_activity: 2026-09-03
-last_activity_desc: Doc corpus quarantined, tooling added, roadmap restructured into віхи База / Судження / Доставка
-state_head: 02c42aac6d5a46075b9fc594555dffdcbc5830cc
+last_activity_desc: Phase 07 execution started
+state_head: cc9465be36abf75b460daf3eeb0a7d90d0ba93a4
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 75
+  completed_plans: 76
   percent: 30
 ---
 
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 07 — Повний запис матчу (віха «База»)
+**Current focus:** Phase 07 — Повний запис матчу (Віха «База», 2026-09-03)
 
 ## Current Position
 
-Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — READY TO EXECUTE
-Plan: Not started
-Status: ready
+Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
+Plan: 2 of 9
+Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
 віхи. **«База»**: post-match statistics, drafts and meta at parity with
@@ -105,9 +105,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-09-02 — Phase 01.5 complete, transitioned to Phase 01.7
+Last activity: 2026-09-03 — Phase 07 execution started
 
-Progress: [████░░░░░░] 36%
+Progress: [███░░░░░░░] 30%
 
 ## Performance Metrics
 
@@ -204,6 +204,7 @@ _Updated after each plan completion_
 | Phase 01.5 P06                    | ~34 min commit span                                                              | 3 tasks | 16 files |
 | Phase 01.5 P05                    | ~26 min commit span                                                              | 3 tasks | 6 files  |
 | Phase 01.5 P07                    | ~11 min commit span (preceded by substantial context reading)                    | 3 tasks | 8 files  |
+| Phase 07 P01 | multi-session | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -442,6 +443,14 @@ See `.planning/todos/pending/root-docs-triage.md` — pre-existing, not created 
 - **Floor re-measured 2026-09-03, first reading since 2026-08-31** (`pnpm report:candidates`, 1,633 analyzed, 0 vendor calls): coaching **439/1,633 (26.9%)** / covered **146/195 (74.9%)**; mechanism **270/1,633 (16.5%)** / covered **140/195 (71.8%)**; by source `matchup-knowledge 150, episode-rule 97, explicit-rule 82, death-attribution 15`; §1 **165 (10.1%)**. Against the Phase-1.2-close reference (432/1,633 26.5% / 139/195; 258/1,633 15.8% / 128/195; §1 165) the deltas are **+7 coaching, +12 mechanism, and `episode-rule` 78 → 97** — every other source count and §1 byte-identical, the covered denominator byte-identical at 195. **It is coverage, not code and not a source.** Measured: 127 of the cohort's 176 derived rows were re-banked after that reference (111 on 2026-08-29 `stream-column-mapping`, 16 on 2026-09-02 `message-layer`), and the 49 rows still on an older parser carry **zero** of the eight streams `episodeFacts` reads (`hero_deaths`, `damage`, `modifiers`, `item_purchases`, `item_uses`, `gold_lost_steps`, `resource_samples`, `item_states`) while all 127 carry all eight. The repair cannot be the cause in the other direction either: a narrowing bug can only SUBTRACT streams, which moves `episode-rule` down, and the two sources that never read the parse did not move by one report.
 - OPEN (orchestrator, 2026-09-01, plan-phase 1.5): the decision-coverage gate reads **14 of 25** CONTEXT.md decisions covered by Phase 1.5 plans, and I took a RECORDED OVERRIDE on the eleven uncovered ones (D-07, D-10..D-17, D-22, D-24) rather than forcing them into this phase. Reason: ten of them are the founder-approved Phase 1.9 deferral and D-24 discharges itself by its own text («recorded as a condition in this document, not as a task in the plan»). The gate assumes one CONTEXT.md maps to one phase’s plans, which a split breaks by construction — `01.5-CONTEXT.md` is the discussion for BOTH halves. The deferral is visible in three independent places: ROADMAP § Phase 1.5’s strike-in-place, ROADMAP § Phase 1.9’s six criteria, and `.planning/phases/01.9-*/01.9-CONTEXT.md`. Two decisions the gate flagged WERE genuinely this phase’s and are now cited rather than overridden — D-19 (placement half only; the `disableIntervals.ts` move stays in 1.9) and D-09, whose check found a real gap: the view rename had no assertion that `DamageTypePlaceholder`’s `<не названо>` survived it. **Do not read the 11/25 as a planning gap without reading this line.**
 - **01.5-05 — the preservation pass ran PARTIAL (14 of ~113 in-window), stopped by the entity-artifact gate firing for real, not by choice or by failure.** Founder approved `run-now` on 2026-09-02 over freshly measured numbers (113 in-window at `2026-08-29.stream-column-mapping`, ~6.6 GB projected, both gates clear). Execution found and fixed a Rule 1 bug FIRST: `preservePlan.ts` priced its queue against the LIVE `PARSER_VERSION` import, which 01.5-03/04 had already bumped twice as part of their own unrelated work, silently emptying the queue to "0 of 0" — fixed by a two-round default (prefer the live constant when it has in-window rows, else fall back by IN-WINDOW population never overall population; `--parser-version` lets an operator name the door explicitly) — `94d4a2a`, `4ce5e17`. **Landed:** 14 rows now carry `parser_version = '2026-09-01.message-layer'`, all 14 with non-null `match_metadata_players` AND `game_events` (measured directly from `match_replay_derived`, never from the run's own summary). **On disk:** 32 `.dem.bz2` files, 1.75 GB (`data/replays/`, read via a Node script per the settings.json restriction on this path). **Distinct replays carrying scoreboard rows: 15** — clears the message-layer bar's 5-replay minimum, so criterion 6 is now MEASURABLE (was 1 before this pass). **Shortfall, named honestly:** 99 of the original 113 in-window matches were never attempted this session (`retryable`, still in ADR-0013's window as of this writing); 1 match (8887276147) was attempted, its `.dem` downloaded and preserved, but its DB insert hit a pre-existing Postgres OOM (signal 9, WAL auto-recovery, zero data lost — the SAME "Broken window 2" storage defect already tracked above, not caused by this plan) TWICE and was not retried a third time this session (`retryable`, 0 further vendor cost). **Why it stopped:** `pnpm replay:preserve-plan`'s entity-artifact gate (01.5-01's own mitigation for T-01.5-05B) correctly refused a further batch — `docs/generated/replay-inventory-entities.json` grew from 25.0 MB to 51.8 MB (82.4% of its 60 MB bound, over the 80% headroom line) from these 14-15 real merges alone (~1.79 MB/replay). **Continuation requires a decision** (raise `ENTITY_ARTIFACT_BYTE_BOUND` or narrow `signatureScope`/`censusValueSetCap`) before any further batch — outside this plan's scope, filed here rather than silently patched. Measured throughput: 49.7 s/match over the one clean 13-match batch (10 min 46 s, zero crashes), within the RUNBOOK's already-documented 28.6-64.2 s/match range.
+- [Phase 07]: 07-01 Task 3 (blocking-human, Question 1 — the gold-lost pin): founder ruled **(A) retire the gold-lost pin only**, 2026-09-04. Premise (`goldLostHasNoConsumer.test.ts`, SPEC-0067 acceptance criterion 7): "Until the alignment is validated and the bracket comparison has a reference, nothing may say a word about what a death cost." Half discharged — the alignment IS validated (`m_iGoldLostToDeath`, swap-proven, SPEC-0067). The other half (a bracket comparison) is not needed by this phase: D-17 says the record carries NO background, bare numbers only; comparison arrives with Судження (Phases 9-12). `goldLostHasNoConsumer.test.ts` deleted (`03badd8`); gold-per-death may now render as a bare number on the death markers (07-05). `resourceSamples` stays pinned, untouched.
+- [Phase 07]: 07-01 Task 3 (blocking-human, Question 2 — **D-11**'s second curve): founder ruled **(X) the second curve is LEVEL, not XP, and D-11 is amended**, 2026-09-04. `DerivedMatchMetadataPlayer` carries `graphNetWorth` and `graphHeroDamage` and NO `graphXp`; the only per-second XP in the bank is `DerivedResourceSample`, which stays pinned. The level curve is derived from `levelUpTimes` as a named pure step function — a real banked derivation, and the quantity a post-match reader actually reads. Labelled «рівень» in both locales, never «XP», because a label the data does not carry is a defect this repo has paid for before. D-11's WORDING is amended by this ruling; its INTENT (two curves, economy and progression) is served. 07-05 ships the level curve, never a `resourceSamples`-derived XP curve.
+- [Phase 07]: 07-01 Task 3 — the plan's own recommended option (C) for Question 1 ("use the unpinned third source, `playerStats`") was **factually wrong and dead before the founder ruled**: `playerStats` IS pinned by `resourceSampleHasNoConsumer.test.ts`'s own `STREAMS` array (a live `describe.each` over 14 streams, anti-vacuity-asserted), alongside `buybacks`, `abilityCasts` and `itemStates` — four pins the plan's own truncated `<read_first>` (capped at 45 lines) never surfaced. **None of these four class-2 pins is retired by this ruling**; only the gold-lost pin (a DIFFERENT file, `goldLostHasNoConsumer.test.ts`) is retired. Do not read this as "the `resourceSamples` pin family is now open."
+- [Phase 07]: 07-01 Task 3 (founder ruling on `matchRecordLedger.ts`, 2026-09-04) — **`BUILD_THRESHOLD` does not apply to Family-3 `STREAM_FIELDS`.** «вимір ішов за частотою появи, але не відповідає на питання, яку інформацію несе це поле» — a fill-rate measurement on a stream field (`itemPurchases`, `heroDeaths`, `buybacks`, `abilityCasts`, `itemStates`, `goldLostSteps`, `resourceSamples`, `playerStats`) reports OUR attribution quality, not the field's own worth. Settled by a `replay-analyst` measurement (10 matches, account 1088267496): `AttackerHeroID`'s 64.5% unattributed rate is a RESOLVER gap (pure string-equality lookup of `attacker_name` against rostered hero class names, `combatlogfloor.go:642`/`damage.go:286` `heroIDOrNil` — misses every ability/item/modifier source name), not game silence — of 30 fully-silent players, 18 were checkable against `match_metadata_players` independently, and 17 of 18 had real stun/ward activity. `isThresholdGoverned(source)` added to `matchRecordLedger.ts` as the canonical predicate (true for `vendor-cache`/`matchMetadataPlayers`, false for every stream source); `BUILD_THRESHOLD` and its recorded fire rates (44 of 44 at 0.50, 42 of 44 at 0.90) are UNCHANGED by this ruling per the founder's own instruction — both counts already include the 8 stream rows, which happen to clear both bars regardless, so neither number moves.
+- [Phase 07]: 07-01 Task 3 (founder ruling on `matchRecordLedger.ts`, 2026-09-04) — **the ledger's `pin` column is now COMPUTED from the live `*HasNoConsumer.test.ts` files** (`scanLivePins`/`specsWithLivePins`), never a hand-written list. The first version hardcoded two literals (`goldLostSteps`, `resourceSamples`) while the live gate already covered six of this ledger's eight Family-3 fields (missing `buybacks`, `abilityCasts`, `itemStates`, `playerStats`) — exactly the "hand-written table of results" `.claude/rules/documentation.md` forbids for a generated journal. `docs/generated/match-record-ledger.json` regenerated; the pin column now reads five entries (`abilityCasts`, `buybacks`, `itemStates`, `playerStats`, `resourceSamples`) after the gold-lost pin's retirement, computed live rather than typed by hand.
+- [Phase 07]: Carried forward for 07-04, NOT implemented here (founder ruling, 2026-09-04): the attribution resolver fix — read `damageSource`/`targetSource` as fallbacks for hero attribution in the family-3 attribution logic, as a pure function over already-banked data (1,719 of 3,110 unattributed rows, 55.3%, carry an `npc_dota_hero_*` string on one of these two fields already; no re-parse, no vendor calls needed).
+- [Phase 07]: Carried forward, NOT implemented here (founder ruling, 2026-09-04): `DerivedPlayerStatsEvent`'s doc comment (`packages/core/src/domain/replayDerived.ts:939`, "every field set on every entry") is measurably false — 65.8% of rows lack `attackerHeroId` on 10 real matches (the one-probe-replay measurement that produced the comment does not generalise). Correcting the comment belongs with the 07-04 work that touches this stream.
+- [Phase 07]: Recorded as a QUESTION, not a claim (founder ruling, 2026-09-04): `match_metadata_players.stunDuration` (Valve's own per-hero total, banked on newer-parser rows) may be a candidate referee for the modifier-derived `stun_duration` tie that Criterion 5 currently assumes has none (because `messages` is not banked). Whether it CAN referee the modifier-derived total is UNMEASURED — do not claim it can before measuring.
 
 ### Roadmap Evolution
 
@@ -458,9 +467,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-03T16:50:44.363Z
-Stopped at: Phase 7 context gathered - 20 decisions, parity half scoped
-Resume file: .planning/phases/07-povniy-zapis-matchu-viha-baza-2026-09-03/07-CONTEXT.md
+Last session: 2026-09-03T23:18:20.571Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:

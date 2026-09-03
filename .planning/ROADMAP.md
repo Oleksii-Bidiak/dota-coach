@@ -948,10 +948,10 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 9 plans, 6 waves
+**Plans**: 1/9 plans executed, 6 waves
 **Wave 1**
 
-- [ ] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
+- [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
 - [ ] 07-02-PLAN.md — TRACER: «Табло» end to end at the Dota-client parity floor, the seventh view and first in the row
 
 **Wave 2** *(blocked on Wave 1 completion)*
