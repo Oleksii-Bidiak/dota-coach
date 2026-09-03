@@ -190,8 +190,7 @@ a build was correct is a counterfactual and belongs to «Судження», not
 
 ### Valve's own scores
 
-- **D-18: `farmScore` / `fightScore` / `pushScore` / `supportScore` render, in
-  their OWN block, explicitly labelled as Valve's opinion** with an
+- **D-18: `farmScore` / `fightScore` / `pushScore` / `supportScore` render, in their OWN block, explicitly labelled as Valve's opinion** with an
   undocumented formula — not as our judgement. They are banked rows, so
   criterion 3 passes; D-05's parity floor means hiding them would breach
   parity. The founder asked to see them separately because he wants to know

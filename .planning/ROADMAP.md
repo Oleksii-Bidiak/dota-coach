@@ -89,6 +89,7 @@ teaching (last one: `episode-rule`, 2026-08-15).**
    phase that consumes it, never a phase of its own. Phases 1.1, 1.3, 1.4 and
    1.7 were all named after data that got read, and all four declared
    `Visible: NO`.
+
 2. **A success criterion carries a real example from a real match, with its
    id** — the sentence the product produces — not a threshold to clear.
 
@@ -924,11 +925,14 @@ first place a number appears.
 1. Mitigation, healing and control-duration finders exist as pure functions over
    banked streams in `packages/core/src/analysis`, no LLM in any path — the
    three relocated verbatim from Phase 1.9.
+
 2. The itemisation timeline and per-minute economy render for all ten players.
 3. Every number traces to a banked row, or to a named pure function over banked
    rows plus the datafeed with its patch stamp; the renderer computes nothing.
+
 4. Coverage prints as a pair with its denominator, never a bare percentage; a
    value the parser could not read is absent, never zero.
+
 5. **Control durations carry their verdict number as a visible label, and an
    unverified duration is fenced STRUCTURALLY — a field in the type, not a
    comment — so a test fails if it reaches a `CoachInsight` or a Phase 1.6
@@ -939,20 +943,37 @@ first place a number appears.
    dropped by accident when 1.9's three finders were relocated. Unlike 1.9's
    criterion 2 — the pre-registered bar and kill rule — this one is a
    requirement on the RESULT and survives the doctrine change intact._
+
 6. **The founder opens match `8978267656` and confirms the record is complete
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
 **Plans**: 9 plans, 6 waves
+**Wave 1**
 
 - [ ] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
 - [ ] 07-02-PLAN.md — TRACER: «Табло» end to end at the Dota-client parity floor, the seventh view and first in the row
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 07-03-PLAN.md — «Табло» above parity: counters, Valve's four scores, the ten-player coverage pair, and the «—» vs «0» convention
 - [ ] 07-04-PLAN.md — Tasks 1-3: the mitigation, healing and control-duration finders in packages/core, with criterion 5's structural unverified fence
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
 - [ ] 07-06-PLAN.md — three session-scoped endpoints over the three finders, API-only
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 07-08-PLAN.md — the three finder views and sections, seven view ids, and criterion 5's visible verdict label
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 07-09-PLAN.md — D-20's three summary columns on «Табло» and criterion 6's coverage checklist for match 8978267656
 
 ### Phase 8: Драфт і мета (Віха «База», 2026-09-03)
@@ -966,6 +987,7 @@ list of ten portraits.
 
 1. Per-player: the matchups they faced, the lane they were assigned, and their
    power-spike windows, each sourced and patch-stamped.
+
 2. Meta context for the patch, named as context and never as advice.
 3. No new parsing: vendor data and the datafeed only.
 4. **A real sentence from match `8978267656`** appears in the criterion when
@@ -983,13 +1005,17 @@ been worth — the first claim of the form «що можна було б і як
 1. **Task 1 is the substrate**: per-second game state for all ten players
    (position, resources, cooldown state, items, level, alive) as a pure function
    over banked streams, with a degradation ladder written before the code.
+
 2. The economy planner computes reachable gold and XP in a window from camp and
    wave timings taken from the datafeed with their patch stamp, and clear speed
    measured from THIS match, never assumed.
+
 3. Exposure is modelled and reported, so the alternative route is comparable at
    equal risk rather than merely richer.
+
 4. Discrimination: the finder stays quiet on a window where the actual route was
    already near the computed one.
+
 5. **The founder reads the sentence produced for match `8978267656` — his own
    Doom pos3 farm complaint — and says whether it teaches him something.**
 
@@ -1005,13 +1031,17 @@ and what it would have cost.
 1. A time-expanded reachability search over the episode's own state: actions
    priced from the datafeed, threat from observed enemy positions and the
    disables actually applied.
+
 2. Validated by feasibility enumeration — a human names outs blind, each named
    out is checked against banked data or the datafeed, and the miss count is
    reported.
+
 3. **Discrimination**: silent on the matched case where the out was available
    and taken.
+
 4. The fire rate is reported against the base rate; a finder that speaks on
    almost every episode is describing the game and is re-aimed, not shipped.
+
 5. **A real episode, with its match id and clock, in the criterion at planning
    time.**
 
@@ -1026,10 +1056,12 @@ needed them — including the founder's supports, which no stat line describes.
 
 1. A per-second field over the map per team, integrated to say who took space
    and who gave it.
+
 2. Stacks, pulls and rotations DERIVED from creep and hero positions. Measured
    2026-09-03: `DOTA_COMBATLOG_NEUTRAL_CAMP_STACK` and
    `DOTA_COMBATLOG_PICKUP_RUNE` are declared-only and appear in no replay, so
    they may not be read from the combat log.
+
 3. Role expectations come from the draft (Phase 8), not from a hardcoded table.
 4. **The founder reads the output for his Jakiro pos5 game `8978000115` and
    says whether it names what he actually did wrong.**
@@ -1045,6 +1077,7 @@ the founder says is invisible in every stat row.
 
 1. Pairwise enabling is computed over episodes: whose action created the window
    another player used, with the timing that makes it a combination.
+
 2. It speaks about enemies and allies alike, not only the requesting player.
 3. **The founder's canonical example — the Earth Spirit + SF combination in his
    game of 2026-08-20 — is expressible and is produced by the finder.** That
