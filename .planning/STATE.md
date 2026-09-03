@@ -1,20 +1,20 @@
 ---
 gsd_state_version: 1.0
-current_phase: 01.9
-current_phase_name: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
-status: paused
-stopped_at: Phase 01.5 complete; Phase 01.9 planning PAUSED by founder ruling 2026-09-03
-paused_at: "Founder ruling 2026-09-03 — one match, one lesson; no phase insertion until three lessons fire on the founder's own matches"
-last_updated: "2026-09-02T16:02:06.755Z"
-last_activity: 2026-09-02
-last_activity_desc: Phase 01.5 complete, transitioned to Phase 01.9
+current_phase: 07
+current_phase_name: Повний запис матчу (Milestone A, added 2026-09-03)
+status: ready
+stopped_at: Roadmap restructured 2026-09-03 (founder approved); Phase 07 not yet planned
+paused_at: ""
+last_updated: "2026-09-03T00:00:00.000Z"
+last_activity: 2026-09-03
+last_activity_desc: Doc corpus quarantined, tooling added, roadmap restructured into Milestones A/B/C
 state_head: 17074c4859f163d80b450d20b9efd8b22c4bb2eb
 progress:
-  total_phases: 14
+  total_phases: 18
   completed_phases: 6
   total_plans: 75
   completed_plans: 75
-  percent: 43
+  percent: 33
 ---
 
 # Project State
@@ -24,19 +24,50 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 01.9 — ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
+**Current focus:** Phase 07 — Повний запис матчу (Milestone A)
 
 ## Current Position
 
-Phase: 01.9 — ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
-<!-- Corrected 2026-09-02: `phase.complete` advanced to 01.7, which is already CLOSED
-     (completed 2026-08-31). The next INCOMPLETE phase is 01.9, and ROADMAP § Phase 1.9
-     Order states it runs BEFORE 1.6 — `Depends on` orders this roadmap, not the decimal. -->
-
+Phase: 07 — Повний запис матчу (Milestone A, added 2026-09-03)
 Plan: Not started
-Status: PAUSED by founder ruling 2026-09-03 — one-match-one-lesson loop runs first; no phase insertion until three lessons fire on the founder's own matches
+Status: ready
 
-**Why it is paused, in numbers rather than in mood.** Phase C's clause-1 gate was MET on 2026-08-18 — covered mechanism-rate **64.7% (121/187)** against a 60% bar. In the fifteen days since that gate, **seven phases were INSERTED** (1.1 through 1.9) and the product gained **no new source of teaching**: the last one is `episode-rule`, 2026-08-15. The commit record says it without being asked — `packages/core/src/analysis` took **0 commits in week 35** (2026-08-24…30) and **1 in week 36** (2026-08-31…09-06), against **233** and **155** commits repo-wide in the same two weeks. The effort is real and it is landing everywhere except where a lesson is made, which is what the founder means by «продукт констатує факти». So the unit of work is no longer a phase: it is **one of his own matches carrying one lesson**, or a written kill naming what the data cannot carry. Phase insertion resumes only after **three** such lessons fire on his own matches. Until then Phase 1.9 is not the next thing to plan and `/gsd:plan-phase 1.9` is not the next command to run.
+**Restructured 2026-09-03, founder approved.** The roadmap is now three
+milestones. **A — База**: post-match statistics, drafts and meta at parity with
+what competitors already have, because the founder's own ruling is that these
+«і так лежатимуть в основі». **B — Судження**: four phases, each one class of
+counterfactual carrying its consequence, each about all ten players. **C —
+Доставка**: the dialogue and the existing deploy/mechanics/vendor/beta phases,
+unchanged, with the dialogue moved BEHIND B because it needs findings to answer
+from.
+
+**What produced the restructure, in numbers.** Phase C's clause-1 gate was met
+on 2026-08-18 at covered mechanism-rate 64.7% (121/187). In the fifteen days
+after it, **seven phases were inserted** (1.1 through 1.9) and the product
+gained **no new source of teaching** — the last is `episode-rule`,
+2026-08-15. Measured over the 60 days to 2026-09-03: hand-written docs
+(+72,732 lines) plus planning artifacts (+84,496) grew by **157,228** while
+`packages/core/src/analysis` grew by **21,366** — a ratio of 7.4 : 1. Four of
+the seven inserted phases (1.1, 1.3, 1.4, 1.7) were named after data that got
+read and all four declared `Visible: NO`. Hence the first structural rule: a
+phase is named by what the product can SAY.
+
+**Phase 1.9 is DISSOLVED**, its three finders relocated verbatim into Phase 7
+Tasks 1-3. It needed no phase: the streams are banked and read already
+(`HEAL` 1,041,794 entries, `PLAYERSTATS` 58,671), and
+`PHYSICAL_DAMAGE_PREVENTED` — the event a mitigation finder would have wanted
+— appears in **no replay at all**.
+
+**The one-match-one-lesson loop is not cancelled; it is what Phase 7 and Phase 9
+close on.** Both name match `8978267656` (the founder's Doom pos3 farm
+complaint) in their success criteria, and Phase 11 names `8978000115` (Jakiro
+pos5), Phase 12 the Earth Spirit + SF game of 2026-08-20.
+
+**The doc corpus was quarantined 2026-09-03** (`0c539be`): 103 files to
+`docs/archive/`, non-normative and non-citable; `CLAUDE.md` 424 -> 145,
+`analysis-quality.md` 328 -> 121, the spec template inverted from a
+kill-protocol into an algorithm contract. Tooling followed (`89392d0`): skills
+`replay-analysis` and `analysis-design`, agent `data-reviewer`.
 
 **Phase 1.3 closed 2026-08-25** (17/17 plans, `threats_open: 0`, LEARNINGS extracted).
 **Three phases were then cut** — 1.4 The Own-Corpus Door, 1.5 ПОДРОБИЦІ and ЕФЕКТИ,

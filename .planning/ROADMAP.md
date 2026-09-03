@@ -80,6 +80,18 @@ numbers: `.planning/STATE.md` § Current Position.
 
 The declaration is the `**Visible:**` line in each phase entry below.
 
+**Two structural rules added 2026-09-03 (founder approved), after seven phases
+were inserted in fifteen days while the product gained no new source of
+teaching (last one: `episode-rule`, 2026-08-15).**
+
+1. **A phase is named by what the product can SAY that it could not before.**
+   "Read stream X" is not a sentence the product says; reading is Task 1 of the
+   phase that consumes it, never a phase of its own. Phases 1.1, 1.3, 1.4 and
+   1.7 were all named after data that got read, and all four declared
+   `Visible: NO`.
+2. **A success criterion carries a real example from a real match, with its
+   id** — the sentence the product produces — not a threshold to clear.
+
 - [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
       **Visible:** NONE, and that was correct — the route closed on its own pre-registered bar, so there was nothing earned to show. Declared retroactively 2026-08-22.
 
@@ -104,9 +116,57 @@ The declaration is the `**Visible:**` line in each phase entry below.
 - [x] **Phase 1.7: Replay Field Audit** (INSERTED 2026-08-30) - Describe every field the replay carries, measured rather than guessed, and what each can be processed into against the project goal (completed 2026-08-31 — all six success criteria satisfied; SITTING 3's own ruling adds a named precondition to Phase 1.5, recorded there, not a phase failure)
       **Visible:** NO, declared in advance — a described inventory, an analysis table and a gate that keeps them honest. Nothing changes on a screen; what changes is what Phases 1.5 and 1.6 have to compute FROM. Planned BEFORE 1.5 (see the Order line in its entry) — the decimal is 1.7 only because 1.5 and 1.6 were already reserved.
 
-- [ ] **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** (INSERTED 2026-09-01, the second half of the Phase 1.5 split) - Answer the three probe swings, then ship the remaining three finders and their views on the template Phase 1.5's tracer proved
+- [~] **Phase 1.9: ЕФЕКТИ, Мітигація and Хіл** (INSERTED 2026-09-01) - ~~Answer the three probe swings, then ship the remaining three finders and their views~~ **DISSOLVED 2026-09-03 by founder ruling into Phase 7 Tasks 1-3.** Struck in place rather than deleted: the WORK survives verbatim (three pure functions over streams that are already banked — `HEAL` 1,041,794 entries and `PLAYERSTATS` 58,671 are read and in the bank today), only its status as a phase does not. A phase is now named by what the product can SAY, and "answer three probe swings" is not a sentence the product says.
       **Visible:** YES — three more views on the match page. Runs BEFORE Phase 1.6 (`Depends on` orders it, not the decimal — Phase 1.7's precedent); the number is 1.9 because 1.8 is reserved by the founder's own words for the whole-message-layer phase.
       **Paused:** 2026-09-03 (founder) — see STATE.md
+
+---
+
+### Milestone A — База (parity with what competitors already have)
+
+_Added 2026-09-03, founder approved. Post-match statistics, drafts and meta are
+the BASE of the product and ship as a matter of course — the founder's own
+words: they «і так лежатимуть в основі». They are table stakes, not the
+differentiator, and they are built FIRST because they make every judgement
+claim in Milestone B checkable by the reader against a table on the same page._
+
+- [ ] **Phase 7: Повний запис матчу** - All ten players at Dota Plus parity: damage, mitigation, healing and control-duration tables, the itemisation timeline, and per-minute economy
+      **Visible:** YES — the match page stops being partial. Absorbs dissolved Phase 1.9 as Tasks 1–3.
+      **Depends on**: nothing new. The streams are banked; `pnpm replay:streams` already prints most of the inputs.
+
+- [ ] **Phase 8: Драфт і мета** - What the draft asked of each player: matchups, lane assignments, power-spike windows, and the patch's meta context
+      **Visible:** YES — a draft view on the match page.
+      **Depends on**: Phase 7 (the same page), the datafeed with its patch stamp. No new parsing.
+
+### Milestone B — Судження (the product)
+
+_Each phase is ONE class of counterfactual carrying its consequence, and each is
+about all ten players rather than only the requesting one — «не лише про себе»,
+founder 2026-08-21. A phase here may only be opened by naming the sentence the
+product will be able to say when it closes._
+
+- [ ] **Phase 9: Реконструкція стану + планувальник економіки** - Per-second game state for all ten players, then the first judgement finder: how much gold and XP was reachable in a window, how much was taken, and what route was better at the same exposure
+      **Visible:** YES — «між 12:00 і 18:00 на карті лежало X доступного золота, ти взяв Y; ось маршрут на Z при тій самій експозиції».
+      **Depends on**: Phase 7 (the reference tables the claim is checked against).
+
+- [ ] **Phase 10: Здійсненність епізодів** - For deaths and fights: was there an out, what would it have cost, and does the finder stay silent on the matched case where the out was taken
+      **Visible:** YES — «вихід був / виходу не було», with the enumerated alternatives.
+      **Depends on**: Phase 9 (the state substrate).
+
+- [ ] **Phase 11: Простір і роль** - Where each of the ten players was against where their role needed them: stacks, pulls, rotations, and lane presence
+      **Visible:** YES — the support-function answer the founder asked for on his Jakiro pos5 game.
+      **Depends on**: Phase 9. Note, measured 2026-09-03: `NEUTRAL_CAMP_STACK` and `PICKUP_RUNE` are declared-only and never appear in a replay — stacks and runes are DERIVED from creep and hero positions, not read from the combat log.
+
+- [ ] **Phase 12: Пари і команди** - Who enabled whom: combinations that appear in no stat line, coordination windows, and the pairwise structure of a fight
+      **Visible:** YES — the founder's own canonical example (Earth Spirit + SF, game of 2026-08-20) becomes expressible. This is the clause «союзники, вороги, ПАРИ гравців, команди» closing.
+      **Depends on**: Phase 10 (episode structure), Phase 11 (positional roles).
+
+### Milestone C — Доставка
+
+_Unchanged phases, re-grouped. Phase 1.6 moves BEHIND Milestone B: a dialogue
+needs computed findings to answer from, and Milestone B is what computes them._
+
+
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
@@ -815,6 +875,14 @@ Plans:
 
 ### Phase 1.9: ЕФЕКТИ, Мітигація and Хіл (INSERTED 2026-09-01)
 
+> **DISSOLVED 2026-09-03 (founder approved).** Its three finders are Phase 7
+> Tasks 1-3, relocated verbatim rather than dropped. Everything below is kept
+> for the decisions it records (D-06...D-18, D-22) and is read as history, not
+> as an open phase. Nothing here needed a phase: the streams it was going to
+> "open" are already banked and read — `HEAL` 1,041,794 entries,
+> `PLAYERSTATS` 58,671, and `PHYSICAL_DAMAGE_PREVENTED` does not exist in
+> any replay at all (measured 2026-09-03).
+
 **Paused:** 2026-09-03 (founder) — see STATE.md
 
 **Goal**: The mitigation, healing and control-duration evidence exists as computed findings — each one's amount either measured against a bar it registered first, or standing as a named hole — and all three are browsable on the match page beside «Урон».
@@ -841,6 +909,123 @@ Plans:
 6. **Phase 1.5 criterion 2 is closed for these three surfaces too** — every number traces to a banked row, or to a named pure function over banked rows plus the datafeed with its patch stamp; the renderer computes nothing of its own, proven by test. Coverage stays a pair through the single `formatCoveragePair` source (criterion 3 there), and D-25's overflow floor applies to every new wide table.
 
 **Plans**: TBD
+
+### Phase 7: Повний запис матчу (Milestone A, added 2026-09-03)
+
+**Goal**: The match page shows, for all ten players, everything the Dota client's
+own post-match screen shows and more — so that no later judgement claim is the
+first place a number appears.
+
+**Depends on**: nothing new. Absorbs dissolved Phase 1.9 as Tasks 1-3.
+
+**Success Criteria**:
+
+1. Mitigation, healing and control-duration finders exist as pure functions over
+   banked streams in `packages/core/src/analysis`, no LLM in any path — the
+   three relocated verbatim from Phase 1.9.
+2. The itemisation timeline and per-minute economy render for all ten players.
+3. Every number traces to a banked row, or to a named pure function over banked
+   rows plus the datafeed with its patch stamp; the renderer computes nothing.
+4. Coverage prints as a pair with its denominator, never a bare percentage; a
+   value the parser could not read is absent, never zero.
+5. **The founder opens match `8978267656` and confirms the record is complete
+   enough that he would check a coaching claim against it.** A NO redirects
+   Phase 9 rather than being absorbed as a detail.
+
+### Phase 8: Драфт і мета (Milestone A, added 2026-09-03)
+
+**Goal**: The draft is readable as a set of demands on each player rather than a
+list of ten portraits.
+
+**Depends on**: Phase 7 (same page), the datafeed with its patch stamp.
+
+**Success Criteria**:
+
+1. Per-player: the matchups they faced, the lane they were assigned, and their
+   power-spike windows, each sourced and patch-stamped.
+2. Meta context for the patch, named as context and never as advice.
+3. No new parsing: vendor data and the datafeed only.
+4. **A real sentence from match `8978267656`** appears in the criterion when
+   this phase is planned.
+
+### Phase 9: Реконструкція стану + планувальник економіки (Milestone B, added 2026-09-03)
+
+**Goal**: The product can say what was AVAILABLE to take and what it would have
+been worth — the first claim of the form «що можна було б і які наслідки».
+
+**Depends on**: Phase 7.
+
+**Success Criteria**:
+
+1. **Task 1 is the substrate**: per-second game state for all ten players
+   (position, resources, cooldown state, items, level, alive) as a pure function
+   over banked streams, with a degradation ladder written before the code.
+2. The economy planner computes reachable gold and XP in a window from camp and
+   wave timings taken from the datafeed with their patch stamp, and clear speed
+   measured from THIS match, never assumed.
+3. Exposure is modelled and reported, so the alternative route is comparable at
+   equal risk rather than merely richer.
+4. Discrimination: the finder stays quiet on a window where the actual route was
+   already near the computed one.
+5. **The founder reads the sentence produced for match `8978267656` — his own
+   Doom pos3 farm complaint — and says whether it teaches him something.**
+
+### Phase 10: Здійсненність епізодів (Milestone B, added 2026-09-03)
+
+**Goal**: For a death or a lost fight, the product says whether an out existed
+and what it would have cost.
+
+**Depends on**: Phase 9 (the state substrate).
+
+**Success Criteria**:
+
+1. A time-expanded reachability search over the episode's own state: actions
+   priced from the datafeed, threat from observed enemy positions and the
+   disables actually applied.
+2. Validated by feasibility enumeration — a human names outs blind, each named
+   out is checked against banked data or the datafeed, and the miss count is
+   reported.
+3. **Discrimination**: silent on the matched case where the out was available
+   and taken.
+4. The fire rate is reported against the base rate; a finder that speaks on
+   almost every episode is describing the game and is re-aimed, not shipped.
+5. **A real episode, with its match id and clock, in the criterion at planning
+   time.**
+
+### Phase 11: Простір і роль (Milestone B, added 2026-09-03)
+
+**Goal**: The product can say where each player was against where their role
+needed them — including the founder's supports, which no stat line describes.
+
+**Depends on**: Phase 9.
+
+**Success Criteria**:
+
+1. A per-second field over the map per team, integrated to say who took space
+   and who gave it.
+2. Stacks, pulls and rotations DERIVED from creep and hero positions. Measured
+   2026-09-03: `DOTA_COMBATLOG_NEUTRAL_CAMP_STACK` and
+   `DOTA_COMBATLOG_PICKUP_RUNE` are declared-only and appear in no replay, so
+   they may not be read from the combat log.
+3. Role expectations come from the draft (Phase 8), not from a hardcoded table.
+4. **The founder reads the output for his Jakiro pos5 game `8978000115` and
+   says whether it names what he actually did wrong.**
+
+### Phase 12: Пари і команди (Milestone B, added 2026-09-03)
+
+**Goal**: The product can say who enabled whom — the pairwise and team structure
+the founder says is invisible in every stat row.
+
+**Depends on**: Phase 10, Phase 11.
+
+**Success Criteria**:
+
+1. Pairwise enabling is computed over episodes: whose action created the window
+   another player used, with the timing that makes it a combination.
+2. It speaks about enemies and allies alike, not only the requesting player.
+3. **The founder's canonical example — the Earth Spirit + SF combination in his
+   game of 2026-08-20 — is expressible and is produced by the finder.** That
+   game is the acceptance case, named here before the work starts.
 
 ### Phase 2: Deploy & Security Readiness
 
