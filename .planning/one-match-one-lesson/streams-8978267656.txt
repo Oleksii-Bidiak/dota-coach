@@ -1,0 +1,140 @@
+match 8978267656
+  row parser_version:      2026-09-01.message-layer
+  stream_manifest version: 2026-09-01.message-layer
+  CURRENT — this row was written by the parser running today (2026-09-01.message-layer).
+
+HEAL
+  3068 heal event(s) total, across 10 healed hero(es)
+    Drow Ranger        events=  525  value=   25505  lifesteal=245  regen=268  top: (no inflictor) 13536, item_satanic 8752, item_lifesteal 2177
+    Shadow Fiend       events=  271  value=   17270  lifesteal=  0  regen=252  top: (no inflictor) 14704, nevermore_requiem 1612, item_magic_wand 869
+    Tiny               events=  170  value=   27191  lifesteal=  3  regen=164  top: (no inflictor) 26413, item_great_famango 400, item_lifesteal 168
+    Zeus               events=  265  value=   14799  lifesteal=  0  regen=264  top: (no inflictor) 14714, item_faerie_fire 85
+    Lina               events=  171  value=    7638  lifesteal=  0  regen=150  top: (no inflictor) 5540, item_magic_stick 898, item_magic_wand 825
+    Lion               events=  271  value=   12622  lifesteal=  0  regen=264  top: (no inflictor) 11563, item_magic_wand 934, item_famango 125
+    Lich               events=  271  value=    9158  lifesteal=  0  regen=262  top: (no inflictor) 8447, item_magic_stick 501, item_famango 125
+    Spectre            events=  264  value=   17402  lifesteal=  0  regen=242  top: (no inflictor) 15691, item_magic_stick 1093, item_great_famango 400
+    Doom               events=  340  value=   23012  lifesteal=  0  regen=324  top: (no inflictor) 21507, item_magic_stick 1380, item_famango 125
+    Rubick             events=  222  value=   16043  lifesteal= 11  regen=208  top: (no inflictor) 14878, item_greater_famango 900, item_famango 125
+    (non-hero targets: creeps/buildings/illusions/other) events=298  value=321
+
+ABILITY
+  1927 cast(s) total, across 10 casting hero(es)
+    Drow Ranger        casts=  133  distinct=  4  toggleOn=  0  toggleOff=  0  charges=  0
+        top: drow_ranger_multishot x87 (max lvl 4), drow_ranger_wave_of_silence x27 (max lvl 4), drow_ranger_glacier x12 (max lvl 1), ability_lamp_use x7 (max lvl 1)
+    Shadow Fiend       casts=  240  distinct=  9  toggleOn=  0  toggleOff=  0  charges=  0
+        top: nevermore_shadowraze2 x74 (max lvl 4), nevermore_shadowraze3 x67 (max lvl 4), nevermore_shadowraze1 x56 (max lvl 4), nevermore_frenzy x24 (max lvl 4), nevermore_requiem x6 (max lvl 3)
+    Tiny               casts=  120  distinct=  7  toggleOn=  0  toggleOff=  0  charges= 12
+        top: tiny_avalanche x34 (max lvl 4), tiny_tree_grab x34 (max lvl 4), tiny_toss x31 (max lvl 4), tiny_toss_tree x10 (max lvl 4), ability_lamp_use x8 (max lvl 1)
+    Zeus               casts=  324  distinct=  8  toggleOn=  4  toggleOff=  4  charges=  1
+        top: zuus_arc_lightning x151 (max lvl 4), zuus_lightning_bolt x78 (max lvl 4), zuus_heavenly_jump x49 (max lvl 4), zuus_cloud x20 (max lvl 1), zuus_thundergods_wrath x16 (max lvl 3)
+    Lina               casts=  145  distinct=  5  toggleOn=  0  toggleOff=  0  charges=  0
+        top: lina_light_strike_array x62 (max lvl 4), lina_dragon_slave x61 (max lvl 4), lina_laguna_blade x12 (max lvl 3), ability_lamp_use x8 (max lvl 1), plus_high_five x2 (max lvl 1)
+    Lion               casts=  145  distinct=  6  toggleOn=  0  toggleOff=  0  charges=  0
+        top: lion_impale x62 (max lvl 4), lion_mana_drain x41 (max lvl 4), lion_voodoo x25 (max lvl 4), lion_finger_of_death x14 (max lvl 3), ability_lamp_use x2 (max lvl 1)
+    Lich               casts=  157  distinct=  7  toggleOn=  0  toggleOff=  0  charges= 12
+        top: lich_frost_nova x71 (max lvl 4), lich_frost_shield x29 (max lvl 4), lich_sinister_gaze x21 (max lvl 4), lich_death_charge x12 (max lvl 1), lich_ice_spire x10 (max lvl 1)
+    Spectre            casts=  105  distinct=  4  toggleOn=  0  toggleOff=  0  charges=  0
+        top: spectre_spectral_dagger x52 (max lvl 4), spectre_shadow_step x22 (max lvl 4), spectre_reality x20 (max lvl 4), spectre_haunt x11 (max lvl 3)
+    Doom               casts=   92  distinct=  8  toggleOn=  0  toggleOff=  0  charges= 18
+        top: doom_bringer_scorched_earth x37 (max lvl 4), doom_bringer_devour x30 (max lvl 4), doom_bringer_doom x11 (max lvl 3), frogmen_tendrils_of_the_deep x5 (max lvl 3), centaur_khan_war_stomp x3 (max lvl 1)
+    Rubick             casts=  293  distinct= 22  toggleOn=  0  toggleOff=  0  charges=  0
+        top: rubick_telekinesis_land x80 (max lvl 1), rubick_fade_bolt x71 (max lvl 4), rubick_telekinesis x44 (max lvl 4), rubick_spell_steal x28 (max lvl 3), spectre_spectral_dagger x13 (max lvl 4)
+    (casts by non-hero units) events=173
+
+PLAYERSTATS
+  468 sample(s) total, across 8 hero(es)
+    Drow Ranger        samples=    5  first=2652.133560180664s  last=2878.466812133789s  stunDuration=292.63495  slowDuration=579.2042  lastHits=27  networth=11826  obsWardsPlaced=5
+    Shadow Fiend       samples=    5  first=2698.500259399414s  last=2891.700210571289s  stunDuration=301.6703  slowDuration=597.5931  lastHits=27  networth=10915  obsWardsPlaced=5
+    Tiny               samples=    2  first=2857.400161743164s  last=2891.700210571289s  stunDuration=361.11627  slowDuration=684.94653  lastHits=103  networth=13244  obsWardsPlaced=9
+    Zeus               samples=   16  first=1567.400161743164s  last=2891.700210571289s  stunDuration=528.478  slowDuration=1078.535  lastHits=246  networth=21344  obsWardsPlaced=0
+    Lina               samples=   32  first=148.93333435058594s  last=1088.933364868164s  stunDuration=507.46906  slowDuration=504.2733  lastHits=113  networth=9353  obsWardsPlaced=0
+    Lich               samples=    7  first=1728.166763305664s  last=2669.833511352539s  stunDuration=549.78705  slowDuration=652.33276  lastHits=217  networth=21170  obsWardsPlaced=0
+    Spectre            samples=   13  first=1836.666763305664s  last=2891.700210571289s  stunDuration=353.31464  slowDuration=543.6248  lastHits=113  networth=14006  obsWardsPlaced=9
+    Doom               samples=   29  first=81.19999694824219s  last=1049.166763305664s  stunDuration=383.50433  slowDuration=427.4821  lastHits=77  networth=6706  obsWardsPlaced=0
+    (samples for non-hero units) events=359
+  note: "value" is carried on this stream but is documented OPAQUE (packages/core/src/domain/replayDerived.ts) — not printed above.
+
+DAMAGE
+  `value` renders as an AMOUNT since 01.4-11 (SPEC-0093 Claim A'', docs/DATA-VERDICTS.md) — labelled post-mitigation, as landed, alongside every event count below, never replacing it. `damageType` is named ONLY where its own referee cleared a pre-registered bar.
+  note (01.4-12): on a kill, the amount is CAPPED at the target's remaining health — a killing blow can never show more than the target had left to lose, so a SUM of amounts under-states what a fixed-damage source would have dealt against a healthier target. Read a total here as "damage dealt", never as hero damage output or potential damage (SPEC-0093 §Correction, 01.4-12).
+
+  Hero-to-hero event counts (10 heroes; rows = dealt-by, columns = received-by):
+                           6    11    19    22    25    26    31    67    69    86   dealt
+    Drow Ranger           16     0     0     5    67     0    17   319   192     0     616
+    Shadow Fiend           0     0     0   186   198     0    51   354   100     0     889
+    Tiny                   0     0     0    33    62     0    86   313   129     0     623
+    Zeus                 123   109    83     0     0    82     0     0     0    89     486
+    Lina                 102    54    33     0     1   141     0     0     0    38     369
+    Lion                   0     0     0     3    52     1     5    25    78     0     164
+    Lich                   2    14    75     0     0    21     1     0     0    46     159
+    Spectre              213   242   446     0     0   192     0    26     0   384    1503
+    Doom                 127   111    77     0     0    91     0     0     0    73     479
+    Rubick                 0     0     0    37   129     0    65   687   155     3    1076
+    received:            583   530   714   264   509   528   225  1724   654   633
+
+  Hero-to-hero AMOUNTS, post-mitigation as landed (10 heroes; rows = dealt-by, columns = received-by — same population as the count matrix above):
+                             6      11      19      22      25      26      31      67      69      86     dealt
+    Drow Ranger             16       0       0     617    7941       0    4755   32714   20337       0     66380
+    Shadow Fiend             0       0       0    8176    6111       0    3603   19916    3741       0     41547
+    Tiny                     0       0       0    4539    9262       0    9493   25472    7095       0     55861
+    Zeus                 24843   12807   12763       0       0    9359       0       0       0   10476     70248
+    Lina                  9772    4625    2783       0      75    8296       0       0       0    2018     27569
+    Lion                     0       0       0     531    4657      75    1158    5442    7376       0     19239
+    Lich                   429    1990    7463       0       0    1748      75       0       0    2334     14039
+    Spectre               9138    8308   15950       0       0    6686       0      26       0    9464     49572
+    Doom                  5650    5337    4365       0       0    4076       0       0       0    3553     22981
+    Rubick                   0       0       0    3274    4175       0    2834   24552    5636     151     40622
+    received:            49848   33067   43324   17137   32221   30240   21918  108122   44185   27996
+
+  By what means (top-5 inflictors per hero, all targets):
+    Drow Ranger        (auto-attack) x1912, drow_ranger_multishot x529, drow_ranger_frost_arrows x68
+    Shadow Fiend       item_searing_signet x1394, (auto-attack) x548, nevermore_requiem x354, nevermore_shadowraze2 x201, nevermore_shadowraze3 x171
+    Tiny               tiny_avalanche x418, (auto-attack) x319, item_cloak_of_flames x271, tiny_tree_grab x260, item_rattlecage x89
+    Zeus               zuus_static_field x1243, zuus_arc_lightning x963, (auto-attack) x237, zuus_lightning_bolt x160, zuus_thundergods_wrath x74
+    Lina               lina_slow_burn x505, lina_dragon_slave x162, lina_light_strike_array x131, item_conjurers_catalyst x111, (auto-attack) x95
+    Lion               (auto-attack) x177, lion_impale x99, lion_finger_of_death x25, item_blood_grenade x19, lion_voodoo x1
+    Lich               lich_frost_shield x484, (auto-attack) x214, lich_frost_nova x213, lich_chain_frost x39, lich_death_charge x12
+    Spectre            spectre_dispersion x4713, (auto-attack) x1580, spectre_desolate x535, spectre_spectral_dagger x107, item_bloodthorn x89
+    Doom               doom_bringer_scorched_earth x996, (auto-attack) x503, item_chipped_vest x112, doom_bringer_doom x86, doom_bringer_infernal_blade x66
+    Rubick             item_searing_signet x2773, doom_bringer_scorched_earth x349, rubick_fade_bolt x295, (auto-attack) x286, rubick_telekinesis x72
+
+  By type (hero-on-hero events only):
+    type 2: 4,124 events — NAMED magical — apps/api/src/corpus/damageTypeTable.ts
+    type 1: 1,842 events — NAMED physical — apps/api/src/corpus/damageTypeTable.ts
+    type 4: 354 events — unnamed — see docs/DATA-VERDICTS.md / apps/api/src/corpus/damageTypeTable.ts
+    type 0: 44 events — NAMED pure/reflected — apps/api/src/corpus/damageTypeTable.ts
+
+  Resistance, path 1 (WHY — modifier active): 8 BKB window(s) this match across 2 hero(es).
+  Resistance, path 2 (HOW MUCH — value exceeds the observed HP drop), by bearer:
+    Shadow Fiend       inside-BKB gap-rate=41.7% (n=12)  outside gap-rate=41.9% (n=890)
+    Doom               inside-BKB gap-rate=24.8% (n=141)  outside gap-rate=51.7% (n=1489)
+  Per SPEC-0092 (Claim C, KILL, wrong direction on this corpus): the two paths do NOT corroborate each other here — shown as the raw disagreement above, never asserted as "mitigation happened".
+
+MATCH TOTALS
+  Per the founder's own instruction («не тільки по епізодам, а і по матчу вцілому») — the whole game as ONE summary, ADDITIONAL to the per-event views above, never a replacement. Event counts AND damage amounts (post-mitigation, as landed — proven via SPEC-0093 Claim A'', 01.4-11) print together below; amounts never replace counts.
+
+  Per hero (ANY target/source, not restricted to hero-on-hero) — events, then amount dealt/received post-mitigation as landed:
+    Drow Ranger        dealt=   2509 (364,860)  received=    939 (59,674)
+    Shadow Fiend       dealt=   2917 (264,000)  received=    903 (39,726)
+    Tiny               dealt=   1402 (197,960)  received=   1003 (47,747)
+    Zeus               dealt=   2700 (232,090)  received=    696 (27,973)
+    Lina               dealt=   1044 (88,537)  received=    608 (33,823)
+    Lion               dealt=    321 (34,952)  received=    730 (35,176)
+    Lich               dealt=    970 (79,263)  received=    418 (26,030)
+    Spectre            dealt=   7024 (202,279)  received=   3287 (131,148)
+    Doom               dealt=   1903 (137,447)  received=   1631 (52,154)
+    Rubick             dealt=   3887 (156,322)  received=    830 (31,654)
+
+  Per team (sum of that team's five heroes) — events, then amount:
+    team 2: dealt=13,641 (739,616)  received=6,640 (271,128)
+    team 3: dealt=11,036 (1,018,094)  received=4,405 (213,977)
+
+  By type, whole match (ANY target/source — broader than the hero-on-hero table above) — events, then amount:
+    type 0 (NAMED pure/reflected): dealt=153 (40,521)  received=44 (1,320)
+    type 1 (NAMED physical): dealt=10,540 (880,468)  received=6,237 (217,112)
+    type 2 (NAMED magical): dealt=13,355 (802,455)  received=4,410 (247,193)
+    type 4 (unnamed): dealt=629 (34,266)  received=354 (19,480)
+
+  Event counts are NOT a proxy for impact. A channelled/DoT ability (pudge_rot, immolation, flame_guard, …) ticks many times per cast, inflating its caster's count without meaning that many discrete hits landed — in THIS match, the single largest inflictor is spectre_dispersion (Spectre) at 4,713 events, which may be one such multi-tick source rather than that many separate hits. This warning is about COUNTS specifically and stays true even now that amounts also print above: a high tick count still does not mean that many separate hits landed, though the AMOUNT beside it does sum every tick's own post-mitigation damage correctly regardless of how many ticks produced it.
+  A sibling misreading, about AMOUNTS this time (01.4-12): on a kill, the amount is CAPPED at the target's remaining health, so a SUM of amounts under-states what a fixed-damage source would have dealt against a healthier target — read a total as damage dealt, never as hero damage output or potential damage (SPEC-0093 §Correction, 01.4-12).
+
