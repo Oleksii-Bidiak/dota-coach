@@ -1,0 +1,134 @@
+{
+  "weakClassRoster": {
+    "frozenBy": "01.7-01",
+    "frozenAtCommit": "3e4988970523d61f3d79dba4cb503debb7175acd",
+    "derivedFrom": "docs/generated/replay-field-descriptions.json",
+    "rule": "a layer==='combatLog' entry is WEAK when its evidence is neither a docs/DATA-VERDICTS.md or docs/REPLAY-INVENTORY.md row carrying a number (STRONG) nor a docs/generated/replay-inventory-*.json existence citation (CENSUS-ONLY) — i.e. a services/replay-parser/contract.json $comment or required/optional-field-list citation, a packages/core/src/domain/replayDerived.ts doc comment, or Valve's raw .proto comment with no enum type declared",
+    "readOnly": true,
+    "count": 51,
+    "names": [
+      "ability_level",
+      "armor_debuff_modifier",
+      "at_night_time",
+      "attacker_has_scepter",
+      "attacker_name",
+      "attacker_team",
+      "aura_modifier",
+      "building_type",
+      "event_location",
+      "heal_from_lifesteal",
+      "heal_from_regen",
+      "health",
+      "hidden_modifier",
+      "inflictor_name",
+      "invisibility_modifier",
+      "is_attacker_hero",
+      "is_attacker_illusion",
+      "is_target_building",
+      "is_target_illusion",
+      "is_ultimate_ability",
+      "last_hits",
+      "long_range_kill",
+      "modifier_ability",
+      "modifier_duration",
+      "modifier_elapsed_duration",
+      "modifier_hidden",
+      "modifier_purge_ability",
+      "modifier_purge_npc",
+      "modifier_purged",
+      "modifier_purged_duration",
+      "motion_controller_modifier",
+      "neutral_camp_team",
+      "neutral_camp_type",
+      "no_physical_damage_modifier",
+      "obs_wards_placed",
+      "root_modifier",
+      "silence_modifier",
+      "slow_duration",
+      "stack_count",
+      "stun_duration",
+      "target_is_self",
+      "target_name",
+      "target_team",
+      "timestamp",
+      "timestamp_raw",
+      "total_unit_death_count",
+      "type",
+      "unit_status_label",
+      "uses_charges",
+      "will_reincarnate",
+      "xp_reason"
+    ],
+    "assignedTo": {
+      "01.7-01": {
+        "modifierEvent.stateBooleans": [
+          "armor_debuff_modifier",
+          "aura_modifier",
+          "hidden_modifier",
+          "invisibility_modifier",
+          "motion_controller_modifier",
+          "no_physical_damage_modifier",
+          "root_modifier",
+          "silence_modifier"
+        ]
+      },
+      "01.7-05": {
+        "modifierEvent.durations": [
+          "modifier_duration",
+          "modifier_elapsed_duration",
+          "modifier_purged_duration",
+          "stun_duration",
+          "slow_duration"
+        ],
+        "modifierEvent.purgeAndIdentity": [
+          "modifier_ability",
+          "modifier_hidden",
+          "modifier_purge_ability",
+          "modifier_purge_npc",
+          "modifier_purged",
+          "stack_count",
+          "target_name",
+          "unit_status_label"
+        ]
+      },
+      "01.7-06": {
+        "damage.booleans": [
+          "at_night_time",
+          "attacker_has_scepter",
+          "attacker_team",
+          "is_attacker_hero",
+          "is_attacker_illusion",
+          "is_target_building",
+          "is_target_illusion",
+          "target_is_self",
+          "target_team"
+        ],
+        "deathHealAbilityCreep": [
+          "attacker_name",
+          "long_range_kill",
+          "neutral_camp_team",
+          "neutral_camp_type",
+          "total_unit_death_count",
+          "heal_from_lifesteal",
+          "heal_from_regen",
+          "health",
+          "ability_level",
+          "is_ultimate_ability",
+          "last_hits",
+          "obs_wards_placed"
+        ],
+        "miscellaneous": [
+          "building_type",
+          "event_location",
+          "inflictor_name",
+          "timestamp",
+          "timestamp_raw",
+          "type",
+          "uses_charges",
+          "will_reincarnate",
+          "xp_reason"
+        ]
+      }
+    }
+  }
+}

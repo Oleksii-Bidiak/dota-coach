@@ -29,8 +29,8 @@ import { describe, expect, it } from "vitest";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, "../../../..");
-const BARS_PATH = join(REPO_ROOT, "docs/REPLAY-FIELD-BARS.md");
-const VERDICTS_PATH = join(REPO_ROOT, "docs/DATA-VERDICTS.md");
+const BARS_PATH = join(REPO_ROOT, "docs/archive/registries/REPLAY-FIELD-BARS.md");
+const VERDICTS_PATH = join(REPO_ROOT, "docs/archive/registries/DATA-VERDICTS.md");
 const DESCRIPTIONS_PATH = join(
   REPO_ROOT,
   "docs/generated/replay-field-descriptions.json",

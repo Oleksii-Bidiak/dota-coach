@@ -200,6 +200,35 @@ export function parseCoverageLedger(markdown: string): CoveredGroup[] {
   return coveredGroups as CoveredGroup[];
 }
 
+/**
+ * The same ledger, read from `docs/generated/field-coverage-ledger.json`
+ * instead of from a prose document's fenced block.
+ *
+ * The ledger was a 70 KB JSON block embedded in a 364 KB essay
+ * (`docs/REPLAY-FIELD-BARS.md`), which made a hand-written document a
+ * runtime dependency of this audit: the parser above had to locate the right
+ * fence by heading because the file carries several. The block moved to a
+ * real data file during the 2026-09-03 quarantine and the essay moved to
+ * `docs/archive/registries/`. `parseCoverageLedger` above is kept because its
+ * unit tests exercise the markdown form directly.
+ */
+export function parseCoverageLedgerJson(json: string): CoveredGroup[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch (error) {
+    throw new Error(
+      "the coverage-ledger artifact does not parse: " +
+        (error as Error).message,
+    );
+  }
+  const coveredGroups = (parsed as { coveredGroups?: unknown }).coveredGroups;
+  if (!Array.isArray(coveredGroups)) {
+    throw new Error("the coverage-ledger artifact has no coveredGroups array");
+  }
+  return coveredGroups as CoveredGroup[];
+}
+
 /** `"combatlog:modifierEvent.stateBooleans"` -> `"modifierEvent.stateBooleans"`
  * — the family key a `DescriptionEntry.family` value is compared against. */
 function familyKeyOf(group: string): string {

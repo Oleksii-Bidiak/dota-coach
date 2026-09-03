@@ -1,48 +1,50 @@
-# Documentation is the single source of truth (always loaded)
+# Documentation — contracts are written, journals are generated
 
-In this project, **docs lead and code follows.** The spec describes the intended
-behaviour and contract; the code is one implementation of it. When they disagree,
-the doc is right and the code is a bug — or the doc must be updated first, on
-purpose. This is the most important workflow rule here.
+Two kinds of document exist here and they follow opposite rules.
 
-## The loop (Spec-Driven Development)
+## Contracts (hand-written, few, small)
 
-1. **Spec before code.** Any non-trivial feature starts with a spec in
-   `docs/specs/` (use the `write-spec` skill + `docs/specs/TEMPLATE.md`). For a
-   tiny fix, a spec isn't required — use judgment.
-2. **Implement to the spec.** Code realises the spec; the spec is the acceptance
-   criteria. Tests assert the spec.
-3. **Behaviour changes? Doc changes in the SAME commit.** Never let an endpoint,
-   schema, or user-facing behaviour drift from its doc. A PR/commit that changes
-   behaviour without touching docs is incomplete.
-4. **Decisions → ADRs.** Cross-cutting or hard-to-reverse choices (stack,
-   data source, auth model, fair-play boundary) get an Architecture Decision
-   Record in `docs/adr/` (`docs/adr/TEMPLATE.md`). ADRs are append-only: don't
-   rewrite history, add a superseding ADR.
+What the system does and what its data means: `CLAUDE.md`, `.claude/rules/`,
+`docs/ARCHITECTURE.md`, `docs/PRODUCT.md`, a spec in `docs/specs/`, an ADR in
+`docs/adr/`. A behaviour or contract change updates its contract in the same
+commit.
 
-## Where docs live (the map)
+A spec is required only when a non-trivial feature has a **contract someone
+else must implement against** — a data shape, an endpoint, a user-visible
+output. It is not required to start work, and it is not the entry point to
+thinking. Use `docs/specs/TEMPLATE.md`; every spec carries a **Premise** and a
+**Verify** command. If the premise cannot be checked by running something, it
+is a note, not a spec — put it in the commit message.
 
-- `docs/ARCHITECTURE.md` — system shape, stack, portability seams. **Always
-  current.**
-- `docs/ROADMAP.md` — phased plan.
-- `docs/adr/` — decision log (immutable; supersede, don't delete).
-- `docs/specs/` — per-feature behaviour + contract (the acceptance criteria).
-- `docs/protocols/` — reproducible demo-lobby verification procedures for
-  emergent-tier (M3) content; each is named by a
-  `ContentProvenance.verifiedBy.protocol` path and updated with every run.
-- `docs/business/` — go-to-market, monetization, metrics.
-- `docs/WORKFLOW.md` — how we work (branching, commits, releases).
-- Inline: TSDoc on public functions/types; comments explain **why**.
+Decisions that are cross-cutting or hard to reverse (stack, data source, auth
+model, fair-play boundary) get an ADR. ADRs are append-only: supersede, never
+rewrite.
+
+## Journals (generated, never hand-written)
+
+What was measured, what a field holds, what coverage exists, what a route
+produced. These belong under `docs/generated/`, computed by a command, with the
+command named in the file. A measurement written by hand is a memory of a
+measurement: it ages silently and then gets cited as current.
+
+If you are about to hand-write a table of results, stop and write the script
+that prints it instead.
+
+## The archive is not a source
+
+`docs/archive/` holds the pre-2026-09-03 corpus: 93 specs, five registries,
+five journals. Every file carries a HISTORICAL banner.
+
+**Nothing in `docs/archive/` is normative.** It may be read for history — what
+was tried, what a number was on a date — and it may never be cited to justify
+or refuse work. A sentence there is not a rule, a prohibition, or a licence.
+Git holds the full history either way.
 
 ## Standards
 
-- Docs are prose + tables, not walls of text. Keep each doc focused; link rather
-  than duplicate (one fact, one home).
-- Code examples in docs must compile / match real signatures.
-- When you finish a feature, run the `docs-sync-reviewer` subagent: it checks the
-  code matches its spec and flags drift.
-- A soft Stop hook reminds you if source changed but `docs/` didn't.
-
-> Why this matters for a solo founder heading to beta: the docs are your future
-> teammate, your onboarding, your contract with paying users, and the thing AI
-> agents read to stay aligned. Cheap to maintain now, priceless later.
+- Prose plus tables, not walls of text. One fact, one home; link, don't repeat.
+- Code examples must compile and match real signatures.
+- A document that tells the reader what NOT to do is written as a requirement
+  on the result instead (see `.claude/rules/analysis-quality.md`).
+- Length is a defect signal. A 300-line spec is describing a process, not a
+  contract.

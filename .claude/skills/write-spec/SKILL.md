@@ -2,42 +2,60 @@
 name: write-spec
 description: >-
   Write a feature spec or an Architecture Decision Record (ADR) in this repo's
-  house format. Use BEFORE implementing any non-trivial feature, and whenever a
-  cross-cutting or hard-to-reverse decision is made (stack, data source, auth,
-  fair-play boundary). Trigger on "spec", "ADR", "design doc", "let's plan this
-  feature", or when starting work that has no spec yet — docs lead, code follows.
+  house format. Use when a feature has a CONTRACT someone must implement
+  against — a data shape, an endpoint, a user-visible output — or when a
+  cross-cutting, hard-to-reverse decision is made (stack, data source, auth,
+  fair-play boundary). Trigger on "spec", "ADR", "design doc". NOT the entry
+  point to thinking about a problem, and not required to start work.
 ---
 
 # Write a spec / ADR
 
-Documentation is the single source of truth here (see the documentation rule).
-This skill keeps specs and ADRs consistent so they stay trustworthy.
+## First: does this need one?
 
-## Decide which artifact
-- **Spec** (`docs/specs/<feature>.md`) — describes a *feature's* behaviour and
-  contract. The acceptance criteria for the code and tests.
-- **ADR** (`docs/adr/NNNN-<slug>.md`) — records a *decision* and its rationale
-  (the road not taken matters). Append-only; supersede rather than edit.
+A spec exists to pin a **contract** — the shape another person or another
+module must implement against. If nothing outside your own change reads the
+output, you do not need one; write the code and explain it in the commit.
+
+Symptoms that you are writing the wrong document: it is longer than 120 lines;
+it argues about whether something is permitted; it records what a measurement
+found. The first is a process description, the second belongs in a rule, the
+third belongs in `docs/generated/` as a computed artifact.
 
 ## Writing a spec
-1. Start from `docs/specs/TEMPLATE.md`. Fill every section; if a section
-   doesn't apply, write "N/A — because…".
-2. **Behaviour first, implementation last.** Describe what the user/ caller sees,
-   the contract (inputs, outputs, errors), and edge cases — before any "how".
-3. **Make it testable.** Acceptance criteria must be checkable; tests will assert
-   them. Vague criteria ("works well") are not allowed.
-4. **Respect the fair-play invariant.** State explicitly that the feature is
-   post-match / custom-only and gains no live edge.
-5. Keep it lean — a spec is a contract, not an essay. Link to ARCHITECTURE/ADRs
-   instead of repeating them.
+
+1. Start from `docs/specs/TEMPLATE.md`.
+2. **Premise + Verify are mandatory and go first.** The premise is what must
+   be true for the thing to work; Verify is the command that checks it today.
+   A premise no command can check means this is a note — put it in the commit
+   message instead.
+3. **Say what it COMPUTES.** Inputs → transformation → output, concrete enough
+   to implement from. "A time-expanded reachability search over 1 Hz position
+   samples", not "analyse positioning".
+4. **Every input names its degraded form.** Coverage is per match. "The lesson
+   is not produced for this match" is a valid entry; "the direction is closed"
+   is not — that is a claim about all matches and does not belong in a spec.
+5. **Fill the degradation ladder.** Richest rung first, floor rung last. The
+   floor is what a match with the least data still gets.
+6. **Fair play in one line** — why this is post-match / custom-only.
+7. Keep it lean. Link to ARCHITECTURE/ADRs instead of repeating them.
 
 ## Writing an ADR
+
 1. Start from `docs/adr/TEMPLATE.md`; number it next in sequence.
-2. Capture: context, the decision, the alternatives considered, consequences
-   (good and bad), and status (proposed/accepted/superseded).
-3. Once accepted, **don't rewrite it**. If the decision changes, write a new ADR
-   that supersedes it and update the old one's status line only.
+2. Capture: context, the decision, alternatives considered, consequences (good
+   and bad), status (proposed / accepted / superseded).
+3. Once accepted, **don't rewrite it.** Supersede with a new ADR and update the
+   old one's status line only.
+
+## What never goes in either
+
+- A measurement result. That is computed and lives in `docs/generated/`.
+- A prohibition phrased as "do not use X". Phrase the requirement on the
+  result instead (`.claude/rules/analysis-quality.md`).
+- A record of a direction that did not work out. That is a commit message.
 
 ## After writing
-- Confirm the spec/ADR with the founder before implementing (Think Before
-  Coding). Then implement to the spec, and keep them in sync in the same commit.
+
+Confirm with the founder before implementing (in Ukrainian). Then implement to
+the spec and keep them in sync in the same commit.

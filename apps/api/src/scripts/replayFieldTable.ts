@@ -16,7 +16,7 @@ import {
   type EntityInventoryLike,
   type FieldAnalysisEntry,
 } from "../corpus/fieldAnalysisTable";
-import { parseCoverageLedger } from "../corpus/inventoryMeaningAudit";
+import { parseCoverageLedgerJson } from "../corpus/inventoryMeaningAudit";
 
 /**
  * ```
@@ -62,7 +62,7 @@ console.log(`root ${repoRoot}`);
 const DESCRIPTIONS_REL = "docs/generated/replay-field-descriptions.json";
 const COMBATLOG_REL = "docs/generated/replay-inventory-combatlog.json";
 const ENTITIES_REL = "docs/generated/replay-inventory-entities.json";
-const LEDGER_REL = "docs/REPLAY-FIELD-BARS.md";
+const LEDGER_REL = "docs/generated/field-coverage-ledger.json";
 const OUTPUT_REL = "docs/generated/replay-field-analysis.md";
 
 const descriptionsPath = join(repoRoot, DESCRIPTIONS_REL);
@@ -112,7 +112,7 @@ const entityInventory = JSON.parse(
 
 let coveredGroups;
 try {
-  coveredGroups = parseCoverageLedger(readFileSync(ledgerPath, "utf8"));
+  coveredGroups = parseCoverageLedgerJson(readFileSync(ledgerPath, "utf8"));
 } catch (error) {
   fail((error as Error).message);
 }

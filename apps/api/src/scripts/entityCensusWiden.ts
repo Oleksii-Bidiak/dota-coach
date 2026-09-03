@@ -37,7 +37,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "../../../..");
-const ledgerPath = join(repoRoot, "docs/REPLAY-FIELD-BARS.md");
+const ledgerPath = join(repoRoot, "docs/archive/registries/REPLAY-FIELD-BARS.md");
 
 /**
  * ```
@@ -587,7 +587,7 @@ function appendStopLine(line: string): void {
   const idx = ledger.indexOf(marker);
   if (idx === -1) {
     throw new Error(
-      `${marker} is missing from docs/REPLAY-FIELD-BARS.md — Task 1 must land first.`,
+      `${marker} is missing from docs/archive/registries/REPLAY-FIELD-BARS.md — Task 1 must land first.`,
     );
   }
   const stampedLine = `\n**${new Date().toISOString().slice(0, 10)}:** ${line}\n`;

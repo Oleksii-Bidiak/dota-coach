@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import {
   auditMeanings,
   formatMeaningReport,
-  parseCoverageLedger,
+  parseCoverageLedgerJson,
   type CoveredGroup,
   type DescriptionEntry,
 } from "../corpus/inventoryMeaningAudit";
@@ -86,7 +86,7 @@ const COMBATLOG_REL = "docs/generated/replay-inventory-combatlog.json";
 const ENTITIES_REL = "docs/generated/replay-inventory-entities.json";
 const MESSAGES_REL = "docs/generated/replay-inventory-messages.json";
 const DESCRIPTIONS_REL = "docs/generated/replay-field-descriptions.json";
-const LEDGER_REL = "docs/REPLAY-FIELD-BARS.md";
+const LEDGER_REL = "docs/generated/field-coverage-ledger.json";
 
 const combatLogPath = join(repoRoot, COMBATLOG_REL);
 const entitiesPath = join(repoRoot, ENTITIES_REL);
@@ -293,7 +293,7 @@ const descriptions = JSON.parse(
 
 let coveredGroups: CoveredGroup[];
 try {
-  coveredGroups = parseCoverageLedger(readFileSync(ledgerPath, "utf8"));
+  coveredGroups = parseCoverageLedgerJson(readFileSync(ledgerPath, "utf8"));
 } catch (error) {
   fail((error as Error).message);
 }
