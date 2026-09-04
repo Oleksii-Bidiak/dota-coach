@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
-status: executing
-stopped_at: Completed 07-08-PLAN.md
-last_updated: "2026-09-04T12:45:07.563Z"
+status: verifying
+stopped_at: Completed 07-09-PLAN.md
+last_updated: "2026-09-04T13:18:12.141Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: 3a1b84220670688b924b7d4e597a76c7c2920aa7
+state_head: fd724b9ada1927ab53e717acf0dae41f152de461
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 83
+  completed_plans: 84
   percent: 30
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
 Plan: 9 of 9
-Status: Ready to execute
+Status: Phase complete — ready for verification
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
 віхи. **«База»**: post-match statistics, drafts and meta at parity with
@@ -212,6 +212,7 @@ _Updated after each plan completion_
 | Phase 07 P05 | ~40 min | 3 tasks | 12 files |
 | Phase 07 P07 | ~25 min | 3 tasks | 11 files |
 | Phase 07 P08 | ~40 min | 2 tasks | 21 files |
+| Phase 07 P09 | ~30 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -440,6 +441,9 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-07: item display names attach at the API service edge for the itemisation timeline, unlike 07-05's economy markers which stay raw keys and prettify client-side. — Plan-instructed difference between two features touching item keys; both approaches are now documented in their own doc comments.
 - [Phase 07]: 07-08: criterion 5's verdict label quotes 01.5-07's stun_duration agreement (4/140, 2.9% vs >=90% bar, 2026-09-02) -- not 07-04's separate, unmeasured stunDuration field-presence figure (3.3%), which answers a different question. — Using the coverage figure instead would misrepresent a fill-rate as a verified-vs-unverified verdict.
 - [Phase 07]: 07-08: optionalNumeric<Row> extracted to components/dataTableHelpers.ts on its third real duplication (ScoreboardSection.tsx, CountersSection.tsx, EffectsSection.tsx) per the plan's own rule-of-three instruction; ScoreboardSection.tsx/CountersSection.tsx behavior unchanged. — Plan-directed action, not a Rule 1-4 deviation.
+- [Phase 07]: [Phase 07]: 07-09: EffectsUnverifiedLabel (07-08) exported and reused verbatim in ScoreboardSection.tsx's durations column rather than a second copy of its strings -- criterion 5's removed-in-ONE-place promise is now literal.
+- [Phase 07]: 07-09: criterion 6's checklist renders the first four of MATCH_VIEW_IDS's seven views (Табло/Звіт/Хронологія/Шкода) -- mitigation/healing/effects answer D-03's і-більше, a different question from D-04's four claims.
+- [Phase 07]: 07-09: named holes found beyond the plan's own three candidates, each proven absent by a real test -- player's lane + lane opponents (laneCreepDuel.ts read only by the coaching pipeline), LH/DN per-minute breakdown, the hero-damage series (graphHeroDamage), buybacks + Devour/abilityCasts (still pinned), inventorySnapshot (measured, never wired).
 
 ### Pending Todos
 
@@ -488,8 +492,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T12:45:06.891Z
-Stopped at: Completed 07-08-PLAN.md
+Last session: 2026-09-04T13:18:11.452Z
+Stopped at: Completed 07-09-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
