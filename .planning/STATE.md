@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-current_phase: 07
-current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
-status: verifying
-stopped_at: Completed 07-09-PLAN.md
-last_updated: "2026-09-04T13:18:12.141Z"
-last_activity: 2026-09-03
-last_activity_desc: Phase 07 execution started
-state_head: fd724b9ada1927ab53e717acf0dae41f152de461
+current_phase: 07.1
+current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
+status: executing
+stopped_at: Completed 07.1-01-PLAN.md
+last_updated: "2026-09-04T18:51:41.695Z"
+last_activity: 2026-09-04
+last_activity_desc: Phase 07.1 execution started
+state_head: 781654d4abd2075fa376a323d66e6e4e06f16026
 progress:
-  total_phases: 20
+  total_phases: 21
   completed_phases: 6
-  total_plans: 84
-  completed_plans: 84
-  percent: 30
+  total_plans: 92
+  completed_plans: 85
+  percent: 29
 ---
 
 # Project State
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 07 — Повний запис матчу (Віха «База», 2026-09-03)
+**Current focus:** Phase 07.1 — Запис називає кого і чим (INSERTED 2026-09-04)
 
 ## Current Position
 
-Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 9 of 9
-Status: Phase complete — ready for verification
+Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
+Plan: 2 of 8
+Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
 віхи. **«База»**: post-match statistics, drafts and meta at parity with
@@ -105,9 +105,9 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-09-03 — Phase 07 execution started
+Last activity: 2026-09-04 — Phase 07.1 execution started
 
-Progress: [███░░░░░░░] 30%
+Progress: [███░░░░░░░] 29%
 
 ## Performance Metrics
 
@@ -213,6 +213,7 @@ _Updated after each plan completion_
 | Phase 07 P07 | ~25 min | 3 tasks | 11 files |
 | Phase 07 P08 | ~40 min | 2 tasks | 21 files |
 | Phase 07 P09 | ~30 min | 2 tasks | 6 files |
+| Phase 07.1 P01 | ~50min | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -444,6 +445,8 @@ Recent decisions affecting current work:
 - [Phase 07]: [Phase 07]: 07-09: EffectsUnverifiedLabel (07-08) exported and reused verbatim in ScoreboardSection.tsx's durations column rather than a second copy of its strings -- criterion 5's removed-in-ONE-place promise is now literal.
 - [Phase 07]: 07-09: criterion 6's checklist renders the first four of MATCH_VIEW_IDS's seven views (Табло/Звіт/Хронологія/Шкода) -- mitigation/healing/effects answer D-03's і-більше, a different question from D-04's four claims.
 - [Phase 07]: 07-09: named holes found beyond the plan's own three candidates, each proven absent by a real test -- player's lane + lane opponents (laneCreepDuel.ts read only by the coaching pipeline), LH/DN per-minute breakdown, the hero-damage series (graphHeroDamage), buybacks + Devour/abilityCasts (still pinned), inventorySnapshot (measured, never wired).
+- [Phase 07.1]: 07.1-01: ability x hero matrix ships end to end (packages/core finder -> effectsService -> shipped /effects route -> new EffectMatrixSection above EffectsSection); AbilityMatrixTable built for reuse by 07.1-07/07.1-08 — ROADMAP scope ruling already commits three consumers (Ефекти/Шкода/Лікування), clearing the rule-of-three bar on first use
+- [Phase 07.1]: 07.1-01: caster relation (self/ally/enemy, D-04) is 100% structural; no polarity field anywhere in the payload or renderer (D-05), enforced by two source-text gates plus designTokens.test.ts — Only 15.8% of hero-bearer adds carry a direction-pure typed flag; team relation is a strong heuristic and demonstrably not a polarity referee
 
 ### Pending Todos
 
@@ -492,8 +495,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T13:18:11.452Z
-Stopped at: Completed 07-09-PLAN.md
+Last session: 2026-09-04T18:51:41.007Z
+Stopped at: Completed 07.1-01-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
