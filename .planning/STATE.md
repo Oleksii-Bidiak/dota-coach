@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
 status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-09-04T10:14:42.336Z"
+stopped_at: Completed 07-06-PLAN.md
+last_updated: "2026-09-04T10:38:27.979Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: e22371c850ed178eeb6834142adce15c95b955b0
+state_head: a0c27fb1f9c88d17262b9637d9327a9eb2123ffc
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 79
+  completed_plans: 80
   percent: 30
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 5 of 9
+Plan: 6 of 9
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -208,6 +208,7 @@ _Updated after each plan completion_
 | Phase 07 P02 | ~2h (continuation session) | 3 tasks | 17 files |
 | Phase 07 P03 | ~55min | 3 tasks | 14 files |
 | Phase 07 P04 | ~50min | 3 tasks | 21 files |
+| Phase 07 P06 | ~40min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -429,6 +430,8 @@ Recent decisions affecting current work:
 - [Phase 07]: unverified is a field on ControlDurationEntry, assigned from CONTROL_DURATION_UNVERIFIED at exactly one site (grep-verified, unverifiedFence.test.ts asserted) — a future stun_duration referee flips one constant and the number opens everywhere, including on sumControlDurationByHero's per-hero sums.
 - [Phase 07]: Mitigation ships as protection windows with NO amount field, confirmed by the inventory check that DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED is still declared-but-never-observed — 1.5 D-15's probe-first fallback is the live branch, not a judgement call.
 - [Phase 07]: Founder ruling 2026-09-04 (WINDOWS #21/#22): built apps/api/src/corpus/playerStatsAttribution.ts (a pure damageSource/targetSource fallback for playerStats attribution) and corrected DerivedPlayerStatsEvent's false 'every field set' doc comment in both TS and Go. WINDOWS #23 (stun_duration referee candidate) recorded as open only, unverified flag not removed.
+- [Phase 07]: 07-06: wired heals into ParsedReplay/readParsedReplay as its first live consumer (healingService.ts) rather than calling readDerivedHeals directly, keeping resourceSampleHasNoConsumer.test.ts's heal-stream pin untouched and passing.
+- [Phase 07]: 07-06: left the heal-stream no-consumer pin row in place rather than retiring it — its documented retirement destination docs/DATA-VERDICTS.md was archived (non-normative) in the 2026-09-03 doc quarantine.
 
 ### Pending Todos
 
@@ -477,8 +480,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T10:13:57.063Z
-Stopped at: Completed 07-04-PLAN.md
+Last session: 2026-09-04T10:38:27.249Z
+Stopped at: Completed 07-06-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
