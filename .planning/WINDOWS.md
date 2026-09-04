@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 13
+open_count: 14
 waived_count: 0
 fixed_count: 9
-total_count: 22
-last_updated: 2026-09-03T23:15:24.627Z
+total_count: 23
+last_updated: 2026-09-04T09:01:31.113Z
 ---
 
 # Broken Windows Ledger
@@ -37,6 +37,7 @@ last_updated: 2026-09-03T23:15:24.627Z
 | 20 | 01.5 | deviation | apps/web/src/components/DamageSection.tsx |  | the damage stream's coverage pair for a single-match view has no natural corpus-scale meaning (no new API route was permitted, and criterion 2 requires every visible number to trace to the match payload) — construed as data.events verbatim on all three positions (banked=bankedAny=population); flagged for founder review of whether a genuinely corpus-wide statistic was intended | open |  | 2026-09-02T12:05:43.612Z |  |
 | 21 | 07 | deviation | apps/api/src/corpus/streamManifest.ts |  | Hero-attribution resolver gap: AttackerHeroID is a pure string-equality lookup of attacker_name against rostered hero class names, misses every ability/item/modifier source name (64.5% unattributed on a 10-match probe, most of it recoverable). Fix carried forward to 07-04: read damageSource/targetSource as fallbacks, pure function over already-banked data, no re-parse. | open |  | 2026-09-03T23:15:24.217Z |  |
 | 22 | 07 | deviation | packages/core/src/domain/replayDerived.ts | 939 | DerivedPlayerStatsEvent's doc comment ('every field set on every entry') is measurably false — 65.8% of rows lack attackerHeroId on 10 real matches; the one-probe-replay measurement that produced it does not generalise. Correction carried forward to 07-04. | open |  | 2026-09-03T23:15:24.627Z |  |
+| 23 | 07 | unmet-truth | packages/core/src/analysis/matchRecord.ts |  | sideIndex() pairs matchMetadataPlayers rows to Match.players ordinally per side (Dota's 0-4/128-132 player_slot convention) — an assumption about vendor player-array ordering never independently verified, because no banked stream carries both playerSlot and a hero/account identity | open |  | 2026-09-04T09:01:31.113Z |  |
 
 ````json
 [
@@ -302,6 +303,18 @@ last_updated: 2026-09-03T23:15:24.627Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-09-03T23:15:24.627Z",
+    "resolved_at": null
+  },
+  {
+    "id": 23,
+    "kind": "unmet-truth",
+    "phase": "07",
+    "file": "packages/core/src/analysis/matchRecord.ts",
+    "line": null,
+    "description": "sideIndex() pairs matchMetadataPlayers rows to Match.players ordinally per side (Dota's 0-4/128-132 player_slot convention) — an assumption about vendor player-array ordering never independently verified, because no banked stream carries both playerSlot and a hero/account identity",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-04T09:01:31.113Z",
     "resolved_at": null
   }
 ]

@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-09-03T23:18:21.381Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-09-04T09:02:22.528Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: cc9465be36abf75b460daf3eeb0a7d90d0ba93a4
+state_head: 5dfaa7d2af70fef5000d5ad686415096a8112e49
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 76
+  completed_plans: 77
   percent: 30
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 2 of 9
+Plan: 3 of 9
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -205,6 +205,7 @@ _Updated after each plan completion_
 | Phase 01.5 P05                    | ~26 min commit span                                                              | 3 tasks | 6 files  |
 | Phase 01.5 P07                    | ~11 min commit span (preceded by substantial context reading)                    | 3 tasks | 8 files  |
 | Phase 07 P01 | multi-session | 3 tasks | 9 files |
+| Phase 07 P02 | ~2h (continuation session) | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -419,6 +420,8 @@ Recent decisions affecting current work:
 - [Phase 01.5]: 01.5-05: the pass stopped at 14/113 landed because pnpm replay:preserve-plan's entity-artifact gate correctly refused a further batch (82.4% of its 60 MB bound) -- a designed stop per threat T-01.5-05B, not a failure; continuation needs a bound/scope decision outside this plan.
 - [Phase 01.5]: [Phase 01.5]: 01.5-07: all three frozen message-layer ties (net_worth_rank, camps_stacked, stun_duration) are BUILDABLE on the 15-replay corpus (14 contributing replays each) and all three KILL their >=90% bar -- 85.0%, 5.0%, 2.9%. stun_duration gains no rung-1 referee; Phase 1.9's D-08 rung-2 swing carries the whole weight for that field, unchanged by this plan.
 - [Phase 01.5]: [Phase 01.5]: 01.5-07: net_worth_rank's counterpart ranking is per-team (0-indexed), not global 1-10 -- a first-pass global ranking scored 5.7% (worse than chance) before a live sample, read before recording any verdict, showed the scoreboard field's real per-team shape. Re-ranked correctly, agreement rose to 85.0%. Rule 1 deviation, fixed and committed before the verdict was recorded.
+- [Phase 07]: The metadata-to-player join (sideIndex) has no proven identity key -- DerivedMatchMetadataPlayer carries no steamAccountId/heroId, only matchId/teamNumber/playerSlot -- so it pairs rows ordinally per side using Dota's own player_slot convention (0-4 Radiant, 128-132 Dire), documented as an assumption rather than a verified fact, and flagged to WINDOWS.md (#23) for a later measurement.
+- [Phase 07]: Task 1 and Task 2 of 07-02 committed together (12592ff): both were found already merged into the same untracked, never-committed files on resuming an interrupted prior execution; splitting them cleanly after the fact would have required reconstructing intermediate file states from tool-call history, judged a higher-risk operation than one honestly-labelled combined commit.
 
 ### Pending Todos
 
@@ -467,8 +470,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-03T23:18:20.571Z
-Stopped at: Completed 07-01-PLAN.md
+Last session: 2026-09-04T09:02:21.845Z
+Stopped at: Completed 07-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
