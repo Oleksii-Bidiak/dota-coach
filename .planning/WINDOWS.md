@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 12
+open_count: 13
 waived_count: 0
 fixed_count: 11
-total_count: 23
-last_updated: 2026-09-04T10:08:08.002Z
+total_count: 24
+last_updated: 2026-09-04T12:09:57.092Z
 ---
 
 # Broken Windows Ledger
@@ -38,6 +38,7 @@ last_updated: 2026-09-04T10:08:08.002Z
 | 21 | 07 | deviation | apps/api/src/corpus/streamManifest.ts |  | Hero-attribution resolver gap: AttackerHeroID is a pure string-equality lookup of attacker_name against rostered hero class names, misses every ability/item/modifier source name (64.5% unattributed on a 10-match probe, most of it recoverable). Fix carried forward to 07-04: read damageSource/targetSource as fallbacks, pure function over already-banked data, no re-parse. | fixed |  | 2026-09-03T23:15:24.217Z | 2026-09-04T10:08:07.575Z |
 | 22 | 07 | deviation | packages/core/src/domain/replayDerived.ts | 939 | DerivedPlayerStatsEvent's doc comment ('every field set on every entry') is measurably false — 65.8% of rows lack attackerHeroId on 10 real matches; the one-probe-replay measurement that produced it does not generalise. Correction carried forward to 07-04. | fixed |  | 2026-09-03T23:15:24.627Z | 2026-09-04T10:08:08.002Z |
 | 23 | 07 | unmet-truth | packages/core/src/analysis/matchRecord.ts |  | sideIndex() pairs matchMetadataPlayers rows to Match.players ordinally per side (Dota's 0-4/128-132 player_slot convention) — an assumption about vendor player-array ordering never independently verified, because no banked stream carries both playerSlot and a hero/account identity | open |  | 2026-09-04T09:01:31.113Z |  |
+| 24 | 07 | deviation | apps/api/src/services/matchRecordService.ts |  | 07-07 Task 2's acceptance text names a three-key getStreams list; the shipped list is four keys (goldLostSteps, per 07-05's own founder-ruled widening) — the route test asserts the real four-key list, unchanged from 07-05 | open |  | 2026-09-04T12:09:57.092Z |  |
 
 ````json
 [
@@ -315,6 +316,18 @@ last_updated: 2026-09-04T10:08:08.002Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-09-04T09:01:31.113Z",
+    "resolved_at": null
+  },
+  {
+    "id": 24,
+    "kind": "deviation",
+    "phase": "07",
+    "file": "apps/api/src/services/matchRecordService.ts",
+    "line": null,
+    "description": "07-07 Task 2's acceptance text names a three-key getStreams list; the shipped list is four keys (goldLostSteps, per 07-05's own founder-ruled widening) — the route test asserts the real four-key list, unchanged from 07-05",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-04T12:09:57.092Z",
     "resolved_at": null
   }
 ]

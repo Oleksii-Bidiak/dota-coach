@@ -948,7 +948,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 6/9 plans executed, 6 waves
+**Plans**: 7/9 plans executed, 6 waves
 **Wave 1**
 
 - [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
@@ -966,7 +966,7 @@ first place a number appears.
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
+- [x] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
