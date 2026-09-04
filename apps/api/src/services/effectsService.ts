@@ -1,5 +1,6 @@
 import {
   computeCoveragePair,
+  defaultMatchWindow,
   summariseControlDurations,
   summariseEffectMatrix,
   type AbilityMatrix,
@@ -50,6 +51,15 @@ import { readParsedReplay } from "../corpus/readDerivedPlayback";
  * no second vendor call. A `coverage !== "ok"` answer returns
  * {@link EMPTY_MATRIX}: empty rows, empty hero ids, three zeroed
  * `CoveragePair` holes (07.1-03, D-06), never a partially-built matrix.
+ *
+ * **`window` (07.1-04, D-07, criterion 8) reaches ONLY `matrix`.** The
+ * `entries`/`summariseControlDurations` half of this response stays
+ * whole-match, on purpose — «Табло»'s own column is not windowed by any
+ * criterion of this phase, and neither is this route's declared-vs-actual
+ * table. A half-given window (`fromSeconds` or `toSeconds` alone) fills the
+ * missing side from {@link defaultMatchWindow} — the match's own observed
+ * bounds — rather than an unbounded `±Infinity`, so a caller that narrows
+ * only one handle still gets a real, printable bound on the other.
  */
 
 export type EffectsCoverage =
@@ -78,6 +88,8 @@ export interface MatchEffectsResult {
 export async function buildMatchEffects(
   deps: { cache: VendorCache; replays?: DerivedReplayReader },
   matchId: number,
+  /** D-07/criterion 8 (07.1-04). Absent means «the whole match» — reaches only `matrix`, see the module comment above. */
+  window?: { fromSeconds?: number; toSeconds?: number },
 ): Promise<MatchEffectsResult> {
   const none = (coverage: EffectsCoverage): MatchEffectsResult => ({
     coverage,
@@ -103,7 +115,21 @@ export async function buildMatchEffects(
 
   const heroIds = match.players.map((player) => player.heroId);
   const summary = summariseControlDurations(parsed.modifiers, heroIds);
-  const matrix = summariseEffectMatrix(parsed.modifiers, heroIds);
+  const resolvedWindow =
+    window === undefined
+      ? undefined
+      : (() => {
+          const matchBounds = defaultMatchWindow(parsed.modifiers);
+          return {
+            fromSeconds: window.fromSeconds ?? matchBounds.fromSeconds,
+            toSeconds: window.toSeconds ?? matchBounds.toSeconds,
+          };
+        })();
+  const matrix = summariseEffectMatrix(
+    parsed.modifiers,
+    heroIds,
+    resolvedWindow,
+  );
   return {
     coverage: "ok",
     // Entries carry both teams unchanged — `summariseControlDurations`

@@ -765,13 +765,27 @@ export interface MatchEffectsResponse {
   matrix: AbilityMatrix;
 }
 
+/**
+ * `window` is D-07's page-wide time window (07.1-04, criterion 8) — optional,
+ * appended as a query string ONLY when present, so an unwindowed call is
+ * byte-identical to the shipped one. Both bounds mirror `MatchWindow`
+ * (`@dotacoach/core`) but are kept as an inline shape rather than importing
+ * it: this file already mirrors core's response types field-for-field
+ * without importing them (see `AbilityMatrix` above), and a request
+ * parameter follows the same convention.
+ */
 export async function fetchMatchEffects(
   steamAccountId: number,
   matchId: number,
+  window?: { fromSeconds: number; toSeconds: number },
 ): Promise<MatchEffectsResponse> {
+  const query =
+    window === undefined
+      ? ""
+      : `?from=${window.fromSeconds}&to=${window.toSeconds}`;
   return authedRequest<MatchEffectsResponse>(
     steamAccountId,
-    `/api/players/${steamAccountId}/matches/${matchId}/effects`,
+    `/api/players/${steamAccountId}/matches/${matchId}/effects${query}`,
   );
 }
 

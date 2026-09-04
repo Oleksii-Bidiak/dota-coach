@@ -481,3 +481,154 @@ describe("GET /api/players/:id/matches/:matchId/effects", () => {
     expect(response.statusCode).toBe(400);
   });
 });
+
+describe("GET /api/players/:id/matches/:matchId/effects — the window (07.1-04, D-07, criterion 8)", () => {
+  /** A stun at 500-502s (lion_impale) and a root at 1500-1504s (bane_fiends_grip) — far enough apart that a narrow early window excludes the second. */
+  function makeAppWithTwoWindowedAbilities() {
+    return makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [
+          radiantStunAdd({ modifierAbility: "lion_impale" }),
+          radiantStunRemove(),
+          direRootAdd({
+            modifierAbility: "bane_fiends_grip",
+            timeSeconds: 1500,
+          }),
+          direRootRemove({ timeSeconds: 1504, modifierElapsedDuration: 4 }),
+        ],
+      },
+    });
+  }
+
+  it("a request with no window parameters produces exactly the response the shipped route produced before this task", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const noQuery = (await getEffects(app)).json();
+    const explicitlyNoQueryString = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects`,
+      headers: await authHeaders(),
+    });
+
+    expect(explicitlyNoQueryString.json()).toEqual(noQuery);
+  });
+
+  it("a valid window narrows the matrix — strictly fewer cells for a narrow window than for no window — and the control entries are IDENTICAL in both responses", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const unwindowed = (await getEffects(app)).json();
+    const windowed = (
+      await app.inject({
+        method: "GET",
+        url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=0&to=600`,
+        headers: await authHeaders(),
+      })
+    ).json();
+
+    expect(unwindowed.matrix.rows).toHaveLength(2);
+    expect(windowed.matrix.rows).toHaveLength(1);
+    expect(windowed.matrix.rows[0].abilityKey).toBe("lion_impale");
+    // The declared-vs-actual table stays whole-match — «Табло»'s own column
+    // is not windowed by any criterion of this phase, and neither is this.
+    expect(windowed.entries).toEqual(unwindowed.entries);
+  });
+
+  it("returns 400 for a non-numeric window value, through parseOr400's uniform error envelope, no stack trace", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=not-a-number`,
+      headers: await authHeaders(),
+    });
+
+    expect(response.statusCode).toBe(400);
+    const body = response.json();
+    expect(body.error.code).toBe("VALIDATION");
+    expect(body).not.toHaveProperty("stack");
+    expect(JSON.stringify(body)).not.toContain(".ts:");
+  });
+
+  it("returns 400 for an out-of-range window value rather than reaching the finder", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=999999`,
+      headers: await authHeaders(),
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("returns 400 for a window whose start is after its end", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=600&to=0`,
+      headers: await authHeaders(),
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("still requests only the modifiers stream, exactly once, for a windowed request", async () => {
+    const cache = createMemoryVendorCache();
+    await cache.putMatch(MATCH_ID, rawMatch());
+    const requestedKeys: string[][] = [];
+    const replays: DerivedReplayReader = {
+      getDerived: async () => {
+        throw new Error(
+          "must not call getDerived — that composes every stream and is the OOM path this plan avoids",
+        );
+      },
+      getStreams: async (_matchId, keys) => {
+        requestedKeys.push([...keys]);
+        return {
+          positions: [],
+          modifiers: [radiantStunAdd(), radiantStunRemove()],
+        };
+      },
+    };
+    const app = buildApp({
+      sessions,
+      replays,
+      deps: { dotaClient: vendorlessClient(), cache },
+    });
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=0&to=600`,
+      headers: await authHeaders(),
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(requestedKeys).toEqual([["modifiers"]]);
+  });
+
+  it("still refuses another player's account and an unauthenticated request when a window is present", async () => {
+    const { app, ready } = makeAppWithTwoWindowedAbilities();
+    await ready;
+
+    const foreign = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=0&to=600`,
+      headers: await authHeaders(777),
+    });
+    expect(foreign.statusCode).toBe(403);
+
+    const unauthenticated = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=0&to=600`,
+    });
+    expect(unauthenticated.statusCode).toBe(401);
+  });
+});
