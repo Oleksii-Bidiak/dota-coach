@@ -948,7 +948,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 7/9 plans executed, 6 waves
+**Plans**: 8/9 plans executed, 6 waves
 **Wave 1**
 
 - [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
@@ -970,7 +970,7 @@ first place a number appears.
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 07-08-PLAN.md — the three finder views and sections, seven view ids, and criterion 5's visible verdict label
+- [x] 07-08-PLAN.md — the three finder views and sections, seven view ids, and criterion 5's visible verdict label
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
