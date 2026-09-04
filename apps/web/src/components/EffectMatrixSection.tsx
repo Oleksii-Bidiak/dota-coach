@@ -1,10 +1,11 @@
 import { heroName } from "@dotacoach/core";
 import { Card, Radio, SectionHeading } from "@dotacoach/ui";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { fetchMatchEffects, type MatchEffectsResponse } from "../api";
 import { useUiStrings } from "../i18n";
+import { useMatchWindow } from "../match/MatchWindowContext";
 import {
   AbilityMatrixTable,
   type AbilityMatrixMode,
@@ -33,6 +34,18 @@ const MODE_GROUP_NAME = "ability-matrix-mode";
  * carries `count` AND `totalSeconds` — so flipping the toggle is pure
  * presentation: it re-renders `AbilityMatrixTable` with the same `rows`, never
  * refetches and never invalidates anything.
+ *
+ * **D-07's window (07.1-04) diverges this section's query key from
+ * `EffectsSection`'s the moment a window is active.** The committed window —
+ * and ONLY the committed window — is appended after the shipped members, on
+ * `useMatchReport.ts`'s own precedent of a query key carrying more than two
+ * identity args. Untouched (no window yet), the key is byte-identical to the
+ * shipped one and the two sections keep sharing a single fetch; once
+ * touched, `matrix` legitimately needs different data than `entries` (which
+ * stays whole-match, per `effectsService.ts`'s own doc comment) — sharing a
+ * cache entry across two different questions would be the exact defect this
+ * phase exists to end. `placeholderData: keepPreviousData` shows the
+ * previous window's numbers while the new ones load, never a blank table.
  */
 export function EffectMatrixSection({
   steamAccountId,
@@ -41,20 +54,39 @@ export function EffectMatrixSection({
   steamAccountId: number;
   matchId: number;
 }) {
+  const { committedWindow } = useMatchWindow();
   const query = useQuery({
-    queryKey: ["effects", steamAccountId, matchId],
-    queryFn: () => fetchMatchEffects(steamAccountId, matchId),
+    queryKey:
+      committedWindow === undefined
+        ? (["effects", steamAccountId, matchId] as const)
+        : ([
+            "effects",
+            steamAccountId,
+            matchId,
+            committedWindow.fromSeconds,
+            committedWindow.toSeconds,
+          ] as const),
+    queryFn: () => fetchMatchEffects(steamAccountId, matchId, committedWindow),
     staleTime: Infinity,
+    placeholderData: keepPreviousData,
   });
 
   if (query.isPending || query.isError) return null;
-  return <EffectMatrixSectionBody data={query.data} />;
+  return (
+    <EffectMatrixSectionBody
+      data={query.data}
+      wholeMatch={committedWindow === undefined}
+    />
+  );
 }
 
 export function EffectMatrixSectionBody({
   data,
+  wholeMatch = true,
 }: {
   data: MatchEffectsResponse;
+  /** Absent/`true` for the untouched, unwindowed case — 07.1-04, D-07. */
+  wholeMatch?: boolean;
 }) {
   const t = useUiStrings();
   const [mode, setMode] = useState<AbilityMatrixMode>("duration");
@@ -118,19 +150,31 @@ export function EffectMatrixSectionBody({
               tone: these are coverage statements, not verdicts. */}
           <div className="mt-3 flex flex-col gap-1">
             <p className="font-mono text-copy-3xs text-dim">
-              {t.abilityMatrixUnnamedCoverageLine(data.matrix.unnamed)}
+              {t.abilityMatrixUnnamedCoverageLine(
+                data.matrix.unnamed,
+                wholeMatch,
+              )}
             </p>
             <p className="font-mono text-copy-3xs text-dim">
-              {t.abilityMatrixIllusionCoverageLine(data.matrix.illusion)}
+              {t.abilityMatrixIllusionCoverageLine(
+                data.matrix.illusion,
+                wholeMatch,
+              )}
             </p>
             <p className="font-mono text-copy-3xs text-dim">
-              {t.abilityMatrixNoSourceCoverageLine(data.matrix.noSource)}
+              {t.abilityMatrixNoSourceCoverageLine(
+                data.matrix.noSource,
+                wholeMatch,
+              )}
             </p>
             {/* D-05's refusal to claim polarity, with the measurement that
                 makes it honest — the payload's own typedFlag pair, never a
                 hardcoded string. */}
             <p className="font-mono text-copy-3xs text-dim">
-              {t.abilityMatrixPolarityRefusal(data.matrix.typedFlag)}
+              {t.abilityMatrixPolarityRefusal(
+                data.matrix.typedFlag,
+                wholeMatch,
+              )}
             </p>
           </div>
         </>

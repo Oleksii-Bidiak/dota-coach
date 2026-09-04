@@ -601,6 +601,15 @@ export interface UiStrings {
     wholeMatch?: boolean,
   ) => string;
   /**
+   * D-07's page-wide time window (07.1-04, criterion 8) — the two-handle
+   * slider's own group label, plus each handle's OWN accessible name
+   * (`matchWindowFromLabel`/`matchWindowToLabel`) so a screen reader or a
+   * test can address either one without guessing which is which.
+   */
+  matchWindowGroupLabel: string;
+  matchWindowFromLabel: string;
+  matchWindowToLabel: string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -1065,6 +1074,9 @@ const en: UiStrings = {
     `No known source: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Not claimed: whether an effect helped or hurt. Only ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry an unambiguous typed flag${wholeMatch === false ? " (windowed)" : ""} — team relation is a strong heuristic, not a referee. A per-ability table is deferred; see docs/BACKLOG.md.`,
+  matchWindowGroupLabel: "Time window",
+  matchWindowFromLabel: "Window start",
+  matchWindowToLabel: "Window end",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1518,6 +1530,9 @@ const uk: UiStrings = {
     `Без відомого джерела: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Не стверджується: чи ефект допоміг, чи зашкодив. Лише ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів мають однозначний тип-прапор напрямку${wholeMatch === false ? " (у вікні)" : ""} — приналежність до команди є сильною евристикою, але не суддею. Таблиця по кожній здібності відкладена; див. docs/BACKLOG.md.`,
+  matchWindowGroupLabel: "Часове вікно",
+  matchWindowFromLabel: "Початок вікна",
+  matchWindowToLabel: "Кінець вікна",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>

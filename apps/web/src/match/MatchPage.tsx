@@ -1,6 +1,8 @@
 import type { ShellNavItem } from "@dotacoach/ui";
+import { useQuery } from "@tanstack/react-query";
 
 import { useAccount } from "../account";
+import { fetchTeamLayer } from "../api";
 import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
@@ -12,6 +14,12 @@ import { MatchReportView } from "./MatchReportView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
+import {
+  MatchWindowProvider,
+  WINDOWED_VIEW_IDS,
+  type MatchWindowBounds,
+} from "./MatchWindowContext";
+import { MatchWindowSlider } from "./MatchWindowSlider";
 
 /**
  * One match, SEVEN ways to look at it (SPEC-0060, filled in by SPEC-0061 and
@@ -38,6 +46,25 @@ export function MatchPage({
 }) {
   const t = useUiStrings();
   const { steamAccountId, storyForReport } = useAccount();
+
+  // The match's own bounds (D-07) — the SAME query key `MatchTeamHeader`
+  // already fetches (`["team-layer", steamAccountId, matchId]`), so this
+  // dedupes rather than adding a second network call. `durationSeconds`
+  // falls back to `0` before the query resolves or when there is no team
+  // layer at all — the slider's own bounds start degenerate, then widen the
+  // moment real data arrives, per `MatchWindowProvider`'s own "not touched
+  // yet" rule.
+  const layer = useQuery({
+    queryKey: ["team-layer", steamAccountId, matchId],
+    queryFn: () => fetchTeamLayer(steamAccountId as number, matchId),
+    enabled: steamAccountId !== null,
+    retry: false,
+    staleTime: Infinity,
+  });
+  const matchBounds: MatchWindowBounds = {
+    fromSeconds: 0,
+    toSeconds: layer.data?.teamLayer?.durationSeconds ?? 0,
+  };
 
   const views: ShellNavItem[] = [
     // «Табло» goes FIRST (Phase 7, D-07) — the one place the copy-paste
@@ -92,17 +119,24 @@ export function MatchPage({
           {t.matchSignedOut}
         </p>
       ) : (
-        <>
+        // The PROVIDER wraps the view dispatch unconditionally (D-07's "pick
+        // once and every view answers") — a window survives a move between
+        // views. The SLIDER renders only for the views named in
+        // `WINDOWED_VIEW_IDS`: a control that changes nothing on the view a
+        // reader is looking at teaches that the product ignores its own
+        // inputs.
+        <MatchWindowProvider matchBounds={matchBounds}>
           {/* The team layer above every view (SPEC-0075, founder direction
               2026-08-18): one match, ten players, said once for all lenses. */}
           <MatchTeamHeader steamAccountId={steamAccountId} matchId={matchId} />
+          {WINDOWED_VIEW_IDS.includes(viewId) && <MatchWindowSlider />}
           <MatchView
             viewId={viewId}
             steamAccountId={steamAccountId}
             matchId={matchId}
             storyForReport={storyForReport}
           />
-        </>
+        </MatchWindowProvider>
       )}
     </Shell>
   );

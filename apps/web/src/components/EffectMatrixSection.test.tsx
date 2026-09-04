@@ -1,10 +1,12 @@
 import { displayNameForKey, heroName } from "@dotacoach/core";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
+import { MatchWindowProvider } from "../match/MatchWindowContext";
+import { MatchWindowSlider } from "../match/MatchWindowSlider";
 import { emptyAbilityMatrix } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { EffectMatrixSection } from "./EffectMatrixSection";
@@ -60,6 +62,20 @@ function render() {
   return renderWithProviders(
     <LocaleProvider>
       <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+    </LocaleProvider>,
+  );
+}
+
+/** With the SAME page-wide provider `MatchPage.tsx` wraps the view dispatch
+ * in (07.1-04, D-07) — the slider mounted alongside the section, exactly the
+ * shape a windowed view actually renders under. */
+function renderWindowed() {
+  return renderWithProviders(
+    <LocaleProvider>
+      <MatchWindowProvider matchBounds={{ fromSeconds: 0, toSeconds: 100 }}>
+        <MatchWindowSlider />
+        <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+      </MatchWindowProvider>
     </LocaleProvider>,
   );
 }
@@ -537,5 +553,173 @@ describe("EffectMatrixSection — the three D-06 holes and the polarity refusal 
       name: ui.uk.abilityMatrixHeading,
     });
     expect(region.textContent ?? "").not.toContain("%");
+  });
+});
+
+describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion 8)", () => {
+  const WIDE_MATRIX: api.AbilityMatrix = {
+    ...EMPTY_MATRIX,
+    rows: [matrixRow()],
+    heroIds: HERO_IDS,
+    population: 50,
+    unnamed: {
+      stream: "unnamedAbility",
+      banked: 7,
+      bankedAny: 7,
+      population: 50,
+    },
+  };
+  const NARROW_MATRIX: api.AbilityMatrix = {
+    ...EMPTY_MATRIX,
+    rows: [matrixRow()],
+    heroIds: HERO_IDS,
+    population: 10,
+    unnamed: {
+      stream: "unnamedAbility",
+      banked: 2,
+      bankedAny: 2,
+      population: 10,
+    },
+  };
+
+  // REAL timers throughout this describe block, deliberately: RTL's own
+  // `findByRole`/`waitFor` poll via `setTimeout`, and faking that clock
+  // while ALSO awaiting the section's own async fetch resolution deadlocks
+  // both at once. The debounce is 300ms in real time — waiting past it with
+  // `waitFor` (which itself uses real timers here) is simpler than mixing
+  // fake and real clocks and just as effective a proof.
+
+  it("costs at most one request per gesture, never one per pixel", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ matrix: WIDE_MATRIX }),
+    );
+
+    renderWindowed();
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const callsBeforeGesture = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+
+    const fromSlider = screen.getByRole("slider", {
+      name: ui.uk.matchWindowFromLabel,
+    });
+    // Many pixels' worth of drag, none of them settled yet.
+    fireEvent.change(fromSlider, { target: { value: "5" } });
+    fireEvent.change(fromSlider, { target: { value: "10" } });
+    fireEvent.change(fromSlider, { target: { value: "15" } });
+
+    await waitFor(
+      () =>
+        expect(vi.mocked(api.fetchMatchEffects).mock.calls.length).toBe(
+          callsBeforeGesture + 1,
+        ),
+      { timeout: 2000 },
+    );
+    // Stays at exactly one more — no further growth once the gesture settles.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(vi.mocked(api.fetchMatchEffects).mock.calls.length).toBe(
+      callsBeforeGesture + 1,
+    );
+  });
+
+  it("the query key/fetch call carries the COMMITTED bounds and never an intermediate live value", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ matrix: WIDE_MATRIX }),
+    );
+
+    renderWindowed();
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const callsBeforeGesture = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+
+    const fromSlider = screen.getByRole("slider", {
+      name: ui.uk.matchWindowFromLabel,
+    });
+    fireEvent.change(fromSlider, { target: { value: "5" } }); // intermediate
+    fireEvent.change(fromSlider, { target: { value: "15" } }); // final, gesture settles here
+
+    await waitFor(() =>
+      expect(vi.mocked(api.fetchMatchEffects).mock.calls.length).toBe(
+        callsBeforeGesture + 1,
+      ),
+    );
+
+    const lastCall = vi.mocked(api.fetchMatchEffects).mock.calls.at(-1)!;
+    expect(lastCall[2]).toEqual({ fromSeconds: 15, toSeconds: 100 });
+  });
+
+  it("the previous window's rows stay visible while the new window is loading, rather than the table emptying", async () => {
+    // The module-level mock's call count is not reset between tests in this
+    // file — asserted as growth from THIS test's own baseline, never an
+    // absolute count (matches the established convention in the
+    // duration/count toggle tests above).
+    const callsBeforeThisTest = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+    let resolveSecond: (value: api.MatchEffectsResponse) => void = () => {};
+    vi.mocked(api.fetchMatchEffects)
+      .mockImplementationOnce(async () => response({ matrix: WIDE_MATRIX }))
+      .mockImplementationOnce(
+        () =>
+          new Promise<api.MatchEffectsResponse>((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
+
+    renderWindowed();
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    expect(screen.getAllByText(abilityName).length).toBeGreaterThan(0);
+
+    const fromSlider = screen.getByRole("slider", {
+      name: ui.uk.matchWindowFromLabel,
+    });
+    fireEvent.change(fromSlider, { target: { value: "5" } });
+
+    await waitFor(() =>
+      expect(vi.mocked(api.fetchMatchEffects).mock.calls.length).toBe(
+        callsBeforeThisTest + 2,
+      ),
+    );
+    // The windowed fetch is pending (deliberately never resolved above) —
+    // the previous window's rows are STILL on screen, not a blank table.
+    expect(screen.getAllByText(abilityName).length).toBeGreaterThan(0);
+
+    resolveSecond(response({ matrix: NARROW_MATRIX }));
+  });
+
+  it("narrows the window and a rendered hole line's DENOMINATOR changes on screen — never only in the payload", async () => {
+    vi.mocked(api.fetchMatchEffects).mockImplementation(
+      async (_steamAccountId, _matchId, window) =>
+        response({
+          matrix: window === undefined ? WIDE_MATRIX : NARROW_MATRIX,
+        }),
+    );
+
+    renderWindowed();
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixUnnamedCoverageLine(WIDE_MATRIX.unnamed),
+      ),
+    ).toBeInTheDocument();
+
+    const fromSlider = screen.getByRole("slider", {
+      name: ui.uk.matchWindowFromLabel,
+    });
+    fireEvent.change(fromSlider, { target: { value: "10" } });
+
+    await waitFor(
+      () =>
+        expect(
+          within(region).getByText(
+            ui.uk.abilityMatrixUnnamedCoverageLine(
+              NARROW_MATRIX.unnamed,
+              false,
+            ),
+          ),
+        ).toBeInTheDocument(),
+      { timeout: 2000 },
+    );
   });
 });
