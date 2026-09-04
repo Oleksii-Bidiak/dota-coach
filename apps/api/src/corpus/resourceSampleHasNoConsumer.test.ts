@@ -33,9 +33,18 @@ import { describe, expect, it } from "vitest";
  * **What it does NOT forbid, and this half matters as much:** the episode-fact
  * extraction in `apps/api/src/corpus/` reading it. That is Plan 05's job and it
  * is inside the measurement boundary, not past it. Nor does this pin expire on
- * a date — it is retired by a verdict landing in `docs/DATA-VERDICTS.md` and
- * this file being deleted in the same commit, deliberately, by someone who has
- * read the number.
+ * a date — it is retired deliberately, by someone who has read the number, in
+ * a commit that deletes this file and records the verdict.
+ *
+ * **Where that verdict goes, corrected 2026-09-04.** This comment used to name
+ * `docs/DATA-VERDICTS.md`. That file was moved to `docs/archive/registries/`
+ * by the 2026-09-03 quarantine and is now explicitly non-normative — «it may
+ * never be cited to justify or refuse work». So the stated exit did not exist,
+ * and a pin whose exit cannot be reached is not a gate but a wall: the first
+ * plan that legitimately needed a pinned stream went around this test rather
+ * than through it. Live destination instead: the measurement under
+ * `docs/generated/` that a command reproduces, plus the ruling in
+ * `.planning/STATE.md`, plus the commit message that stamps both.
  *
  * The check is on IMPORTS and source substrings rather than on counters — the
  * SPEC-0037 way, copied from `goldLostHasNoConsumer.test.ts` and
@@ -49,8 +58,10 @@ import { describe, expect, it } from "vitest";
  * declared in advance for this phase (ROADMAP), and the named consumers —
  * the healing matrix, microcontrol, the damage/mitigation matrix — are
  * deferred by `01.3-CONTEXT.md` until the inventory is complete. Retirement
- * here is the same as above: a verdict in `docs/DATA-VERDICTS.md` and the
- * matching row deleted from `STREAMS` in the same commit, never a date.
+ * here is the same as above — the verdict recorded where the corrected note
+ * above says, and the matching row deleted from `STREAMS` in the same commit,
+ * never a date. The heal stream is the worked example: retired 2026-09-04
+ * because Phase 7 declares `Visible: YES` where Phase 1.3 declared `NO`.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -72,12 +83,15 @@ const STREAMS = [
     reader: "readDerivedItemStates",
     payloadKey: "itemStates",
   },
-  // SPEC-0086, D-13 part 1 (01.3-08). The eleven read-floor streams.
-  {
-    name: "heal stream",
-    reader: "readDerivedHeals",
-    payloadKey: "heals",
-  },
+  // SPEC-0086, D-13 part 1 (01.3-08). The read-floor streams.
+  //
+  // The heal stream WAS here and was retired 2026-09-04 by founder ruling.
+  // Its premise was Phase 1.3's `Visible: NO`; Phase 7's ROADMAP entry
+  // declares `Visible: YES` and ships `/healing` over it (plan 07-06), so the
+  // premise is discharged rather than waived. Retired openly, in the commit
+  // that added the getStreams assertion below — which is what caught that
+  // `healingService.ts` had already reached the stream around the reader-name
+  // check while this pin still read green.
   {
     name: "ability-cast stream",
     reader: "readDerivedAbilityCasts",
@@ -162,6 +176,35 @@ describe.each(STREAMS)("the $name", ({ reader, payloadKey }) => {
       sourcesIn(dir)
         .filter(({ source }) => source.includes(reader))
         .map(({ file }) => `${dir}/${file} reads ${reader}`),
+    );
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("is not reached around the reader name either", () => {
+    // Added 2026-09-04, because the assertion above proved insufficient by
+    // being bypassed. `healingService.ts` never named `readDerivedHeals`; it
+    // called `getStreams(matchId, ["heals"])` and read `parsed.heals` off
+    // `readParsedReplay`'s composed object. The reader-name check passed, so
+    // the pin read GREEN while a production service consumed a pinned stream.
+    //
+    // The doc comment above promises the stream stays unreachable «however
+    // the call would be spelled». That promise is only true if the payload
+    // KEY is checked in this layer too, not just the reader FUNCTION. This is
+    // that check. A service legitimately needing the stream retires its row
+    // (see the heal stream) rather than finding a third spelling.
+    const keyPatterns = [
+      `"${payloadKey}"`,
+      `'${payloadKey}'`,
+      `.${payloadKey}`,
+    ];
+    const offenders = [
+      join(repoRoot, "apps/api/src/routes"),
+      join(repoRoot, "apps/api/src/services"),
+    ].flatMap((dir) =>
+      sourcesIn(dir)
+        .filter(({ source }) => keyPatterns.some((p) => source.includes(p)))
+        .map(({ file }) => `${dir}/${file} reaches ${payloadKey}`),
     );
 
     expect(offenders).toEqual([]);
