@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
 status: executing
-stopped_at: Completed 07-06-PLAN.md
-last_updated: "2026-09-04T10:38:27.979Z"
+stopped_at: Completed 07-05-PLAN.md
+last_updated: "2026-09-04T11:43:18.103Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: a0c27fb1f9c88d17262b9637d9327a9eb2123ffc
+state_head: 1af4e29fccbc1d00e00aeba9f288cdad97c6aac6
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 80
+  completed_plans: 81
   percent: 30
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 6 of 9
+Plan: 7 of 9
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -209,6 +209,7 @@ _Updated after each plan completion_
 | Phase 07 P03 | ~55min | 3 tasks | 14 files |
 | Phase 07 P04 | ~50min | 3 tasks | 21 files |
 | Phase 07 P06 | ~40min | 3 tasks | 13 files |
+| Phase 07 P05 | ~40 min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -432,6 +433,7 @@ Recent decisions affecting current work:
 - [Phase 07]: Founder ruling 2026-09-04 (WINDOWS #21/#22): built apps/api/src/corpus/playerStatsAttribution.ts (a pure damageSource/targetSource fallback for playerStats attribution) and corrected DerivedPlayerStatsEvent's false 'every field set' doc comment in both TS and Go. WINDOWS #23 (stun_duration referee candidate) recorded as open only, unverified flag not removed.
 - [Phase 07]: 07-06: wired heals into ParsedReplay/readParsedReplay as its first live consumer (healingService.ts) rather than calling readDerivedHeals directly, keeping resourceSampleHasNoConsumer.test.ts's heal-stream pin untouched and passing.
 - [Phase 07]: 07-06: left the heal-stream no-consumer pin row in place rather than retiring it — its documented retirement destination docs/DATA-VERDICTS.md was archived (non-normative) in the 2026-09-03 doc quarantine.
+- [Phase 07]: [Phase 07] 07-05 (D-13's economy tab): recharts installed (^3.10.1) after the founder's own pre-answered checkpoint ("Підтверджую", 2026-09-04, checked at npmjs.com/package/recharts). composeEconomyCurves/toMinuteIndex ship the D-11 LEVEL curve (never XP, per the STATE.md ruling) and the D-13 death/purchase markers with minuteIndex set once at the service edge. getStreams widened to FOUR keys (matchMetadataPlayers, heroDeaths, itemPurchases, goldLostSteps) rather than the plan's illustrative three, because the founder's own gold-lost-pin-retired ruling requires reading goldLostSteps to render the bare gold cost that same ruling licenses.
 
 ### Pending Todos
 
@@ -480,8 +482,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T10:38:27.249Z
-Stopped at: Completed 07-06-PLAN.md
+Last session: 2026-09-04T11:43:17.489Z
+Stopped at: Completed 07-05-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but

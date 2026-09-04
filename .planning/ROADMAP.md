@@ -948,7 +948,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 5/9 plans executed, 6 waves
+**Plans**: 6/9 plans executed, 6 waves
 **Wave 1**
 
 - [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
@@ -961,7 +961,7 @@ first place a number appears.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
+- [x] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
 - [x] 07-06-PLAN.md — three session-scoped endpoints over the three finders, API-only
 
 **Wave 4** *(blocked on Wave 3 completion)*
