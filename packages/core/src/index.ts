@@ -48,6 +48,7 @@ export * from "./analysis/controlDurations";
 export * from "./analysis/mitigationSummary";
 export * from "./analysis/healingSummary";
 export * from "./analysis/matchRecord";
+export * from "./analysis/itemisationTimeline";
 export * from "./analysis/coveragePair";
 export * from "./analysis/ownedUnits";
 export * from "./analysis/regions";
