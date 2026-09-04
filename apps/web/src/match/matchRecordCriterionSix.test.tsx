@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { heroName, type Report } from "@dotacoach/core";
+import { displayNameForKey, heroName, type Report } from "@dotacoach/core";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -531,9 +531,13 @@ describe("Phase 7.1, 07.1-01 — the ability x hero matrix renders on the founde
     const section = await screen.findByRole("region", {
       name: "Ефекти: матриця здібність × герой",
     });
-    expect(
-      within(section).getAllByText("drow_ranger_trueshot").length,
-    ).toBeGreaterThan(0);
+    // Addressed by its human name (07.1-02, D-03) — never the raw key,
+    // never a hardcoded name string (07.1-RESEARCH.md Trap 8).
+    const abilityName = displayNameForKey("drow_ranger_trueshot");
+    expect(abilityName).toBeDefined();
+    expect(within(section).getAllByText(abilityName!).length).toBeGreaterThan(
+      0,
+    );
   });
 });
 

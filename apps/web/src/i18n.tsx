@@ -550,6 +550,13 @@ export interface UiStrings {
   abilityMatrixAllyHeading: string;
   abilityMatrixEnemyHeading: string;
   /**
+   * The datafeed key, as a tooltip alongside the resolved display name (or
+   * as the sole visible text when no name is verified) — 07.1-02, D-03: a
+   * founder checking a row against his own replay needs the exact key
+   * Valve's log used.
+   */
+  abilityMatrixRawKeyTitle: (key: string) => string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -1001,6 +1008,7 @@ const en: UiStrings = {
   abilityMatrixSelfHeading: "Self-applied",
   abilityMatrixAllyHeading: "Applied to allies",
   abilityMatrixEnemyHeading: "Applied to enemies",
+  abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1440,6 +1448,7 @@ const uk: UiStrings = {
   abilityMatrixSelfHeading: "На себе",
   abilityMatrixAllyHeading: "На союзників",
   abilityMatrixEnemyHeading: "На ворогів",
+  abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>

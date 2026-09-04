@@ -1,3 +1,4 @@
+import { displayNameForKey } from "@dotacoach/core";
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -101,8 +102,12 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
     });
     expect(matrixSection).toBeInTheDocument();
     expect(declaredSection).toBeInTheDocument();
+    // Addressed by its human name (07.1-02, D-03) — never the raw key,
+    // never a hardcoded name string (07.1-RESEARCH.md Trap 8).
+    const abilityName = displayNameForKey("drow_ranger_trueshot");
+    expect(abilityName).toBeDefined();
     expect(
-      within(matrixSection).getAllByText("drow_ranger_trueshot").length,
+      within(matrixSection).getAllByText(abilityName!).length,
     ).toBeGreaterThan(0);
     // Document order: the matrix section precedes the declared/actual one.
     expect(

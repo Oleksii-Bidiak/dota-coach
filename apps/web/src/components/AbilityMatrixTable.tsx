@@ -9,6 +9,7 @@ import type {
   AbilityMatrixRow,
   CasterRelation,
 } from "../api";
+import { AbilityLabel } from "./AbilityIcon";
 import { optionalNumeric } from "./dataTableHelpers";
 
 /**
@@ -26,10 +27,9 @@ import { optionalNumeric } from "./dataTableHelpers";
  * (D-05: a tone that meant a verdict would be exactly the polarity claim
  * this phase refuses).
  *
- * **The ability column shows the raw datafeed key, not a display name.**
- * D-03's icon/name lookup is 07.1-02's job; this plan renders DURATIONS over
- * the ability's own wire key so the shape is provable before the lookup
- * lands.
+ * **The ability column carries an icon and its display name (D-03, wired
+ * 07.1-02)** via `AbilityLabel` — falling back to the raw datafeed key when
+ * no name is verified, with the raw key always reachable via a tooltip.
  *
  * No fetching, no `useQuery` — a caller passes `rows`/`heroIds` off an
  * already-fetched response and this component computes nothing beyond
@@ -95,7 +95,7 @@ function columnsFor(
     {
       key: "ability",
       label: labels.ability,
-      render: (row) => row.abilityKey,
+      render: (row) => <AbilityLabel abilityKey={row.abilityKey} />,
     },
     ...heroColumns,
     optionalNumeric<AbilityMatrixRow>(

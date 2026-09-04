@@ -1,4 +1,4 @@
-import { heroName } from "@dotacoach/core";
+import { displayNameForKey, heroName } from "@dotacoach/core";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -70,7 +70,7 @@ function render() {
 }
 
 describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
-  it("renders all three blocks by their accessible name, the ability row and one hero column by visible text", async () => {
+  it("renders all three blocks by their accessible name, the ability row by its human name (D-03) and one hero column by visible text", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -94,10 +94,13 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
       }),
     ).toBeInTheDocument();
     // No assertion touches a CSS class, a data-testid or DOM structure —
-    // every read here is by accessible role/name or visible text.
-    expect(
-      within(region).getAllByText("drow_ranger_trueshot").length,
-    ).toBeGreaterThan(0);
+    // every read here is by accessible role/name or visible text. The
+    // ability row is addressed by its HUMAN NAME (07.1-02, D-03) — proving
+    // the icon/name lookups are wired through the matrix, not only through
+    // the icon component in isolation (see AbilityIcon.test.tsx).
+    const abilityName = displayNameForKey("drow_ranger_trueshot");
+    expect(abilityName).toBeDefined();
+    expect(within(region).getAllByText(abilityName!).length).toBeGreaterThan(0);
     expect(within(region).getAllByText(heroName(8)).length).toBeGreaterThan(0);
   });
 
