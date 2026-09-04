@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: Completed 07.1-05-PLAN.md
-last_updated: "2026-09-04T21:09:24.820Z"
-last_activity: 2026-09-04
-last_activity_desc: Phase 07.1 execution started
+stopped_at: 07.1-06 held at founder gate; 07.1-06.1 planned
+last_updated: "2026-09-05T00:00:00.000Z"
+last_activity: 2026-09-05
+last_activity_desc: Inserted plan 07.1-06.1 written after the founder's approve-with-changes ruling
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
-  total_plans: 92
+  total_plans: 93
   completed_plans: 89
   percent: 29
 ---
@@ -28,9 +28,17 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 6 of 8
+Plan: 6.5 of 9
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
+
+**The inserted plan is WRITTEN, not yet executed — 2026-09-05.**
+`07.1-06.1-PLAN.md` (Wave 6.5, five tasks) closes all five changes; the
+plan-checker passed it after one revision round. `07.1-07`'s `depends_on` is
+re-pointed at `07.1-06.1`, so the gate lives in the dependency graph rather
+than in prose. **`07.1-06` stays open** — by its own contract it is not done
+until the inserted plan has been authored, and Wave 7 is blocked until 6.5 has
+EXECUTED, not until it was written. Next action: `/gsd:execute-phase 7.1`.
 
 ### Founder ruling on the «Ефекти» exemplar — 2026-09-05
 
@@ -47,6 +55,13 @@ Four changes, in his words, with what each means:
      `modifier_tower_aura_bonus` 597, `modifier_fountain_aura_buff` 144,
      `modifier_path_movespeed` 120, `modifier_fountain_invulnerability` 109;
      the remaining 26 are runes (17), knockback (5), dust (4), smoke (2).
+     ⚠ **Checked 2026-09-05: this hand-written breakdown does not reconcile** —
+     the four named modifiers sum to 970, leaving 26, while the named remainder
+     lists 28. Do not cite or transcribe it. `07.1-06.1` Task 1 makes
+     `pnpm effect-matrix:coverage` emit the composition and asserts it sums to
+     its own numerator; after that runs, `docs/generated/effect-matrix-coverage-8978267656.json`
+     is the only citable form of these numbers. The totals themselves — 996,
+     100, 853 against 5,463 — are unaffected and already generated.
      13 distinct modifier names total; 745/996 (74.8%) carry
      `auraModifier === true`; source units are 602 building/fort, 144 fountain,
      250 hero. **Zero neutral creeps.**
@@ -198,7 +213,7 @@ That block also exposed a real bug, now fixed: the read schema had made the four
 
 Wave 2–5 context, still current: `01.1-03` banked four verdicts (`m_fCooldown` IS seconds remaining, A4 96.6%; `m_iHealth`/`m_iMaxHealth` VERIFIED at 88.0 pp; `m_flCooldownLength` NARROWED — a `0` length is not «no cooldown»; `m_flMana` a CORPSE). `01.1-04` closed on the founder's **`build`**; the ability-ownership leg stays **UNFALSIFIED**. `01.1-05` widened the vocabulary to seventeen knobs, and **«there was no out» remains INEXPRESSIBLE**. `01.1-06` closed §C's candidate at C1 (59.6%) and the founder ruled that route **`gated`, not `killed`** — the doctrine `01.1-07` then applied to §D on its own terms. The payload grows **~105.7 MB per match**.
 
-Last activity: 2026-09-04 — Phase 07.1 execution started
+Last activity: 2026-09-05 — inserted plan 07.1-06.1 written (founder gate still open)
 
 Progress: [███░░░░░░░] 29%
 
