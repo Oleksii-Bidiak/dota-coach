@@ -216,20 +216,83 @@ describe("GET /api/players/:id/matches/:matchId/record", () => {
     expect(body.rows).toEqual([]);
   });
 
-  it("requests only the metadata stream from the reader — never the composed payload", async () => {
+  it(
+    "requests exactly the four named streams from the reader — never the composed payload " +
+      "(07-05 Task 3 widens this for the economy tab's markers, plus goldLostSteps since the " +
+      "founder's own ruling retired that pin, 07-01 Task 3, 2026-09-04)",
+    async () => {
+      const cache = createMemoryVendorCache();
+      await cache.putMatch(MATCH_ID, rawMatch());
+      const requestedKeys: string[][] = [];
+      const replays: DerivedReplayReader = {
+        getDerived: async () => {
+          throw new Error(
+            "must not call getDerived — that composes every stream and is the OOM path this plan avoids",
+          );
+        },
+        getStreams: async (_matchId, keys) => {
+          requestedKeys.push([...keys]);
+          return { positions: [], matchMetadataPlayers: [] };
+        },
+      };
+      const app = buildApp({
+        sessions,
+        replays,
+        deps: { dotaClient: vendorlessClient(), cache },
+      });
+
+      const response = await getRecord(app);
+
+      expect(response.statusCode).toBe(200);
+      expect(requestedKeys).toEqual([
+        [
+          "matchMetadataPlayers",
+          "heroDeaths",
+          "itemPurchases",
+          "goldLostSteps",
+        ],
+      ]);
+    },
+  );
+
+  it("attaches minuteIndex to every death and purchase marker, bucketed by toMinuteIndex — never a raw second for the browser to divide", async () => {
     const cache = createMemoryVendorCache();
-    await cache.putMatch(MATCH_ID, rawMatch());
-    const requestedKeys: string[][] = [];
+    await cache.putMatch(MATCH_ID, tenPlayerRawMatch());
     const replays: DerivedReplayReader = {
       getDerived: async () => {
-        throw new Error(
-          "must not call getDerived — that composes every stream and is the OOM path this plan avoids",
-        );
+        throw new Error("must not call getDerived");
       },
-      getStreams: async (_matchId, keys) => {
-        requestedKeys.push([...keys]);
-        return { positions: [], matchMetadataPlayers: [] };
-      },
+      getStreams: async () => ({
+        matchMetadataPlayers: [],
+        heroDeaths: [
+          {
+            timeSeconds: 460,
+            clockSeconds: 460,
+            victimHeroId: 1,
+            killerKind: "hero",
+            killerTeam: 3,
+            killerUnit: "npc_dota_hero_lich",
+          },
+        ],
+        itemPurchases: [
+          {
+            timeSeconds: 460,
+            clockSeconds: 460,
+            item: "item_blink",
+            buyerHeroId: 1,
+          },
+        ],
+        goldLostSteps: [
+          {
+            slot: 0,
+            heroId: 1,
+            timeSeconds: 460,
+            clockSeconds: 460,
+            from: 2000,
+            to: 3200,
+          },
+        ],
+      }),
     };
     const app = buildApp({
       sessions,
@@ -237,10 +300,53 @@ describe("GET /api/players/:id/matches/:matchId/record", () => {
       deps: { dotaClient: vendorlessClient(), cache },
     });
 
-    const response = await getRecord(app);
+    const response = await getRecord(app, STEAM_ID);
+    const body = response.json();
 
-    expect(response.statusCode).toBe(200);
-    expect(requestedKeys).toEqual([["matchMetadataPlayers"]]);
+    expect(body.deaths).toEqual([
+      { heroId: 1, clockSeconds: 460, minuteIndex: 7, goldLost: 1200 },
+    ]);
+    expect(body.purchases).toEqual([
+      { heroId: 1, clockSeconds: 460, minuteIndex: 7, item: "item_blink" },
+    ]);
+  });
+
+  it("renders no death without a paired step as goldLost: 0 or a comparison — absence stays absence", async () => {
+    const cache = createMemoryVendorCache();
+    await cache.putMatch(MATCH_ID, tenPlayerRawMatch());
+    const replays: DerivedReplayReader = {
+      getDerived: async () => {
+        throw new Error("must not call getDerived");
+      },
+      getStreams: async () => ({
+        matchMetadataPlayers: [],
+        heroDeaths: [
+          {
+            timeSeconds: 100,
+            clockSeconds: 100,
+            victimHeroId: 1,
+            killerKind: "hero",
+            killerTeam: 3,
+            killerUnit: "npc_dota_hero_lich",
+          },
+        ],
+        itemPurchases: [],
+        goldLostSteps: [],
+      }),
+    };
+    const app = buildApp({
+      sessions,
+      replays,
+      deps: { dotaClient: vendorlessClient(), cache },
+    });
+
+    const response = await getRecord(app, STEAM_ID);
+    const body = response.json();
+
+    expect(body.deaths).toHaveLength(1);
+    expect(body.deaths[0]).not.toHaveProperty("goldLost");
+    expect(response.payload).not.toContain("average");
+    expect(response.payload).not.toContain("comparison");
   });
 
   it("refuses another player's account", async () => {

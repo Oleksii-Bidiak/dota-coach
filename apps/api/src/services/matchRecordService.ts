@@ -1,7 +1,13 @@
 import {
   composeEconomyCurves,
   composeMatchRecord,
+  goldLostBy,
   heroName,
+  pairGoldLostSteps,
+  toMinuteIndex,
+  type DerivedHeroDeath,
+  type DerivedItemPurchase,
+  type DerivedGoldLostStep,
   type EconomyCurves,
   type MatchRecordRow,
 } from "@dotacoach/core";
@@ -9,7 +15,12 @@ import { mapStratzMatch } from "@dotacoach/dota-client";
 
 import type { VendorCache } from "../cache/vendorCache";
 import type { DerivedReplayReader } from "../corpus/derivedReplayReader";
-import { readDerivedMatchMetadataPlayers } from "../corpus/readDerivedPlayback";
+import {
+  readDerivedGoldLostSteps,
+  readDerivedHeroDeaths,
+  readDerivedItemPurchases,
+  readDerivedMatchMetadataPlayers,
+} from "../corpus/readDerivedPlayback";
 
 /**
  * «Табло» (Phase 7, D-07). The parity-FLOOR tracer's service layer, in
@@ -27,6 +38,35 @@ export interface MatchRecordResponseRow extends MatchRecordRow {
   heroName: string;
 }
 
+/**
+ * D-13's economy tab (07-05 Task 3): one death, on the SAME minute axis the
+ * curves use. `minuteIndex` is set HERE, at the service edge, by
+ * `toMinuteIndex` — never in the component, which reads the field it is
+ * given and performs no arithmetic on `clockSeconds` (criterion 3).
+ *
+ * `goldLost` is a bare number, never a comparison or an average (D-17) —
+ * present only when a `goldLostSteps` entry paired to this death within
+ * SPEC-0067 §A.1's own window; absent otherwise, never `0` (a death with an
+ * empty pocket is a real reading, not a missing one — see
+ * `pairGoldLostSteps`'s own doc comment).
+ */
+export interface EconomyDeathMarker {
+  heroId: number;
+  clockSeconds: number;
+  minuteIndex: number;
+  goldLost?: number;
+}
+
+/** One purchase, on the same minute axis and the same "no arithmetic in the
+ * component" contract as `EconomyDeathMarker`. */
+export interface EconomyPurchaseMarker {
+  heroId: number;
+  clockSeconds: number;
+  minuteIndex: number;
+  /** Valve's own item key, e.g. `item_blink` — prettified at the render edge. */
+  item: string;
+}
+
 export interface MatchRecordResult {
   coverage: MatchRecordCoverage;
   rows: MatchRecordResponseRow[];
@@ -36,6 +76,45 @@ export interface MatchRecordResult {
    * endpoint or a second read of the same column.
    */
   curves: EconomyCurves;
+  deaths: EconomyDeathMarker[];
+  purchases: EconomyPurchaseMarker[];
+}
+
+const EMPTY_CURVES: EconomyCurves = { netWorth: [], level: [] };
+
+/**
+ * Attaches a paired gold cost to each death (07-01 Task 3's ruling: the
+ * gold-lost pin is retired — the alignment is validated and D-17 governs
+ * bare-number display, never a comparison). Deliberately NOT read through a
+ * still-standing pin: the stream this reads is a DIFFERENT one from the
+ * hero-resource stream's own pin, which stays untouched by this ruling.
+ */
+function deathMarkersWithGoldCost(
+  heroDeaths: readonly DerivedHeroDeath[],
+  goldLostSteps: readonly DerivedGoldLostStep[],
+): EconomyDeathMarker[] {
+  const alignment = pairGoldLostSteps(goldLostSteps, heroDeaths);
+  const goldLostByDeath = new Map<DerivedHeroDeath, number>();
+  for (const pair of alignment.pairs) {
+    goldLostByDeath.set(pair.death, goldLostBy(pair));
+  }
+  return heroDeaths.map((death) => ({
+    heroId: death.victimHeroId,
+    clockSeconds: death.clockSeconds,
+    minuteIndex: toMinuteIndex(death.clockSeconds),
+    goldLost: goldLostByDeath.get(death),
+  }));
+}
+
+function purchaseMarkers(
+  itemPurchases: readonly DerivedItemPurchase[],
+): EconomyPurchaseMarker[] {
+  return itemPurchases.map((purchase) => ({
+    heroId: purchase.buyerHeroId,
+    clockSeconds: purchase.clockSeconds,
+    minuteIndex: toMinuteIndex(purchase.clockSeconds),
+    item: purchase.item,
+  }));
 }
 
 export async function buildMatchRecord(
@@ -47,7 +126,9 @@ export async function buildMatchRecord(
     return {
       coverage: "no-match",
       rows: [],
-      curves: { netWorth: [], level: [] },
+      curves: EMPTY_CURVES,
+      deaths: [],
+      purchases: [],
     };
   }
   const match = mapStratzMatch(rawMatch);
@@ -55,6 +136,9 @@ export async function buildMatchRecord(
   const withFloor = (
     coverage: MatchRecordCoverage,
     metadata?: ReturnType<typeof readDerivedMatchMetadataPlayers>,
+    heroDeaths?: readonly DerivedHeroDeath[],
+    itemPurchases?: readonly DerivedItemPurchase[],
+    goldLostSteps?: readonly DerivedGoldLostStep[],
   ): MatchRecordResult => ({
     coverage,
     rows: composeMatchRecord(match, metadata).rows.map((row) => ({
@@ -62,6 +146,8 @@ export async function buildMatchRecord(
       heroName: heroName(row.heroId),
     })),
     curves: composeEconomyCurves(match, metadata),
+    deaths: deathMarkersWithGoldCost(heroDeaths ?? [], goldLostSteps ?? []),
+    purchases: purchaseMarkers(itemPurchases ?? []),
   });
 
   // D-05: the ten floor rows come from `match` alone — `composeMatchRecord`
@@ -73,12 +159,32 @@ export async function buildMatchRecord(
   if (deps.replays === undefined) return withFloor("no-parse");
 
   // The narrow SELECT (01.5-06) — never the composed payload that OOM-killed
-  // Postgres on a fully-banked row (STATE.md, 2026-08-29).
-  const raw = await deps.replays.getStreams(matchId, ["matchMetadataPlayers"]);
+  // Postgres on a fully-banked row (STATE.md, 2026-08-29). Widened for
+  // 07-05 Task 3's markers (`heroDeaths`, `itemPurchases`) and, because the
+  // founder's own ruling retired the gold-lost pin (07-01 Task 3,
+  // 2026-09-04), `goldLostSteps` too — four named columns, never the
+  // composed payload.
+  const raw = await deps.replays.getStreams(matchId, [
+    "matchMetadataPlayers",
+    "heroDeaths",
+    "itemPurchases",
+    "goldLostSteps",
+  ]);
   if (raw === undefined) return withFloor("no-parse");
 
   const metadata = readDerivedMatchMetadataPlayers(raw, matchId);
-  if (metadata === undefined) return withFloor("no-metadata-stream");
+  const heroDeaths = readDerivedHeroDeaths(raw, matchId);
+  const itemPurchases = readDerivedItemPurchases(raw, matchId);
+  const goldLostSteps = readDerivedGoldLostSteps(raw, matchId);
+  if (metadata === undefined) {
+    return withFloor(
+      "no-metadata-stream",
+      undefined,
+      heroDeaths,
+      itemPurchases,
+      goldLostSteps,
+    );
+  }
 
-  return withFloor("ok", metadata);
+  return withFloor("ok", metadata, heroDeaths, itemPurchases, goldLostSteps);
 }

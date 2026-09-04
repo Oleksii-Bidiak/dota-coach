@@ -48,7 +48,12 @@ function tenHeroSeries(withPoints: number[]): api.HeroSeries[] {
   }));
 }
 
-function response(): api.MatchRecordResponse {
+function response(
+  overrides: {
+    deaths?: api.EconomyDeathMarker[];
+    purchases?: api.EconomyPurchaseMarker[];
+  } = {},
+): api.MatchRecordResponse {
   return {
     coverage: "ok",
     rows: tenRows(),
@@ -56,6 +61,8 @@ function response(): api.MatchRecordResponse {
       netWorth: tenHeroSeries([1, 8, 9]),
       level: tenHeroSeries([1, 8]),
     },
+    deaths: overrides.deaths ?? [],
+    purchases: overrides.purchases ?? [],
   };
 }
 
@@ -121,6 +128,63 @@ describe("EconomyCurveSection (Phase 7, D-13 — the economy tab)", () => {
     expect(ui.uk.economyLevelLabel.toUpperCase()).not.toContain("XP");
     expect(ui.en.economyLevelLabel).toBe("Level");
     expect(ui.uk.economyLevelLabel).toBe("Рівень");
+  });
+
+  it(
+    "draws two markers at the SAME minute when the server says so, even though their clockSeconds " +
+      "differ — the component obeys minuteIndex verbatim and never recomputes it from clockSeconds " +
+      "(a renderer that divided would place the second marker at minute 16 and fail this test)",
+    async () => {
+      vi.mocked(api.fetchMatchRecord).mockResolvedValue(
+        response({
+          purchases: [
+            {
+              heroId: 1,
+              clockSeconds: 460,
+              minuteIndex: 7,
+              item: "item_blink",
+            },
+            { heroId: 8, clockSeconds: 999, minuteIndex: 7, item: "item_bkb" },
+          ],
+        }),
+      );
+
+      render();
+
+      const markers = await screen.findByRole("list", {
+        name: ui.uk.economyMarkersLabel,
+      });
+      // Both lines carry "Хвилина 7" — the given field, not a recomputed one.
+      const items = within(markers).getAllByRole("listitem");
+      expect(items).toHaveLength(2);
+      for (const item of items) {
+        expect(item.textContent).toContain("Хвилина 7");
+      }
+      // The exact second still differs and is shown alongside the minute —
+      // formatMatchClock(460) and formatMatchClock(999) are different clocks.
+      expect(items[0]!.textContent).toContain("7:40");
+      expect(items[1]!.textContent).toContain("16:39");
+    },
+  );
+
+  it("shows the exact second in the marker's own line for a death at clockSeconds: 460 (minute 7)", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue(
+      response({
+        deaths: [
+          { heroId: 1, clockSeconds: 460, minuteIndex: 7, goldLost: 900 },
+        ],
+      }),
+    );
+
+    render();
+
+    const markers = await screen.findByRole("list", {
+      name: ui.uk.economyMarkersLabel,
+    });
+    const item = within(markers).getByRole("listitem");
+    expect(item.textContent).toContain("Хвилина 7");
+    expect(item.textContent).toContain("7:40");
+    expect(item.textContent).toContain("900");
   });
 
   it("renders an error state when the request fails", async () => {

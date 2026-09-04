@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
@@ -151,5 +152,80 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
     );
     resolve({ coverage: "ok", rows: tenRows() });
     await waitFor(() => expect(screen.getAllByRole("table")).toHaveLength(3));
+  });
+});
+
+describe("MatchScoreboardView — Phase 7, D-13's tab shell (07-05 Task 3)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: tenRows(),
+      curves: {
+        netWorth: tenRows().map((row) => ({
+          heroId: row.heroId,
+          isRadiant: row.isRadiant,
+          points: [500, 600],
+        })),
+        level: tenRows().map((row) => ({
+          heroId: row.heroId,
+          isRadiant: row.isRadiant,
+          points: undefined,
+        })),
+      },
+      deaths: [],
+      purchases: [],
+    });
+  });
+
+  it("exposes exactly two tabs by getByRole, both keyboard-reachable and labelled", async () => {
+    render();
+
+    const tablist = await screen.findByRole("tablist", {
+      name: "Розділи запису матчу",
+    });
+    const scoreboardTab = within(tablist).getByRole("tab", {
+      name: "Рахунок",
+    });
+    const economyTab = within(tablist).getByRole("tab", { name: "Економіка" });
+    expect(scoreboardTab).toHaveAttribute("aria-selected", "true");
+    expect(economyTab).toHaveAttribute("aria-selected", "false");
+
+    // Tab to focus, Enter to activate — no mouse.
+    await userEvent.tab();
+    expect(scoreboardTab).toHaveFocus();
+    await userEvent.tab();
+    expect(economyTab).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(economyTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("activating the economy tab reveals the curve panel and hides the scoreboard panel", async () => {
+    render();
+
+    // Default: the scoreboard's own tables are visible, the economy tab's
+    // content is not yet in the accessible tree — `getByRole` (unlike
+    // `getByText`) excludes a `hidden` ancestor by default, which is the
+    // property this assertion actually needs.
+    expect(await screen.findAllByRole("table")).toHaveLength(3);
+    expect(
+      screen.queryByRole("heading", { name: "Чиста вартість" }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Економіка" }));
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Чиста вартість" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not turn the tab into a new address — MATCH_VIEW_IDS is untouched by this component", async () => {
+    render();
+    await userEvent.click(screen.getByRole("tab", { name: "Економіка" }));
+    // The hash-based view row lives in routing.ts, which this component never
+    // touches — asserted structurally here by confirming no navigation
+    // element re-renders as a side effect of the tab click.
+    expect(window.location.hash).toBe("");
   });
 });

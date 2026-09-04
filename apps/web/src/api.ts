@@ -698,6 +698,30 @@ export interface EconomyCurves {
   level: HeroSeries[];
 }
 
+/**
+ * D-13's economy tab (07-05 Task 3): one death, on the SAME minute axis the
+ * curves use — `minuteIndex` arrives already bucketed by the server
+ * (`toMinuteIndex`), so this component never divides `clockSeconds` itself
+ * (criterion 3). `goldLost` is a bare number, never a comparison (D-17) —
+ * present only when a step paired to this death, absent otherwise, never `0`.
+ */
+export interface EconomyDeathMarker {
+  heroId: number;
+  clockSeconds: number;
+  minuteIndex: number;
+  goldLost?: number;
+}
+
+/** One purchase, on the same minute axis and the same
+ * "no arithmetic in the component" contract as `EconomyDeathMarker`. */
+export interface EconomyPurchaseMarker {
+  heroId: number;
+  clockSeconds: number;
+  minuteIndex: number;
+  /** Valve's own item key, e.g. `item_blink` — prettified at the render edge. */
+  item: string;
+}
+
 export interface MatchRecordResponse {
   coverage: "ok" | "no-match" | "no-parse" | "no-metadata-stream";
   rows: MatchRecordRow[];
@@ -708,6 +732,8 @@ export interface MatchRecordResponse {
    * degrades to "no curves" rather than a type error.
    */
   curves?: EconomyCurves;
+  deaths?: EconomyDeathMarker[];
+  purchases?: EconomyPurchaseMarker[];
 }
 
 export async function fetchMatchRecord(

@@ -1,4 +1,4 @@
-import { heroName } from "@dotacoach/core";
+import { displayNameForKey, formatMatchClock, heroName } from "@dotacoach/core";
 import { SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -10,8 +10,13 @@ import {
   YAxis,
 } from "recharts";
 
-import { fetchMatchRecord, type HeroSeries } from "../api";
-import { useUiStrings } from "../i18n";
+import {
+  fetchMatchRecord,
+  type EconomyDeathMarker,
+  type EconomyPurchaseMarker,
+  type HeroSeries,
+} from "../api";
+import { useUiStrings, type UiStrings } from "../i18n";
 import { ErrorNote, Loading } from "./Notices";
 
 /**
@@ -40,7 +45,28 @@ import { ErrorNote, Loading } from "./Notices";
  * (`FinalValuesList`): a screen reader gets no image from an SVG line
  * chart, and a test asserts content here rather than poking at SVG
  * internals (`.claude/rules/frontend.md`'s accessible-query rule).
+ *
+ * D-13's second half: BOTH death and purchase markers, on the same minute
+ * axis as the curves (07-05 Task 3). `minuteIndex` arrives on every marker
+ * already bucketed by the service edge (`toMinuteIndex`) — this component
+ * reads that field and performs no arithmetic on `clockSeconds` itself
+ * (criterion 3: the renderer computes nothing). The marker list is the
+ * accessible companion to the chart's marker layer, not a substitute test
+ * surface for it: it carries the exact second (`formatMatchClock`, a named
+ * pure function, not an inline division) alongside the minute so a death
+ * at 7:40 never reads as "sometime around minute 7".
  */
+
+/**
+ * Valve's own display name where we have one, the mechanically prettified
+ * key where we do not (SPEC-0047) — the same fallback `DamageSection.tsx`'s
+ * `prettifySource` already established for an inflictor key.
+ */
+function prettifyItem(item: string): string {
+  return (
+    displayNameForKey(item) ?? item.replace(/^item_/, "").replace(/_/g, " ")
+  );
+}
 
 function toChartRows(
   series: readonly HeroSeries[],
@@ -138,6 +164,65 @@ function FinalValuesList({
   );
 }
 
+/**
+ * D-13's marker list: deaths and purchases, shared one axis, sorted by
+ * `clockSeconds`. The component reads `minuteIndex` off each marker
+ * VERBATIM — never `toMinuteIndex(clockSeconds)` recomputed here, which is
+ * exactly what criterion 3 forbids a renderer from doing.
+ */
+type MarkerItem =
+  | ({ kind: "death" } & EconomyDeathMarker)
+  | ({ kind: "purchase" } & EconomyPurchaseMarker);
+
+function MarkerList({
+  t,
+  deaths,
+  purchases,
+}: {
+  t: UiStrings;
+  deaths: readonly EconomyDeathMarker[];
+  purchases: readonly EconomyPurchaseMarker[];
+}) {
+  const items: MarkerItem[] = [
+    ...deaths.map((death): MarkerItem => ({ kind: "death", ...death })),
+    ...purchases.map((purchase): MarkerItem => ({
+      kind: "purchase",
+      ...purchase,
+    })),
+  ].sort((a, b) => a.clockSeconds - b.clockSeconds);
+
+  return (
+    <ul
+      aria-label={t.economyMarkersLabel}
+      className="flex flex-col gap-1 font-mono text-copy-3xs text-dim"
+    >
+      {items.map((item, index) => {
+        const clock = formatMatchClock(item.clockSeconds);
+        const hero = heroName(item.heroId);
+        const line =
+          item.kind === "death"
+            ? t.economyDeathMarkerLine(
+                hero,
+                item.minuteIndex,
+                clock,
+                item.goldLost,
+              )
+            : t.economyPurchaseMarkerLine(
+                hero,
+                prettifyItem(item.item),
+                item.minuteIndex,
+                clock,
+              );
+        return (
+          <li key={`${item.kind}-${item.heroId}-${item.clockSeconds}-${index}`}>
+            {line}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function EconomyCurveSection({
   steamAccountId,
   matchId,
@@ -160,6 +245,8 @@ export function EconomyCurveSection({
   if (!query.isSuccess) return null;
 
   const curves = query.data.curves ?? { netWorth: [], level: [] };
+  const deaths = query.data.deaths ?? [];
+  const purchases = query.data.purchases ?? [];
   const viewerHeroId = query.data.rows.find(
     (row) => row.steamAccountId === steamAccountId,
   )?.heroId;
@@ -184,6 +271,10 @@ export function EconomyCurveSection({
           label={t.economyCurveSummaryLabel(t.economyLevelLabel)}
           series={curves.level}
         />
+      </div>
+      <div className="flex flex-col gap-2">
+        <SectionHeading level="sub">{t.economyMarkersLabel}</SectionHeading>
+        <MarkerList t={t} deaths={deaths} purchases={purchases} />
       </div>
     </div>
   );

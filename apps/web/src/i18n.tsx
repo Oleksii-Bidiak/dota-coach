@@ -145,6 +145,34 @@ export interface UiStrings {
   /** The accessible text equivalent beside each chart (a screen reader gets
    * no image otherwise) — one line per hero, the curve's own final value. */
   economyCurveSummaryLabel: (curveLabel: string) => string;
+  /**
+   * D-13's tab shell (07-05 Task 3): a state of the «Табло» VIEW, never a
+   * new address (`.claude/rules/frontend.md` — top-level navigation names
+   * surfaces only, and a tab inside a view is not a sibling of the views).
+   */
+  scoreboardViewTabsLabel: string;
+  scoreboardTabLabel: string;
+  economyTabLabel: string;
+  /**
+   * The economy tab's accessible marker list — one line per death/purchase,
+   * carrying the exact second (`clockSeconds`) alongside the minute the
+   * server already bucketed (`minuteIndex`); the component never recomputes
+   * either from the other. `goldLost` renders as a bare number, never a
+   * comparison or an average (D-17).
+   */
+  economyMarkersLabel: string;
+  economyDeathMarkerLine: (
+    heroName: string,
+    minute: number,
+    clock: string,
+    goldLost: number | undefined,
+  ) => string;
+  economyPurchaseMarkerLine: (
+    heroName: string,
+    item: string,
+    minute: number,
+    clock: string,
+  ) => string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -546,6 +574,16 @@ const en: UiStrings = {
   economyNetWorthLabel: "Net worth",
   economyLevelLabel: "Level",
   economyCurveSummaryLabel: (curveLabel) => `${curveLabel} — final values`,
+  scoreboardViewTabsLabel: "Match record sections",
+  scoreboardTabLabel: "Scoreboard",
+  economyTabLabel: "Economy",
+  economyMarkersLabel: "Deaths and purchases",
+  economyDeathMarkerLine: (hero, minute, clock, goldLost) =>
+    goldLost === undefined
+      ? `Minute ${minute} — ${hero} died at ${clock}`
+      : `Minute ${minute} — ${hero} died at ${clock}, gold lost: ${goldLost.toLocaleString()}`,
+  economyPurchaseMarkerLine: (hero, item, minute, clock) =>
+    `Minute ${minute} — ${hero} bought ${item} at ${clock}`,
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -903,6 +941,16 @@ const uk: UiStrings = {
   economyNetWorthLabel: "Чиста вартість",
   economyLevelLabel: "Рівень",
   economyCurveSummaryLabel: (curveLabel) => `${curveLabel} — фінальні значення`,
+  scoreboardViewTabsLabel: "Розділи запису матчу",
+  scoreboardTabLabel: "Рахунок",
+  economyTabLabel: "Економіка",
+  economyMarkersLabel: "Смерті та покупки",
+  economyDeathMarkerLine: (hero, minute, clock, goldLost) =>
+    goldLost === undefined
+      ? `Хвилина ${minute} — ${hero} загинув о ${clock}`
+      : `Хвилина ${minute} — ${hero} загинув о ${clock}, втрачено золота: ${goldLost.toLocaleString()}`,
+  economyPurchaseMarkerLine: (hero, item, minute, clock) =>
+    `Хвилина ${minute} — ${hero} придбав ${item} о ${clock}`,
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",
