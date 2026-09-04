@@ -53,7 +53,6 @@ vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   fetchMatchRecord: vi.fn(),
   fetchMatchDamage: vi.fn(),
-  fetchMatchMitigation: vi.fn(),
   fetchMatchHealing: vi.fn(),
   fetchMatchEffects: vi.fn(),
   requestReport: vi.fn(),
@@ -257,10 +256,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(api.fetchMatchRecord).mockResolvedValue(matchRecord);
   vi.mocked(api.fetchMatchDamage).mockResolvedValue(damage);
-  vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-    coverage: "ok",
-    windows: [],
-  });
   vi.mocked(api.fetchMatchHealing).mockResolvedValue({
     coverage: "ok",
     heroes: [],

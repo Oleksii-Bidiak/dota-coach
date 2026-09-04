@@ -9,7 +9,6 @@ import { Shell } from "../Shell";
 import { MatchDamageView } from "./MatchDamageView";
 import { MatchEffectsView } from "./MatchEffectsView";
 import { MatchHealingView } from "./MatchHealingView";
-import { MatchMitigationView } from "./MatchMitigationView";
 import { MatchReportView } from "./MatchReportView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
@@ -22,17 +21,22 @@ import {
 import { MatchWindowSlider } from "./MatchWindowSlider";
 
 /**
- * One match, SEVEN ways to look at it (SPEC-0060, filled in by SPEC-0061 and
+ * One match, SIX ways to look at it (SPEC-0060, filled in by SPEC-0061 and
  * Phase 7's D-07/07-08 — see `routing.ts`'s own comment for the full
  * history, including D-20's six-view target and why three of them waited
- * for 07-08).
+ * for 07-08). **Superseded 2026-09-04 (Phase 07.1-05, D-10):** «Мітигація» is
+ * retired — the view called a stun landing ON a hero a protection window,
+ * and the founder's own ruling deletes the whole view, not only its column.
+ * `summariseMitigation` survives in `packages/core` as the effects matrix's
+ * raw material; only the view, its section and its scoreboard column are
+ * gone. Seven views shipped for one day before this correction.
  *
  * The views are LENSES on one subject, not pages: «Хронологія» lays the
  * report's own findings out in time, «Шкода» answers "who dealt how much"
- * for the whole game, «Мітигація»/«Хіл»/«Ефекти» are the three finders
- * relocated verbatim from the dissolved Phase 1.9. None of them introduces a
- * fact the report does not already carry or a lesson `1.5 D-06`'s structural
- * fence forbids.
+ * for the whole game, «Хіл»/«Ефекти» are two of the three finders relocated
+ * verbatim from the dissolved Phase 1.9 (the third, «Мітигація», is retired
+ * above). None of them introduces a fact the report does not already carry
+ * or a lesson `1.5 D-06`'s structural fence forbids.
  *
  * «Кімната» is not here and that is a decision, not an omission — see
  * `MATCH_VIEW_IDS`.
@@ -84,11 +88,6 @@ export function MatchPage({
       id: "damage",
       label: t.viewDamage,
       href: matchHref(matchId, "damage"),
-    },
-    {
-      id: "mitigation",
-      label: t.viewMitigation,
-      href: matchHref(matchId, "mitigation"),
     },
     {
       id: "healing",
@@ -168,10 +167,6 @@ function MatchView({
   if (viewId === "damage")
     return (
       <MatchDamageView steamAccountId={steamAccountId} matchId={matchId} />
-    );
-  if (viewId === "mitigation")
-    return (
-      <MatchMitigationView steamAccountId={steamAccountId} matchId={matchId} />
     );
   if (viewId === "healing")
     return (

@@ -24,7 +24,6 @@ vi.mock("./api", async (importOriginal) => ({
   fetchTeamLayer: vi.fn(),
   fetchRoom: vi.fn(),
   fetchRoomDamage: vi.fn(),
-  fetchMatchMitigation: vi.fn(),
   fetchMatchHealing: vi.fn(),
   fetchMatchEffects: vi.fn(),
 }));
@@ -401,7 +400,7 @@ describe("the match page (SPEC-0060)", () => {
     ).toBeInTheDocument();
   });
 
-  it("serves each of the views at its own address (SPEC-0061; frames died with SPEC-0072; Мітигація/Хіл/Ефекти added by 07-08)", async () => {
+  it("serves each of the views at its own address (SPEC-0061; frames died with SPEC-0072; Хіл/Ефекти added by 07-08; Мітигація retired by 07.1-05)", async () => {
     // `routing.test.ts` proves the URL grammar; this proves the page actually
     // renders the view that grammar names. Between them there was a gap wide
     // enough to ship a view row whose entries all showed the report.
@@ -412,10 +411,6 @@ describe("the match page (SPEC-0060)", () => {
       heroes: [],
       unattributed: [],
       events: 0,
-    });
-    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-      coverage: "no-parse",
-      windows: [],
     });
     vi.mocked(api.fetchMatchHealing).mockResolvedValue({
       coverage: "no-parse",
@@ -430,7 +425,6 @@ describe("the match page (SPEC-0060)", () => {
     const views = [
       ["timeline", "Хронологія"],
       ["damage", "Подробиці про шкоду"],
-      ["mitigation", "Подробиці про мітигацію"],
       ["healing", "Подробиці про хіл"],
       ["effects", "Подробиці про ефекти"],
     ] as const;
@@ -442,6 +436,17 @@ describe("the match page (SPEC-0060)", () => {
       ).toBeInTheDocument();
       unmount();
     }
+  });
+
+  it("resolves the retired «mitigation» view to the report — the same no-404 rule an old bookmark already relies on (07.1-05, D-08/D-10)", async () => {
+    signedIn();
+    vi.mocked(api.requestReport).mockResolvedValue(REPORT);
+    window.location.hash = "#/match/8879735392/mitigation";
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole("region", { name: "Звіт коуча" }),
+    ).toBeInTheDocument();
   });
 
   it("asks a signed-OUT visitor to sign in rather than drawing an empty report", async () => {
@@ -536,7 +541,7 @@ describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", ()
   });
 });
 
-describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the row doubling)", () => {
+describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row doubling; Мітигація retired by 07.1-05)", () => {
   /** The nearest ancestor carrying `overflow-x-auto`, walking UP from a node. */
   function nearestOverflowAncestor(node: HTMLElement): HTMLElement | null {
     let ancestor: HTMLElement | null = node.parentElement;
@@ -549,7 +554,7 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
     return ancestor;
   }
 
-  it("shows seven links in order, starting with «Табло», and the row wraps rather than forcing a scroll", async () => {
+  it("shows six links in order, starting with «Табло», and the row wraps rather than forcing a scroll", async () => {
     window.location.hash = "#/match/8879735392/scoreboard";
     renderWithProviders(<App />);
 
@@ -564,7 +569,6 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
       "Звіт",
       "Хронологія",
       "Шкода",
-      "Мітигація",
       "Хіл",
       "Ефекти",
     ]);
@@ -619,25 +623,12 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
   });
 
   it.each([
-    ["mitigation", "Подробиці про мітигацію"],
     ["healing", "Подробиці про хіл"],
     ["effects", "Подробиці про ефекти"],
   ] as const)(
     "wraps %s's wide table in its own overflow-x-auto ancestor",
     async (viewId, region) => {
       signedIn();
-      vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-        coverage: "ok",
-        windows: [
-          {
-            heroId: 14,
-            heroName: "Pudge",
-            ability: "antimage_spell_shield",
-            fromSeconds: 605,
-            toSeconds: 611,
-          },
-        ],
-      });
       vi.mocked(api.fetchMatchHealing).mockResolvedValue({
         coverage: "ok",
         heroes: [
@@ -704,10 +695,6 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
         },
       ],
     });
-    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-      coverage: "ok",
-      windows: [],
-    });
     vi.mocked(api.fetchMatchHealing).mockResolvedValue({
       coverage: "ok",
       heroes: [],
@@ -723,20 +710,18 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
     const headers = within(table)
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    // D-20's three columns append after the rare-event counters — asserted
+    // D-20's summary columns append after the rare-event counters — asserted
     // present here rather than assumed, so a column that silently vanished
     // (or that broke the row's wrap) fails THIS test rather than only being
-    // noticed on a phone.
+    // noticed on a phone. A third column, "Захисні вікна", was retired by
+    // 07.1-05 (D-08/D-10) and must NOT reappear here.
     expect(headers).toEqual(
-      expect.arrayContaining([
-        "Захисні вікна",
-        "Дано хілу",
-        "Тривалість контролю",
-      ]),
+      expect.arrayContaining(["Дано хілу", "Тривалість контролю"]),
     );
+    expect(headers).not.toContain("Захисні вікна");
     // The same D-25 guard Guard 2b already proves for the pre-07-09 columns —
-    // re-run here with the three new ones present, so the row doubling this
-    // plan adds does not reopen the phone floor.
+    // re-run here with the two summary columns present, so the row doubling
+    // this plan adds does not reopen the phone floor.
     expect(nearestOverflowAncestor(table)).not.toBeNull();
   });
 });

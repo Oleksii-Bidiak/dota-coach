@@ -10,7 +10,6 @@ import { ScoreboardSection } from "./ScoreboardSection";
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   fetchMatchRecord: vi.fn(),
-  fetchMatchMitigation: vi.fn(),
   fetchMatchHealing: vi.fn(),
   fetchMatchEffects: vi.fn(),
 }));
@@ -32,19 +31,6 @@ function row(over: Partial<api.MatchRecordRow> = {}): api.MatchRecordRow {
     experiencePerMinute: 620,
     lastHits: 210,
     denies: 12,
-    ...over,
-  };
-}
-
-function mitigationWindow(
-  over: Partial<api.MitigationWindow> = {},
-): api.MitigationWindow {
-  return {
-    heroId: 8,
-    heroName: "Juggernaut",
-    ability: "modifier_omniknight_purification",
-    fromSeconds: 100,
-    toSeconds: 105,
     ...over,
   };
 }
@@ -74,16 +60,14 @@ function effectsEntry(over: Partial<api.EffectsEntry> = {}): api.EffectsEntry {
   };
 }
 
-// D-20's three summary columns (07-09) fire three MORE queries on every
-// render, independent of the tests above this line — a benign empty default
-// keeps every pre-07-09 test passing without having to touch each one, per
-// this plan's own "leaves the rest of the scoreboard intact" contract. Tests
-// that care about these columns override the mock per-case below.
+// D-20's summary columns (07-09) fire MORE queries on every render,
+// independent of the tests above this line — a benign empty default keeps
+// every pre-07-09 test passing without having to touch each one, per this
+// plan's own "leaves the rest of the scoreboard intact" contract. Tests that
+// care about these columns override the mock per-case below. A third query,
+// mitigation, fired here until 07.1-05 (D-08/D-10) deleted the column and
+// `fetchMatchMitigation` itself along with it — there is nothing left to mock.
 beforeEach(() => {
-  vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-    coverage: "ok",
-    windows: [],
-  });
   vi.mocked(api.fetchMatchHealing).mockResolvedValue({
     coverage: "ok",
     heroes: [],
@@ -211,7 +195,6 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 2: D-19's full column o
       "Потрійні вбивства",
       "Забрано Aegis",
       "Куплено Рапір",
-      "Захисні вікна",
       "Дано хілу",
       "Тривалість контролю",
     ]);
@@ -302,18 +285,12 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
     row({ heroId: 31, heroName: "Lich", isRadiant: false }),
   ];
 
-  it("renders three linking columns whose accessible name carries both the hero and the destination view", async () => {
+  it("renders two linking columns whose accessible name carries both the hero and the destination view", async () => {
+    // Was three (mitigation/healing/duration) before 07.1-05 (D-08/D-10)
+    // retired the mitigation column along with the whole view it linked to.
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
       coverage: "ok",
       rows: TWO_ROWS,
-    });
-    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-      coverage: "ok",
-      windows: [
-        mitigationWindow({ heroId: 8 }),
-        mitigationWindow({ heroId: 8 }),
-        mitigationWindow({ heroId: 8 }),
-      ],
     });
     vi.mocked(api.fetchMatchHealing).mockResolvedValue({
       coverage: "ok",
@@ -339,20 +316,7 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
 
     render();
 
-    const mitigationLink = await screen.findByRole("link", {
-      name: ui.uk.scoreboardSummaryLinkLabel(
-        "Juggernaut",
-        "3",
-        ui.uk.viewMitigation,
-      ),
-    });
-    expect(mitigationLink).toHaveTextContent("3");
-    expect(mitigationLink).toHaveAttribute(
-      "href",
-      `#/match/${MATCH_ID}/mitigation`,
-    );
-
-    const healingLink = screen.getByRole("link", {
+    const healingLink = await screen.findByRole("link", {
       name: ui.uk.scoreboardSummaryLinkLabel(
         "Juggernaut",
         "800",
@@ -371,24 +335,6 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
     });
     expect(durationLink).toHaveTextContent("45");
     expect(durationLink).toHaveAttribute("href", `#/match/${MATCH_ID}/effects`);
-  });
-
-  it("a rostered hero with no protection window renders 0, not an empty cell — still a real link", async () => {
-    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
-      coverage: "ok",
-      rows: TWO_ROWS,
-    });
-    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
-      coverage: "ok",
-      windows: [mitigationWindow({ heroId: 8 })],
-    });
-
-    render();
-
-    const lichLink = await screen.findByRole("link", {
-      name: ui.uk.scoreboardSummaryLinkLabel("Lich", "0", ui.uk.viewMitigation),
-    });
-    expect(lichLink).toHaveTextContent("0");
   });
 
   it("a hero with no control-duration entries renders 0 for that column", async () => {
@@ -420,18 +366,12 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
     expect(lichLink).toHaveTextContent("0");
   });
 
-  it("a failed mitigation query renders — in that column only, leaving healing/duration and the rest of the scoreboard intact", async () => {
+  it("a failed healing query renders — in that column only, leaving duration and the rest of the scoreboard intact", async () => {
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
       coverage: "ok",
       rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
     });
-    vi.mocked(api.fetchMatchMitigation).mockRejectedValue(new Error("boom"));
-    vi.mocked(api.fetchMatchHealing).mockResolvedValue({
-      coverage: "ok",
-      heroes: [healingHero({ heroId: 8, healingGiven: 500 })],
-      unattributed: [],
-      events: 1,
-    });
+    vi.mocked(api.fetchMatchHealing).mockRejectedValue(new Error("boom"));
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({
         entries: [
@@ -443,18 +383,76 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
     render();
 
     const table = await screen.findByRole("table", { name: "Radiant" });
-    // Column order: 22 base columns (index 0-21), then mitigation(22),
-    // healing(23), duration(24) — the failed query touches only index 22.
+    // Column order: 22 base columns (index 0-21), then healing(22),
+    // duration(23) — the failed query touches only index 22.
     await waitFor(() => {
       const cells = within(table).getAllByRole("cell");
       expect(cells[22]).toHaveTextContent("—");
     });
     const cells = within(table).getAllByRole("cell");
-    expect(cells[23]).toHaveTextContent("500");
-    expect(cells[24]).toHaveTextContent(ui.uk.effectsSecondsValue(10));
+    expect(cells[23]).toHaveTextContent(ui.uk.effectsSecondsValue(10));
     // The rest of the scoreboard is untouched by the one failed column.
     expect(within(table).getByText("Juggernaut")).toBeInTheDocument();
     expect(cells[0]).toHaveTextContent("Juggernaut");
+  });
+
+  it("no longer offers the deleted mitigation column's header by its accessible name, while every other column still is (07.1-05, D-08/D-10)", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row()],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    expect(
+      within(table).queryByRole("columnheader", { name: "Захисні вікна" }),
+    ).not.toBeInTheDocument();
+    for (const stillPresent of [
+      ui.uk.scoreboardHeroColumnLabel,
+      ui.uk.scoreboardHealingGiven,
+      ui.uk.scoreboardControlDuration,
+    ]) {
+      expect(
+        within(table).getByRole("columnheader", { name: stillPresent }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("issues one fewer request than before — the query that fed the deleted mitigation column is gone, not merely unread (07.1-05, D-08/D-10)", async () => {
+    // This file has no shared beforeEach mock-call reset, so counts
+    // accumulate across the whole file (like every other test here) —
+    // baselines make the assertion correct regardless of run order, the
+    // same fix 07.1-02-SUMMARY.md records for an identical trap.
+    const recordCallsBefore = vi.mocked(api.fetchMatchRecord).mock.calls.length;
+    const healingCallsBefore = vi.mocked(api.fetchMatchHealing).mock.calls
+      .length;
+    const effectsCallsBefore = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row()],
+    });
+
+    render();
+    await screen.findByRole("table", { name: "Radiant" });
+
+    // Structural proof, not a network-call count: apps/web/src/api.ts's own
+    // UN-mocked module (imported past the `vi.mock` above) no longer exports
+    // fetchMatchMitigation at all (deleted, not merely unreferenced), so this
+    // component has nothing left to import and call — a query it fires
+    // cannot silently come back, unlike deleting only the column while
+    // leaving the query mounted would allow.
+    const realApi = await vi.importActual<typeof import("../api")>("../api");
+    expect(
+      (realApi as Record<string, unknown>).fetchMatchMitigation,
+    ).toBeUndefined();
+    // The three surviving queries each fire exactly once MORE — no fourth
+    // query joins them.
+    expect(api.fetchMatchRecord).toHaveBeenCalledTimes(recordCallsBefore + 1);
+    expect(api.fetchMatchHealing).toHaveBeenCalledTimes(healingCallsBefore + 1);
+    expect(api.fetchMatchEffects).toHaveBeenCalledTimes(effectsCallsBefore + 1);
   });
 
   it("shows the criterion-5 verdict label when the summed row is unverified — mixed sum still carries it", async () => {

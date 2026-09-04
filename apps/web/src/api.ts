@@ -628,43 +628,16 @@ export async function fetchMatchDamage(
   );
 }
 
-// --- Match mitigation, healing, effects (Phase 7, 07-06/07-08) -------------
-// The three finders relocated verbatim from the dissolved Phase 1.9
+// --- Match healing, effects (Phase 7, 07-06/07-08) -------------------------
+// Two of the three finders relocated verbatim from the dissolved Phase 1.9
 // (`1.5 D-06`…`D-18`), reached over 07-06's session-scoped routes. Each
 // mirrors `MatchDamageResponse`'s own shape: a `coverage` union answering
 // "was there anything to read", never an error thrown for an honest absence.
-
-export interface MitigationWindow {
-  heroId: number;
-  /** The hero's display name, attached server-side — the web stays thin. */
-  heroName: string;
-  /** From `modifierAbility` — the datafeed's own key. */
-  ability: string;
-  fromSeconds: number;
-  toSeconds: number;
-}
-
-/**
- * **No amount field, at any layer.** The event a mitigation amount would be
- * computed from — `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED` — appears in no
- * parsed replay (`mitigationService.ts`'s own re-check command). Adding one
- * back here would be exactly the invented number `1.5 D-15`'s fallback
- * refuses.
- */
-export interface MatchMitigationResponse {
-  coverage: "ok" | "no-match" | "no-parse" | "no-modifier-stream";
-  windows: MitigationWindow[];
-}
-
-export async function fetchMatchMitigation(
-  steamAccountId: number,
-  matchId: number,
-): Promise<MatchMitigationResponse> {
-  return authedRequest<MatchMitigationResponse>(
-    steamAccountId,
-    `/api/players/${steamAccountId}/matches/${matchId}/mitigation`,
-  );
-}
+// The third, mitigation, shipped alongside them and was RETIRED 07.1-05
+// (D-08/D-10, founder ruling 2026-09-04): the view it fed called a stun
+// landing ON a hero a protection window. `summariseMitigation` survives in
+// `packages/core` as the effects matrix's raw material — the endpoint, its
+// response types and this client no longer exist.
 
 /** One hero's healing given and received, split by source (`1.5 D-16`). */
 export interface HealingHero {

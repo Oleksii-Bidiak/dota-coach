@@ -29,6 +29,16 @@ import type { DerivedModifierEvent } from "../domain/replayDerived";
  * independent of whether `disableKind` (the `controlDurations.ts` route)
  * would call the SAME modifier a stun/root/silence/motion. The two finders
  * read the same stream through two different, non-overlapping questions.
+ *
+ * **D-10 split this module in two (07.1-05, founder ruling 2026-09-04): the
+ * finder below survives, its aggregation does not.** The `/mitigation` view
+ * called a stun landing ON a hero a protection window (`lion_impale` on
+ * Doom, 0:14–0:16, while Doom was the one stunned) — a name was not the
+ * defect, the number was not the thing, and the founder's ruling deletes the
+ * whole view, not only its column. `summariseMitigation`/`ProtectionWindow`/
+ * `MitigationSummary` below are the effects matrix's raw material and stay.
+ * `countProtectionWindowsByHero` — the AGGREGATION that fed the deleted
+ * «Табло» column, and its only call site in the repo — is gone.
  */
 
 /** One protection window — a hero shielded from something, for a span of the match clock. No amount: see the module comment. */
@@ -43,12 +53,6 @@ export interface ProtectionWindow {
 
 export interface MitigationSummary {
   entries: readonly ProtectionWindow[];
-}
-
-/** D-20's «Табло» column: how many protection windows a hero had — a COUNT, never an amount. */
-export interface ProtectionWindowCount {
-  heroId: number;
-  windows: number;
 }
 
 /** `add` before `remove` at an equal timestamp — the same convention `disableIntervals.ts` and `controlDurations.ts` use. */
@@ -117,23 +121,4 @@ export function summariseMitigation(
   }
 
   return { entries };
-}
-
-/**
- * @param summary the output of {@link summariseMitigation}.
- * @param heroIds the match roster — every id gets a row, including one with
- * no window at all, so D-20's column never meets a missing cell.
- */
-export function countProtectionWindowsByHero(
-  summary: MitigationSummary,
-  heroIds: readonly number[],
-): readonly ProtectionWindowCount[] {
-  const counts = new Map<number, number>();
-  for (const entry of summary.entries) {
-    counts.set(entry.heroId, (counts.get(entry.heroId) ?? 0) + 1);
-  }
-  return heroIds.map((heroId) => ({
-    heroId,
-    windows: counts.get(heroId) ?? 0,
-  }));
 }

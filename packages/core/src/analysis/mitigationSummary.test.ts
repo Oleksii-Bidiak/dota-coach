@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { DerivedModifierEvent } from "../domain/replayDerived";
-import {
-  countProtectionWindowsByHero,
-  summariseMitigation,
-  type MitigationSummary,
-} from "./mitigationSummary";
+import * as mitigationSummary from "./mitigationSummary";
+import { summariseMitigation } from "./mitigationSummary";
 
 /** The `modifier(over)` fixture-builder convention `disableIntervals.test.ts` and `controlDurations.test.ts` already use. */
 function event(
@@ -77,69 +74,29 @@ describe("summariseMitigation", () => {
   });
 });
 
-describe("countProtectionWindowsByHero", () => {
-  const summaryFor = (
-    entries: MitigationSummary["entries"],
-  ): MitigationSummary => ({ entries });
-
-  it("returns one row per rostered hero, including one with no window at all — windows: 0, not absent", () => {
-    const rows = countProtectionWindowsByHero(summaryFor([]), ROSTER);
-
-    expect(rows).toEqual(ROSTER.map((heroId) => ({ heroId, windows: 0 })));
-  });
-
-  it("counts by the window's heroId — three windows on one hero, zero on the rest", () => {
-    const rows = countProtectionWindowsByHero(
-      summaryFor([
-        {
-          heroId: 1,
-          ability: "item_black_king_bar",
-          fromSeconds: 0,
-          toSeconds: 5,
-        },
-        {
-          heroId: 1,
-          ability: "item_black_king_bar",
-          fromSeconds: 10,
-          toSeconds: 15,
-        },
-        {
-          heroId: 1,
-          ability: "item_black_king_bar",
-          fromSeconds: 20,
-          toSeconds: 25,
-        },
-      ]),
-      ROSTER,
-    );
-
-    expect(rows).toEqual([
-      { heroId: 1, windows: 3 },
-      { heroId: 2, windows: 0 },
-      { heroId: 3, windows: 0 },
-    ]);
-  });
-
-  it("carries an exact two-field key set — heroId and windows, never an amount", () => {
-    const rows = countProtectionWindowsByHero(summaryFor([]), [1]);
-
-    expect(Object.keys(rows[0] ?? {}).sort()).toEqual(["heroId", "windows"]);
-  });
-});
-
 /**
  * D-10's split (Phase 07.1-05): the `/mitigation` VIEW dies, `summariseMitigation`
- * survives as the effects matrix's raw material. Checked as a SHAPE, not as a
- * file on disk — a file-existence check passes on a module that kept
- * everything, which is exactly the wrong half to get wrong here.
+ * survives as the effects matrix's raw material, `countProtectionWindowsByHero`
+ * — the AGGREGATION that fed the deleted «Табло» column, and its only call
+ * site in the repo — dies with it. Checked as a SHAPE, not as a file on
+ * disk — a file-existence check passes on a module that kept everything,
+ * which is exactly the wrong half to get wrong here.
  *
- * Task 2 (this half): the surviving export is still callable. Task 3 extends
- * this same describe block with the other half — that `countProtectionWindowsByHero`
- * is no longer exported — once it is actually the task that removes it; asserting
- * that here would fail on an ordering this plan chose deliberately.
+ * Both halves of the split are asserted together, in the SAME commit that
+ * makes the second half true (07.1-05 Task 3) — Task 2 could only prove the
+ * first half (the export was still callable) because the aggregation had
+ * not been removed yet; asserting its absence there would have failed on an
+ * ordering this plan chose deliberately.
  */
 describe("the module's public surface — D-10's split (Phase 07.1-05)", () => {
   it("summariseMitigation survives as a callable export — the matrix's raw material", () => {
     expect(typeof summariseMitigation).toBe("function");
+  });
+
+  it("countProtectionWindowsByHero is no longer exported — the aggregation died with the view and its column", () => {
+    expect(
+      (mitigationSummary as Record<string, unknown>)
+        .countProtectionWindowsByHero,
+    ).toBeUndefined();
   });
 });

@@ -150,8 +150,8 @@ describe("parseHashRoute — the room page (SPEC-0073)", () => {
   });
 });
 
-describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Табло» added by Phase 7 D-07, filled to seven by 07-08)", () => {
-  it("names exactly the seven views shipped so far", () => {
+describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Табло» added by Phase 7 D-07, filled to seven by 07-08, «mitigation» retired by 07.1-05)", () => {
+  it("names exactly the six views shipped so far", () => {
     // Named rather than counted, and «room» is the reason. It was the one
     // view the founder drew and deliberately left out — and when its spec
     // landed (SPEC-0073) it arrived as an ADDRESSED PAGE, `#/room/<token>`,
@@ -162,11 +162,13 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Та
       "report",
       "timeline",
       "damage",
-      "mitigation",
       "healing",
       "effects",
     ]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
+    // Retired 07.1-05 (D-08/D-10) — see the case below for the round-trip
+    // an old bookmark still gets.
+    expect(MATCH_VIEW_IDS).not.toContain("mitigation");
   });
 
   it("puts «Табло» first — D-07's «first in the row»", () => {
@@ -178,12 +180,14 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Та
   it("ships the Phase-1.9 finder views now that they have content (Phase 7, 07-08)", () => {
     // Until 07-08, D-20's other three ids were deliberately absent — the
     // same shape this file uses for «room» — because a shipped tab with no
-    // screen behind it is noise. 07-08 built `MitigationSection.tsx`,
-    // `HealingSection.tsx` and `EffectsSection.tsx` plus their view
-    // wrappers, so this case is now the INVERSE of what it asserted before:
-    // each id is present, and round-trips through `matchHref`/`parseHashRoute`
-    // like every other view.
-    for (const nowShipped of ["mitigation", "healing", "effects"] as const) {
+    // screen behind it is noise. 07-08 built `HealingSection.tsx` and
+    // `EffectsSection.tsx` plus their view wrappers, so this case is now the
+    // INVERSE of what it asserted before: each id is present, and
+    // round-trips through `matchHref`/`parseHashRoute` like every other
+    // view. The third, «mitigation», shipped alongside them and was retired
+    // eleven days later (07.1-05) — see the case below for its own
+    // round-trip, now to the report rather than to itself.
+    for (const nowShipped of ["healing", "effects"] as const) {
       expect(MATCH_VIEW_IDS).toContain(nowShipped);
       expect(parseHashRoute(matchHref(8865035960, nowShipped))).toEqual({
         name: "match",
@@ -191,6 +195,17 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Та
         viewId: nowShipped,
       });
     }
+  });
+
+  it("resolves the retired «mitigation» id to the report — the same fallback the other two retired ids already use (07.1-05, D-08/D-10)", () => {
+    // Not a redirect: the fragment `matchHref` would have built for this id
+    // before the retirement round-trips through the SAME `?? "report"`
+    // fallback every unnamed id already uses — no 404, no special case.
+    expect(parseHashRoute("#/match/8865035960/mitigation")).toEqual({
+      name: "match",
+      matchId: 8865035960,
+      viewId: "report",
+    });
   });
 
   it("resolves «Табло» at the founder's own probe match", () => {

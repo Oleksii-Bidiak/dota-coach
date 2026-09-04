@@ -30,6 +30,13 @@ import { useEffect, useRef, useState } from "react";
  * state. The struck paragraph is kept in place, not deleted, so the wait it
  * describes is recorded rather than drifted.
  *
+ * **«Мітигація» is RETIRED (07.1-05, D-08/D-10, founder ruling 2026-09-04).**
+ * The target-set paragraph above named it as one of D-20's six — it shipped,
+ * then was deleted eleven days later, on the founder's own reading of the
+ * screen it produced (a stun landing ON a hero, called a protection window).
+ * See the block below `MATCH_VIEW_IDS` for the retirement itself; this note
+ * exists so the paragraph above is not read as still-current.
+ *
  * **«Кімната» is deliberately absent** (founder, 2026-08-13). The room is a
  * large spec of its own and this row appends with no URL migration, so waiting
  * costs nothing. A `proposal` chip is honest inside Design; in a product
@@ -61,12 +68,22 @@ import { useEffect, useRef, useState } from "react";
 // plus «Табло» — and `routing.test.ts`'s own «keeps the Phase-1.9 views out
 // until they have content» case is the exact test 07-08 makes true rather
 // than deletes.
+//
+// **«mitigation» is RETIRED (07.1-05, D-08/D-10, founder ruling 2026-09-04):**
+// the same shape as «frames» and «breakdown» above — the id is removed from
+// the array below, not renamed. The screen it named listed a stun landing ON
+// a hero as a protection window (`lion_impale` on Doom, 0:14–0:16, while Doom
+// was the one stunned); a name was not the defect, the number was not the
+// thing. `summariseMitigation` (`packages/core`) survives as the effects
+// matrix's raw material — only the VIEW, the section, the route and the
+// scoreboard column are gone. An old `#/match/<id>/mitigation` bookmark
+// resolves to the report via the same `?? "report"` fallback below, unchanged
+// — no redirect, no URL migration, exactly like the other two retired ids.
 export const MATCH_VIEW_IDS = [
   "scoreboard",
   "report",
   "timeline",
   "damage",
-  "mitigation",
   "healing",
   "effects",
 ] as const;

@@ -114,15 +114,13 @@ export interface UiStrings {
   scoreboardAegisSnatched: string;
   scoreboardRapiersPurchased: string;
   /**
-   * D-20's three summary columns (Phase 7, 07-09) — one per finder, each cell
-   * a link into its own detail view. Mitigation is a COUNT (there is no
-   * amount to summarise), healing is the response's own `healingGiven`,
-   * duration is `sumControlDurationByHero`'s per-hero total.
-   * `scoreboardSummaryLinkLabel` builds every cell's accessible name — hero,
-   * formatted value, destination view — so three otherwise-identical links
-   * read distinctly to a screen reader.
+   * D-20's summary columns (Phase 7, 07-09; a third, mitigation, retired by
+   * 07.1-05) — one per surviving finder, each cell a link into its own
+   * detail view. Healing is the response's own `healingGiven`, duration is
+   * `sumControlDurationByHero`'s per-hero total. `scoreboardSummaryLinkLabel`
+   * builds every cell's accessible name — hero, formatted value, destination
+   * view — so otherwise-identical links read distinctly to a screen reader.
    */
-  scoreboardMitigationWindows: string;
   scoreboardHealingGiven: string;
   scoreboardControlDuration: string;
   scoreboardSummaryLinkLabel: (
@@ -474,24 +472,11 @@ export interface UiStrings {
   damageSourcesLabel: string;
   damagePlainAttack: string;
   /**
-   * The three finder views (Phase 7, 07-08), relocated verbatim from the
-   * dissolved Phase 1.9 (`1.5 D-06`…`D-18`). «Мітигація» — protection
-   * windows, structurally no amount column.
+   * Two of the three finder views (Phase 7, 07-08), relocated verbatim from
+   * the dissolved Phase 1.9 (`1.5 D-06`…`D-18`). The third, «Мітигація», was
+   * retired by 07.1-05 (D-08/D-10, founder ruling 2026-09-04) — the view
+   * called a stun landing ON a hero a protection window.
    */
-  viewMitigation: string;
-  regionMitigationView: string;
-  mitigationViewLead: string;
-  mitigationHeading: string;
-  mitigationNoStream: string;
-  /** `DataTable`'s own `empty` string — reached when a parsed match had no protection windows at all. */
-  mitigationEmpty: string;
-  mitigationHeroColumnLabel: string;
-  mitigationAbilityColumnLabel: string;
-  mitigationFromColumnLabel: string;
-  mitigationToColumnLabel: string;
-  /** The named hole where the amount column would go (`1.5 D-15`) — see `MitigationSection.tsx`'s own doc comment for why. */
-  mitigationAmountHeading: string;
-  mitigationAmountUnnamed: string;
   /** «Хіл» — who healed whom, regen and lifesteal kept apart (`1.5 D-16`). */
   viewHealing: string;
   regionHealingView: string;
@@ -735,7 +720,6 @@ const en: UiStrings = {
   scoreboardTripleKills: "Triple kills",
   scoreboardAegisSnatched: "Aegis snatched",
   scoreboardRapiersPurchased: "Rapiers bought",
-  scoreboardMitigationWindows: "Protection windows",
   scoreboardHealingGiven: "Healing given",
   scoreboardControlDuration: "Control duration",
   scoreboardSummaryLinkLabel: (hero, value, viewLabel) =>
@@ -1003,21 +987,6 @@ const en: UiStrings = {
     "Illusions and owned wards already credit their owner (SPEC-0058) — this line no longer holds every entry the vendor itself leaves blank. What remains is mostly a unit whose ownership changed mid-match faster than our current join can follow, most often a dominated neutral creep: rather than guess who owned it at that moment, we leave it unnamed here instead of crediting the wrong hero.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
-  viewMitigation: "Mitigation",
-  regionMitigationView: "Mitigation breakdown",
-  mitigationViewLead:
-    "Protection windows per hero, over the whole game — who was shielded, from what, and for how long.",
-  mitigationHeading: "Mitigation: protection windows",
-  mitigationNoStream:
-    "No modifier stream was banked for this match, so protection windows cannot be listed.",
-  mitigationEmpty: "No protection windows in this match.",
-  mitigationHeroColumnLabel: "Hero",
-  mitigationAbilityColumnLabel: "Ability",
-  mitigationFromColumnLabel: "From",
-  mitigationToColumnLabel: "To",
-  mitigationAmountHeading: "Amount mitigated",
-  mitigationAmountUnnamed:
-    "Not shown: DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — the event an amount would be read from — appears in no parsed replay at all. A guess would be an invented number, so this column stays absent rather than filled with one.",
   viewHealing: "Healing",
   regionHealingView: "Healing breakdown",
   healingViewLead:
@@ -1191,7 +1160,6 @@ const uk: UiStrings = {
   scoreboardTripleKills: "Потрійні вбивства",
   scoreboardAegisSnatched: "Забрано Aegis",
   scoreboardRapiersPurchased: "Куплено Рапір",
-  scoreboardMitigationWindows: "Захисні вікна",
   scoreboardHealingGiven: "Дано хілу",
   scoreboardControlDuration: "Тривалість контролю",
   scoreboardSummaryLinkLabel: (hero, value, viewLabel) =>
@@ -1458,21 +1426,6 @@ const uk: UiStrings = {
     "Ілюзії та варди вже зараховані власнику (SPEC-0058) — цей рядок більше не тримає все, що вендор лишає без імені. Що залишилось — здебільшого юніт, чиє володіння змінювалось усередині матчу швидше, ніж встигає простежити наше поточне зіставлення, найчастіше — домінований нейтрал: замість вгадувати, кому він належав у той момент, ми лишаємо рядок без імені, а не приписуємо не тому герою.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
-  viewMitigation: "Мітигація",
-  regionMitigationView: "Подробиці про мітигацію",
-  mitigationViewLead:
-    "Вікна захисту по кожному герою за всю гру — кого захищали, від чого і як довго.",
-  mitigationHeading: "Мітигація: вікна захисту",
-  mitigationNoStream:
-    "Для цього матчу потік модифікаторів не забанковано, тож вікна захисту перелічити нема з чого.",
-  mitigationEmpty: "У цьому матчі вікон захисту немає.",
-  mitigationHeroColumnLabel: "Герой",
-  mitigationAbilityColumnLabel: "Здібність",
-  mitigationFromColumnLabel: "Від",
-  mitigationToColumnLabel: "До",
-  mitigationAmountHeading: "Обсяг мітигації",
-  mitigationAmountUnnamed:
-    "Не показано: подія, з якої читався б обсяг — DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — не з'являється в жодному розпарсеному реплеї. Вгадування було б вигаданим числом, тож ця колонка лишається відсутньою, а не заповненою ним.",
   viewHealing: "Хіл",
   regionHealingView: "Подробиці про хіл",
   healingViewLead:
