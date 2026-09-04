@@ -354,3 +354,52 @@ names, `streamColumnValues` reading it) is correct hardening and stands. Why
 01.4-07 read NULL was never established; a read keyed by payload name rather
 than column is an unverified hypothesis. Full statement: `STATE.md` § Decisions
 and `01.4-07-SUMMARY.md`'s correction block.
+
+---
+
+## 25. Чотири дефекти подання, схвалені до виправлення 2026-09-04 — ще не зроблені
+
+**Status:** open. Approved by the founder on 2026-09-04 («зараз, до закриття
+фази») after he inspected match `8978267656` for Phase 7's criterion 6 and
+answered «не можу судити через подання». Recorded here because they were agreed
+in conversation and existed nowhere on disk — his own standing request is that
+deferred items be written down rather than carried between sessions.
+
+**In Phase 7's own scope** (the «Табло» summary columns 07-09 shipped):
+
+1. **`scoreboardControlDuration` has no direction.** The column reads «Контроль»
+   and the founder guessed it meant control applied TO the hero. It is control
+   the hero APPLIED — `sumControlDurationByHero`'s own doc says «every id gets a
+   row, including one that applied no control at all». Proposed: «Контролю
+   накладено». Wording not yet ratified.
+2. **`scoreboardHealingGiven` reads «Дано хілу»** and his first thought was
+   «дровка не хілить». Whoever fixes this must first read what
+   `summariseMatchHealing` counts — in particular whether self-healing is
+   included — and label accordingly, rather than picking a prettier phrase.
+
+**Outside Phase 7** (SPEC-0046 and earlier, same defect class):
+
+3. **`DamageSection.tsx` renders a real zero as a BLANK cell.** `heroColumns`'
+   `numeric(..., blankWhenZero)` does `if (blankWhenZero && n <= 0) return ""`,
+   and the module comment argues FOR it («a column of zeros on most heroes would
+   still be noise»). This directly contradicts Phase 7's criterion 4 — absent
+   means «the parser could not read it», zero means zero — so the app now ships
+   two opposite conventions in adjacent tables. The founder hit it: Doom's blank
+   «Від його юнітів» and «По собі» cells are real zeros, and he read them as
+   missing data.
+4. **The damage table mixes dealt and received with no separation.** «По героях,
+   разом» sits beside «Від героїв» — one is damage dealt, the other damage
+   taken — with no grouping, colour or prefix to tell them apart. Valve solves
+   the same problem with separate blocks and headers
+   (`.planning/reference/screens/06-details-damage-mitigated.jpg`). Also: the
+   «Командний шар» section sits FIRST on the match page and carries nothing the
+   founder found useful.
+
+**Why these are not Phase 7.1's job.** 7.1 rebuilds «Ефекти» as an ability ×
+hero matrix and then extends that shape to «Шкода» and «Лікування». These four
+are corrections to what is on screen TODAY, cheap, and agreed before that
+rebuild starts. Doing them inside 7.1 would hide four honest bug fixes inside a
+redesign.
+
+Re-check whether #3 is still live with:
+`grep -n "blankWhenZero" apps/web/src/components/DamageSection.tsx`
