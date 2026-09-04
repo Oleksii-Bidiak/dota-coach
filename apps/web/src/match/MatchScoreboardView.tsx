@@ -2,10 +2,11 @@ import { useId, useState } from "react";
 
 import { CountersSection } from "../components/CountersSection";
 import { EconomyCurveSection } from "../components/EconomyCurveSection";
+import { ItemisationTimelineSection } from "../components/ItemisationTimelineSection";
 import { ScoreboardSection } from "../components/ScoreboardSection";
 import { useUiStrings } from "../i18n";
 
-type ScoreboardTab = "scoreboard" | "economy";
+type ScoreboardTab = "scoreboard" | "economy" | "itemisation";
 
 /**
  * «Табло» (Phase 7, D-07) — the FIRST view in the row: the Dota-client
@@ -20,8 +21,12 @@ type ScoreboardTab = "scoreboard" | "economy";
  * of the marker-noise objection: «Крива стає повною історією економіки в
  * одному місці… можна зробити окремою вкладкою в таблиці.» A tab is a state
  * of THIS view, not a new address (`.claude/rules/frontend.md`) — it does
- * not touch `MATCH_VIEW_IDS` or the hash, and both panels stay mounted with
+ * not touch `MATCH_VIEW_IDS` or the hash, and all panels stay mounted with
  * `hidden` toggled, so switching tabs never re-fetches the shared query.
+ *
+ * **D-09's itemisation timeline (07-07 Task 3)** is the THIRD tab, on the
+ * same shell — one shared time axis, one row per player, the only shape
+ * where "what did the enemies have at that second" is readable.
  */
 export function MatchScoreboardView({
   steamAccountId,
@@ -37,6 +42,8 @@ export function MatchScoreboardView({
   const scoreboardPanelId = `${baseId}-scoreboard-panel`;
   const economyTabId = `${baseId}-economy-tab`;
   const economyPanelId = `${baseId}-economy-panel`;
+  const itemisationTabId = `${baseId}-itemisation-tab`;
+  const itemisationPanelId = `${baseId}-itemisation-panel`;
 
   const tabButtonClass = (active: boolean) =>
     `-mb-px inline-flex items-center gap-2 border-b pb-2 font-mono text-label tracking-label uppercase transition-colors ${
@@ -81,6 +88,17 @@ export function MatchScoreboardView({
         >
           {t.economyTabLabel}
         </button>
+        <button
+          type="button"
+          role="tab"
+          id={itemisationTabId}
+          aria-selected={tab === "itemisation"}
+          aria-controls={itemisationPanelId}
+          onClick={() => setTab("itemisation")}
+          className={tabButtonClass(tab === "itemisation")}
+        >
+          {t.itemisationTabLabel}
+        </button>
       </div>
 
       <div
@@ -102,6 +120,19 @@ export function MatchScoreboardView({
         className="flex flex-col gap-4"
       >
         <EconomyCurveSection
+          steamAccountId={steamAccountId}
+          matchId={matchId}
+        />
+      </div>
+
+      <div
+        role="tabpanel"
+        id={itemisationPanelId}
+        aria-labelledby={itemisationTabId}
+        hidden={tab !== "itemisation"}
+        className="flex flex-col gap-4"
+      >
+        <ItemisationTimelineSection
           steamAccountId={steamAccountId}
           matchId={matchId}
         />

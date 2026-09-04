@@ -173,6 +173,28 @@ export interface UiStrings {
     minute: number,
     clock: string,
   ) => string;
+  /**
+   * D-09's itemisation timeline (Phase 7, 07-07) — the THIRD tab inside
+   * «Табло», beside the scoreboard and the economy curve. One shared time
+   * axis, one row per player — the only shape where "what did the enemies
+   * have at that second" is readable.
+   */
+  itemisationTabLabel: string;
+  itemisationViewLead: string;
+  /** The whole axis+rows group's accessible name — a positioned-div
+   * timeline is otherwise unreadable to a screen reader. */
+  itemisationAxisLabel: string;
+  /** Every purchase is a focusable element; this is its accessible name. */
+  itemisationPurchaseLabel: (itemName: string, clock: string) => string;
+  /** The skill build's own heading — level-up times and ability upgrades,
+   * per player (must_haves truth), rendered as an accessible summary. */
+  itemisationSkillBuildHeading: string;
+  itemisationLevelUpLine: (
+    heroName: string,
+    level: number,
+    clock: string,
+    abilityId: number | undefined,
+  ) => string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -584,6 +606,16 @@ const en: UiStrings = {
       : `Minute ${minute} — ${hero} died at ${clock}, gold lost: ${goldLost.toLocaleString()}`,
   economyPurchaseMarkerLine: (hero, item, minute, clock) =>
     `Minute ${minute} — ${hero} bought ${item} at ${clock}`,
+  itemisationTabLabel: "Itemisation",
+  itemisationViewLead:
+    "All ten players' purchases on one shared time axis — pick a second and read down every row to see what everyone had at that moment.",
+  itemisationAxisLabel: "Itemisation timeline",
+  itemisationPurchaseLabel: (itemName, clock) => `${itemName} at ${clock}`,
+  itemisationSkillBuildHeading: "Skill build",
+  itemisationLevelUpLine: (hero, level, clock, abilityId) =>
+    abilityId === undefined
+      ? `${hero} — level ${level} at ${clock}`
+      : `${hero} — level ${level} at ${clock} (ability ${abilityId})`,
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -951,6 +983,16 @@ const uk: UiStrings = {
       : `Хвилина ${minute} — ${hero} загинув о ${clock}, втрачено золота: ${goldLost.toLocaleString()}`,
   economyPurchaseMarkerLine: (hero, item, minute, clock) =>
     `Хвилина ${minute} — ${hero} придбав ${item} о ${clock}`,
+  itemisationTabLabel: "Предмети",
+  itemisationViewLead:
+    "Покупки всіх десятьох на одній спільній осі часу — обери секунду і прочитай усі рядки, щоб побачити, що мав кожен у цей момент.",
+  itemisationAxisLabel: "Таймлайн предметів",
+  itemisationPurchaseLabel: (itemName, clock) => `${itemName} о ${clock}`,
+  itemisationSkillBuildHeading: "Білд навичок",
+  itemisationLevelUpLine: (hero, level, clock, abilityId) =>
+    abilityId === undefined
+      ? `${hero} — рівень ${level} о ${clock}`
+      : `${hero} — рівень ${level} о ${clock} (навичка ${abilityId})`,
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",

@@ -155,7 +155,7 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
   });
 });
 
-describe("MatchScoreboardView — Phase 7, D-13's tab shell (07-05 Task 3)", () => {
+describe("MatchScoreboardView — Phase 7, D-13's tab shell (07-05 Task 3) and D-09's itemisation tab (07-07 Task 3)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
@@ -175,29 +175,46 @@ describe("MatchScoreboardView — Phase 7, D-13's tab shell (07-05 Task 3)", () 
       },
       deaths: [],
       purchases: [],
+      itemisation: {
+        axis: { fromSeconds: 0, toSeconds: 2000 },
+        rows: tenRows().map((row) => ({
+          heroId: row.heroId,
+          isRadiant: row.isRadiant,
+          purchases: [],
+        })),
+      },
     });
   });
 
-  it("exposes exactly two tabs by getByRole, both keyboard-reachable and labelled", async () => {
+  it("exposes exactly three tabs by getByRole, all keyboard-reachable and labelled", async () => {
     render();
 
     const tablist = await screen.findByRole("tablist", {
       name: "Розділи запису матчу",
     });
+    const tabs = within(tablist).getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+
     const scoreboardTab = within(tablist).getByRole("tab", {
       name: "Рахунок",
     });
     const economyTab = within(tablist).getByRole("tab", { name: "Економіка" });
+    const itemisationTab = within(tablist).getByRole("tab", {
+      name: "Предмети",
+    });
     expect(scoreboardTab).toHaveAttribute("aria-selected", "true");
     expect(economyTab).toHaveAttribute("aria-selected", "false");
+    expect(itemisationTab).toHaveAttribute("aria-selected", "false");
 
-    // Tab to focus, Enter to activate — no mouse.
+    // Tab to focus, Enter to activate — no mouse — through all three.
     await userEvent.tab();
     expect(scoreboardTab).toHaveFocus();
     await userEvent.tab();
     expect(economyTab).toHaveFocus();
+    await userEvent.tab();
+    expect(itemisationTab).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    expect(economyTab).toHaveAttribute("aria-selected", "true");
+    expect(itemisationTab).toHaveAttribute("aria-selected", "true");
   });
 
   it("activating the economy tab reveals the curve panel and hides the scoreboard panel", async () => {
@@ -220,9 +237,26 @@ describe("MatchScoreboardView — Phase 7, D-13's tab shell (07-05 Task 3)", () 
     ).toBeInTheDocument();
   });
 
+  it("activating the itemisation tab reveals its panel and hides the scoreboard and economy panels", async () => {
+    render();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Предмети" }));
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Чиста вартість" }),
+    ).not.toBeInTheDocument();
+    // The itemisation panel's own axis+rows group — `ItemisationTimelineSection`'s
+    // own aria-label, distinct from the tab's own accessible name.
+    expect(
+      await screen.findByRole("group", { name: "Таймлайн предметів" }),
+    ).toBeInTheDocument();
+  });
+
   it("does not turn the tab into a new address — MATCH_VIEW_IDS is untouched by this component", async () => {
     render();
     await userEvent.click(screen.getByRole("tab", { name: "Економіка" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Предмети" }));
     // The hash-based view row lives in routing.ts, which this component never
     // touches — asserted structurally here by confirming no navigation
     // element re-renders as a side effect of the tab click.
