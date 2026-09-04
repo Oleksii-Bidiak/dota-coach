@@ -1,5 +1,6 @@
 import { displayNameForKey, heroName } from "@dotacoach/core";
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
@@ -214,5 +215,139 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     expect(
       screen.queryByText(ui.uk.effectsUnverifiedHeading),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02, D-02)", () => {
+  /** hero 31's self cell: an `add` with no paired `remove` — a count with no closed span. */
+  function rowWithUnpairedSelfCell(): api.AbilityMatrixRow {
+    return matrixRow({
+      cells: {
+        self: { "31": { count: 2, totalSeconds: undefined } },
+        ally: { "8": { count: 1, totalSeconds: 5 } },
+        enemy: {},
+      },
+      totals: {
+        self: { count: 2, totalSeconds: undefined },
+        ally: { count: 1, totalSeconds: 5 },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    });
+  }
+
+  it("finds the toggle by its accessible group name and switches a cell's reading from seconds to count", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const group = screen.getByRole("group", {
+      name: ui.uk.abilityMatrixModeLabel,
+    });
+    const allyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    // Columns: ability, hero(8), hero(31), hero(14), total — hero 8's ally
+    // cell (index 1) is matrixRow()'s default: count 1, totalSeconds 5.
+    const durationCells = within(
+      within(allyBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(durationCells[1]).toHaveTextContent(ui.uk.effectsSecondsValue(5));
+
+    await user.click(
+      within(group).getByRole("radio", {
+        name: ui.uk.abilityMatrixModeCount,
+      }),
+    );
+
+    const countCells = within(
+      within(allyBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(countCells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
+    expect(countCells[1]).not.toHaveTextContent(ui.uk.effectsSecondsValue(5));
+  });
+
+  it("keeps an absent cell as an em dash in both modes — absence never becomes a zero", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    // hero 31's ally cell (index 2): no `add` ever landed here.
+    const durationCells = within(
+      within(allyBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(durationCells[2]).toHaveTextContent("—");
+
+    await user.click(
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+    );
+
+    const countCells = within(
+      within(allyBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(countCells[2]).toHaveTextContent("—");
+  });
+
+  it("shows an em dash in duration mode and the real count in count mode for a cell whose adds never paired", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowWithUnpairedSelfCell()],
+          heroIds: HERO_IDS,
+          population: 1,
+        },
+      }),
+    );
+
+    render();
+
+    const selfBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixSelfHeading,
+    });
+    // hero 31's self cell (index 2): count 2, no closed span.
+    const durationCells = within(
+      within(selfBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(durationCells[2]).toHaveTextContent("—");
+
+    await user.click(
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+    );
+
+    const countCells = within(
+      within(selfBlock).getByRole("table"),
+    ).getAllByRole("cell");
+    expect(countCells[2]).toHaveTextContent(ui.uk.abilityMatrixCountValue(2));
+  });
+
+  it("does not refetch when the mode changes — the toggle is presentation only", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    // The module-level mock's call count is not reset between tests in this
+    // file, so this asserts NO GROWTH from this render's own baseline —
+    // never a hardcoded absolute count, which would be a false failure
+    // depending on test order.
+    const callsBeforeToggle = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+
+    await user.click(
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+    );
+    await user.click(
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeDuration }),
+    );
+
+    expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
   });
 });

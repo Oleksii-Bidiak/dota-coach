@@ -1,11 +1,17 @@
 import { heroName } from "@dotacoach/core";
-import { Card, SectionHeading } from "@dotacoach/ui";
+import { Card, Radio, SectionHeading } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { fetchMatchEffects, type MatchEffectsResponse } from "../api";
 import { useUiStrings } from "../i18n";
-import { AbilityMatrixTable } from "./AbilityMatrixTable";
+import {
+  AbilityMatrixTable,
+  type AbilityMatrixMode,
+} from "./AbilityMatrixTable";
 import { EffectsUnverifiedLabel } from "./EffectsSection";
+
+const MODE_GROUP_NAME = "ability-matrix-mode";
 
 /**
  * The ability × hero matrix section (Phase 7.1, 07.1-01) — the exemplar
@@ -21,6 +27,12 @@ import { EffectsUnverifiedLabel } from "./EffectsSection";
  * On `EffectsSection.tsx`'s own fetch/body split: `EffectMatrixSection`
  * fetches, `EffectMatrixSectionBody` renders and is testable from a fixture
  * with no network mock.
+ *
+ * **D-02's duration/count toggle lives here, as local state, never in the
+ * query key.** Both readings are already on `data.matrix` — `AbilityMatrixCell`
+ * carries `count` AND `totalSeconds` — so flipping the toggle is pure
+ * presentation: it re-renders `AbilityMatrixTable` with the same `rows`, never
+ * refetches and never invalidates anything.
  */
 export function EffectMatrixSection({
   steamAccountId,
@@ -45,6 +57,7 @@ export function EffectMatrixSectionBody({
   data: MatchEffectsResponse;
 }) {
   const t = useUiStrings();
+  const [mode, setMode] = useState<AbilityMatrixMode>("duration");
   // Criterion 5's label reads the SAME flag `EffectsSection.tsx` reads off
   // this response — never re-derived from the matrix's own rows, so the
   // day a referee lands and core flips one constant, both surfaces stop
@@ -59,20 +72,46 @@ export function EffectMatrixSectionBody({
           <p className="text-sm text-muted">{t.abilityMatrixNoStream}</p>
         </Card>
       ) : (
-        <AbilityMatrixTable
-          rows={data.matrix.rows}
-          heroIds={data.matrix.heroIds}
-          labels={{
-            ability: t.abilityMatrixAbilityColumnLabel,
-            total: t.abilityMatrixTotalColumnLabel,
-            self: t.abilityMatrixSelfHeading,
-            ally: t.abilityMatrixAllyHeading,
-            enemy: t.abilityMatrixEnemyHeading,
-            empty: t.abilityMatrixEmpty,
-            heroName,
-            seconds: t.effectsSecondsValue,
-          }}
-        />
+        <>
+          {/* D-02: one control governs all three blocks below — never a
+              per-block toggle, which would be three places to read a
+              different answer from. */}
+          <fieldset className="mt-3 flex flex-wrap items-center gap-4">
+            <legend className="text-copy-sm text-body">
+              {t.abilityMatrixModeLabel}
+            </legend>
+            <Radio
+              name={MODE_GROUP_NAME}
+              value="duration"
+              label={t.abilityMatrixModeDuration}
+              checked={mode === "duration"}
+              onChange={() => setMode("duration")}
+            />
+            <Radio
+              name={MODE_GROUP_NAME}
+              value="count"
+              label={t.abilityMatrixModeCount}
+              checked={mode === "count"}
+              onChange={() => setMode("count")}
+            />
+          </fieldset>
+          <AbilityMatrixTable
+            rows={data.matrix.rows}
+            heroIds={data.matrix.heroIds}
+            mode={mode}
+            labels={{
+              ability: t.abilityMatrixAbilityColumnLabel,
+              total: t.abilityMatrixTotalColumnLabel,
+              self: t.abilityMatrixSelfHeading,
+              ally: t.abilityMatrixAllyHeading,
+              enemy: t.abilityMatrixEnemyHeading,
+              empty: t.abilityMatrixEmpty,
+              heroName,
+              seconds: t.effectsSecondsValue,
+              count: t.abilityMatrixCountValue,
+            }}
+          />
+        </>
       )}
       {anyUnverified && <EffectsUnverifiedLabel />}
     </section>

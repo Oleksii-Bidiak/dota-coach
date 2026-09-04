@@ -31,6 +31,15 @@ import { optionalNumeric } from "./dataTableHelpers";
  * 07.1-02)** via `AbilityLabel` — falling back to the raw datafeed key when
  * no name is verified, with the raw key always reachable via a tooltip.
  *
+ * **The `mode` prop (D-02) switches every cell — and the total column —
+ * between the seconds total and the occurrence count for the SAME
+ * `AbilityMatrixCell`.** Both numbers are already on the response this
+ * component receives; the mode never triggers a fetch and this component
+ * still computes nothing beyond picking which already-present field a
+ * column reads. The toggle CONTROL itself lives one level up, in
+ * `EffectMatrixSection.tsx` — one control governs all three blocks, on
+ * Valve's own «ЕФЕКТИ» layout where a single toggle governs the whole tab.
+ *
  * No fetching, no `useQuery` — a caller passes `rows`/`heroIds` off an
  * already-fetched response and this component computes nothing beyond
  * building `DataColumn`s (`.claude/rules/analysis-quality.md`: the renderer
@@ -38,6 +47,9 @@ import { optionalNumeric } from "./dataTableHelpers";
  */
 
 const RELATIONS: readonly CasterRelation[] = ["self", "ally", "enemy"];
+
+/** D-02's toggle: which of `AbilityMatrixCell`'s two already-present fields a column reads. */
+export type AbilityMatrixMode = "duration" | "count";
 
 export interface AbilityMatrixLabels {
   ability: string;
@@ -48,12 +60,14 @@ export interface AbilityMatrixLabels {
   empty: string;
   heroName: (heroId: number) => string;
   seconds: (value: number) => string;
+  count: (value: number) => string;
 }
 
 export interface AbilityMatrixTableProps {
   rows: readonly AbilityMatrixRow[];
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
+  mode: AbilityMatrixMode;
 }
 
 function headingFor(
@@ -78,17 +92,28 @@ function cellFor(
   return row.cells[relation][String(heroId)];
 }
 
+/** Reads the field `mode` selects off an already-computed cell — never recomputed, always presence-tested (`=== undefined`, never truthiness). */
+function cellValueFor(
+  cell: AbilityMatrixCell | undefined,
+  mode: AbilityMatrixMode,
+): number | undefined {
+  if (cell === undefined) return undefined;
+  return mode === "duration" ? cell.totalSeconds : cell.count;
+}
+
 function columnsFor(
   relation: CasterRelation,
   heroIds: readonly number[],
   labels: AbilityMatrixLabels,
+  mode: AbilityMatrixMode,
 ): DataColumn<AbilityMatrixRow>[] {
+  const format = mode === "duration" ? labels.seconds : labels.count;
   const heroColumns = heroIds.map((heroId) =>
     optionalNumeric<AbilityMatrixRow>(
       String(heroId),
       labels.heroName(heroId),
-      (row) => cellFor(row, relation, heroId)?.totalSeconds,
-      labels.seconds,
+      (row) => cellValueFor(cellFor(row, relation, heroId), mode),
+      format,
     ),
   );
   return [
@@ -101,8 +126,8 @@ function columnsFor(
     optionalNumeric<AbilityMatrixRow>(
       "total",
       labels.total,
-      (row) => row.totals[relation].totalSeconds,
-      labels.seconds,
+      (row) => cellValueFor(row.totals[relation], mode),
+      format,
     ),
   ];
 }
@@ -111,6 +136,7 @@ export function AbilityMatrixTable({
   rows,
   heroIds,
   labels,
+  mode,
 }: AbilityMatrixTableProps) {
   return (
     <>
@@ -129,7 +155,7 @@ export function AbilityMatrixTable({
               <div className="min-w-[960px]">
                 <DataTable
                   label={heading}
-                  columns={columnsFor(relation, heroIds, labels)}
+                  columns={columnsFor(relation, heroIds, labels, mode)}
                   rows={rows}
                   rowKey={(row) => row.abilityKey}
                   empty={labels.empty}

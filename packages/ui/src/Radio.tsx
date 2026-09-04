@@ -12,8 +12,9 @@ export interface RadioProps {
 /**
  * One option out of a set.
  *
- * **No screen uses this yet** (SPEC-0062 §b) — `QuizQuestionCard` builds its
- * own radios, and it predates this by two specs.
+ * First screen: Phase 7.1, 07.1-02, D-02 — the ability × hero matrix's
+ * duration/count toggle. Valve's own «ЕФЕКТИ» tab has one radio group
+ * governing all three relation blocks at once (`EffectMatrixSection.tsx`).
  *
  * Same construction as `Checkbox`: the real input keeps arrow-key navigation
  * within the group, which no custom implementation gets for free, and only its

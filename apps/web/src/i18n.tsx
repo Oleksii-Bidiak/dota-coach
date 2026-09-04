@@ -557,6 +557,17 @@ export interface UiStrings {
    */
   abilityMatrixRawKeyTitle: (key: string) => string;
   /**
+   * D-02's duration/count toggle — ONE control governs all three relation
+   * blocks (Valve's own «ЕФЕКТИ» has a single toggle for the whole tab).
+   * «Стан тричі по 0.4с» and «стан раз на 1.2с» are different facts, and
+   * both readings are already on the response; the toggle never refetches.
+   */
+  abilityMatrixModeLabel: string;
+  abilityMatrixModeDuration: string;
+  abilityMatrixModeCount: string;
+  /** A cell/total's occurrence count in count mode. */
+  abilityMatrixCountValue: (count: number) => string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -1009,6 +1020,10 @@ const en: UiStrings = {
   abilityMatrixAllyHeading: "Applied to allies",
   abilityMatrixEnemyHeading: "Applied to enemies",
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
+  abilityMatrixModeLabel: "Show",
+  abilityMatrixModeDuration: "Duration",
+  abilityMatrixModeCount: "Count",
+  abilityMatrixCountValue: (count) => `×${count}`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1449,6 +1464,11 @@ const uk: UiStrings = {
   abilityMatrixAllyHeading: "На союзників",
   abilityMatrixEnemyHeading: "На ворогів",
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
+  abilityMatrixModeLabel: "Показати",
+  abilityMatrixModeDuration: "Тривалість",
+  abilityMatrixModeCount: "Кількість",
+  abilityMatrixCountValue: (count) =>
+    `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>

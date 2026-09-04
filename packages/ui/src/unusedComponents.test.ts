@@ -39,7 +39,6 @@ const UNUSED = [
   "Pagination",
   "ProgressBar",
   "Quote",
-  "Radio",
   "Select",
   "Switch",
   "Tag",
@@ -68,6 +67,9 @@ const IN_USE = [
   // Same migration, same reasoning — the report's finding row.
   "InsightCard",
   "QuizQuestionCard",
+  // Phase 7.1, 07.1-02 (D-02) — the ability × hero matrix's duration/count
+  // toggle, the first screen to use this component.
+  "Radio",
   "ReconstructionMap",
   "SectionHeading",
   // «Вхід і матчі»'s canonical header strip (SPEC-0075 Phase 1b).
