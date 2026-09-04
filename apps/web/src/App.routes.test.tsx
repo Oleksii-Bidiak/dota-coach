@@ -18,6 +18,7 @@ vi.mock("./api", async (importOriginal) => ({
   fetchFocusCatalog: vi.fn(),
   fetchMetricsTable: vi.fn(),
   fetchMatchDamage: vi.fn(),
+  fetchMatchRecord: vi.fn(),
   fetchTeamLayer: vi.fn(),
   fetchRoom: vi.fn(),
   fetchRoomDamage: vi.fn(),
@@ -444,5 +445,72 @@ describe("the match page (SPEC-0060)", () => {
       await screen.findByRole("heading", { level: 1, name: "Вхід і матчі" }),
     ).toBeInTheDocument();
     expect(api.requestReport).not.toHaveBeenCalled();
+  });
+});
+
+describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", () => {
+  /** Ten floor rows, five per side — enough to render both DataTables. */
+  const TEN_ROWS: api.MatchRecordRow[] = Array.from({ length: 10 }, (_, i) => ({
+    heroId: i + 1,
+    heroName: `Hero ${i + 1}`,
+    isRadiant: i < 5,
+    steamAccountId: 1000 + i,
+    networth: 10000 + i * 100,
+    level: 10 + i,
+    kills: i,
+    deaths: i,
+    assists: i,
+    goldPerMinute: 400 + i * 5,
+    experiencePerMinute: 450 + i * 5,
+    lastHits: 100 + i,
+    denies: i,
+  }));
+
+  it("Guard 2a: puts «Табло» first in the view row, before «Звіт», «Хронологія», «Шкода» (D-07)", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: TEN_ROWS,
+    });
+    window.location.hash = "#/match/8879735392/scoreboard";
+    renderWithProviders(<App />);
+
+    const nav = await screen.findByRole("navigation", {
+      name: "Ракурси матчу",
+    });
+    const links = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(links[0]).toBe("Табло");
+    expect(links.indexOf("Табло")).toBeLessThan(links.indexOf("Звіт"));
+    expect(links.indexOf("Звіт")).toBeLessThan(links.indexOf("Хронологія"));
+    expect(links.indexOf("Хронологія")).toBeLessThan(links.indexOf("Шкода"));
+  });
+
+  it("Guard 2b: wraps «Табло»'s wide tables in an overflow-x-auto ancestor (1.5 D-25)", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: TEN_ROWS,
+    });
+    window.location.hash = "#/match/8879735392/scoreboard";
+    renderWithProviders(<App />);
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    // Walk up from the table for the nearest ancestor carrying the SCROLL
+    // wrapper's own class specifically — not merely the nearest ancestor
+    // with any className at all, because `ScoreboardSection`'s own inner
+    // `min-w-` div (D-25) sits between the table and the `overflow-x-auto`
+    // ancestor. No `grep` over `ScoreboardSection.tsx` anywhere here — a
+    // section that forgets the wrapper fails THIS assertion regardless of
+    // what its source looks like.
+    let ancestor: HTMLElement | null = table.parentElement;
+    while (
+      ancestor !== null &&
+      !ancestor.classList.contains("overflow-x-auto")
+    ) {
+      ancestor = ancestor.parentElement;
+    }
+    expect(ancestor).not.toBeNull();
   });
 });
