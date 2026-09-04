@@ -40,6 +40,7 @@ import {
 import { registerDamageRoutes } from "./routes/damage";
 import { registerHealingRoutes } from "./routes/healing";
 import { registerMatchRecordRoutes } from "./routes/matchRecord";
+import { registerMitigationRoutes } from "./routes/mitigation";
 import { registerRoomRoutes } from "./routes/rooms";
 import { registerTeamLayerRoutes } from "./routes/teamLayer";
 import { createMemoryRoomStore, type RoomStore } from "./rooms/roomStore";
@@ -231,6 +232,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // Phase 7, 07-06. Same scope shape as damage — 0 vendor calls, own
     // coverage member, session-gated WHO-may-ask over all ten players.
     registerHealingRoutes(app, deps, requireSession);
+    // Phase 7, 07-06. Same scope shape as healing — protection windows,
+    // no amount field, on the pre-authorised 1.5 D-15 fallback.
+    registerMitigationRoutes(app, deps, requireSession);
     // SPEC-0075: the match page's team layer — the room composer's second
     // home, session-scoped the way damage is (WHO may ask, not WHAT).
     registerTeamLayerRoutes(app, deps, requireSession);
