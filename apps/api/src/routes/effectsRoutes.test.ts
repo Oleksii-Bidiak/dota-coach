@@ -1,0 +1,371 @@
+import type { DotaClient } from "@dotacoach/dota-client";
+import { describe, expect, it, vi } from "vitest";
+
+import { buildApp } from "../app";
+import { createMemorySessionStore } from "../auth/sessionStore";
+import { createMemoryVendorCache } from "../cache/vendorCache";
+import {
+  createMemoryDerivedReplayReader,
+  type DerivedReplayReader,
+} from "../corpus/derivedReplayReader";
+
+const STEAM_ID = 222;
+const MATCH_ID = 8_916_184_791;
+
+/**
+ * Phase 7, 07-06. On `mitigationRoutes.test.ts`'s exact shape — these tests
+ * drive the real route through `app.inject`, proving `deps.replays` reaches
+ * a live request rather than staying wired only in the offline harness.
+ */
+
+function rawMatch() {
+  return {
+    id: MATCH_ID,
+    didRadiantWin: true,
+    durationSeconds: 2300,
+    startDateTime: 1_753_700_000,
+    lobbyType: "RANKED",
+    rank: 54,
+    players: [
+      {
+        steamAccountId: STEAM_ID,
+        heroId: 8,
+        isRadiant: true,
+        isVictory: true,
+        position: "POSITION_1",
+        kills: 5,
+        deaths: 2,
+        assists: 3,
+        goldPerMinute: 500,
+        experiencePerMinute: 600,
+        numLastHits: 200,
+        numDenies: 10,
+      },
+      {
+        steamAccountId: 998,
+        heroId: 5,
+        isRadiant: true,
+        isVictory: true,
+        position: "POSITION_5",
+        kills: 2,
+        deaths: 1,
+        assists: 10,
+        goldPerMinute: 300,
+        experiencePerMinute: 350,
+        numLastHits: 30,
+        numDenies: 2,
+      },
+      {
+        steamAccountId: 999,
+        heroId: 31,
+        isRadiant: false,
+        isVictory: false,
+        position: "POSITION_5",
+        kills: 1,
+        deaths: 5,
+        assists: 4,
+        goldPerMinute: 250,
+        experiencePerMinute: 300,
+        numLastHits: 30,
+        numDenies: 1,
+      },
+      {
+        steamAccountId: 997,
+        heroId: 26,
+        isRadiant: false,
+        isVictory: false,
+        position: "POSITION_1",
+        kills: 3,
+        deaths: 3,
+        assists: 2,
+        goldPerMinute: 450,
+        experiencePerMinute: 500,
+        numLastHits: 150,
+        numDenies: 5,
+      },
+    ],
+  };
+}
+
+/** Radiant support (5) stuns dire carry (31) — a stun with a declared length. */
+function radiantStunAdd(over: Record<string, unknown> = {}) {
+  return {
+    timeSeconds: 500,
+    clockSeconds: 500,
+    event: "add",
+    modifier: "modifier_lich_frost_nova_slow",
+    bearerUnit: "npc_dota_hero_lich",
+    sourceUnit: "npc_dota_hero_lion",
+    bearerHeroId: 31,
+    sourceHeroId: 5,
+    bearerTeam: 3,
+    sourceTeam: 2,
+    health: 500,
+    stackCount: 0,
+    stunDuration: 2,
+    ...over,
+  };
+}
+
+function radiantStunRemove(over: Record<string, unknown> = {}) {
+  return {
+    timeSeconds: 502,
+    clockSeconds: 502,
+    event: "remove",
+    modifier: "modifier_lich_frost_nova_slow",
+    bearerUnit: "npc_dota_hero_lich",
+    sourceUnit: "npc_dota_hero_lion",
+    bearerHeroId: 31,
+    sourceHeroId: 5,
+    bearerTeam: 3,
+    sourceTeam: 2,
+    health: 460,
+    stackCount: 0,
+    modifierElapsedDuration: 1.8,
+    ...over,
+  };
+}
+
+/** Dire offlaner (26) roots the radiant carry (8) — no declared length on the wire. */
+function direRootAdd(over: Record<string, unknown> = {}) {
+  return {
+    timeSeconds: 700,
+    clockSeconds: 700,
+    event: "add",
+    modifier: "modifier_bane_fiends_grip",
+    bearerUnit: "npc_dota_hero_juggernaut",
+    sourceUnit: "npc_dota_hero_bane",
+    bearerHeroId: 8,
+    sourceHeroId: 26,
+    bearerTeam: 2,
+    sourceTeam: 3,
+    health: 700,
+    stackCount: 0,
+    rootModifier: true,
+    ...over,
+  };
+}
+
+function direRootRemove(over: Record<string, unknown> = {}) {
+  return {
+    timeSeconds: 704,
+    clockSeconds: 704,
+    event: "remove",
+    modifier: "modifier_bane_fiends_grip",
+    bearerUnit: "npc_dota_hero_juggernaut",
+    sourceUnit: "npc_dota_hero_bane",
+    bearerHeroId: 8,
+    sourceHeroId: 26,
+    bearerTeam: 2,
+    sourceTeam: 3,
+    health: 620,
+    stackCount: 0,
+    modifierElapsedDuration: 4,
+    ...over,
+  };
+}
+
+const sessions = createMemorySessionStore();
+
+async function authHeaders(steamAccountId: number = STEAM_ID) {
+  const session = await sessions.create(steamAccountId);
+  return { authorization: `Bearer ${session.token}` };
+}
+
+/** Every vendor path throws: the zero-vendor-calls contract is load-bearing. */
+function vendorlessClient(): DotaClient {
+  const forbidden = (name: string) =>
+    vi.fn(async () => {
+      throw new Error(`the effects view must never call ${name}`);
+    });
+  return {
+    fetchRecentRankedMatches: forbidden("fetchRecentRankedMatches"),
+    fetchMatchRaw: forbidden("fetchMatchRaw"),
+    fetchHeroBenchmarkRaw: forbidden("fetchHeroBenchmarkRaw"),
+    fetchPlayerMatchHistoryRaw: forbidden("fetchPlayerMatchHistoryRaw"),
+  } as unknown as DotaClient;
+}
+
+function makeApp(seed: { cachedMatch?: boolean; derived?: unknown } = {}) {
+  const cache = createMemoryVendorCache();
+  const replays = createMemoryDerivedReplayReader();
+  const app = buildApp({
+    sessions,
+    replays,
+    deps: { dotaClient: vendorlessClient(), cache },
+  });
+  const ready = (async () => {
+    if (seed.cachedMatch === true) await cache.putMatch(MATCH_ID, rawMatch());
+    if (seed.derived !== undefined) replays.rows.set(MATCH_ID, seed.derived);
+  })();
+  return { app, ready };
+}
+
+const getEffects = async (
+  app: ReturnType<typeof buildApp>,
+  steamAccountId: number = STEAM_ID,
+) =>
+  app.inject({
+    method: "GET",
+    url: `/api/players/${steamAccountId}/matches/${MATCH_ID}/effects`,
+    headers: await authHeaders(steamAccountId),
+  });
+
+describe("GET /api/players/:id/matches/:matchId/effects", () => {
+  it("serves control-duration entries for BOTH teams, with the unverified flag on the wire", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [
+          radiantStunAdd(),
+          radiantStunRemove(),
+          direRootAdd(),
+          direRootRemove(),
+        ],
+      },
+    });
+    await ready;
+
+    const response = await getEffects(app);
+
+    expect(response.statusCode).toBe(200);
+    const rawBody = response.body;
+    // The flag must reach the wire, unstripped, undefaulted, unrenamed.
+    expect(rawBody).toContain('"unverified":true');
+
+    const body = JSON.parse(rawBody);
+    expect(body.coverage).toBe("ok");
+    expect(body.entries).toHaveLength(2);
+
+    // Both teams are summarised, not only the viewer's own side (radiant).
+    const sourceHeroIds = body.entries.map(
+      (entry: { sourceHeroId: number }) => entry.sourceHeroId,
+    );
+    expect(sourceHeroIds).toContain(5); // radiant support applying the stun
+    expect(sourceHeroIds).toContain(26); // dire offlaner applying the root
+
+    const stunEntry = body.entries.find(
+      (entry: { sourceHeroId: number }) => entry.sourceHeroId === 5,
+    );
+    expect(stunEntry).toMatchObject({
+      sourceHeroId: 5,
+      bearerHeroId: 31,
+      kind: "stun",
+      declaredSeconds: 2,
+      actualSeconds: 1.8,
+      unverified: true,
+    });
+
+    // No delta or difference field of any kind — the reader compares
+    // declared vs actual, this service does not.
+    expect(rawBody).not.toMatch(/"delta"|"difference"/i);
+  });
+
+  it("keeps «nobody looked» apart from «no effects» — the row predates the modifier stream", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: { positions: [], creepDeaths: [] },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("no-modifier-stream");
+    expect(body.entries).toEqual([]);
+  });
+
+  it("answers no-parse when the match has no derived row at all", async () => {
+    const { app, ready } = makeApp({ cachedMatch: true });
+    await ready;
+
+    expect((await getEffects(app)).json().coverage).toBe("no-parse");
+  });
+
+  it("answers no-match when the match was never cached", async () => {
+    const { app, ready } = makeApp({
+      derived: {
+        positions: [],
+        modifiers: [radiantStunAdd(), radiantStunRemove()],
+      },
+    });
+    await ready;
+
+    expect((await getEffects(app)).json().coverage).toBe("no-match");
+  });
+
+  it("requests only the modifiers stream from the reader — never the composed payload", async () => {
+    const cache = createMemoryVendorCache();
+    await cache.putMatch(MATCH_ID, rawMatch());
+    const requestedKeys: string[][] = [];
+    const replays: DerivedReplayReader = {
+      getDerived: async () => {
+        throw new Error(
+          "must not call getDerived — that composes every stream and is the OOM path this plan avoids",
+        );
+      },
+      getStreams: async (_matchId, keys) => {
+        requestedKeys.push([...keys]);
+        return {
+          positions: [],
+          modifiers: [radiantStunAdd(), radiantStunRemove()],
+        };
+      },
+    };
+    const app = buildApp({
+      sessions,
+      replays,
+      deps: { dotaClient: vendorlessClient(), cache },
+    });
+
+    const response = await getEffects(app);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().coverage).toBe("ok");
+    expect(requestedKeys).toEqual([["modifiers"]]);
+  });
+
+  it("refuses another player's account", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [radiantStunAdd(), radiantStunRemove()],
+      },
+    });
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects`,
+      headers: await authHeaders(777),
+    });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("refuses an unauthenticated request", async () => {
+    const { app, ready } = makeApp({ cachedMatch: true });
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects`,
+    });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("returns 400 for a non-numeric matchId", async () => {
+    const { app, ready } = makeApp({ cachedMatch: true });
+    await ready;
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/players/${STEAM_ID}/matches/abc/effects`,
+      headers: await authHeaders(),
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+});

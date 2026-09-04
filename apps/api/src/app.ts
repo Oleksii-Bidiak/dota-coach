@@ -38,6 +38,7 @@ import {
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
+import { registerEffectsRoutes } from "./routes/effects";
 import { registerHealingRoutes } from "./routes/healing";
 import { registerMatchRecordRoutes } from "./routes/matchRecord";
 import { registerMitigationRoutes } from "./routes/mitigation";
@@ -235,6 +236,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // Phase 7, 07-06. Same scope shape as healing — protection windows,
     // no amount field, on the pre-authorised 1.5 D-15 fallback.
     registerMitigationRoutes(app, deps, requireSession);
+    // Phase 7, 07-06. Declared-vs-actual control durations, hero→hero, both
+    // teams — the unverified flag rides through to the wire unchanged.
+    registerEffectsRoutes(app, deps, requireSession);
     // SPEC-0075: the match page's team layer — the room composer's second
     // home, session-scoped the way damage is (WHO may ask, not WHAT).
     registerTeamLayerRoutes(app, deps, requireSession);
