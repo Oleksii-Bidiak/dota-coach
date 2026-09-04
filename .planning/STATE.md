@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: Completed 07.1-02-PLAN.md
-last_updated: "2026-09-04T19:14:02.259Z"
+stopped_at: Completed 07.1-03-PLAN.md
+last_updated: "2026-09-04T19:50:57.502Z"
 last_activity: 2026-09-04
 last_activity_desc: Phase 07.1 execution started
-state_head: 76a09a7009b85b5a3adc171c16d9d155920eae90
+state_head: 5c8eb73c1a3500fc2830ea07c10ea7a420c7ff77
 progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 92
-  completed_plans: 86
+  completed_plans: 87
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -204,17 +204,18 @@ _Updated after each plan completion_
 | Phase 01.5 P06                    | ~34 min commit span                                                              | 3 tasks | 16 files |
 | Phase 01.5 P05                    | ~26 min commit span                                                              | 3 tasks | 6 files  |
 | Phase 01.5 P07                    | ~11 min commit span (preceded by substantial context reading)                    | 3 tasks | 8 files  |
-| Phase 07 P01 | multi-session | 3 tasks | 9 files |
-| Phase 07 P02 | ~2h (continuation session) | 3 tasks | 17 files |
-| Phase 07 P03 | ~55min | 3 tasks | 14 files |
-| Phase 07 P04 | ~50min | 3 tasks | 21 files |
-| Phase 07 P06 | ~40min | 3 tasks | 13 files |
-| Phase 07 P05 | ~40 min | 3 tasks | 12 files |
-| Phase 07 P07 | ~25 min | 3 tasks | 11 files |
-| Phase 07 P08 | ~40 min | 2 tasks | 21 files |
-| Phase 07 P09 | ~30 min | 2 tasks | 6 files |
-| Phase 07.1 P01 | ~50min | 2 tasks | 19 files |
-| Phase 07.1 P02 | ~8 min commit span | 3 tasks | 13 files |
+| Phase 07 P01                      | multi-session                                                                    | 3 tasks | 9 files  |
+| Phase 07 P02                      | ~2h (continuation session)                                                       | 3 tasks | 17 files |
+| Phase 07 P03                      | ~55min                                                                           | 3 tasks | 14 files |
+| Phase 07 P04                      | ~50min                                                                           | 3 tasks | 21 files |
+| Phase 07 P06                      | ~40min                                                                           | 3 tasks | 13 files |
+| Phase 07 P05                      | ~40 min                                                                          | 3 tasks | 12 files |
+| Phase 07 P07                      | ~25 min                                                                          | 3 tasks | 11 files |
+| Phase 07 P08                      | ~40 min                                                                          | 2 tasks | 21 files |
+| Phase 07 P09                      | ~30 min                                                                          | 2 tasks | 6 files  |
+| Phase 07.1 P01                    | ~50min                                                                           | 2 tasks | 19 files |
+| Phase 07.1 P02                    | ~8 min commit span                                                               | 3 tasks | 13 files |
+| Phase 07.1 P03                    | ~12 min commit span                                                              | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -451,6 +452,8 @@ Recent decisions affecting current work:
 - [Phase 07.1]: abilityIconUrl always returns a string (never undefined) — no closed set to pre-validate an ability/item key against, unlike heroIconUrl's ~130-hero roster; missing assets degrade at the caller's own <img onError>.
 - [Phase 07.1]: AbilityIcon stays icon-only (mirrors HeroPortrait); AbilityLabel is the separate composed unit that owns the row's text, so the icon disappearing on error can never blank the label.
 - [Phase 07.1]: The duration/count toggle (D-02) is local component state in EffectMatrixSectionBody, never the query key — one Radio group governs all three relation blocks, no refetch on toggle.
+- [Phase 07.1]: 07.1-03: the three D-06 holes (unnamed/illusion/noSource) plus a fourth polarity-refusal pair (typedFlag) are CoveragePairs built by a single EffectMatrixTally write site, not raw counters -- structurally testable "one site per hole" (07.1-04's window test becomes one added condition inside record(), never a source-text hunt). carriesTypedFlag counts exactly stun>0/root/silence/armorDebuff as unambiguous (excludes auraModifier and motionControllerModifier per CONTEXT's own examples) -- a reconstruction of an un-shipped research measurement, documented inline with its reasoning since the exact fields behind ROADMAP's 865/5,463 figure were never committed as code.
+- [Phase 07.1]: 07.1-03: polarityFence.test.ts fences D-05 across TWO trees (packages/core's data shape AND the apps/web renderer, via a cross-package ?raw import) with comment-stripping applied first, because the refusal is discussed in prose inside the very files being fenced. Both halves proven red then reverted this session (isPositive field on AbilityMatrixCell; tone="positive" on the renderer), git diff --stat confirmed byte-identical after each revert.
 
 ### Pending Todos
 
@@ -499,8 +502,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T19:14:01.564Z
-Stopped at: Completed 07.1-02-PLAN.md
+Last session: 2026-09-04T19:50:56.807Z
+Stopped at: Completed 07.1-03-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
