@@ -627,6 +627,120 @@ export async function fetchMatchDamage(
   );
 }
 
+// --- Match mitigation, healing, effects (Phase 7, 07-06/07-08) -------------
+// The three finders relocated verbatim from the dissolved Phase 1.9
+// (`1.5 D-06`…`D-18`), reached over 07-06's session-scoped routes. Each
+// mirrors `MatchDamageResponse`'s own shape: a `coverage` union answering
+// "was there anything to read", never an error thrown for an honest absence.
+
+export interface MitigationWindow {
+  heroId: number;
+  /** The hero's display name, attached server-side — the web stays thin. */
+  heroName: string;
+  /** From `modifierAbility` — the datafeed's own key. */
+  ability: string;
+  fromSeconds: number;
+  toSeconds: number;
+}
+
+/**
+ * **No amount field, at any layer.** The event a mitigation amount would be
+ * computed from — `DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED` — appears in no
+ * parsed replay (`mitigationService.ts`'s own re-check command). Adding one
+ * back here would be exactly the invented number `1.5 D-15`'s fallback
+ * refuses.
+ */
+export interface MatchMitigationResponse {
+  coverage: "ok" | "no-match" | "no-parse" | "no-modifier-stream";
+  windows: MitigationWindow[];
+}
+
+export async function fetchMatchMitigation(
+  steamAccountId: number,
+  matchId: number,
+): Promise<MatchMitigationResponse> {
+  return authedRequest<MatchMitigationResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/mitigation`,
+  );
+}
+
+/** One hero's healing given and received, split by source (`1.5 D-16`). */
+export interface HealingHero {
+  heroId: number;
+  heroName: string;
+  /** The side, off the same cached match the service already maps. */
+  isRadiant?: boolean;
+  /** The row's owner — lets a signed-in viewer see their own row named. */
+  steamAccountId?: number;
+  healingReceived: number;
+  healingGiven: number;
+  receivedFromRegen: number;
+  receivedFromLifesteal: number;
+}
+
+/** A heal whose target names no hero — a summon, a building — credited to nobody's row. */
+export interface UnattributedHealing {
+  unit: string;
+  value: number;
+  events: number;
+}
+
+export interface MatchHealingResponse {
+  coverage: "ok" | "no-match" | "no-parse" | "no-healing-stream";
+  heroes: HealingHero[];
+  unattributed: UnattributedHealing[];
+  events: number;
+}
+
+export async function fetchMatchHealing(
+  steamAccountId: number,
+  matchId: number,
+): Promise<MatchHealingResponse> {
+  return authedRequest<MatchHealingResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/healing`,
+  );
+}
+
+/**
+ * One hero's disable of another — declared vs actual, for BOTH teams
+ * (`1.5 D-10`/`D-14`). Mirrors `ControlDurationEntry` (`@dotacoach/core`)
+ * field for field.
+ *
+ * **`unverified` reaches this client unchanged** — criterion 5's whole
+ * promise is that a future referee flips one constant in core and the flag
+ * clears everywhere, including here, with no second assignment site. Never
+ * defaulted or recomputed client-side.
+ */
+export interface EffectsEntry {
+  /** The hero who APPLIED the control. */
+  sourceHeroId: number;
+  /** The hero the control landed ON. */
+  bearerHeroId: number;
+  /** `stun` / `root` / `silence` / `motion` — from `disableKind`. */
+  kind: string;
+  declaredSeconds?: number;
+  actualSeconds?: number;
+  purgedSeconds?: number;
+  unverified: boolean;
+}
+
+export interface MatchEffectsResponse {
+  coverage: "ok" | "no-match" | "no-parse" | "no-modifier-stream";
+  entries: EffectsEntry[];
+}
+
+export async function fetchMatchEffects(
+  steamAccountId: number,
+  matchId: number,
+): Promise<MatchEffectsResponse> {
+  return authedRequest<MatchEffectsResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/effects`,
+  );
+}
+
 // --- Match record / «Табло» (Phase 7, D-07) --------------------------------
 // The Dota-client parity FLOOR (D-05): `rows` are populated whether or not
 // the replay was ever parsed — `coverage` is telemetry about the SOURCE, not

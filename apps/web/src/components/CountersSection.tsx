@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchMatchRecord, type MatchRecordRow } from "../api";
 import { useUiStrings, type UiStrings } from "../i18n";
+import { optionalNumeric } from "./dataTableHelpers";
 
 /**
  * Valve's four scores (Phase 7, D-18), in their OWN block — `farmScore`,
@@ -30,21 +31,6 @@ import { useUiStrings, type UiStrings } from "../i18n";
  */
 
 function valveScoreColumns(t: UiStrings): DataColumn<MatchRecordRow>[] {
-  const optionalNumeric = (
-    key: string,
-    label: string,
-    read: (row: MatchRecordRow) => number | undefined,
-  ): DataColumn<MatchRecordRow> => ({
-    key,
-    label,
-    mono: true,
-    align: "right",
-    render: (row) => {
-      const v = read(row);
-      return v === undefined ? "—" : v.toLocaleString();
-    },
-  });
-
   return [
     {
       key: "hero",

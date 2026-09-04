@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchMatchRecord, type MatchRecordRow } from "../api";
 import { useUiStrings, type UiStrings } from "../i18n";
+import { optionalNumeric } from "./dataTableHelpers";
 import { HeroPortrait } from "./HeroPortrait";
 import { ErrorNote, Loading } from "./Notices";
 
@@ -22,29 +23,14 @@ import { ErrorNote, Loading } from "./Notices";
  * D-15/D-16: an absent value renders as `—` here, never `0` — the whole
  * point of the mark is that the test is on PRESENCE (`=== undefined`),
  * never on truthiness. A `if (!v)` here would make a real zero
- * indistinguishable from an unread field, which is the single defect this
- * helper exists to prevent — the opposite of `DamageSection.tsx`'s
+ * indistinguishable from an unread field, which is the single defect
+ * `optionalNumeric` (`./dataTableHelpers.ts`, extracted 07-08 on its third
+ * real duplication) exists to prevent — the opposite of `DamageSection.tsx`'s
  * "blank on a real zero" column option, which this section does not copy.
  * D-16: no explanatory caption is added anywhere near the dash — the
  * founder's own ruling defers that wording, because one caption cannot
  * honestly say both «Valve never recorded it» and «our parser is broken».
  */
-function optionalNumeric(
-  key: string,
-  label: string,
-  read: (row: MatchRecordRow) => number | undefined,
-): DataColumn<MatchRecordRow> {
-  return {
-    key,
-    label,
-    mono: true,
-    align: "right",
-    render: (row) => {
-      const v = read(row);
-      return v === undefined ? "—" : v.toLocaleString();
-    },
-  };
-}
 
 /**
  * D-19's column order: hero, level, K/D/A, net worth, GPM/XPM, LH/DN, hero

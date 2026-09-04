@@ -457,6 +457,66 @@ export interface UiStrings {
   damageSourcesLabel: string;
   damagePlainAttack: string;
   /**
+   * The three finder views (Phase 7, 07-08), relocated verbatim from the
+   * dissolved Phase 1.9 (`1.5 D-06`…`D-18`). «Мітигація» — protection
+   * windows, structurally no amount column.
+   */
+  viewMitigation: string;
+  regionMitigationView: string;
+  mitigationViewLead: string;
+  mitigationHeading: string;
+  mitigationNoStream: string;
+  /** `DataTable`'s own `empty` string — reached when a parsed match had no protection windows at all. */
+  mitigationEmpty: string;
+  mitigationHeroColumnLabel: string;
+  mitigationAbilityColumnLabel: string;
+  mitigationFromColumnLabel: string;
+  mitigationToColumnLabel: string;
+  /** The named hole where the amount column would go (`1.5 D-15`) — see `MitigationSection.tsx`'s own doc comment for why. */
+  mitigationAmountHeading: string;
+  mitigationAmountUnnamed: string;
+  /** «Хіл» — who healed whom, regen and lifesteal kept apart (`1.5 D-16`). */
+  viewHealing: string;
+  regionHealingView: string;
+  healingViewLead: string;
+  healingHeading: string;
+  healingNoStream: string;
+  healingHeroColumnLabel: string;
+  healingReceivedColumnLabel: string;
+  healingGivenColumnLabel: string;
+  healingRegenColumnLabel: string;
+  healingLifestealColumnLabel: string;
+  healingUnattributedHeading: string;
+  healingUnattributedNote: string;
+  /**
+   * «Ефекти» — declared-vs-actual control durations, both teams
+   * (`1.5 D-10`/`D-12`/`D-14`). Criterion 5's visible verdict label ships
+   * here — see `EffectsSection.tsx`'s own doc comment for the measured
+   * figures it quotes.
+   */
+  viewEffects: string;
+  regionEffectsView: string;
+  effectsViewLead: string;
+  effectsHeading: string;
+  effectsNoStream: string;
+  /** `DataTable`'s own `empty` string — reached when a parsed match had no control-duration entries at all. */
+  effectsEmpty: string;
+  effectsSourceHeroColumnLabel: string;
+  effectsBearerHeroColumnLabel: string;
+  effectsKindColumnLabel: string;
+  effectsKindStun: string;
+  effectsKindRoot: string;
+  effectsKindSilence: string;
+  effectsKindMotion: string;
+  effectsDeclaredColumnLabel: string;
+  effectsActualColumnLabel: string;
+  effectsPurgedColumnLabel: string;
+  /** A duration in seconds, formatted at display time (ADR-0011) — never a clock position. */
+  effectsSecondsValue: (seconds: number) => string;
+  /** Criterion 5's visible verdict label — see `EffectsSection.tsx`'s own doc comment for what it quotes and why. */
+  effectsUnverifiedHeading: string;
+  effectsUnverifiedNote: string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -845,6 +905,56 @@ const en: UiStrings = {
     "Illusions and owned wards already credit their owner (SPEC-0058) — this line no longer holds every entry the vendor itself leaves blank. What remains is mostly a unit whose ownership changed mid-match faster than our current join can follow, most often a dominated neutral creep: rather than guess who owned it at that moment, we leave it unnamed here instead of crediting the wrong hero.",
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
+  viewMitigation: "Mitigation",
+  regionMitigationView: "Mitigation: protection windows",
+  mitigationViewLead:
+    "Protection windows per hero, over the whole game — who was shielded, from what, and for how long.",
+  mitigationHeading: "Mitigation: protection windows",
+  mitigationNoStream:
+    "No modifier stream was banked for this match, so protection windows cannot be listed.",
+  mitigationEmpty: "No protection windows in this match.",
+  mitigationHeroColumnLabel: "Hero",
+  mitigationAbilityColumnLabel: "Ability",
+  mitigationFromColumnLabel: "From",
+  mitigationToColumnLabel: "To",
+  mitigationAmountHeading: "Amount mitigated",
+  mitigationAmountUnnamed:
+    "Not shown: DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — the event an amount would be read from — appears in no parsed replay at all. A guess would be an invented number, so this column stays absent rather than filled with one.",
+  viewHealing: "Healing",
+  regionHealingView: "Healing: all ten players",
+  healingViewLead:
+    "Who healed whom, over the whole game — given and received, with regen and lifesteal kept apart from the total.",
+  healingHeading: "Healing: all ten players",
+  healingNoStream: "No heal stream was banked for this match.",
+  healingHeroColumnLabel: "Hero",
+  healingReceivedColumnLabel: "Received",
+  healingGivenColumnLabel: "Given",
+  healingRegenColumnLabel: "From regen",
+  healingLifestealColumnLabel: "From lifesteal",
+  healingUnattributedHeading: "Healing we cannot credit to a hero",
+  healingUnattributedNote:
+    "A heal whose target names no hero — a summon, a building — is credited to nobody's row here rather than guessed onto the nearest one.",
+  viewEffects: "Effects",
+  regionEffectsView: "Control durations: declared vs actual",
+  effectsViewLead:
+    "Every disable one hero applied to another, over the whole game, for both teams — the length Valve declared beside the length the wire actually measured.",
+  effectsHeading: "Effects: control durations, declared vs actual",
+  effectsNoStream: "No modifier stream was banked for this match.",
+  effectsEmpty: "No control durations in this match.",
+  effectsSourceHeroColumnLabel: "Applied by",
+  effectsBearerHeroColumnLabel: "Applied to",
+  effectsKindColumnLabel: "Kind",
+  effectsKindStun: "Stun",
+  effectsKindRoot: "Root",
+  effectsKindSilence: "Silence",
+  effectsKindMotion: "Motion control",
+  effectsDeclaredColumnLabel: "Declared",
+  effectsActualColumnLabel: "Actual",
+  effectsPurgedColumnLabel: "Purged",
+  effectsSecondsValue: (seconds) => `${seconds}s`,
+  effectsUnverifiedHeading: "Control-duration referee",
+  effectsUnverifiedNote:
+    "UNVERIFIED — no referee exists yet for control durations from this stream. The closest candidate (net_worth_rank / camps_stacked / stun_duration ties, measured against the game-events layer) killed its own ≥90% agreement bar: stun_duration read 4/140 (2.9%) on the 15-replay corpus (01.5-07, measured 2026-09-02). Every duration above stays unverified until a referee clears that bar.",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1221,6 +1331,56 @@ const uk: UiStrings = {
     "Ілюзії та варди вже зараховані власнику (SPEC-0058) — цей рядок більше не тримає все, що вендор лишає без імені. Що залишилось — здебільшого юніт, чиє володіння змінювалось усередині матчу швидше, ніж встигає простежити наше поточне зіставлення, найчастіше — домінований нейтрал: замість вгадувати, кому він належав у той момент, ми лишаємо рядок без імені, а не приписуємо не тому герою.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
+  viewMitigation: "Мітигація",
+  regionMitigationView: "Мітигація: вікна захисту",
+  mitigationViewLead:
+    "Вікна захисту по кожному герою за всю гру — кого захищали, від чого і як довго.",
+  mitigationHeading: "Мітигація: вікна захисту",
+  mitigationNoStream:
+    "Для цього матчу потік модифікаторів не забанковано, тож вікна захисту перелічити нема з чого.",
+  mitigationEmpty: "У цьому матчі вікон захисту немає.",
+  mitigationHeroColumnLabel: "Герой",
+  mitigationAbilityColumnLabel: "Здібність",
+  mitigationFromColumnLabel: "Від",
+  mitigationToColumnLabel: "До",
+  mitigationAmountHeading: "Обсяг мітигації",
+  mitigationAmountUnnamed:
+    "Не показано: подія, з якої читався б обсяг — DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — не з'являється в жодному розпарсеному реплеї. Вгадування було б вигаданим числом, тож ця колонка лишається відсутньою, а не заповненою ним.",
+  viewHealing: "Хіл",
+  regionHealingView: "Хіл: усі десятеро",
+  healingViewLead:
+    "Хто кого лікував за всю гру — надано і отримано, реген і лайфстіл окремо від загальної суми.",
+  healingHeading: "Хіл: усі десятеро",
+  healingNoStream: "Для цього матчу потік хілу не забанковано.",
+  healingHeroColumnLabel: "Герой",
+  healingReceivedColumnLabel: "Отримано",
+  healingGivenColumnLabel: "Надано",
+  healingRegenColumnLabel: "З регену",
+  healingLifestealColumnLabel: "З лайфстілу",
+  healingUnattributedHeading: "Хіл, який ми не можемо приписати герою",
+  healingUnattributedNote:
+    "Хіл, чия ціль не називає героя — саммон, будівля — тут приписано нікому, а не вгадано найближчому.",
+  viewEffects: "Ефекти",
+  regionEffectsView: "Тривалості контролю: заявлено проти фактичного",
+  effectsViewLead:
+    "Кожен контроль, який один герой наклав на іншого, за всю гру, для обох команд — тривалість, яку заявив Valve, поруч із тривалістю, яку виміряв потік.",
+  effectsHeading: "Ефекти: тривалості контролю, заявлено проти фактичного",
+  effectsNoStream: "Для цього матчу потік модифікаторів не забанковано.",
+  effectsEmpty: "У цьому матчі тривалостей контролю немає.",
+  effectsSourceHeroColumnLabel: "Наклав",
+  effectsBearerHeroColumnLabel: "На кого",
+  effectsKindColumnLabel: "Тип",
+  effectsKindStun: "Стан",
+  effectsKindRoot: "Рут",
+  effectsKindSilence: "Сайленс",
+  effectsKindMotion: "Контроль руху",
+  effectsDeclaredColumnLabel: "Заявлено",
+  effectsActualColumnLabel: "Фактично",
+  effectsPurgedColumnLabel: "Знято",
+  effectsSecondsValue: (seconds) => `${seconds} с`,
+  effectsUnverifiedHeading: "Суддя тривалості контролю",
+  effectsUnverifiedNote:
+    "НЕ ВЕРИФІКОВАНО — судді для тривалостей контролю з цього потоку ще немає. Найближчий кандидат (зв'язки net_worth_rank / camps_stacked / stun_duration проти шару ігрових подій) провалив власну планку згоди ≥90%: stun_duration показав 4/140 (2.9%) на корпусі з 15 реплеїв (01.5-07, виміряно 2026-09-02). Кожна тривалість вище лишається неверифікованою, доки суддя не подолає цю планку.",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>
