@@ -190,6 +190,105 @@ export function composeMatchRecord(
   };
 }
 
+/**
+ * D-13's economy tab (Phase 7). One hero's curve, whichever curve it is —
+ * `points` absent means the series was never banked for this player, the
+ * same absence contract as `MatchRecordRow`: never an empty array standing
+ * in for absence, and never a series of zeros (D-12: nobody is hidden).
+ */
+export interface HeroSeries {
+  heroId: number;
+  isRadiant: boolean;
+  points?: readonly number[];
+}
+
+/** D-10 (net worth, copied verbatim) and D-11 (LEVEL, amended — see
+ * `composeEconomyCurves`'s own doc comment). */
+export interface EconomyCurves {
+  netWorth: readonly HeroSeries[];
+  level: readonly HeroSeries[];
+}
+
+/**
+ * Seconds -> whole match minutes, floor division. The ONE place a second
+ * becomes a minute for this phase (Task 2's own text) — every curve's x
+ * axis below and Task 3's death/purchase markers all call this, so a
+ * renderer never divides `clockSeconds` itself.
+ */
+export function toMinuteIndex(clockSeconds: number): number {
+  return Math.floor(clockSeconds / 60);
+}
+
+/**
+ * The LEVEL curve's step function: at minute `m`, the value is the count of
+ * `levelUpTimes` entries whose OWN minute (via `toMinuteIndex`, the same
+ * bucketing every marker in this phase uses) is at or below `m`. Absent
+ * input yields an absent series — never a flat line at 1, which would claim
+ * a level nobody banked.
+ *
+ * The domain is the whole match (`toMinuteIndex(durationSeconds) + 1`
+ * points), independent of whether `graphNetWorth` happens to be banked for
+ * this same player — the two curves are derived separately, D-10 for one,
+ * this step function for the other.
+ */
+function levelSeriesFromLevelUpTimes(
+  levelUpTimes: readonly number[] | undefined,
+  durationSeconds: number,
+): readonly number[] | undefined {
+  if (levelUpTimes === undefined) return undefined;
+  const bucketed = levelUpTimes.map(toMinuteIndex);
+  const totalMinutes = toMinuteIndex(durationSeconds) + 1;
+  const points: number[] = [];
+  for (let minute = 0; minute < totalMinutes; minute++) {
+    points.push(bucketed.filter((m) => m <= minute).length);
+  }
+  return points;
+}
+
+/**
+ * D-13's economy tab (Phase 7): the client's own net-worth series, copied
+ * verbatim (D-10) — a banked row with zero computation, satisfying
+ * criterion 3 outright — plus the LEVEL curve the founder ruled in place of
+ * XP. `DerivedMatchMetadataPlayer` carries no `graphXp`; the only per-second
+ * XP sits behind the hero-resource stream's still-standing pin
+ * (`apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts`). Ruled in
+ * `.planning/STATE.md` (07-01 Task 3, Question 2, 2026-09-04): "(X) the
+ * second curve is LEVEL, not XP, and D-11 is amended." See
+ * `EconomyCurveSection.tsx`'s own doc comment for the same reasoning at the
+ * render edge.
+ *
+ * Ten rows always, on `composeMatchRecord`'s own floor shape (the same
+ * `sideIndex` pairing) — a player whose metadata was never banked gets
+ * `points: undefined` on both curves, never an omitted row.
+ */
+export function composeEconomyCurves(
+  match: Match,
+  metadata?: readonly DerivedMatchMetadataPlayer[],
+): EconomyCurves {
+  const { radiant, dire } = sideIndex(metadata);
+  let radiantIndex = 0;
+  let direIndex = 0;
+  const netWorth: HeroSeries[] = [];
+  const level: HeroSeries[] = [];
+  for (const player of match.players) {
+    const meta = player.isRadiant ? radiant[radiantIndex++] : dire[direIndex++];
+    netWorth.push({
+      heroId: player.heroId,
+      isRadiant: player.isRadiant,
+      points: meta?.graphNetWorth,
+    });
+    level.push({
+      heroId: player.heroId,
+      isRadiant: player.isRadiant,
+      points: levelSeriesFromLevelUpTimes(
+        meta?.levelUpTimes,
+        match.durationSeconds,
+      ),
+    });
+  }
+  return { netWorth, level };
+}
+
 /** Dota is 5v5 — fixed, never derived from `record.rows.length`, which can
  * be absent or malformed on a bad fixture. */
 const PLAYERS_PER_MATCH = 10;
