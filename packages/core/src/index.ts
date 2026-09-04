@@ -46,6 +46,8 @@ export * from "./analysis/damageSummary";
 export * from "./analysis/disableIntervals";
 export * from "./analysis/controlDurations";
 export * from "./analysis/mitigationSummary";
+export * from "./analysis/abilityMatrix";
+export * from "./analysis/effectMatrix";
 export * from "./analysis/healingSummary";
 export * from "./analysis/matchRecord";
 export * from "./analysis/itemisationTimeline";

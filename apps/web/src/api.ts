@@ -726,9 +726,39 @@ export interface EffectsEntry {
   unverified: boolean;
 }
 
+/**
+ * The ability × hero matrix (Phase 7.1, `07.1-CONTEXT.md` D-01/D-04/D-05/D-06).
+ * Mirrors `AbilityMatrix`/`AbilityMatrixRow`/`AbilityMatrixCell`
+ * (`@dotacoach/core`) field for field — see `abilityMatrix.ts`'s own doc
+ * comment for what each field means and why the inner cell key is a STRING.
+ */
+export type CasterRelation = "self" | "ally" | "enemy";
+
+export interface AbilityMatrixCell {
+  count: number;
+  totalSeconds?: number;
+}
+
+export interface AbilityMatrixRow {
+  abilityKey: string;
+  disableKind?: string;
+  cells: Record<CasterRelation, Record<string, AbilityMatrixCell>>;
+  totals: Record<CasterRelation, AbilityMatrixCell>;
+}
+
+export interface AbilityMatrix {
+  rows: AbilityMatrixRow[];
+  heroIds: number[];
+  population: number;
+  unnamedCount: number;
+  illusionCount: number;
+  noSourceCount: number;
+}
+
 export interface MatchEffectsResponse {
   coverage: "ok" | "no-match" | "no-parse" | "no-modifier-stream";
   entries: EffectsEntry[];
+  matrix: AbilityMatrix;
 }
 
 export async function fetchMatchEffects(

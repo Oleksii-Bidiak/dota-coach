@@ -262,6 +262,48 @@ describe("GET /api/players/:id/matches/:matchId/effects", () => {
     expect(rawBody).not.toMatch(/"delta"|"difference"/i);
   });
 
+  it("carries the ability × hero matrix (Phase 7.1, 07.1-01) over the SAME modifiers read, addressed by the STRING form of the bearer hero id", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [
+          radiantStunAdd({ modifierAbility: "lion_impale" }),
+          radiantStunRemove(),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("ok");
+    // Lion (5) on Lich (31), cross-team (2 vs 3) — the enemy block.
+    expect(body.matrix.rows).toHaveLength(1);
+    expect(body.matrix.rows[0].abilityKey).toBe("lion_impale");
+    expect(body.matrix.rows[0].cells.enemy["31"]).toMatchObject({ count: 1 });
+  });
+
+  it("returns a zero-row, zero-counter matrix — never a missing key — when coverage is not ok", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: { positions: [], creepDeaths: [] },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("no-modifier-stream");
+    expect(body.matrix).toEqual({
+      rows: [],
+      heroIds: [],
+      population: 0,
+      unnamedCount: 0,
+      illusionCount: 0,
+      noSourceCount: 0,
+    });
+  });
+
   it("keeps «nobody looked» apart from «no effects» — the row predates the modifier stream", async () => {
     const { app, ready } = makeApp({
       cachedMatch: true,

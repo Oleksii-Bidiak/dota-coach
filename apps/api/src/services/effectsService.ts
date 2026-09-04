@@ -1,5 +1,7 @@
 import {
   summariseControlDurations,
+  summariseEffectMatrix,
+  type AbilityMatrix,
   type ControlDurationEntry,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
@@ -40,14 +42,32 @@ import { readParsedReplay } from "../corpus/readDerivedPlayback";
  * through) is NOT rewritten by this plan — `1.5 D-22` is a Phase 1.9 decision
  * left in place; rewriting it would move SPEC-0049's and SPEC-0057's
  * published numbers, which no criterion of this phase asks for.
+ *
+ * **`matrix` (Phase 7.1, 07.1-01) rides the SAME `parsed.modifiers` read.**
+ * `summariseEffectMatrix` is a sibling pipeline over the one narrow
+ * `getStreams(matchId, ["modifiers"])` call above — no second stream read,
+ * no second vendor call. A `coverage !== "ok"` answer returns
+ * {@link EMPTY_MATRIX}: empty rows, empty hero ids, zeroed counters, never a
+ * partially-built matrix.
  */
 
 export type EffectsCoverage =
   "ok" | "no-match" | "no-parse" | "no-modifier-stream";
 
+/** Never partially built — every `none(...)` branch returns exactly this. */
+const EMPTY_MATRIX: AbilityMatrix = {
+  rows: [],
+  heroIds: [],
+  population: 0,
+  unnamedCount: 0,
+  illusionCount: 0,
+  noSourceCount: 0,
+};
+
 export interface MatchEffectsResult {
   coverage: EffectsCoverage;
   entries: ControlDurationEntry[];
+  matrix: AbilityMatrix;
 }
 
 export async function buildMatchEffects(
@@ -57,6 +77,7 @@ export async function buildMatchEffects(
   const none = (coverage: EffectsCoverage): MatchEffectsResult => ({
     coverage,
     entries: [],
+    matrix: EMPTY_MATRIX,
   });
 
   const rawMatch = await deps.cache.getMatch(matchId);
@@ -75,15 +96,15 @@ export async function buildMatchEffects(
   const parsed = readParsedReplay(raw, match);
   if (parsed?.modifiers === undefined) return none("no-modifier-stream");
 
-  const summary = summariseControlDurations(
-    parsed.modifiers,
-    match.players.map((player) => player.heroId),
-  );
+  const heroIds = match.players.map((player) => player.heroId);
+  const summary = summariseControlDurations(parsed.modifiers, heroIds);
+  const matrix = summariseEffectMatrix(parsed.modifiers, heroIds);
   return {
     coverage: "ok",
     // Entries carry both teams unchanged — `summariseControlDurations`
     // already keys hero→hero against the full roster, never filtered to
     // the viewer's own side (`1.5 D-10`).
     entries: [...summary.entries],
+    matrix,
   };
 }

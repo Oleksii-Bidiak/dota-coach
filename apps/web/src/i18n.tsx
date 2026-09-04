@@ -534,6 +534,22 @@ export interface UiStrings {
   effectsUnverifiedHeading: string;
   effectsUnverifiedNote: string;
   /**
+   * The ability × hero matrix (Phase 7.1, 07.1-01) — `EffectMatrixSection.tsx`,
+   * rendered ABOVE the declared-vs-actual table above. Three direction
+   * headings name D-04's caster-relation split in words, never in colour
+   * alone; the section heading and column labels are the datafeed's own key,
+   * never a display name (D-03 lands the icon/name lookup in 07.1-02).
+   */
+  abilityMatrixHeading: string;
+  abilityMatrixNoStream: string;
+  /** `DataTable`'s own `empty` string — reached when a parsed match had no ability entries at all. */
+  abilityMatrixEmpty: string;
+  abilityMatrixAbilityColumnLabel: string;
+  abilityMatrixTotalColumnLabel: string;
+  abilityMatrixSelfHeading: string;
+  abilityMatrixAllyHeading: string;
+  abilityMatrixEnemyHeading: string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -977,6 +993,14 @@ const en: UiStrings = {
   effectsUnverifiedHeading: "Control-duration referee",
   effectsUnverifiedNote:
     "UNVERIFIED — no referee exists yet for control durations from this stream. The closest candidate (net_worth_rank / camps_stacked / stun_duration ties, measured against the game-events layer) killed its own ≥90% agreement bar: stun_duration read 4/140 (2.9%) on the 15-replay corpus (01.5-07, measured 2026-09-02). Every duration above stays unverified until a referee clears that bar.",
+  abilityMatrixHeading: "Effects: ability × hero matrix",
+  abilityMatrixNoStream: "No modifier stream was banked for this match.",
+  abilityMatrixEmpty: "No ability entries in this match.",
+  abilityMatrixAbilityColumnLabel: "Ability",
+  abilityMatrixTotalColumnLabel: "Total",
+  abilityMatrixSelfHeading: "Self-applied",
+  abilityMatrixAllyHeading: "Applied to allies",
+  abilityMatrixEnemyHeading: "Applied to enemies",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1408,6 +1432,14 @@ const uk: UiStrings = {
   effectsUnverifiedHeading: "Суддя тривалості контролю",
   effectsUnverifiedNote:
     "НЕ ВЕРИФІКОВАНО — судді для тривалостей контролю з цього потоку ще немає. Найближчий кандидат (зв'язки net_worth_rank / camps_stacked / stun_duration проти шару ігрових подій) провалив власну планку згоди ≥90%: stun_duration показав 4/140 (2.9%) на корпусі з 15 реплеїв (01.5-07, виміряно 2026-09-02). Кожна тривалість вище лишається неверифікованою, доки суддя не подолає цю планку.",
+  abilityMatrixHeading: "Ефекти: матриця здібність × герой",
+  abilityMatrixNoStream: "Для цього матчу потік модифікаторів не забанковано.",
+  abilityMatrixEmpty: "У цьому матчі записів здібностей немає.",
+  abilityMatrixAbilityColumnLabel: "Здібність",
+  abilityMatrixTotalColumnLabel: "Усього",
+  abilityMatrixSelfHeading: "На себе",
+  abilityMatrixAllyHeading: "На союзників",
+  abilityMatrixEnemyHeading: "На ворогів",
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>
