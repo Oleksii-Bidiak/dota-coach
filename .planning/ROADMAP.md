@@ -1018,7 +1018,7 @@ on **10,901 of 11,780** `add` events (92.5%) on match `8978267656`; the other
 
 **Scope (founder ruling 2026-09-04):** «Ефекти» ships FIRST, alone, as the exemplar. The same shape — ability rows, icons, direction by structure, the window slider — then extends to «Шкода» and «Лікування» immediately on his approval of the exemplar, not in a later phase. Deliberately OUT: a per-ability polarity table, deferred to `docs/BACKLOG.md` with its measurement, so criterion 3's silence about polarity is a recorded decision rather than an omission.
 
-**Plans**: 4/8 plans executed across 8 waves, planned 2026-09-04. Every wave runs ONE plan and the ordering is FORCED rather than chosen: five of the eight touch `apps/web/src/i18n.tsx` and four touch the matrix section, so two plans in one wave would be a merge conflict dressed as parallelism. Wave 1 is a tracer — the whole chain, `packages/core` to the rendered table, on durations alone — and waves 2 to 5 expand out from it without an architectural change. **Wave 6 is the founder's own gate** (`checkpoint:decision`, `gate="blocking-human"`, never auto-approved): the Scope ruling above makes his approval of the exemplar the literal precondition for waves 7 and 8, so «Шкода» and «Лікування» are planned as real plans in this phase and cannot start before he has looked. This phase has **no rows in `.planning/REQUIREMENTS.md`** — the eight success criteria above are the requirement set, cited as `C-1` … `C-8` in each plan's `requirements` field.
+**Plans**: 5/8 plans executed across 8 waves, planned 2026-09-04. Every wave runs ONE plan and the ordering is FORCED rather than chosen: five of the eight touch `apps/web/src/i18n.tsx` and four touch the matrix section, so two plans in one wave would be a merge conflict dressed as parallelism. Wave 1 is a tracer — the whole chain, `packages/core` to the rendered table, on durations alone — and waves 2 to 5 expand out from it without an architectural change. **Wave 6 is the founder's own gate** (`checkpoint:decision`, `gate="blocking-human"`, never auto-approved): the Scope ruling above makes his approval of the exemplar the literal precondition for waves 7 and 8, so «Шкода» and «Лікування» are planned as real plans in this phase and cannot start before he has looked. This phase has **no rows in `.planning/REQUIREMENTS.md`** — the eight success criteria above are the requirement set, cited as `C-1` … `C-8` in each plan's `requirements` field.
 
 Plans:
 **Wave 1**
@@ -1039,7 +1039,7 @@ Plans:
 
 **Wave 5** _(blocked on Wave 4 completion)_
 
-- [ ] 07.1-05-PLAN.md — the self-cast exclusion, and the whole `/mitigation` view deleted while its finder survives (C-4, C-7, D-08, D-09, D-10)
+- [x] 07.1-05-PLAN.md — the self-cast exclusion, and the whole `/mitigation` view deleted while its finder survives (C-4, C-7, D-08, D-09, D-10)
 
 **Wave 6** _(blocked on Wave 5 completion)_
 

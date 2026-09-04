@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: Completed 07.1-04-PLAN.md
-last_updated: "2026-09-04T20:32:20.809Z"
+stopped_at: Completed 07.1-05-PLAN.md
+last_updated: "2026-09-04T21:09:24.820Z"
 last_activity: 2026-09-04
 last_activity_desc: Phase 07.1 execution started
-state_head: 86edfb8592f4fca49f47108d5ca7882f16e9f712
+state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 92
-  completed_plans: 88
+  completed_plans: 89
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -217,6 +217,7 @@ _Updated after each plan completion_
 | Phase 07.1 P02                    | ~8 min commit span                                                               | 3 tasks | 13 files |
 | Phase 07.1 P03                    | ~12 min commit span                                                              | 3 tasks | 13 files |
 | Phase 07.1 P04 | ~25 min | 3 tasks | 16 files |
+| Phase 07.1 P05 | ~23 min commit span | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -457,6 +458,8 @@ Recent decisions affecting current work:
 - [Phase 07.1]: 07.1-03: polarityFence.test.ts fences D-05 across TWO trees (packages/core's data shape AND the apps/web renderer, via a cross-package ?raw import) with comment-stripping applied first, because the refusal is discussed in prose inside the very files being fenced. Both halves proven red then reverted this session (isPositive field on AbilityMatrixCell; tone="positive" on the renderer), git diff --stat confirmed byte-identical after each revert.
 - [Phase 07.1]: The window's membership gate is a single point-in-time check on an add's own timeSeconds, applied identically to population/holes/cells — keeps the cells-plus-holes-equals-population identity trivially true inside a narrowed window; clipSpanToWindow itself stays fully general, this is a wiring choice inside effectMatrix.ts
 - [Phase 07.1]: committedWindow starts undefined, not equal to matchBounds — an untouched slider costs the unwindowed request, sharing EffectsSection's cache entry, never an explicit whole-match window
+- [Phase 07.1]: 07.1-05: D-09's self-cast exclusion in summariseControlDurations sits before the add/remove branch split, not nested only in the add branch — required so a self-cast's own remove cannot register as an orphan in the pairing audit.
+- [Phase 07.1]: 07.1-05: D-10 executed literally — the whole /mitigation route, service, view, section, scoreboard column, aggregation (countProtectionWindowsByHero) and view id are deleted; summariseMitigation/ProtectionWindow/MitigationSummary survive as the effects matrix's raw material.
 
 ### Pending Todos
 
@@ -505,8 +508,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T20:32:20.063Z
-Stopped at: Completed 07.1-04-PLAN.md
+Last session: 2026-09-04T21:09:23.865Z
+Stopped at: Completed 07.1-05-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
