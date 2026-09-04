@@ -16,13 +16,19 @@ import { useEffect, useRef, useState } from "react";
  * already governs that exact word for user-facing text; see `i18n.tsx`'s
  * `viewDamage` for the full reasoning. «Подробиці» BECOMES this view (the
  * SAME damage table, renamed — SPEC-0046's view already was this table).
- * Only THREE ship here — «Мітигація», «Хіл» and «Ефекти» arrive in Phase
+ * ~~Only THREE ship here — «Мітигація», «Хіл» and «Ефекти» arrive in Phase
  * 1.9 with the finders they render — because this file's own «Кімната»
  * precedent forbids shipping a tab with no screen behind it: «a shipped tab
  * that does nothing is noise for however long that spec takes».
  * `routing.test.ts` asserts the three ids below AND asserts the three
  * Phase-1.9 ids are absent, so they cannot arrive by accident before their
- * content does — the same shape this file already used for `"room"`.
+ * content does — the same shape this file already used for `"room"`.~~
+ * **Superseded 2026-09-04 (Phase 7, 07-08).** The three finders now have
+ * content (`MitigationSection.tsx`, `HealingSection.tsx`,
+ * `EffectsSection.tsx` plus their view wrappers) and ship in the same plan
+ * as the routing edit — see the block below `MATCH_VIEW_IDS` for the current
+ * state. The struck paragraph is kept in place, not deleted, so the wait it
+ * describes is recorded rather than drifted.
  *
  * **«Кімната» is deliberately absent** (founder, 2026-08-13). The room is a
  * large spec of its own and this row appends with no URL migration, so waiting
@@ -44,11 +50,25 @@ import { useEffect, useRef, useState } from "react";
 // Dota-client parity floor. `1.5 D-20`'s six-view target plus this one is
 // seven. The `?? "report"` fallback below needs no change: an id this array
 // does not name still resolves to the report, on the same no-404 rule.
+//
+// **«mitigation», «healing» and «effects» are ADDED (Phase 7, 07-08).** The
+// three finders relocated verbatim from the dissolved Phase 1.9 (`1.5
+// D-06`…`D-18`) now have their own sections (`MitigationSection.tsx`,
+// `HealingSection.tsx`, `EffectsSection.tsx`) and view wrappers
+// (`MatchMitigationView.tsx`, `MatchHealingView.tsx`, `MatchEffectsView.tsx`)
+// — the content this file's own «Кімната» precedent required before their
+// ids could ship. `MATCH_VIEW_IDS` is now the full SEVEN — `1.5 D-20`'s six
+// plus «Табло» — and `routing.test.ts`'s own «keeps the Phase-1.9 views out
+// until they have content» case is the exact test 07-08 makes true rather
+// than deletes.
 export const MATCH_VIEW_IDS = [
   "scoreboard",
   "report",
   "timeline",
   "damage",
+  "mitigation",
+  "healing",
+  "effects",
 ] as const;
 export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
 

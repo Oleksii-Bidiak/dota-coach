@@ -22,6 +22,9 @@ vi.mock("./api", async (importOriginal) => ({
   fetchTeamLayer: vi.fn(),
   fetchRoom: vi.fn(),
   fetchRoomDamage: vi.fn(),
+  fetchMatchMitigation: vi.fn(),
+  fetchMatchHealing: vi.fn(),
+  fetchMatchEffects: vi.fn(),
 }));
 
 function signedIn(): void {
@@ -396,7 +399,7 @@ describe("the match page (SPEC-0060)", () => {
     ).toBeInTheDocument();
   });
 
-  it("serves each of the three views at its own address (SPEC-0061; frames died with SPEC-0072)", async () => {
+  it("serves each of the views at its own address (SPEC-0061; frames died with SPEC-0072; Мітигація/Хіл/Ефекти added by 07-08)", async () => {
     // `routing.test.ts` proves the URL grammar; this proves the page actually
     // renders the view that grammar names. Between them there was a gap wide
     // enough to ship a view row whose entries all showed the report.
@@ -408,10 +411,27 @@ describe("the match page (SPEC-0060)", () => {
       unattributed: [],
       events: 0,
     });
+    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+      coverage: "no-parse",
+      windows: [],
+    });
+    vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+      coverage: "no-parse",
+      heroes: [],
+      unattributed: [],
+      events: 0,
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "no-parse",
+      entries: [],
+    });
 
     const views = [
       ["timeline", "Хронологія"],
       ["damage", "Подробиці про шкоду"],
+      ["mitigation", "Подробиці про мітигацію"],
+      ["healing", "Подробиці про хіл"],
+      ["effects", "Подробиці про ефекти"],
     ] as const;
     for (const [viewId, region] of views) {
       window.location.hash = `#/match/8879735392/${viewId}`;
@@ -513,4 +533,140 @@ describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", ()
     }
     expect(ancestor).not.toBeNull();
   });
+});
+
+describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the row doubling)", () => {
+  /** The nearest ancestor carrying `overflow-x-auto`, walking UP from a node. */
+  function nearestOverflowAncestor(node: HTMLElement): HTMLElement | null {
+    let ancestor: HTMLElement | null = node.parentElement;
+    while (
+      ancestor !== null &&
+      !ancestor.classList.contains("overflow-x-auto")
+    ) {
+      ancestor = ancestor.parentElement;
+    }
+    return ancestor;
+  }
+
+  it("shows seven links in order, starting with «Табло», and the row wraps rather than forcing a scroll", async () => {
+    window.location.hash = "#/match/8879735392/scoreboard";
+    renderWithProviders(<App />);
+
+    const nav = await screen.findByRole("navigation", {
+      name: "Ракурси матчу",
+    });
+    const links = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(links).toEqual([
+      "Табло",
+      "Звіт",
+      "Хронологія",
+      "Шкода",
+      "Мітигація",
+      "Хіл",
+      "Ефекти",
+    ]);
+    // `AppShell`'s own `NavRow` renders every view row with `flex-wrap` —
+    // asserted here rather than assumed, so a future edit that drops the
+    // class fails THIS test instead of only being noticed on a phone.
+    expect(nav.className).toContain("flex-wrap");
+  });
+
+  it("introduces no NEW horizontal-scroll ancestor between the page body and any wide table (1.5 D-25)", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        {
+          sourceHeroId: 14,
+          bearerHeroId: 31,
+          kind: "stun",
+          declaredSeconds: 2.5,
+          actualSeconds: 2.4,
+          purgedSeconds: undefined,
+          unverified: true,
+        },
+      ],
+    });
+    window.location.hash = "#/match/8879735392/effects";
+    renderWithProviders(<App />);
+
+    const table = await screen.findByRole("table");
+    const wrapper = nearestOverflowAncestor(table);
+    expect(wrapper).not.toBeNull();
+    // Above the table's OWN scroll wrapper, nothing else up to the document
+    // body carries `overflow-x-auto` too — the scroll stays contained to the
+    // table, never doubled onto an outer container (which is what would let
+    // the PAGE BODY itself scroll sideways).
+    let node: HTMLElement | null = wrapper!.parentElement;
+    let extraScrollAncestors = 0;
+    while (node !== null) {
+      if (node.classList.contains("overflow-x-auto")) {
+        extraScrollAncestors += 1;
+      }
+      node = node.parentElement;
+    }
+    expect(extraScrollAncestors).toBe(0);
+  });
+
+  it.each([
+    ["mitigation", "Подробиці про мітигацію"],
+    ["healing", "Подробиці про хіл"],
+    ["effects", "Подробиці про ефекти"],
+  ] as const)(
+    "wraps %s's wide table in its own overflow-x-auto ancestor",
+    async (viewId, region) => {
+      signedIn();
+      vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+        coverage: "ok",
+        windows: [
+          {
+            heroId: 14,
+            heroName: "Pudge",
+            ability: "antimage_spell_shield",
+            fromSeconds: 605,
+            toSeconds: 611,
+          },
+        ],
+      });
+      vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+        coverage: "ok",
+        heroes: [
+          {
+            heroId: 5,
+            heroName: "Crystal Maiden",
+            isRadiant: true,
+            healingReceived: 1200,
+            healingGiven: 4300,
+            receivedFromRegen: 200,
+            receivedFromLifesteal: 0,
+          },
+        ],
+        unattributed: [],
+        events: 500,
+      });
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+        coverage: "ok",
+        entries: [
+          {
+            sourceHeroId: 14,
+            bearerHeroId: 31,
+            kind: "stun",
+            declaredSeconds: 2.5,
+            actualSeconds: 2.4,
+            purgedSeconds: undefined,
+            unverified: true,
+          },
+        ],
+      });
+
+      window.location.hash = `#/match/8879735392/${viewId}`;
+      renderWithProviders(<App />);
+
+      const section = await screen.findByRole("region", { name: region });
+      const table = within(section).getByRole("table");
+      expect(nearestOverflowAncestor(table)).not.toBeNull();
+    },
+  );
 });

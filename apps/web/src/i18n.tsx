@@ -906,7 +906,7 @@ const en: UiStrings = {
   damageSourcesLabel: "Biggest sources",
   damagePlainAttack: "Plain attack",
   viewMitigation: "Mitigation",
-  regionMitigationView: "Mitigation: protection windows",
+  regionMitigationView: "Mitigation breakdown",
   mitigationViewLead:
     "Protection windows per hero, over the whole game — who was shielded, from what, and for how long.",
   mitigationHeading: "Mitigation: protection windows",
@@ -921,7 +921,7 @@ const en: UiStrings = {
   mitigationAmountUnnamed:
     "Not shown: DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — the event an amount would be read from — appears in no parsed replay at all. A guess would be an invented number, so this column stays absent rather than filled with one.",
   viewHealing: "Healing",
-  regionHealingView: "Healing: all ten players",
+  regionHealingView: "Healing breakdown",
   healingViewLead:
     "Who healed whom, over the whole game — given and received, with regen and lifesteal kept apart from the total.",
   healingHeading: "Healing: all ten players",
@@ -935,7 +935,7 @@ const en: UiStrings = {
   healingUnattributedNote:
     "A heal whose target names no hero — a summon, a building — is credited to nobody's row here rather than guessed onto the nearest one.",
   viewEffects: "Effects",
-  regionEffectsView: "Control durations: declared vs actual",
+  regionEffectsView: "Effects breakdown",
   effectsViewLead:
     "Every disable one hero applied to another, over the whole game, for both teams — the length Valve declared beside the length the wire actually measured.",
   effectsHeading: "Effects: control durations, declared vs actual",
@@ -1332,7 +1332,7 @@ const uk: UiStrings = {
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
   viewMitigation: "Мітигація",
-  regionMitigationView: "Мітигація: вікна захисту",
+  regionMitigationView: "Подробиці про мітигацію",
   mitigationViewLead:
     "Вікна захисту по кожному герою за всю гру — кого захищали, від чого і як довго.",
   mitigationHeading: "Мітигація: вікна захисту",
@@ -1347,7 +1347,7 @@ const uk: UiStrings = {
   mitigationAmountUnnamed:
     "Не показано: подія, з якої читався б обсяг — DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED — не з'являється в жодному розпарсеному реплеї. Вгадування було б вигаданим числом, тож ця колонка лишається відсутньою, а не заповненою ним.",
   viewHealing: "Хіл",
-  regionHealingView: "Хіл: усі десятеро",
+  regionHealingView: "Подробиці про хіл",
   healingViewLead:
     "Хто кого лікував за всю гру — надано і отримано, реген і лайфстіл окремо від загальної суми.",
   healingHeading: "Хіл: усі десятеро",
@@ -1361,7 +1361,7 @@ const uk: UiStrings = {
   healingUnattributedNote:
     "Хіл, чия ціль не називає героя — саммон, будівля — тут приписано нікому, а не вгадано найближчому.",
   viewEffects: "Ефекти",
-  regionEffectsView: "Тривалості контролю: заявлено проти фактичного",
+  regionEffectsView: "Подробиці про ефекти",
   effectsViewLead:
     "Кожен контроль, який один герой наклав на іншого, за всю гру, для обох команд — тривалість, яку заявив Valve, поруч із тривалістю, яку виміряв потік.",
   effectsHeading: "Ефекти: тривалості контролю, заявлено проти фактичного",

@@ -5,21 +5,26 @@ import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
 import { MatchDamageView } from "./MatchDamageView";
+import { MatchEffectsView } from "./MatchEffectsView";
+import { MatchHealingView } from "./MatchHealingView";
+import { MatchMitigationView } from "./MatchMitigationView";
 import { MatchReportView } from "./MatchReportView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 
 /**
- * One match, three ways to look at it SO FAR (SPEC-0060, filled in by
- * SPEC-0061; a fourth lens this comment used to name retired with SPEC-0072
- * — see `routing.ts`'s own comment for the full history, including D-20's
- * six-view target and why only three ship here).
+ * One match, SEVEN ways to look at it (SPEC-0060, filled in by SPEC-0061 and
+ * Phase 7's D-07/07-08 — see `routing.ts`'s own comment for the full
+ * history, including D-20's six-view target and why three of them waited
+ * for 07-08).
  *
  * The views are LENSES on one subject, not pages: «Хронологія» lays the
  * report's own findings out in time, «Шкода» answers "who dealt how much"
- * for the whole game. None of them introduces a fact the report does not
- * already carry.
+ * for the whole game, «Мітигація»/«Хіл»/«Ефекти» are the three finders
+ * relocated verbatim from the dissolved Phase 1.9. None of them introduces a
+ * fact the report does not already carry or a lesson `1.5 D-06`'s structural
+ * fence forbids.
  *
  * «Кімната» is not here and that is a decision, not an omission — see
  * `MATCH_VIEW_IDS`.
@@ -52,6 +57,21 @@ export function MatchPage({
       id: "damage",
       label: t.viewDamage,
       href: matchHref(matchId, "damage"),
+    },
+    {
+      id: "mitigation",
+      label: t.viewMitigation,
+      href: matchHref(matchId, "mitigation"),
+    },
+    {
+      id: "healing",
+      label: t.viewHealing,
+      href: matchHref(matchId, "healing"),
+    },
+    {
+      id: "effects",
+      label: t.viewEffects,
+      href: matchHref(matchId, "effects"),
     },
   ];
 
@@ -114,6 +134,18 @@ function MatchView({
   if (viewId === "damage")
     return (
       <MatchDamageView steamAccountId={steamAccountId} matchId={matchId} />
+    );
+  if (viewId === "mitigation")
+    return (
+      <MatchMitigationView steamAccountId={steamAccountId} matchId={matchId} />
+    );
+  if (viewId === "healing")
+    return (
+      <MatchHealingView steamAccountId={steamAccountId} matchId={matchId} />
+    );
+  if (viewId === "effects")
+    return (
+      <MatchEffectsView steamAccountId={steamAccountId} matchId={matchId} />
     );
   return (
     <MatchReportView

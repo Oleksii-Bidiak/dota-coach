@@ -150,8 +150,8 @@ describe("parseHashRoute — the room page (SPEC-0073)", () => {
   });
 });
 
-describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Табло» added by Phase 7 D-07)", () => {
-  it("names exactly the four views shipped so far", () => {
+describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Табло» added by Phase 7 D-07, filled to seven by 07-08)", () => {
+  it("names exactly the seven views shipped so far", () => {
     // Named rather than counted, and «room» is the reason. It was the one
     // view the founder drew and deliberately left out — and when its spec
     // landed (SPEC-0073) it arrived as an ADDRESSED PAGE, `#/room/<token>`,
@@ -162,22 +162,34 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Та
       "report",
       "timeline",
       "damage",
+      "mitigation",
+      "healing",
+      "effects",
     ]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
   });
 
   it("puts «Табло» first — D-07's «first in the row»", () => {
     // Asserted as an index rather than the whole-array equality above, so a
-    // later plan adding a fifth id does not have to touch this line too.
+    // later plan adding an eighth id does not have to touch this line too.
     expect(MATCH_VIEW_IDS[0]).toBe("scoreboard");
   });
 
-  it("keeps the Phase-1.9 views out until they have content (D-20)", () => {
-    // D-20 names SIX views; only three ship here. The other three — the
-    // finders they render live in Phase 1.9 — must not arrive by accident,
-    // on the same shape this file already uses for «room».
-    for (const notYet of ["mitigation", "healing", "effects"]) {
-      expect(MATCH_VIEW_IDS).not.toContain(notYet);
+  it("ships the Phase-1.9 finder views now that they have content (Phase 7, 07-08)", () => {
+    // Until 07-08, D-20's other three ids were deliberately absent — the
+    // same shape this file uses for «room» — because a shipped tab with no
+    // screen behind it is noise. 07-08 built `MitigationSection.tsx`,
+    // `HealingSection.tsx` and `EffectsSection.tsx` plus their view
+    // wrappers, so this case is now the INVERSE of what it asserted before:
+    // each id is present, and round-trips through `matchHref`/`parseHashRoute`
+    // like every other view.
+    for (const nowShipped of ["mitigation", "healing", "effects"] as const) {
+      expect(MATCH_VIEW_IDS).toContain(nowShipped);
+      expect(parseHashRoute(matchHref(8865035960, nowShipped))).toEqual({
+        name: "match",
+        matchId: 8865035960,
+        viewId: nowShipped,
+      });
     }
   });
 
