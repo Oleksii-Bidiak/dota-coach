@@ -38,6 +38,7 @@ import {
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
+import { registerMatchRecordRoutes } from "./routes/matchRecord";
 import { registerRoomRoutes } from "./routes/rooms";
 import { registerTeamLayerRoutes } from "./routes/teamLayer";
 import { createMemoryRoomStore, type RoomStore } from "./rooms/roomStore";
@@ -229,6 +230,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // SPEC-0075: the match page's team layer — the room composer's second
     // home, session-scoped the way damage is (WHO may ask, not WHAT).
     registerTeamLayerRoutes(app, deps, requireSession);
+    // Phase 7 (D-07): «Табло», the Dota-client parity floor. Same scope
+    // shape as damage/team-layer — 0 vendor calls, floor rows survive a
+    // missing replay (D-05).
+    registerMatchRecordRoutes(app, deps, requireSession);
     // SPEC-0073. Reads `deps` for the same reason as damage: the guest doors
     // serve the reconstruction and damage views off the SAME seams the match
     // page uses, and 0 vendor calls on every path is asserted by test.

@@ -150,15 +150,26 @@ describe("parseHashRoute — the room page (SPEC-0073)", () => {
   });
 });
 
-describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06)", () => {
-  it("names exactly the three views shipped so far", () => {
+describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06, «Табло» added by Phase 7 D-07)", () => {
+  it("names exactly the four views shipped so far", () => {
     // Named rather than counted, and «room» is the reason. It was the one
     // view the founder drew and deliberately left out — and when its spec
     // landed (SPEC-0073) it arrived as an ADDRESSED PAGE, `#/room/<token>`,
     // not as a view: a room link must work for a guest who has no match page
     // to stand on. The pin now guards that it never becomes a view.
-    expect(MATCH_VIEW_IDS).toEqual(["report", "timeline", "damage"]);
+    expect(MATCH_VIEW_IDS).toEqual([
+      "scoreboard",
+      "report",
+      "timeline",
+      "damage",
+    ]);
     expect(MATCH_VIEW_IDS).not.toContain("room");
+  });
+
+  it("puts «Табло» first — D-07's «first in the row»", () => {
+    // Asserted as an index rather than the whole-array equality above, so a
+    // later plan adding a fifth id does not have to touch this line too.
+    expect(MATCH_VIEW_IDS[0]).toBe("scoreboard");
   });
 
   it("keeps the Phase-1.9 views out until they have content (D-20)", () => {
@@ -168,6 +179,14 @@ describe("MATCH_VIEW_IDS — the view row (SPEC-0061, renamed by 01.5-06)", () =
     for (const notYet of ["mitigation", "healing", "effects"]) {
       expect(MATCH_VIEW_IDS).not.toContain(notYet);
     }
+  });
+
+  it("resolves «Табло» at the founder's own probe match", () => {
+    expect(parseHashRoute("#/match/8978267656/scoreboard")).toEqual({
+      name: "match",
+      matchId: 8978267656,
+      viewId: "scoreboard",
+    });
   });
 
   it("round-trips every view through its own address", () => {

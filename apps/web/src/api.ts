@@ -626,6 +626,48 @@ export async function fetchMatchDamage(
   );
 }
 
+// --- Match record / «Табло» (Phase 7, D-07) --------------------------------
+// The Dota-client parity FLOOR (D-05): `rows` are populated whether or not
+// the replay was ever parsed — `coverage` is telemetry about the SOURCE, not
+// a gate on whether the table renders.
+
+export interface MatchRecordRow {
+  heroId: number;
+  heroName: string;
+  isRadiant: boolean;
+  steamAccountId?: number;
+  /** D-19: the only field sourced from `matchMetadataPlayers` — see `MatchRecordRow` in `@dotacoach/core` for the rest. */
+  level?: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  networth?: number;
+  goldPerMinute: number;
+  experiencePerMinute: number;
+  lastHits: number;
+  denies: number;
+  heroDamage?: number;
+  towerDamage?: number;
+  /** Carried on the row for a later plan (D-04); Task 2 does not render it. */
+  lane?: "safe" | "mid" | "off";
+  role?: string;
+}
+
+export interface MatchRecordResponse {
+  coverage: "ok" | "no-match" | "no-parse" | "no-metadata-stream";
+  rows: MatchRecordRow[];
+}
+
+export async function fetchMatchRecord(
+  steamAccountId: number,
+  matchId: number,
+): Promise<MatchRecordResponse> {
+  return authedRequest<MatchRecordResponse>(
+    steamAccountId,
+    `/api/players/${steamAccountId}/matches/${matchId}/record`,
+  );
+}
+
 // --- Team layer on the match page (SPEC-0075) ------------------------------
 
 export interface TeamLayerResponse {

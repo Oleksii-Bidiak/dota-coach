@@ -34,6 +34,11 @@ export interface UiStrings {
   surfaceMatches: string;
   surfaceProgress: string;
   surfaceSubscription: string;
+  /**
+   * «Табло» (Phase 7, D-07) — the FIRST view in the row: the Dota-client
+   * parity floor, all ten players. `MATCH_VIEW_IDS[0]` is `"scoreboard"`.
+   */
+  viewScoreboard: string;
   viewReport: string;
   /**
    * The other views of one match (SPEC-0061, D-20's six-view target). Three
@@ -63,6 +68,34 @@ export interface UiStrings {
   momentKiller: (hero: string) => string;
   momentYou: string;
   momentBracketAverage: string;
+  /**
+   * «Табло» (Phase 7, D-07/D-08) — the Dota-client parity floor, two team
+   * blocks of five. The region's own accessible name, distinct from
+   * `viewScoreboard`'s nav label.
+   */
+  regionScoreboardView: string;
+  scoreboardViewLead: string;
+  /** DataTable's own `empty` string — reached only if a side has no rows. */
+  scoreboardNoRecord: string;
+  /** The hero column's own header, mirroring `damageHeroColumnLabel`. */
+  scoreboardHeroColumnLabel: string;
+  scoreboardNetWorth: string;
+  /**
+   * D-19's remaining column headers, in the Dota client's own post-match
+   * order (Phase 7 Task 2): level, K/D/A, GPM/XPM, LH/DN, hero damage.
+   * `scoreboardKills`/`Deaths`/`Assists`, `Gpm`/`Xpm` and
+   * `LastHits`/`Denies` keep the client's own single-letter/acronym labels —
+   * universal across locales, the same way the client itself shows them.
+   */
+  scoreboardLevel: string;
+  scoreboardKills: string;
+  scoreboardDeaths: string;
+  scoreboardAssists: string;
+  scoreboardGpm: string;
+  scoreboardXpm: string;
+  scoreboardLastHits: string;
+  scoreboardDenies: string;
+  scoreboardHeroDamage: string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -407,6 +440,7 @@ const en: UiStrings = {
   surfaceMatches: "Sign-in & matches",
   surfaceProgress: "Progress & focus",
   surfaceSubscription: "Subscription",
+  viewScoreboard: "Scoreboard",
   viewReport: "Report",
   viewTimeline: "Timeline",
   viewDamage: "Damage",
@@ -423,6 +457,21 @@ const en: UiStrings = {
   momentKiller: (hero) => `damage source: ${hero}`,
   momentYou: "you",
   momentBracketAverage: "bracket average",
+  regionScoreboardView: "Match record",
+  scoreboardViewLead:
+    "All ten players, the same columns the Dota client's own post-match screen shows.",
+  scoreboardNoRecord: "No record for this side.",
+  scoreboardHeroColumnLabel: "Hero",
+  scoreboardNetWorth: "Net worth",
+  scoreboardLevel: "Level",
+  scoreboardKills: "K",
+  scoreboardDeaths: "D",
+  scoreboardAssists: "A",
+  scoreboardGpm: "GPM",
+  scoreboardXpm: "XPM",
+  scoreboardLastHits: "LH",
+  scoreboardDenies: "DN",
+  scoreboardHeroDamage: "Hero damage",
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -721,6 +770,7 @@ const uk: UiStrings = {
   surfaceMatches: "Вхід і матчі",
   surfaceProgress: "Прогрес і фокус",
   surfaceSubscription: "Підписка",
+  viewScoreboard: "Табло",
   viewReport: "Звіт",
   viewTimeline: "Хронологія",
   // SPEC-0075's glossary rule (glossary.test.ts) — see this key's own doc
@@ -739,6 +789,21 @@ const uk: UiStrings = {
   momentKiller: (hero) => `джерело шкоди: ${hero}`,
   momentYou: "ти",
   momentBracketAverage: "середнє брекету",
+  regionScoreboardView: "Запис матчу",
+  scoreboardViewLead:
+    "Усі десятеро, ті самі колонки, що показує власний післяматчевий екран клієнта Dota.",
+  scoreboardNoRecord: "Немає запису для цієї сторони.",
+  scoreboardHeroColumnLabel: "Герой",
+  scoreboardNetWorth: "Багатство",
+  scoreboardLevel: "Рівень",
+  scoreboardKills: "K",
+  scoreboardDeaths: "D",
+  scoreboardAssists: "A",
+  scoreboardGpm: "GPM",
+  scoreboardXpm: "XPM",
+  scoreboardLastHits: "LH",
+  scoreboardDenies: "DN",
+  scoreboardHeroDamage: "Шкода героям",
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",

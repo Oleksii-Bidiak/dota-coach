@@ -39,7 +39,17 @@ import { useEffect, useRef, useState } from "react";
 // Valve-tab spelling. `#/match/<id>/breakdown` is retired and resolves to the
 // report via the `?? "report"` fallback below, unchanged — no redirect, no
 // URL migration, exactly like an old `frames` bookmark.
-export const MATCH_VIEW_IDS = ["report", "timeline", "damage"] as const;
+//
+// **«scoreboard» is ADDED, and goes FIRST** (Phase 7, D-07) — «Табло», the
+// Dota-client parity floor. `1.5 D-20`'s six-view target plus this one is
+// seven. The `?? "report"` fallback below needs no change: an id this array
+// does not name still resolves to the report, on the same no-404 rule.
+export const MATCH_VIEW_IDS = [
+  "scoreboard",
+  "report",
+  "timeline",
+  "damage",
+] as const;
 export type MatchViewId = (typeof MATCH_VIEW_IDS)[number];
 
 /**

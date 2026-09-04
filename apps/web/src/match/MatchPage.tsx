@@ -6,6 +6,7 @@ import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
 import { MatchDamageView } from "./MatchDamageView";
 import { MatchReportView } from "./MatchReportView";
+import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 
@@ -34,6 +35,13 @@ export function MatchPage({
   const { steamAccountId, storyForReport } = useAccount();
 
   const views: ShellNavItem[] = [
+    // «Табло» goes FIRST (Phase 7, D-07) — the one place the copy-paste
+    // below is not literal.
+    {
+      id: "scoreboard",
+      label: t.viewScoreboard,
+      href: matchHref(matchId, "scoreboard"),
+    },
     { id: "report", label: t.viewReport, href: matchHref(matchId, "report") },
     {
       id: "timeline",
@@ -91,6 +99,10 @@ function MatchView({
   matchId: number;
   storyForReport: string | undefined;
 }) {
+  if (viewId === "scoreboard")
+    return (
+      <MatchScoreboardView steamAccountId={steamAccountId} matchId={matchId} />
+    );
   if (viewId === "timeline")
     return (
       <MatchTimelineView
