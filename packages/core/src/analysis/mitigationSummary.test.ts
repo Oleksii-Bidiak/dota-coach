@@ -126,3 +126,20 @@ describe("countProtectionWindowsByHero", () => {
     expect(Object.keys(rows[0] ?? {}).sort()).toEqual(["heroId", "windows"]);
   });
 });
+
+/**
+ * D-10's split (Phase 07.1-05): the `/mitigation` VIEW dies, `summariseMitigation`
+ * survives as the effects matrix's raw material. Checked as a SHAPE, not as a
+ * file on disk — a file-existence check passes on a module that kept
+ * everything, which is exactly the wrong half to get wrong here.
+ *
+ * Task 2 (this half): the surviving export is still callable. Task 3 extends
+ * this same describe block with the other half — that `countProtectionWindowsByHero`
+ * is no longer exported — once it is actually the task that removes it; asserting
+ * that here would fail on an ordering this plan chose deliberately.
+ */
+describe("the module's public surface — D-10's split (Phase 07.1-05)", () => {
+  it("summariseMitigation survives as a callable export — the matrix's raw material", () => {
+    expect(typeof summariseMitigation).toBe("function");
+  });
+});

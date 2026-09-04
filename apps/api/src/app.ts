@@ -41,7 +41,6 @@ import { registerDamageRoutes } from "./routes/damage";
 import { registerEffectsRoutes } from "./routes/effects";
 import { registerHealingRoutes } from "./routes/healing";
 import { registerMatchRecordRoutes } from "./routes/matchRecord";
-import { registerMitigationRoutes } from "./routes/mitigation";
 import { registerRoomRoutes } from "./routes/rooms";
 import { registerTeamLayerRoutes } from "./routes/teamLayer";
 import { createMemoryRoomStore, type RoomStore } from "./rooms/roomStore";
@@ -233,9 +232,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // Phase 7, 07-06. Same scope shape as damage — 0 vendor calls, own
     // coverage member, session-gated WHO-may-ask over all ten players.
     registerHealingRoutes(app, deps, requireSession);
-    // Phase 7, 07-06. Same scope shape as healing — protection windows,
-    // no amount field, on the pre-authorised 1.5 D-15 fallback.
-    registerMitigationRoutes(app, deps, requireSession);
+    // The `/mitigation` route registered here is RETIRED (07.1-05, D-10, the
+    // founder's ruling of 2026-09-04): the view it served called a stun
+    // landing ON a hero a protection window. `summariseMitigation` survives
+    // in `packages/core` as the effects matrix's raw material — only the
+    // endpoint, its service and its scoreboard column are gone.
     // Phase 7, 07-06. Declared-vs-actual control durations, hero→hero, both
     // teams — the unverified flag rides through to the wire unchanged.
     registerEffectsRoutes(app, deps, requireSession);
