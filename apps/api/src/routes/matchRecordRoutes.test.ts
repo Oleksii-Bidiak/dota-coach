@@ -313,4 +313,40 @@ describe("GET /api/players/:id/matches/:matchId/record", () => {
       }
     },
   );
+
+  it(
+    "D-17 fence: the player's own historical averages never reach the " +
+      "response — an object-spread leak would slip past a source-substring " +
+      "check, which is what this catches",
+    async () => {
+      const cache = createMemoryVendorCache();
+      await cache.putMatch(MATCH_ID, tenPlayerRawMatch());
+      const replays: DerivedReplayReader = {
+        getDerived: async () => {
+          throw new Error("must not call getDerived");
+        },
+        getStreams: async () => ({
+          matchMetadataPlayers: [
+            {
+              matchId: MATCH_ID,
+              teamNumber: 2,
+              playerSlot: 0,
+              avgGpmX16: 640,
+            },
+          ],
+        }),
+      };
+      const app = buildApp({
+        sessions,
+        replays,
+        deps: { dotaClient: vendorlessClient(), cache },
+      });
+
+      const response = await getRecord(app, STEAM_ID);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.payload).not.toContain("640");
+      expect(response.payload).not.toContain("avgGpm");
+    },
+  );
 });
