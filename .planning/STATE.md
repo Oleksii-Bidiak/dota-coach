@@ -27,9 +27,67 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
+Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
 Plan: 6 of 8
-Status: Ready to execute
+Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
+and 8 are BLOCKED until an inserted plan ships the changes below.
+
+### Founder ruling on the «Ефекти» exemplar — 2026-09-05
+
+**Verdict: APPROVE WITH CHANGES.** The data shape and the three-matrix scope
+are approved («на рахунок 3-х таблиць, ок»). The PRESENTATION is rejected:
+«зараз - це величезне малочитабельне полотно даних».
+
+Four changes, in his words, with what each means:
+
+1. **Reword the coverage lines.** Not «we cannot name this» but what it
+   actually is. Measured 2026-09-05 on `8978267656`, both by throwaway probe
+   over the shipped `summariseEffectMatrix` scope:
+   - `unnamed` 996 — **99.0% is map furniture**, not unreadable hero abilities:
+     `modifier_tower_aura_bonus` 597, `modifier_fountain_aura_buff` 144,
+     `modifier_path_movespeed` 120, `modifier_fountain_invulnerability` 109;
+     the remaining 26 are runes (17), knockback (5), dust (4), smoke (2).
+     13 distinct modifier names total; 745/996 (74.8%) carry
+     `auraModifier === true`; source units are 602 building/fort, 144 fountain,
+     250 hero. **Zero neutral creeps.**
+   - `noSource` 100 — **100% neutrals**: 82 neutral creeps, 8 Roshan,
+     8 miniboss (Tormentor), 2 enraged-wildkin tornado. All 100 have
+     `sourceHeroId` absent entirely (none off-roster). Abilities are named
+     (`berserker_troll_break` 33, `ancient_rock_golem_weakening_aura` 16,
+     `gnoll_assassin_envenomed_weapon` 7, `ghost_frost_attack` 7,
+     `giant_wolf_intimidate` 6, `roshan_*`, `miniboss_*`).
+   - `illusion` 853 is therefore **the only genuine hole** — `bearerHeroId`
+     does not distinguish an illusion from the hero.
+     These numbers belong in a generated artifact, not in prose: the probes were
+     deleted rather than left as hand-written memory (`.claude/rules/documentation.md`).
+
+2. **Colour on the STRUCTURAL axis.** «червони(негативні/ворожі) ефекти і
+   зелений(свої союзні)» — read as enemy-cast = red, self/ally-cast = green.
+   This is what ROADMAP criterion 2 already sanctions («it — not polarity — is
+   what colour encodes»). It is NOT polarity: D-05's refusal stands, and the
+   measurement behind it is unchanged (660/5,463 direction-pure). **Consequence
+   that must be handled explicitly:** `polarityFence.test.ts` (07.1-03)
+   currently forbids a valenced TONE in the renderer. Red/green is a valenced
+   tone. The inserted plan must loosen the fence to permit colour on the
+   structural axis while still failing on a polarity FIELD in the data — a
+   deliberate weakening of a guarantee shipped three waves ago, recorded here
+   because it is one.
+
+3. **Accordions, not a wall.** Reference: `screens/photo_2026-08-20_15-49-34.jpg`
+   and `-36.jpg` (Dota client «ПОДРОБИЦІ»). Rows collapsed by default; a row
+   expands IN PLACE to a per-target breakdown of bar + percentage + absolute
+   (41% 51 / 24% 30 / …); a second sub-section inside the same accordion uses
+   hatched bars for a different quantity («ШКОДУ ЗНИЖЕНО»).
+
+4. **Panels side by side under ONE window slider**, so they can be compared
+   without navigating («співставляти їх»): the client puts ШКОДА | ЛІКУВАННЯ |
+   ЗНИЖЕННЯ next to each other with the `-2:00 … 45:00` slider spanning all.
+
+**Fifth item, observed rather than requested — needs his word before it is
+planned.** In the client the columns are the **five opponents of ONE selected
+player** (radio list on the left), not all ten heroes of the match. That, not
+only the accordion, is why the client's table reads. Our 89×10 grid answers for
+everyone at once. Not in his four asks; do not implement unasked.
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
 віхи. **«База»**: post-match statistics, drafts and meta at parity with
@@ -216,8 +274,8 @@ _Updated after each plan completion_
 | Phase 07.1 P01                    | ~50min                                                                           | 2 tasks | 19 files |
 | Phase 07.1 P02                    | ~8 min commit span                                                               | 3 tasks | 13 files |
 | Phase 07.1 P03                    | ~12 min commit span                                                              | 3 tasks | 13 files |
-| Phase 07.1 P04 | ~25 min | 3 tasks | 16 files |
-| Phase 07.1 P05 | ~23 min commit span | 3 tasks | 21 files |
+| Phase 07.1 P04                    | ~25 min                                                                          | 3 tasks | 16 files |
+| Phase 07.1 P05                    | ~23 min commit span                                                              | 3 tasks | 21 files |
 
 ## Accumulated Context
 
