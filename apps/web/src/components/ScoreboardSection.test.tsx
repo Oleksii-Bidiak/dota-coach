@@ -1,14 +1,17 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
-import { LocaleProvider } from "../i18n";
+import { LocaleProvider, ui } from "../i18n";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { ScoreboardSection } from "./ScoreboardSection";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
   fetchMatchRecord: vi.fn(),
+  fetchMatchMitigation: vi.fn(),
+  fetchMatchHealing: vi.fn(),
+  fetchMatchEffects: vi.fn(),
 }));
 
 const STEAM_ID = 1088267496;
@@ -31,6 +34,66 @@ function row(over: Partial<api.MatchRecordRow> = {}): api.MatchRecordRow {
     ...over,
   };
 }
+
+function mitigationWindow(
+  over: Partial<api.MitigationWindow> = {},
+): api.MitigationWindow {
+  return {
+    heroId: 8,
+    heroName: "Juggernaut",
+    ability: "modifier_omniknight_purification",
+    fromSeconds: 100,
+    toSeconds: 105,
+    ...over,
+  };
+}
+
+function healingHero(over: Partial<api.HealingHero> = {}): api.HealingHero {
+  return {
+    heroId: 8,
+    heroName: "Juggernaut",
+    isRadiant: true,
+    healingReceived: 0,
+    healingGiven: 0,
+    receivedFromRegen: 0,
+    receivedFromLifesteal: 0,
+    ...over,
+  };
+}
+
+function effectsEntry(over: Partial<api.EffectsEntry> = {}): api.EffectsEntry {
+  return {
+    sourceHeroId: 8,
+    bearerHeroId: 31,
+    kind: "stun",
+    declaredSeconds: 2,
+    actualSeconds: 2,
+    unverified: false,
+    ...over,
+  };
+}
+
+// D-20's three summary columns (07-09) fire three MORE queries on every
+// render, independent of the tests above this line — a benign empty default
+// keeps every pre-07-09 test passing without having to touch each one, per
+// this plan's own "leaves the rest of the scoreboard intact" contract. Tests
+// that care about these columns override the mock per-case below.
+beforeEach(() => {
+  vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+    coverage: "ok",
+    windows: [],
+  });
+  vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+    coverage: "ok",
+    heroes: [],
+    unattributed: [],
+    events: 0,
+  });
+  vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+    coverage: "ok",
+    entries: [],
+  });
+});
 
 function render() {
   return renderWithProviders(
@@ -150,6 +213,9 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 2: D-19's full column o
       "Потрійні вбивства",
       "Забрано Aegis",
       "Куплено Рапір",
+      "Захисні вікна",
+      "Дано хілу",
+      "Тривалість контролю",
     ]);
   });
 
@@ -229,5 +295,217 @@ describe("ScoreboardSection (Phase 7, 07-03 — Task 1: the — vs 0 convention)
     // netWorthRank at index 11, observerWardsPlaced at index 12.
     expect(cells[11]).toHaveTextContent("—");
     expect(cells[12]).toHaveTextContent("0");
+  });
+});
+
+describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", () => {
+  const TWO_ROWS = [
+    row({ heroId: 8, heroName: "Juggernaut", isRadiant: true }),
+    row({ heroId: 31, heroName: "Lich", isRadiant: false }),
+  ];
+
+  it("renders three linking columns whose accessible name carries both the hero and the destination view", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: TWO_ROWS,
+    });
+    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+      coverage: "ok",
+      windows: [
+        mitigationWindow({ heroId: 8 }),
+        mitigationWindow({ heroId: 8 }),
+        mitigationWindow({ heroId: 8 }),
+      ],
+    });
+    vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+      coverage: "ok",
+      heroes: [
+        healingHero({ heroId: 8, healingGiven: 800 }),
+        healingHero({ heroId: 31, heroName: "Lich", healingGiven: 0 }),
+      ],
+      unattributed: [],
+      events: 1,
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        effectsEntry({
+          sourceHeroId: 8,
+          bearerHeroId: 31,
+          actualSeconds: 45,
+          unverified: false,
+        }),
+      ],
+    });
+
+    render();
+
+    const mitigationLink = await screen.findByRole("link", {
+      name: ui.uk.scoreboardSummaryLinkLabel(
+        "Juggernaut",
+        "3",
+        ui.uk.viewMitigation,
+      ),
+    });
+    expect(mitigationLink).toHaveTextContent("3");
+    expect(mitigationLink).toHaveAttribute(
+      "href",
+      `#/match/${MATCH_ID}/mitigation`,
+    );
+
+    const healingLink = screen.getByRole("link", {
+      name: ui.uk.scoreboardSummaryLinkLabel(
+        "Juggernaut",
+        "800",
+        ui.uk.viewHealing,
+      ),
+    });
+    expect(healingLink).toHaveTextContent("800");
+    expect(healingLink).toHaveAttribute("href", `#/match/${MATCH_ID}/healing`);
+
+    const durationLink = screen.getByRole("link", {
+      name: ui.uk.scoreboardSummaryLinkLabel(
+        "Juggernaut",
+        ui.uk.effectsSecondsValue(45),
+        ui.uk.viewEffects,
+      ),
+    });
+    expect(durationLink).toHaveTextContent("45");
+    expect(durationLink).toHaveAttribute("href", `#/match/${MATCH_ID}/effects`);
+  });
+
+  it("a rostered hero with no protection window renders 0, not an empty cell — still a real link", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: TWO_ROWS,
+    });
+    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+      coverage: "ok",
+      windows: [mitigationWindow({ heroId: 8 })],
+    });
+
+    render();
+
+    const lichLink = await screen.findByRole("link", {
+      name: ui.uk.scoreboardSummaryLinkLabel("Lich", "0", ui.uk.viewMitigation),
+    });
+    expect(lichLink).toHaveTextContent("0");
+  });
+
+  it("a hero with no control-duration entries renders 0 for that column", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: TWO_ROWS,
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        effectsEntry({ sourceHeroId: 8, bearerHeroId: 31, actualSeconds: 12 }),
+      ],
+    });
+
+    render();
+
+    const lichLink = await screen.findByRole("link", {
+      name: ui.uk.scoreboardSummaryLinkLabel(
+        "Lich",
+        ui.uk.effectsSecondsValue(0),
+        ui.uk.viewEffects,
+      ),
+    });
+    expect(lichLink).toHaveTextContent("0");
+  });
+
+  it("a failed mitigation query renders — in that column only, leaving healing/duration and the rest of the scoreboard intact", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
+    });
+    vi.mocked(api.fetchMatchMitigation).mockRejectedValue(new Error("boom"));
+    vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+      coverage: "ok",
+      heroes: [healingHero({ heroId: 8, healingGiven: 500 })],
+      unattributed: [],
+      events: 1,
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        effectsEntry({ sourceHeroId: 8, bearerHeroId: 8, actualSeconds: 10 }),
+      ],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    // Column order: 22 base columns (index 0-21), then mitigation(22),
+    // healing(23), duration(24) — the failed query touches only index 22.
+    await waitFor(() => {
+      const cells = within(table).getAllByRole("cell");
+      expect(cells[22]).toHaveTextContent("—");
+    });
+    const cells = within(table).getAllByRole("cell");
+    expect(cells[23]).toHaveTextContent("500");
+    expect(cells[24]).toHaveTextContent(ui.uk.effectsSecondsValue(10));
+    // The rest of the scoreboard is untouched by the one failed column.
+    expect(within(table).getByText("Juggernaut")).toBeInTheDocument();
+    expect(cells[0]).toHaveTextContent("Juggernaut");
+  });
+
+  it("shows the criterion-5 verdict label when the summed row is unverified — mixed sum still carries it", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        effectsEntry({
+          sourceHeroId: 8,
+          bearerHeroId: 31,
+          actualSeconds: 3,
+          unverified: false,
+        }),
+        effectsEntry({
+          sourceHeroId: 8,
+          bearerHeroId: 31,
+          actualSeconds: 4,
+          unverified: true,
+        }),
+      ],
+    });
+
+    render();
+
+    // Reused verbatim from EffectsSection.tsx (07-08) — no second copy of
+    // this label's strings.
+    expect(
+      await screen.findByText(ui.uk.effectsUnverifiedHeading),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no criterion-5 verdict label when every summed entry is verified", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [
+        effectsEntry({
+          sourceHeroId: 8,
+          bearerHeroId: 31,
+          actualSeconds: 3,
+          unverified: false,
+        }),
+      ],
+    });
+
+    render();
+
+    await screen.findByRole("table", { name: "Radiant" });
+    expect(
+      screen.queryByText(ui.uk.effectsUnverifiedHeading),
+    ).not.toBeInTheDocument();
   });
 });

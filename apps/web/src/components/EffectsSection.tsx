@@ -172,8 +172,13 @@ export function EffectsSectionBody({ data }: { data: MatchEffectsResponse }) {
  * referee (WINDOWS #23 at authoring time) — present on some matches but never
  * checked for agreement, so «may exist» is not «exists» and the verdict below
  * is not updated on its strength.
+ *
+ * **Exported (07-09) so `ScoreboardSection.tsx`'s durations column reuses this
+ * exact component** rather than a second copy of its strings — criterion 5's
+ * own promise is that removing the label is ONE edit, here, and a duplicate
+ * would break that the moment only one copy got updated.
  */
-function EffectsUnverifiedLabel() {
+export function EffectsUnverifiedLabel() {
   const t = useUiStrings();
   return (
     <Card className="mt-3">

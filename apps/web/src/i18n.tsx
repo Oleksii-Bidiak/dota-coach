@@ -114,6 +114,23 @@ export interface UiStrings {
   scoreboardAegisSnatched: string;
   scoreboardRapiersPurchased: string;
   /**
+   * D-20's three summary columns (Phase 7, 07-09) — one per finder, each cell
+   * a link into its own detail view. Mitigation is a COUNT (there is no
+   * amount to summarise), healing is the response's own `healingGiven`,
+   * duration is `sumControlDurationByHero`'s per-hero total.
+   * `scoreboardSummaryLinkLabel` builds every cell's accessible name — hero,
+   * formatted value, destination view — so three otherwise-identical links
+   * read distinctly to a screen reader.
+   */
+  scoreboardMitigationWindows: string;
+  scoreboardHealingGiven: string;
+  scoreboardControlDuration: string;
+  scoreboardSummaryLinkLabel: (
+    heroName: string,
+    valueText: string,
+    viewLabel: string,
+  ) => string;
+  /**
    * The ten-player coverage pair (D-14, Phase 7 07-03) — the SAME structured
    * pair `damageCoveragePairLine` renders for the corpus-wide case, over
    * `matchRecordCoverage` from `@dotacoach/core`. The denominator is always
@@ -642,6 +659,11 @@ const en: UiStrings = {
   scoreboardTripleKills: "Triple kills",
   scoreboardAegisSnatched: "Aegis snatched",
   scoreboardRapiersPurchased: "Rapiers bought",
+  scoreboardMitigationWindows: "Protection windows",
+  scoreboardHealingGiven: "Healing given",
+  scoreboardControlDuration: "Control duration",
+  scoreboardSummaryLinkLabel: (hero, value, viewLabel) =>
+    `${hero} — ${value}, open ${viewLabel}`,
   scoreboardCoveragePairLine: (pair) =>
     `Match record: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} players carry banked metadata`,
   valveScoresHeading: "Valve's own scores",
@@ -1069,6 +1091,11 @@ const uk: UiStrings = {
   scoreboardTripleKills: "Потрійні вбивства",
   scoreboardAegisSnatched: "Забрано Aegis",
   scoreboardRapiersPurchased: "Куплено Рапір",
+  scoreboardMitigationWindows: "Захисні вікна",
+  scoreboardHealingGiven: "Дано хілу",
+  scoreboardControlDuration: "Тривалість контролю",
+  scoreboardSummaryLinkLabel: (hero, value, viewLabel) =>
+    `${hero} — ${value}, відкрити «${viewLabel}»`,
   scoreboardCoveragePairLine: (pair) =>
     `Запис матчу: ${pair.banked.toLocaleString()} з ${pair.population.toLocaleString()} гравців мають банковані метадані`,
   valveScoresHeading: "Власні оцінки Valve",
