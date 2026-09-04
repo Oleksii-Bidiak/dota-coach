@@ -116,6 +116,16 @@ export function summariseControlDurations(
     // produces no entry for it.
     if (event.bearerHeroId === undefined || !roster.has(event.bearerHeroId))
       continue;
+    // A hero who controls HIMSELF has applied no control to anybody else
+    // (C-7/D-09, measured on match `8978267656`, 2026-09-04): 80 of 173
+    // `motionControllerModifier` entries are self-applied (Eul's, Force
+    // Staff on oneself). An item that moves its own holder is a positional
+    // tool, not control APPLIED — counting the seconds it held its OWNER is
+    // the same category error D-08 deletes a whole view over. Excluded here
+    // for the add AND its own remove alike, so a skipped add's own remove
+    // cannot surface as an orphan in the pairing audit below — the instance
+    // is skipped as a whole, as if it were never on the wire.
+    if (event.sourceHeroId === event.bearerHeroId) continue;
     const key = `${event.bearerHeroId}|${event.modifier}`;
 
     if (event.event === "add") {
