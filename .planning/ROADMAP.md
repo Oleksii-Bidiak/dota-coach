@@ -151,19 +151,6 @@ claim in «Судження» checkable by the reader against a table on the sam
       **Visible:** YES — the page says «Spectral Dagger Spectre був на 8 героях» instead of «контроль: 51с». The founder could not judge Phase 7's criterion 6 («не можу судити через подання»), and this is why: the record holds the attribution and throws it away on the way to the screen.
       **Depends on**: Phase 7. Nothing is re-parsed — `sourceHeroId` is already banked on **10,901 of 11,780** `add` events (92.5%) on match `8978267656`; the other 7.5% are fountain, towers, creeps and Roshan, i.e. genuinely not heroes.
 
-      **Success Criteria** (every number measured on match `8978267656`, 2026-09-04):
-
-                  1. The ability × hero matrix renders: **105 abilities × 10 heroes, 443 of 1,050 cells non-empty (42.2%)**. The `drow_ranger_trueshot` row reads 4,773.1s total, of which 3,458.1s on Drow herself.
-                  2. Each cell names WHO applied it, not only who bore it. The **self / ally / enemy** split is 100% structural (`bearerHeroId` vs `sourceHeroId`: self 1,931, ally 964, enemy 1,689, no hero source 879 of 5,463) and it — not polarity — is what colour encodes.
-                  3. **Polarity is NOT claimed.** Only **865 of 5,463 (15.8%)** hero-bearer adds carry a direction-pure typed flag; `auraModifier` splits self:188/ally:851/enemy:338 and is uninformative. No negative/positive colour ships until a per-ability polarity table exists, and its absence is named on screen rather than hidden.
-                  4. **«Захисні вікна» is deleted, not renamed.** Measured: of the top-12 rows (2,070 of 4,111 windows) **53.7% are ordinary buffs, 29.7% are debuffs the bearer is SUFFERING**, and ≤14% are protective. The founder's own screen, 2026-09-04, is the shortest proof: `/mitigation` listed **`lion_impale` on Doom, 0:14–0:16, as a protection window** — Doom was STUNNED by it — and `drow_ranger_trueshot` on Rubick, Shadow Fiend and Lion, which is Drow's aura. A name is not the defect when the number is not the thing.
-                  5. Illusions are not conflated with the hero: **853 of 5,463 adds (15.6%)** land on an illusion and `bearerHeroId` does not distinguish them.
-                  6. The unnameable remainder is a named hole with its denominator: **1,318 of 5,463 adds (24.1%)** carry no `modifierAbility` and cannot be a row.
-                  7. `disableKind` stops counting self-casts as applied control: **80 of 173** `motionControllerModifier` events are self-applied (Eul's, Force Staff on oneself), and today's «Контроль» column sums them as control the hero applied.
-          8. **Time is a filter, not a fixed whole-match total** (founder ruling 2026-09-04). Valve's «ПОДРОБИЦІ» carries a `-2:00 … 45:00` window slider and every number below it answers for that window. A matrix that can only answer «for the whole match» answers the least interesting question. This also builds the substrate Phase 9 needs for «між 12:00 і 18:00» — the window is the same control.
-
-          **Scope (founder ruling 2026-09-04):** «Ефекти» ships FIRST, alone, as the exemplar. The same shape — ability rows, icons, direction by structure, the window slider — then extends to «Шкода» and «Лікування» immediately on his approval of the exemplar, not in a later phase. Deliberately OUT: a per-ability polarity table, deferred to `docs/BACKLOG.md` with its measurement, so criterion 3's silence about polarity is a recorded decision rather than an omission.
-
 - [ ] **Phase 8: Драфт і мета** - What the draft asked of each player: matchups, lane assignments, power-spike windows, and the patch's meta context
       **Visible:** YES — a draft view on the match page.
       **Depends on**: Phase 7 (the same page), the datafeed with its patch stamp. No new parsing.
@@ -1007,6 +994,29 @@ first place a number appears.
 **Wave 6** _(blocked on Wave 5 completion)_
 
 - [x] 07-09-PLAN.md — D-20's three summary columns on «Табло» and criterion 6's coverage checklist for match 8978267656
+
+### Phase 7.1: Запис називає кого і чим (INSERTED 2026-09-04)
+
+**Goal**: Every number on the match page carries its ability, its caster and
+its target — an ability × hero matrix instead of one collapsed total — so the
+page says «Spectral Dagger Spectre був на 8 героях» instead of «контроль: 51с».
+
+**Depends on**: Phase 7. Nothing is re-parsed — `sourceHeroId` is already banked
+on **10,901 of 11,780** `add` events (92.5%) on match `8978267656`; the other
+7.5% are fountain, towers, creeps and Roshan, i.e. genuinely not heroes.
+
+**Success Criteria** (every number measured on match `8978267656`, 2026-09-04):
+
+1. The ability × hero matrix renders: **105 abilities × 10 heroes, 443 of 1,050 cells non-empty (42.2%)**. The `drow_ranger_trueshot` row reads 4,773.1s total, of which 3,458.1s on Drow herself.
+2. Each cell names WHO applied it, not only who bore it. The **self / ally / enemy** split is 100% structural (`bearerHeroId` vs `sourceHeroId`: self 1,931, ally 964, enemy 1,689, no hero source 879 of 5,463) and it — not polarity — is what colour encodes.
+3. **Polarity is NOT claimed.** Only **865 of 5,463 (15.8%)** hero-bearer adds carry a direction-pure typed flag; `auraModifier` splits self:188/ally:851/enemy:338 and is uninformative. No negative/positive colour ships until a per-ability polarity table exists, and its absence is named on screen rather than hidden.
+4. **«Захисні вікна» is deleted, not renamed.** Measured: of the top-12 rows (2,070 of 4,111 windows) **53.7% are ordinary buffs, 29.7% are debuffs the bearer is SUFFERING**, and ≤14% are protective. The founder's own screen, 2026-09-04, is the shortest proof: `/mitigation` listed **`lion_impale` on Doom, 0:14–0:16, as a protection window** — Doom was STUNNED by it — and `drow_ranger_trueshot` on Rubick, Shadow Fiend and Lion, which is Drow's aura. A name is not the defect when the number is not the thing.
+5. Illusions are not conflated with the hero: **853 of 5,463 adds (15.6%)** land on an illusion and `bearerHeroId` does not distinguish them.
+6. The unnameable remainder is a named hole with its denominator: **1,318 of 5,463 adds (24.1%)** carry no `modifierAbility` and cannot be a row.
+7. `disableKind` stops counting self-casts as applied control: **80 of 173** `motionControllerModifier` events are self-applied (Eul's, Force Staff on oneself), and today's «Контроль» column sums them as control the hero applied.
+8. **Time is a filter, not a fixed whole-match total** (founder ruling 2026-09-04). Valve's «ПОДРОБИЦІ» carries a `-2:00 … 45:00` window slider and every number below it answers for that window. A matrix that can only answer «for the whole match» answers the least interesting question. This also builds the substrate Phase 9 needs for «між 12:00 і 18:00» — the window is the same control.
+
+**Scope (founder ruling 2026-09-04):** «Ефекти» ships FIRST, alone, as the exemplar. The same shape — ability rows, icons, direction by structure, the window slider — then extends to «Шкода» and «Лікування» immediately on his approval of the exemplar, not in a later phase. Deliberately OUT: a per-ability polarity table, deferred to `docs/BACKLOG.md` with its measurement, so criterion 3's silence about polarity is a recorded decision rather than an omission.
 
 ### Phase 8: Драфт і мета (Віха «База», 2026-09-03)
 
