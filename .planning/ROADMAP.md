@@ -948,7 +948,7 @@ first place a number appears.
    enough that he would check a coaching claim against it.** A NO redirects
    Phase 9 rather than being absorbed as a detail.
 
-**Plans**: 3/9 plans executed, 6 waves
+**Plans**: 4/9 plans executed, 6 waves
 **Wave 1**
 
 - [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
@@ -957,7 +957,7 @@ first place a number appears.
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 07-03-PLAN.md — «Табло» above parity: counters, Valve's four scores, the ten-player coverage pair, and the «—» vs «0» convention
-- [ ] 07-04-PLAN.md — Tasks 1-3: the mitigation, healing and control-duration finders in packages/core, with criterion 5's structural unverified fence
+- [x] 07-04-PLAN.md — Tasks 1-3: the mitigation, healing and control-duration finders in packages/core, with criterion 5's structural unverified fence
 
 **Wave 3** *(blocked on Wave 2 completion)*
 

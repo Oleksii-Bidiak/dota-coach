@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
 status: executing
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-09-04T09:30:57.212Z"
+stopped_at: Completed 07-04-PLAN.md
+last_updated: "2026-09-04T10:14:42.336Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: e79301771506fc24086066cca290318d12266369
+state_head: e22371c850ed178eeb6834142adce15c95b955b0
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 78
+  completed_plans: 79
   percent: 30
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 4 of 9
+Plan: 5 of 9
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -207,6 +207,7 @@ _Updated after each plan completion_
 | Phase 07 P01 | multi-session | 3 tasks | 9 files |
 | Phase 07 P02 | ~2h (continuation session) | 3 tasks | 17 files |
 | Phase 07 P03 | ~55min | 3 tasks | 14 files |
+| Phase 07 P04 | ~50min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -425,6 +426,9 @@ Recent decisions affecting current work:
 - [Phase 07]: Task 1 and Task 2 of 07-02 committed together (12592ff): both were found already merged into the same untracked, never-committed files on resuming an interrupted prior execution; splitting them cleanly after the fact would have required reconstructing intermediate file states from tool-call history, judged a higher-risk operation than one honestly-labelled combined commit.
 - [Phase 07]: 07-03: every above-parity field on «Табло» BUILT, none CUT — all 11 counter/ranking fields measured 22/23 (95.65%) on the founder's cohort, clearing BUILD_THRESHOLD=0.50 with room to spare — D-02's kill rule never fired this plan — the ledger's own numbers (07-01) already licensed every candidate field
 - [Phase 07]: 07-03: farmScore/fightScore/pushScore/supportScore corrected from floor:false to floor:true in the match-record ledger — D-18/D-05: the Dota client's own screen shows Valve's four scores regardless of measured fill rate, so the parity floor governs them unconditionally — corrected in the same commit that builds their render
+- [Phase 07]: unverified is a field on ControlDurationEntry, assigned from CONTROL_DURATION_UNVERIFIED at exactly one site (grep-verified, unverifiedFence.test.ts asserted) — a future stun_duration referee flips one constant and the number opens everywhere, including on sumControlDurationByHero's per-hero sums.
+- [Phase 07]: Mitigation ships as protection windows with NO amount field, confirmed by the inventory check that DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED is still declared-but-never-observed — 1.5 D-15's probe-first fallback is the live branch, not a judgement call.
+- [Phase 07]: Founder ruling 2026-09-04 (WINDOWS #21/#22): built apps/api/src/corpus/playerStatsAttribution.ts (a pure damageSource/targetSource fallback for playerStats attribution) and corrected DerivedPlayerStatsEvent's false 'every field set' doc comment in both TS and Go. WINDOWS #23 (stun_duration referee candidate) recorded as open only, unverified flag not removed.
 
 ### Pending Todos
 
@@ -473,8 +477,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T09:30:56.495Z
-Stopped at: Completed 07-03-PLAN.md
+Last session: 2026-09-04T10:13:57.063Z
+Stopped at: Completed 07-04-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
