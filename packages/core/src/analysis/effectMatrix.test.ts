@@ -278,37 +278,61 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
   });
 });
 
-describe("summariseEffectMatrix — the three holes as CoveragePairs (07.1-03, D-06, criteria 5/6)", () => {
+describe("summariseEffectMatrix — the three holes plus the typed-flag pair as CoveragePairs (07.1-03, D-05/D-06, criteria 3/5/6)", () => {
   /**
-   * Distinct, non-round counts per hole (2 unnamed, 3 illusion, 1 noSource,
-   * 4 classified into cells — a mixed fixture where no two holes could be
-   * confused by accidentally sharing a count). Population is therefore 10.
+   * Distinct, non-round counts per pair (2 unnamed, 3 illusion, 1 noSource,
+   * 4 classified into cells, 5 carrying a typed flag — a mixed fixture where
+   * no two pairs could be confused by accidentally sharing a count).
+   * Population is therefore 10. The five typed-flag carriers are spread
+   * across three different holes plus the cell bucket, proving `typedFlag`
+   * is orthogonal to the four-way classification rather than a fifth
+   * mutually-exclusive bucket.
    */
   function mixedFixture(): readonly DerivedModifierEvent[] {
     const events: DerivedModifierEvent[] = [];
     let t = 0;
-    for (let i = 0; i < 2; i += 1) {
-      events.push(
-        addEvent({
-          modifier: `unnamed_${i}`,
-          sourceHeroId: 11,
-          sourceTeam: 2,
-          modifierAbility: undefined,
-          timeSeconds: (t += 1),
-        }),
-      );
-    }
-    for (let i = 0; i < 3; i += 1) {
-      events.push(
-        addEvent({
-          modifier: `illusion_${i}`,
-          sourceHeroId: 11,
-          sourceTeam: 2,
-          bearerIsIllusion: true,
-          timeSeconds: (t += 1),
-        }),
-      );
-    }
+    events.push(
+      addEvent({
+        modifier: "unnamed_0",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        rootModifier: true,
+        timeSeconds: (t += 1),
+      }),
+      addEvent({
+        modifier: "unnamed_1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        timeSeconds: (t += 1),
+      }),
+    );
+    events.push(
+      addEvent({
+        modifier: "illusion_0",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        bearerIsIllusion: true,
+        silenceModifier: true,
+        timeSeconds: (t += 1),
+      }),
+      addEvent({
+        modifier: "illusion_1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        bearerIsIllusion: true,
+        armorDebuffModifier: true,
+        timeSeconds: (t += 1),
+      }),
+      addEvent({
+        modifier: "illusion_2",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        bearerIsIllusion: true,
+        timeSeconds: (t += 1),
+      }),
+    );
     events.push(
       addEvent({
         modifier: "no_source_0",
@@ -316,7 +340,25 @@ describe("summariseEffectMatrix — the three holes as CoveragePairs (07.1-03, D
         timeSeconds: (t += 1),
       }),
     );
-    for (let i = 0; i < 4; i += 1) {
+    events.push(
+      addEvent({
+        modifier: "cell_0",
+        modifierAbility: "cell_ability_0",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        stunDuration: 1.5,
+        timeSeconds: (t += 1),
+      }),
+      addEvent({
+        modifier: "cell_1",
+        modifierAbility: "cell_ability_1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        stunDuration: 0.8,
+        timeSeconds: (t += 1),
+      }),
+    );
+    for (let i = 2; i < 4; i += 1) {
       events.push(
         addEvent({
           modifier: `cell_${i}`,
@@ -330,25 +372,32 @@ describe("summariseEffectMatrix — the three holes as CoveragePairs (07.1-03, D
     return events;
   }
 
-  it("gives each of the three pairs its own numerator against the SAME shared population", () => {
+  it("gives each of the four pairs its own numerator against the SAME shared population", () => {
     const matrix = summariseEffectMatrix(mixedFixture(), ROSTER);
 
     expect(matrix.population).toBe(10);
     expect(matrix.unnamed.banked).toBe(2);
     expect(matrix.illusion.banked).toBe(3);
     expect(matrix.noSource.banked).toBe(1);
+    expect(matrix.typedFlag.banked).toBe(5);
     // Every pair reads the SAME denominator — the shared population, not a
-    // per-hole subtotal — which is what lets a renderer show three
-    // different numerators against one number the reader can sanity-check.
+    // per-hole subtotal — which is what lets a renderer show four different
+    // numerators against one number the reader can sanity-check.
     expect(matrix.unnamed.population).toBe(10);
     expect(matrix.illusion.population).toBe(10);
     expect(matrix.noSource.population).toBe(10);
+    expect(matrix.typedFlag.population).toBe(10);
   });
 
   it("never emits a fractional pair value, and never a value exceeding its own denominator", () => {
     const matrix = summariseEffectMatrix(mixedFixture(), ROSTER);
 
-    for (const pair of [matrix.unnamed, matrix.illusion, matrix.noSource]) {
+    for (const pair of [
+      matrix.unnamed,
+      matrix.illusion,
+      matrix.noSource,
+      matrix.typedFlag,
+    ]) {
       expect(Number.isInteger(pair.banked)).toBe(true);
       expect(Number.isInteger(pair.bankedAny)).toBe(true);
       expect(Number.isInteger(pair.population)).toBe(true);
@@ -357,16 +406,57 @@ describe("summariseEffectMatrix — the three holes as CoveragePairs (07.1-03, D
     }
   });
 
-  it("reads three pairs at zero on both halves for an empty stream, and does not throw", () => {
+  it("reads four pairs at zero on both halves for an empty stream, and does not throw", () => {
     expect(() => summariseEffectMatrix([], ROSTER)).not.toThrow();
 
     const matrix = summariseEffectMatrix([], ROSTER);
 
     expect(matrix.population).toBe(0);
-    for (const pair of [matrix.unnamed, matrix.illusion, matrix.noSource]) {
+    for (const pair of [
+      matrix.unnamed,
+      matrix.illusion,
+      matrix.noSource,
+      matrix.typedFlag,
+    ]) {
       expect(pair.banked).toBe(0);
       expect(pair.bankedAny).toBe(0);
       expect(pair.population).toBe(0);
+    }
+  });
+});
+
+describe("carriesTypedFlag (07.1-03, D-05, criterion 3) — read indirectly through the typedFlag pair", () => {
+  it("counts a positive-length stun, a root, a silence, and an armor debuff", () => {
+    const cases: Array<Partial<DerivedModifierEvent>> = [
+      { stunDuration: 0.1 },
+      { rootModifier: true },
+      { silenceModifier: true },
+      { armorDebuffModifier: true },
+    ];
+
+    for (const flags of cases) {
+      const matrix = summariseEffectMatrix(
+        [addEvent({ sourceHeroId: 11, sourceTeam: 2, ...flags })],
+        ROSTER,
+      );
+      expect(matrix.typedFlag.banked).toBe(1);
+    }
+  });
+
+  it("does NOT count auraModifier, motionControllerModifier, a zero/undefined stunDuration, or no flag at all", () => {
+    const cases: Array<Partial<DerivedModifierEvent>> = [
+      { auraModifier: true },
+      { motionControllerModifier: true },
+      { stunDuration: 0 },
+      {},
+    ];
+
+    for (const flags of cases) {
+      const matrix = summariseEffectMatrix(
+        [addEvent({ sourceHeroId: 11, sourceTeam: 2, ...flags })],
+        ROSTER,
+      );
+      expect(matrix.typedFlag.banked).toBe(0);
     }
   });
 });
@@ -440,5 +530,25 @@ describe("createEffectMatrixTally — the single write site 07.1-04 will window 
     expect(pairs.unnamed.banked).toBe(0);
     expect(pairs.illusion.banked).toBe(0);
     expect(pairs.noSource.banked).toBe(0);
+  });
+
+  it("the typedFlag pair is orthogonal to the outcome — it grows on `hasTypedFlag` regardless of which hole/cell the entry landed in", () => {
+    const tally = createEffectMatrixTally();
+    tally.record("cell", true);
+    tally.record("unnamed", true);
+    tally.record("illusion", false);
+    tally.record("noSource");
+
+    const pairs = tally.toPairs();
+
+    expect(pairs.population).toBe(4);
+    expect(pairs.typedFlag).toEqual({
+      stream: "typedEffectFlag",
+      banked: 2,
+      bankedAny: 2,
+      population: 4,
+    });
+    // hasTypedFlag defaults to false when omitted (the `record("noSource")`
+    // call above) — every pre-existing call site in this file stays valid.
   });
 });

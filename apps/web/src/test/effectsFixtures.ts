@@ -1,3 +1,5 @@
+import type { CoveragePair } from "@dotacoach/core";
+
 import type { AbilityMatrix, EffectsEntry, MatchEffectsResponse } from "../api";
 
 /**
@@ -15,6 +17,11 @@ import type { AbilityMatrix, EffectsEntry, MatchEffectsResponse } from "../api";
  * `matrix` and leaves `entries` empty.
  */
 
+/** Zero on both halves — `effectsService.ts`'s own `zeroPair` shape, mirrored here for fixtures (07.1-03). */
+function zeroPair(stream: string): CoveragePair {
+  return { stream, banked: 0, bankedAny: 0, population: 0 };
+}
+
 /** Empty but never partially built — `effectsService.ts`'s own `EMPTY_MATRIX` shape, mirrored here for fixtures. */
 export function emptyAbilityMatrix(
   over: Partial<AbilityMatrix> = {},
@@ -23,9 +30,10 @@ export function emptyAbilityMatrix(
     rows: [],
     heroIds: [],
     population: 0,
-    unnamedCount: 0,
-    illusionCount: 0,
-    noSourceCount: 0,
+    unnamed: zeroPair("unnamedAbility"),
+    illusion: zeroPair("illusionBearer"),
+    noSource: zeroPair("noHeroSource"),
+    typedFlag: zeroPair("typedEffectFlag"),
     ...over,
   };
 }

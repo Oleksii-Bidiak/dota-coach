@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { ui } from "../i18n";
-import { matchEffectsResponse } from "../test/effectsFixtures";
+import {
+  emptyAbilityMatrix,
+  matchEffectsResponse,
+} from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchEffectsView } from "./MatchEffectsView";
 
@@ -63,7 +66,7 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
   it("renders the ability x hero matrix section ABOVE the declared-vs-actual section, each addressed by its own accessible name (07.1-01)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({
-        matrix: {
+        matrix: emptyAbilityMatrix({
           rows: [
             {
               abilityKey: "drow_ranger_trueshot",
@@ -81,10 +84,7 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
           ],
           heroIds: [14, 31],
           population: 1,
-          unnamedCount: 0,
-          illusionCount: 0,
-          noSourceCount: 0,
-        },
+        }),
       }),
     );
 

@@ -111,6 +111,28 @@ export function EffectMatrixSectionBody({
               count: t.abilityMatrixCountValue,
             }}
           />
+          {/* D-06's three named holes, directly under the blocks — visible
+              lines carrying their own numerator AND the shared population
+              (07.1-03). Present whether or not `rows` is empty: an empty
+              matrix still states its denominators. Neutral text, never a
+              tone: these are coverage statements, not verdicts. */}
+          <div className="mt-3 flex flex-col gap-1">
+            <p className="font-mono text-copy-3xs text-dim">
+              {t.abilityMatrixUnnamedCoverageLine(data.matrix.unnamed)}
+            </p>
+            <p className="font-mono text-copy-3xs text-dim">
+              {t.abilityMatrixIllusionCoverageLine(data.matrix.illusion)}
+            </p>
+            <p className="font-mono text-copy-3xs text-dim">
+              {t.abilityMatrixNoSourceCoverageLine(data.matrix.noSource)}
+            </p>
+            {/* D-05's refusal to claim polarity, with the measurement that
+                makes it honest — the payload's own typedFlag pair, never a
+                hardcoded string. */}
+            <p className="font-mono text-copy-3xs text-dim">
+              {t.abilityMatrixPolarityRefusal(data.matrix.typedFlag)}
+            </p>
+          </div>
         </>
       )}
       {anyUnverified && <EffectsUnverifiedLabel />}

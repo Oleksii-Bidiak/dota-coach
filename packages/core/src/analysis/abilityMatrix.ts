@@ -92,6 +92,15 @@ export interface AbilityMatrix {
   illusion: CoveragePair;
   /** `add` entries with no `sourceHeroId`, or one outside the roster — no caster relation could be classified. */
   noSource: CoveragePair;
+  /**
+   * How many hero-bearer `add` entries carry an unambiguous typed flag
+   * (07.1-03, D-05, criterion 3) — the measurement behind the on-screen
+   * refusal to claim polarity. NOT a per-entry verdict: this counts DATA
+   * AVAILABILITY, never whether a given entry helped or hurt the bearer. See
+   * `effectMatrix.ts`'s own `carriesTypedFlag` for exactly which flags count
+   * and why the rest do not.
+   */
+  typedFlag: CoveragePair;
 }
 
 /**

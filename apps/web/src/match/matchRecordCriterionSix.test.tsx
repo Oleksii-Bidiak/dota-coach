@@ -7,7 +7,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
-import { matchEffectsResponse } from "../test/effectsFixtures";
+import {
+  emptyAbilityMatrix,
+  matchEffectsResponse,
+} from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchDamageView } from "./MatchDamageView";
 import { MatchEffectsView } from "./MatchEffectsView";
@@ -199,7 +202,7 @@ const damage: api.MatchDamageResponse = {
  * (the founder's own hero, D-04's framing) both to himself and to the
  * killer, so the matrix section has at least one real row on this match.
  */
-const effectsMatrix: api.AbilityMatrix = {
+const effectsMatrix: api.AbilityMatrix = emptyAbilityMatrix({
   rows: [
     {
       abilityKey: "drow_ranger_trueshot",
@@ -217,10 +220,7 @@ const effectsMatrix: api.AbilityMatrix = {
   ],
   heroIds: ALL_HERO_IDS,
   population: 2,
-  unnamedCount: 0,
-  illusionCount: 0,
-  noSourceCount: 0,
-};
+});
 
 /** The one death this fixture carries, with a killer named at the SAME
  * clock via a death-tagged insight (`DEATH_INSIGHT_IDS`) — the only pairing

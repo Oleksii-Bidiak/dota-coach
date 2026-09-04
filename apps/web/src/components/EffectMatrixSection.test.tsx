@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
+import { emptyAbilityMatrix } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { EffectMatrixSection } from "./EffectMatrixSection";
 
@@ -18,14 +19,7 @@ const MATCH_ID = 8978267656;
 /** Juggernaut, Lich, Pudge. */
 const HERO_IDS = [8, 31, 14];
 
-const EMPTY_MATRIX: api.AbilityMatrix = {
-  rows: [],
-  heroIds: [],
-  population: 0,
-  unnamedCount: 0,
-  illusionCount: 0,
-  noSourceCount: 0,
-};
+const EMPTY_MATRIX: api.AbilityMatrix = emptyAbilityMatrix();
 
 function matrixRow(
   over: Partial<api.AbilityMatrixRow> = {},
@@ -349,5 +343,199 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     );
 
     expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
+  });
+});
+
+describe("EffectMatrixSection — the three D-06 holes and the polarity refusal (07.1-03, D-05/D-06)", () => {
+  /** Distinct, non-round numbers — no two figures share a value. */
+  const DISTINCT_MATRIX_HOLES: Pick<
+    api.AbilityMatrix,
+    "population" | "unnamed" | "illusion" | "noSource" | "typedFlag"
+  > = {
+    population: 50,
+    unnamed: {
+      stream: "unnamedAbility",
+      banked: 7,
+      bankedAny: 7,
+      population: 50,
+    },
+    illusion: {
+      stream: "illusionBearer",
+      banked: 13,
+      bankedAny: 13,
+      population: 50,
+    },
+    noSource: {
+      stream: "noHeroSource",
+      banked: 4,
+      bankedAny: 4,
+      population: 50,
+    },
+    typedFlag: {
+      stream: "typedEffectFlag",
+      banked: 19,
+      bankedAny: 19,
+      population: 50,
+    },
+  };
+
+  it("shows each hole's numerator AND its denominator as visible text — a line missing either half would not be found", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow()],
+          heroIds: HERO_IDS,
+          ...DISTINCT_MATRIX_HOLES,
+        },
+      }),
+    );
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+
+    const unnamedLine = within(region).getByText(
+      ui.uk.abilityMatrixUnnamedCoverageLine(DISTINCT_MATRIX_HOLES.unnamed),
+    );
+    expect(unnamedLine.textContent).toContain("7");
+    expect(unnamedLine.textContent).toContain("50");
+
+    const illusionLine = within(region).getByText(
+      ui.uk.abilityMatrixIllusionCoverageLine(DISTINCT_MATRIX_HOLES.illusion),
+    );
+    expect(illusionLine.textContent).toContain("13");
+    expect(illusionLine.textContent).toContain("50");
+
+    const noSourceLine = within(region).getByText(
+      ui.uk.abilityMatrixNoSourceCoverageLine(DISTINCT_MATRIX_HOLES.noSource),
+    );
+    expect(noSourceLine.textContent).toContain("4");
+    expect(noSourceLine.textContent).toContain("50");
+  });
+
+  it("states the three hole lines when the matrix has rows, AND when it is empty — an empty matrix still names its denominators", async () => {
+    for (const rows of [[matrixRow()], []]) {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+        response({
+          matrix: {
+            ...EMPTY_MATRIX,
+            rows,
+            heroIds: HERO_IDS,
+            ...DISTINCT_MATRIX_HOLES,
+          },
+        }),
+      );
+
+      const { unmount } = render();
+
+      const region = await screen.findByRole("region", {
+        name: ui.uk.abilityMatrixHeading,
+      });
+      expect(
+        within(region).getByText(
+          ui.uk.abilityMatrixUnnamedCoverageLine(DISTINCT_MATRIX_HOLES.unnamed),
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(region).getByText(
+          ui.uk.abilityMatrixIllusionCoverageLine(
+            DISTINCT_MATRIX_HOLES.illusion,
+          ),
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(region).getByText(
+          ui.uk.abilityMatrixNoSourceCoverageLine(
+            DISTINCT_MATRIX_HOLES.noSource,
+          ),
+        ),
+      ).toBeInTheDocument();
+
+      unmount();
+    }
+  });
+
+  it("shows the polarity refusal as visible text, with the figure taken from the fixture rather than a constant", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow()],
+          heroIds: HERO_IDS,
+          ...DISTINCT_MATRIX_HOLES,
+        },
+      }),
+    );
+
+    const { unmount } = render();
+
+    let region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixPolarityRefusal(DISTINCT_MATRIX_HOLES.typedFlag),
+      ),
+    ).toBeInTheDocument();
+    unmount();
+
+    // Change ONLY the fixture's counter — the rendered sentence must change
+    // with it, proving the figure is read from the payload, not hardcoded.
+    const changedTypedFlag: api.AbilityMatrix["typedFlag"] = {
+      stream: "typedEffectFlag",
+      banked: 31,
+      bankedAny: 31,
+      population: 50,
+    };
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow()],
+          heroIds: HERO_IDS,
+          ...DISTINCT_MATRIX_HOLES,
+          typedFlag: changedTypedFlag,
+        },
+      }),
+    );
+
+    render();
+
+    region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(
+      within(region).queryByText(
+        ui.uk.abilityMatrixPolarityRefusal(DISTINCT_MATRIX_HOLES.typedFlag),
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixPolarityRefusal(changedTypedFlag),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("renders no percent sign anywhere in the section's text content", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow()],
+          heroIds: HERO_IDS,
+          ...DISTINCT_MATRIX_HOLES,
+        },
+      }),
+    );
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(region.textContent ?? "").not.toContain("%");
   });
 });

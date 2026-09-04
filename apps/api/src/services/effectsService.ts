@@ -66,6 +66,7 @@ const EMPTY_MATRIX: AbilityMatrix = {
   unnamed: zeroPair("unnamedAbility"),
   illusion: zeroPair("illusionBearer"),
   noSource: zeroPair("noHeroSource"),
+  typedFlag: zeroPair("typedEffectFlag"),
 };
 
 export interface MatchEffectsResult {

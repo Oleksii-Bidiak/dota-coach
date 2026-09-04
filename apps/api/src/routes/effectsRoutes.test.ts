@@ -316,6 +316,61 @@ describe("GET /api/players/:id/matches/:matchId/effects", () => {
         bankedAny: 0,
         population: 0,
       },
+      typedFlag: {
+        stream: "typedEffectFlag",
+        banked: 0,
+        bankedAny: 0,
+        population: 0,
+      },
+    });
+  });
+
+  it("carries the three D-06 holes plus the typed-flag pair through serialisation, both halves intact (07.1-03)", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [
+          radiantStunAdd(),
+          radiantStunRemove(),
+          direRootAdd(),
+          direRootRemove(),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("ok");
+    // Neither add above carries a modifierAbility, so both land in the
+    // unnamed hole — population 2, unnamed 2/2 — and both carry a typed
+    // flag: `stunDuration` on the radiant stun, `rootModifier` on the dire
+    // root. Neither is an illusion or missing its source.
+    expect(body.matrix.population).toBe(2);
+    expect(body.matrix.unnamed).toEqual({
+      stream: "unnamedAbility",
+      banked: 2,
+      bankedAny: 2,
+      population: 2,
+    });
+    expect(body.matrix.illusion).toEqual({
+      stream: "illusionBearer",
+      banked: 0,
+      bankedAny: 0,
+      population: 2,
+    });
+    expect(body.matrix.noSource).toEqual({
+      stream: "noHeroSource",
+      banked: 0,
+      bankedAny: 0,
+      population: 2,
+    });
+    expect(body.matrix.typedFlag).toEqual({
+      stream: "typedEffectFlag",
+      banked: 2,
+      bankedAny: 2,
+      population: 2,
     });
   });
 

@@ -568,6 +568,39 @@ export interface UiStrings {
   /** A cell/total's occurrence count in count mode. */
   abilityMatrixCountValue: (count: number) => string;
   /**
+   * D-06's three named holes (07.1-03, criteria 5/6) — visible lines under
+   * the three blocks, each a full sentence carrying its own numerator AND
+   * the shared population denominator via `CoveragePair`. Never a footnote,
+   * never collapsed behind a control: a reader who cannot see what is
+   * missing cannot decide whether to trust the total. `wholeMatch` is an
+   * optional forward-compat qualifier 07.1-04's window will set — unused
+   * today, so no call site passes it yet.
+   */
+  abilityMatrixUnnamedCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  abilityMatrixIllusionCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  abilityMatrixNoSourceCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  /**
+   * D-05's polarity refusal (07.1-03, criterion 3) — a statement, not a
+   * silence: this table does not say whether an effect helped or hurt, with
+   * the `typedFlag` `CoveragePair` measurement that makes the refusal
+   * honest rather than a hedge. Points at the deferred per-ability polarity
+   * table (`docs/BACKLOG.md`) rather than restating its own measurement —
+   * one home for that number.
+   */
+  abilityMatrixPolarityRefusal: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  /**
    * Playback-capture coverage (SPEC-0036). Three honest states, and the
    * no-data one exists because 0 of 0 must never render as 100%.
    */
@@ -1024,6 +1057,14 @@ const en: UiStrings = {
   abilityMatrixModeDuration: "Duration",
   abilityMatrixModeCount: "Count",
   abilityMatrixCountValue: (count) => `×${count}`,
+  abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
+    `No ability name: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+  abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `Bearer is an illusion, not the hero: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+  abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `No known source: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+  abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
+    `Not claimed: whether an effect helped or hurt. Only ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry an unambiguous typed flag${wholeMatch === false ? " (windowed)" : ""} — team relation is a strong heuristic, not a referee. A per-ability table is deferred; see docs/BACKLOG.md.`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Deep replay data is stored for ${captured} of your ${inWindow} games from the last ${windowDays} days (${pct}%).`,
   coverageNoData: (windowDays) =>
@@ -1469,6 +1510,14 @@ const uk: UiStrings = {
   abilityMatrixModeCount: "Кількість",
   abilityMatrixCountValue: (count) =>
     `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
+  abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
+    `Без назви здібності: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+  abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `Носій — ілюзія, а не герой: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+  abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `Без відомого джерела: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+  abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
+    `Не стверджується: чи ефект допоміг, чи зашкодив. Лише ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів мають однозначний тип-прапор напрямку${wholeMatch === false ? " (у вікні)" : ""} — приналежність до команди є сильною евристикою, але не суддею. Таблиця по кожній здібності відкладена; див. docs/BACKLOG.md.`,
   coverageLine: (captured, inWindow, pct, windowDays) =>
     `Глибокі дані реплею збережені для ${captured} з ${inWindow} твоїх ${ukGames(inWindow)} за останні ${windowDays} днів (${pct}%).`,
   coverageNoData: (windowDays) =>

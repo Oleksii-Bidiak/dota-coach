@@ -1,5 +1,6 @@
 import type {
   ChosenFocus,
+  CoveragePair,
   EpisodeReconstruction,
   FocusCatalogView,
   Locale,
@@ -750,9 +751,12 @@ export interface AbilityMatrix {
   rows: AbilityMatrixRow[];
   heroIds: number[];
   population: number;
-  unnamedCount: number;
-  illusionCount: number;
-  noSourceCount: number;
+  /** The three D-06 holes (07.1-03), each a `CoveragePair` over the SAME `population` denominator — never a raw count, never a computed ratio. */
+  unnamed: CoveragePair;
+  illusion: CoveragePair;
+  noSource: CoveragePair;
+  /** D-05's polarity-refusal measurement (07.1-03, criterion 3) — data availability, never a per-entry verdict. */
+  typedFlag: CoveragePair;
 }
 
 export interface MatchEffectsResponse {

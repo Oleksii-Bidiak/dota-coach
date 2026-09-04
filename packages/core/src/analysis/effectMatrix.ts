@@ -24,14 +24,21 @@ import { disableKind } from "./disableIntervals";
  * classifies; the tally only counts — which is what lets a test exercise the
  * tally directly, and a SECOND test assert the four ways are exhaustive.
  *
- * **Re-check command (`.claude/rules/documentation.md`):** the three hole
- * figures cited below (criteria 3/5/6) were measured on match `8978267656` on
+ * **`typedFlag` (07.1-03, D-05) is a FOURTH pair, over the same population,
+ * that is orthogonal to the four-way classification above** — it does not
+ * say which bucket an entry landed in, only whether {@link carriesTypedFlag}
+ * could read an unambiguous direction off it. This is the measurement behind
+ * the on-screen refusal to claim polarity (criterion 3): it counts DATA
+ * AVAILABILITY, never a verdict on any one entry.
+ *
+ * **Re-check command (`.claude/rules/documentation.md`):** the four figures
+ * cited below (criteria 3/5/6) were measured on match `8978267656` on
  * 2026-09-04; Postgres was unreachable when 07.1-03 tried to re-confirm them.
  * Re-measure with `pnpm --filter @dotacoach/api replay:streams -- --match
  * 8978267656`, then re-run `summariseEffectMatrix` over the returned
  * `modifiers` stream and read `population`/`unnamed.banked`/`illusion.banked`/
- * `noSource.banked` directly off the result — do not restate the numbers
- * below as if they were re-checked today.
+ * `noSource.banked`/`typedFlag.banked` directly off the result — do not
+ * restate the numbers below as if they were re-checked today.
  *
  * Pure per `.claude/rules/core-portability.md` — plain data in, plain data
  * out, no `node:*`, no DOM, no network.
@@ -99,24 +106,31 @@ function orderingSeconds(
 type EffectMatrixOutcome = "cell" | "unnamed" | "illusion" | "noSource";
 
 /**
- * The population and three-hole counters, as `CoveragePair`s (07.1-03,
- * D-06). {@link EffectMatrixTally.record} is the ONE site that increments
- * `population` and a hole counter — never a scattered `+= 1` per branch —
- * so 07.1-04's window membership test is a single added condition inside
- * `record`, not a hunt across the module. A test exercises this helper
- * directly, on its own, with no `DerivedModifierEvent` involved at all —
- * the "one site" property is checked on the SHAPE of the code (one writer),
- * never by counting how many times a literal appears in this file's text.
+ * The population, three-hole and typed-flag counters, as `CoveragePair`s
+ * (07.1-03, D-06/D-05). {@link EffectMatrixTally.record} is the ONE site
+ * that increments `population`, a hole counter, and (orthogonally) the
+ * typed-flag counter — never a scattered `+= 1` per branch — so 07.1-04's
+ * window membership test is a single added condition inside `record`, not a
+ * hunt across the module. A test exercises this helper directly, on its
+ * own, with no `DerivedModifierEvent` involved at all — the "one site"
+ * property is checked on the SHAPE of the code (one writer), never by
+ * counting how many times a literal appears in this file's text.
  */
 export interface EffectMatrixTally {
-  /** The single write site — every `add` this pass sees calls this exactly once, with the outcome it was classified into. */
-  record(outcome: EffectMatrixOutcome): void;
+  /**
+   * The single write site — every `add` this pass sees calls this exactly
+   * once, with the outcome it was classified into and whether
+   * {@link carriesTypedFlag} read an unambiguous flag off it. `hasTypedFlag`
+   * defaults to `false` so every existing call site stays valid untouched.
+   */
+  record(outcome: EffectMatrixOutcome, hasTypedFlag?: boolean): void;
   /** Snapshots the running counts into `CoveragePair`s, sharing one `population` denominator. */
   toPairs(): {
     population: number;
     unnamed: CoveragePair;
     illusion: CoveragePair;
     noSource: CoveragePair;
+    typedFlag: CoveragePair;
   };
 }
 
@@ -125,12 +139,14 @@ export function createEffectMatrixTally(): EffectMatrixTally {
   let unnamed = 0;
   let illusion = 0;
   let noSource = 0;
+  let typedFlag = 0;
   return {
-    record(outcome) {
+    record(outcome, hasTypedFlag = false) {
       population += 1;
       if (outcome === "unnamed") unnamed += 1;
       else if (outcome === "illusion") illusion += 1;
       else if (outcome === "noSource") noSource += 1;
+      if (hasTypedFlag) typedFlag += 1;
     },
     toPairs() {
       return {
@@ -153,9 +169,44 @@ export function createEffectMatrixTally(): EffectMatrixTally {
           bankedAny: noSource,
           population,
         }),
+        typedFlag: computeCoveragePair({
+          stream: "typedEffectFlag",
+          banked: typedFlag,
+          bankedAny: typedFlag,
+          population,
+        }),
       };
     },
   };
+}
+
+/**
+ * D-05's polarity-refusal measurement (criterion 3, `docs/BACKLOG.md` ~line
+ * 2725) — which typed boolean flags are UNAMBIGUOUS about their effect on
+ * the bearer, independent of who cast them or why. A positive-length stun, a
+ * root, a silence, and an explicit armor DEBUFF are always bad for whoever
+ * bears them — there is no self-cast or team-relation context that flips
+ * that. Deliberately excluded, and why:
+ *
+ * - `auraModifier` — splits self:188/ally:851/enemy:338 on the measured
+ *   match (criterion 3) and says nothing about direction on its own.
+ * - `motionControllerModifier` — 80 of 173 events are self-applied (Eul's,
+ *   Force Staff on oneself, criterion 7); assuming it hostile would be wrong
+ *   in roughly half those cases.
+ * - Every other flag, and any name match: `item_assault`/`lich_frost_shield`
+ *   are the SAME modifier name serving a defensive role on an ally and a
+ *   hostile one on an enemy inside a single match (`07.1-CONTEXT.md` D-05).
+ *
+ * This counts DATA AVAILABILITY only. It never labels one entry as helping
+ * or hurting — nothing in this module, or in `abilityMatrix.ts`, does.
+ */
+function carriesTypedFlag(event: DerivedModifierEvent): boolean {
+  return (
+    (event.stunDuration !== undefined && event.stunDuration > 0) ||
+    event.rootModifier === true ||
+    event.silenceModifier === true ||
+    event.armorDebuffModifier === true
+  );
 }
 
 /**
@@ -185,24 +236,26 @@ export function summariseEffectMatrix(
     const key = `${event.bearerHeroId}|${event.modifier}`;
 
     if (event.event === "add") {
+      const hasTypedFlag = carriesTypedFlag(event);
+
       // Criterion 5 (D-06): an illusion is never folded into the real
       // hero's own cell — counted and stopped, not classified.
       if (event.bearerIsIllusion === true) {
-        tally.record("illusion");
+        tally.record("illusion", hasTypedFlag);
         continue;
       }
       // D-06's «без назви здібності» hole: no name, no row.
       if (event.modifierAbility === undefined) {
-        tally.record("unnamed");
+        tally.record("unnamed", hasTypedFlag);
         continue;
       }
       // No hero source (or one this roster does not list) means no caster
       // relation can be read off the wire — counted, never guessed.
       if (event.sourceHeroId === undefined || !roster.has(event.sourceHeroId)) {
-        tally.record("noSource");
+        tally.record("noSource", hasTypedFlag);
         continue;
       }
-      tally.record("cell");
+      tally.record("cell", hasTypedFlag);
 
       const relation = casterRelation(
         event.sourceHeroId,
@@ -285,5 +338,6 @@ export function summariseEffectMatrix(
     unnamed: pairs.unnamed,
     illusion: pairs.illusion,
     noSource: pairs.noSource,
+    typedFlag: pairs.typedFlag,
   };
 }
