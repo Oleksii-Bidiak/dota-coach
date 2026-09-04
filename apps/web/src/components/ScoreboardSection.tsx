@@ -1,3 +1,4 @@
+import { matchRecordCoverage } from "@dotacoach/core";
 import { Chip, DataTable, type DataColumn } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
@@ -185,6 +186,19 @@ export function ScoreboardSection({
       {query.isLoading && <Loading>{t.analyzingMatch}</Loading>}
       {query.isSuccess && (
         <div className="flex flex-col gap-4">
+          {/* D-14: the ten-player coverage pair — the SAME computation the
+              CLI's English line reads (`streamManifest.ts`'s
+              `formatCoveragePair`), rendered in Ukrainian here. No division,
+              no percentage: `matchRecordCoverage` delegates entirely to
+              `computeCoveragePair`. */}
+          <p className="font-mono text-copy-3xs text-dim">
+            {t.scoreboardCoveragePairLine(
+              matchRecordCoverage(
+                { rows: query.data.rows },
+                "matchMetadataPlayers",
+              ),
+            )}
+          </p>
           {/* Side is «Radiant»/«Dire» verbatim — the game's own words, on the
               same rule `DamageSection.tsx` already follows. */}
           {sideTable(

@@ -113,6 +113,24 @@ export interface UiStrings {
   scoreboardTripleKills: string;
   scoreboardAegisSnatched: string;
   scoreboardRapiersPurchased: string;
+  /**
+   * The ten-player coverage pair (D-14, Phase 7 07-03) — the SAME structured
+   * pair `damageCoveragePairLine` renders for the corpus-wide case, over
+   * `matchRecordCoverage` from `@dotacoach/core`. The denominator is always
+   * ten players, never a percentage.
+   */
+  scoreboardCoveragePairLine: (pair: CoveragePair) => string;
+  /**
+   * Valve's four per-player scores (D-18), in their OWN labelled block —
+   * `CountersSection.tsx`. The note must say what these are (Valve's own
+   * opinion, undocumented formula) without reading as our judgement.
+   */
+  valveScoresHeading: string;
+  valveScoresNote: string;
+  valveFarmScoreLabel: string;
+  valveFightScoreLabel: string;
+  valvePushScoreLabel: string;
+  valveSupportScoreLabel: string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -500,6 +518,15 @@ const en: UiStrings = {
   scoreboardTripleKills: "Triple kills",
   scoreboardAegisSnatched: "Aegis snatched",
   scoreboardRapiersPurchased: "Rapiers bought",
+  scoreboardCoveragePairLine: (pair) =>
+    `Match record: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} players carry banked metadata`,
+  valveScoresHeading: "Valve's own scores",
+  valveScoresNote:
+    "Farm, fight, push and support scores as Valve's own client computes them — an undocumented formula, shown here because the Dota client shows it, not as our judgement.",
+  valveFarmScoreLabel: "Farm score",
+  valveFightScoreLabel: "Fight score",
+  valvePushScoreLabel: "Push score",
+  valveSupportScoreLabel: "Support score",
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -843,6 +870,15 @@ const uk: UiStrings = {
   scoreboardTripleKills: "Потрійні вбивства",
   scoreboardAegisSnatched: "Забрано Aegis",
   scoreboardRapiersPurchased: "Куплено Рапір",
+  scoreboardCoveragePairLine: (pair) =>
+    `Запис матчу: ${pair.banked.toLocaleString()} з ${pair.population.toLocaleString()} гравців мають банковані метадані`,
+  valveScoresHeading: "Власні оцінки Valve",
+  valveScoresNote:
+    "Оцінки фарму, файтів, пушу та саппорту так, як їх рахує власний клієнт Valve — формула не задокументована, показано тут тому, що це показує клієнт Dota, а не як наше судження.",
+  valveFarmScoreLabel: "Оцінка фарму",
+  valveFightScoreLabel: "Оцінка файтів",
+  valvePushScoreLabel: "Оцінка пушу",
+  valveSupportScoreLabel: "Оцінка саппорту",
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",

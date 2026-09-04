@@ -297,14 +297,22 @@ const RAW_SPECS: readonly RawFieldSpec[] = [
   { field: "lastHitsByMinute", source: "vendor-cache", floor: true },
 
   // --- Family 2 — matchMetadataPlayers ---
+  // D-18/D-05 (07-03 Task 2, founder ruling 2026-09-04): Valve's four scores
+  // ARE floor — the Dota client's own post-match screen shows them, so D-05's
+  // parity floor means hiding them would breach parity, independent of their
+  // measured fill rate. Corrected from the original 07-01 ledger, which left
+  // these `floor: false` (their measured pair — 22/23, 95.65% — clears
+  // `BUILD_THRESHOLD` anyway, so this correction changes WHY they are built,
+  // never THAT they are built).
   {
     field: "farmScore",
     source: "matchMetadataPlayers",
+    floor: true,
     d04Claim: "could-not-farm",
   },
-  { field: "fightScore", source: "matchMetadataPlayers" },
-  { field: "pushScore", source: "matchMetadataPlayers" },
-  { field: "supportScore", source: "matchMetadataPlayers" },
+  { field: "fightScore", source: "matchMetadataPlayers", floor: true },
+  { field: "pushScore", source: "matchMetadataPlayers", floor: true },
+  { field: "supportScore", source: "matchMetadataPlayers", floor: true },
   {
     field: "campsStacked",
     source: "matchMetadataPlayers",

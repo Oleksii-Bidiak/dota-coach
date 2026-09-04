@@ -1,5 +1,6 @@
 import type { Match, PlayerPerformance } from "../domain/match";
 import type { DerivedMatchMetadataPlayer } from "../domain/replayDerived";
+import { computeCoveragePair, type CoveragePair } from "./coveragePair";
 
 /**
  * «Табло» (Phase 7, D-07/D-08) — the Dota-client parity FLOOR row for one
@@ -68,6 +69,18 @@ export interface MatchRecordRow {
   tripleKills?: number;
   aegisSnatched?: number;
   rapiersPurchased?: number;
+
+  /**
+   * 07-03 Task 2 (D-18): Valve's own per-player scores, an undocumented
+   * formula. Rendered in their OWN block (`CountersSection.tsx`), never as
+   * scoreboard columns — they are Valve's opinion, not ours. D-05 argues
+   * they ARE floor (the Dota client shows them), so the ledger marks them
+   * `floor: true` regardless of their measured pair.
+   */
+  farmScore?: number;
+  fightScore?: number;
+  pushScore?: number;
+  supportScore?: number;
 }
 
 export interface MatchRecord {
@@ -168,7 +181,67 @@ export function composeMatchRecord(
         tripleKills: meta?.tripleKills,
         aegisSnatched: meta?.aegisSnatched,
         rapiersPurchased: meta?.rapiersPurchased,
+        farmScore: meta?.farmScore,
+        fightScore: meta?.fightScore,
+        pushScore: meta?.pushScore,
+        supportScore: meta?.supportScore,
       };
     }),
   };
+}
+
+/** Dota is 5v5 — fixed, never derived from `record.rows.length`, which can
+ * be absent or malformed on a bad fixture. */
+const PLAYERS_PER_MATCH = 10;
+
+/**
+ * Every metadata-sourced field a row can carry — 07-03 Tasks 1 and 2's
+ * above-parity columns plus `level`. Used only to answer "did THIS row's
+ * metadata get banked at all", never rendered directly.
+ */
+const METADATA_SOURCED_FIELDS = [
+  "level",
+  "netWorthRank",
+  "campsStacked",
+  "observerWardsPlaced",
+  "sentryWardsPlaced",
+  "wardsDewarded",
+  "couriersKilled",
+  "supportGoldSpent",
+  "rampages",
+  "tripleKills",
+  "aegisSnatched",
+  "rapiersPurchased",
+  "farmScore",
+  "fightScore",
+  "pushScore",
+  "supportScore",
+] as const satisfies readonly (keyof MatchRecordRow)[];
+
+function hasAnyMetadataField(row: MatchRecordRow): boolean {
+  return METADATA_SOURCED_FIELDS.some((field) => row[field] !== undefined);
+}
+
+/**
+ * D-14: on a match page the coverage pair's denominator is TEN PLAYERS, not
+ * the corpus. Delegates entirely to `computeCoveragePair` — no division, no
+ * percentage, ever (that module's own contract). `banked` and `bankedAny`
+ * coincide here: `matchMetadataPlayers` is the one source this record reads
+ * from beyond the vendor-cache floor, so "carries a metadata-sourced field"
+ * and "carries any metadata field at all" are the same question — the pair
+ * shape is kept anyway because `CoveragePair` is total (every field named,
+ * no half-quote), matching `damageCoveragePairLine`'s own precedent where
+ * the two also coincide (`DamageSection.tsx`).
+ */
+export function matchRecordCoverage(
+  record: MatchRecord,
+  stream: string,
+): CoveragePair {
+  const banked = record.rows.filter(hasAnyMetadataField).length;
+  return computeCoveragePair({
+    stream,
+    banked,
+    bankedAny: banked,
+    population: PLAYERS_PER_MATCH,
+  });
 }

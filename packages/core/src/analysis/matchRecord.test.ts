@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Match, PlayerPerformance } from "../domain/match";
 import type { DerivedMatchMetadataPlayer } from "../domain/replayDerived";
-import { composeMatchRecord } from "./matchRecord";
+import { composeMatchRecord, matchRecordCoverage } from "./matchRecord";
 
 function player(over: Partial<PlayerPerformance> = {}): PlayerPerformance {
   return {
@@ -243,5 +243,81 @@ describe("composeMatchRecord — 07-03 Task 1, the — vs 0 convention on the ab
       aegisSnatched: 10,
       rapiersPurchased: 11,
     });
+  });
+});
+
+describe("composeMatchRecord — 07-03 Task 2, Valve's four scores", () => {
+  it("copies farmScore, fightScore, pushScore and supportScore verbatim", () => {
+    const metadata = [
+      metadataRow(0, {
+        farmScore: 55.5,
+        fightScore: 12.1,
+        pushScore: 33.3,
+        supportScore: 0,
+      }),
+    ];
+    const record = composeMatchRecord(tenPlayerMatch(), metadata);
+    expect(record.rows[0]).toMatchObject({
+      farmScore: 55.5,
+      fightScore: 12.1,
+      pushScore: 33.3,
+      supportScore: 0,
+    });
+  });
+
+  it("renders all four scores as undefined when metadata is absent, never 0", () => {
+    const record = composeMatchRecord(tenPlayerMatch());
+    expect(record.rows[0]!.farmScore).toBeUndefined();
+    expect(record.rows[0]!.fightScore).toBeUndefined();
+    expect(record.rows[0]!.pushScore).toBeUndefined();
+    expect(record.rows[0]!.supportScore).toBeUndefined();
+  });
+});
+
+describe("matchRecordCoverage — 07-03 Task 2, D-14's ten-player coverage pair", () => {
+  it("returns population: 10 for a ten-row record, with every row carrying metadata", () => {
+    const metadata = Array.from({ length: 5 }, (_, i) =>
+      metadataRow(i, { netWorthRank: i + 1 }),
+    ).concat(
+      Array.from({ length: 5 }, (_, i) =>
+        metadataRow(128 + i, { netWorthRank: i + 1 }),
+      ),
+    );
+    const record = composeMatchRecord(tenPlayerMatch(), metadata);
+    const pair = matchRecordCoverage(record, "matchMetadataPlayers");
+    expect(pair).toEqual({
+      stream: "matchMetadataPlayers",
+      banked: 10,
+      bankedAny: 10,
+      population: 10,
+    });
+  });
+
+  it("returns banked: 0, bankedAny: 0, population: 10 when no row carries metadata — zeroes, not a thrown error and not a rate", () => {
+    const record = composeMatchRecord(tenPlayerMatch());
+    const pair = matchRecordCoverage(record, "matchMetadataPlayers");
+    expect(pair).toEqual({
+      stream: "matchMetadataPlayers",
+      banked: 0,
+      bankedAny: 0,
+      population: 10,
+    });
+  });
+
+  it("returns exactly the keys stream, banked, bankedAny, population — no fifth key, and no rate", () => {
+    const record = composeMatchRecord(tenPlayerMatch());
+    const pair = matchRecordCoverage(record, "matchMetadataPlayers");
+    expect(Object.keys(pair).sort()).toEqual(
+      ["banked", "bankedAny", "population", "stream"].sort(),
+    );
+  });
+
+  it("counts only rows that actually carry a metadata-sourced field, not the whole roster", () => {
+    const metadata = [metadataRow(0, { netWorthRank: 1 })];
+    const record = composeMatchRecord(tenPlayerMatch(), metadata);
+    const pair = matchRecordCoverage(record, "matchMetadataPlayers");
+    expect(pair.banked).toBe(1);
+    expect(pair.bankedAny).toBe(1);
+    expect(pair.population).toBe(10);
   });
 });

@@ -8,6 +8,7 @@ import type {
   PeriodReport,
   ProgressReport,
   Report,
+  Role,
   RoomTeamLayer,
 } from "@dotacoach/core";
 
@@ -650,7 +651,7 @@ export interface MatchRecordRow {
   towerDamage?: number;
   /** Carried on the row for a later plan (D-04); Task 2 does not render it. */
   lane?: "safe" | "mid" | "off";
-  role?: string;
+  role?: Role;
   /**
    * 07-03: the above-parity fields the ledger licenses
    * (`docs/generated/match-record-ledger.json`). See `MatchRecordRow` in
@@ -668,6 +669,15 @@ export interface MatchRecordRow {
   tripleKills?: number;
   aegisSnatched?: number;
   rapiersPurchased?: number;
+  /**
+   * Valve's own per-player scores (D-18) — an undocumented formula, rendered
+   * in `CountersSection.tsx`'s own labelled block, never as a scoreboard
+   * column.
+   */
+  farmScore?: number;
+  fightScore?: number;
+  pushScore?: number;
+  supportScore?: number;
 }
 
 export interface MatchRecordResponse {

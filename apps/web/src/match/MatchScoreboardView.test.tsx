@@ -56,7 +56,7 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
     vi.clearAllMocks();
   });
 
-  it("is its own named landmark and renders five rows per side", async () => {
+  it("is its own named landmark and renders five rows per side, plus Valve's own scores table", async () => {
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
       coverage: "ok",
       rows: tenRows(),
@@ -68,14 +68,19 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
       name: "Запис матчу",
     });
     const tables = await waitFor(() => {
+      // Two scoreboard side tables (Radiant/Dire) plus CountersSection's
+      // one combined table of Valve's four scores (D-18).
       const found = within(section).getAllByRole("table");
-      expect(found).toHaveLength(2);
+      expect(found).toHaveLength(3);
       return found;
     });
-    for (const table of tables) {
+    const [radiant, dire, valveScores] = tables;
+    for (const table of [radiant, dire]) {
       // Header row + five player rows.
-      expect(within(table).getAllByRole("row")).toHaveLength(6);
+      expect(within(table!).getAllByRole("row")).toHaveLength(6);
     }
+    // Header row + all ten players, unsplit by side.
+    expect(within(valveScores!).getAllByRole("row")).toHaveLength(11);
   });
 
   it("still renders all ten hero names when the floor is served with coverage no-parse", async () => {
@@ -92,8 +97,34 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
       name: "Запис матчу",
     });
     for (const heroName of HERO_NAMES) {
-      expect(await within(section).findByText(heroName)).toBeInTheDocument();
+      // Each hero name now appears TWICE — once in a scoreboard side table,
+      // once in CountersSection's combined table (D-18) — so this asserts
+      // presence rather than singular uniqueness.
+      expect(
+        (await within(section).findAllByText(heroName)).length,
+      ).toBeGreaterThan(0);
     }
+  });
+
+  it("renders the ten-player coverage pair — the digit 10, never a percentage", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: tenRows(),
+    });
+
+    render();
+
+    const section = await screen.findByRole("region", {
+      name: "Запис матчу",
+    });
+    // Every row in `tenRows()` carries `level` — a metadata-sourced field —
+    // so all ten players count as banked: 10 of 10, the digit this line
+    // must carry, and never a `%`.
+    const line = await within(section).findByText(
+      "Запис матчу: 10 з 10 гравців мають банковані метадані",
+    );
+    expect(line.textContent).toContain("10");
+    expect(line.textContent).not.toContain("%");
   });
 
   it("renders an error state and no table when the request fails", async () => {
@@ -119,6 +150,6 @@ describe("MatchScoreboardView (Phase 7, D-07 — «Табло»)", () => {
       "Аналізую матч…",
     );
     resolve({ coverage: "ok", rows: tenRows() });
-    await waitFor(() => expect(screen.getAllByRole("table")).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByRole("table")).toHaveLength(3));
   });
 });
