@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07
 current_phase_name: Повний запис матчу (Віха «База», 2026-09-03)
 status: executing
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-09-04T09:02:22.528Z"
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-09-04T09:30:57.212Z"
 last_activity: 2026-09-03
 last_activity_desc: Phase 07 execution started
-state_head: 5dfaa7d2af70fef5000d5ad686415096a8112e49
+state_head: e79301771506fc24086066cca290318d12266369
 progress:
   total_phases: 20
   completed_phases: 6
   total_plans: 84
-  completed_plans: 77
+  completed_plans: 78
   percent: 30
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07 (Повний запис матчу (Віха «База», 2026-09-03)) — EXECUTING
-Plan: 3 of 9
+Plan: 4 of 9
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -206,6 +206,7 @@ _Updated after each plan completion_
 | Phase 01.5 P07                    | ~11 min commit span (preceded by substantial context reading)                    | 3 tasks | 8 files  |
 | Phase 07 P01 | multi-session | 3 tasks | 9 files |
 | Phase 07 P02 | ~2h (continuation session) | 3 tasks | 17 files |
+| Phase 07 P03 | ~55min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -422,6 +423,8 @@ Recent decisions affecting current work:
 - [Phase 01.5]: [Phase 01.5]: 01.5-07: net_worth_rank's counterpart ranking is per-team (0-indexed), not global 1-10 -- a first-pass global ranking scored 5.7% (worse than chance) before a live sample, read before recording any verdict, showed the scoreboard field's real per-team shape. Re-ranked correctly, agreement rose to 85.0%. Rule 1 deviation, fixed and committed before the verdict was recorded.
 - [Phase 07]: The metadata-to-player join (sideIndex) has no proven identity key -- DerivedMatchMetadataPlayer carries no steamAccountId/heroId, only matchId/teamNumber/playerSlot -- so it pairs rows ordinally per side using Dota's own player_slot convention (0-4 Radiant, 128-132 Dire), documented as an assumption rather than a verified fact, and flagged to WINDOWS.md (#23) for a later measurement.
 - [Phase 07]: Task 1 and Task 2 of 07-02 committed together (12592ff): both were found already merged into the same untracked, never-committed files on resuming an interrupted prior execution; splitting them cleanly after the fact would have required reconstructing intermediate file states from tool-call history, judged a higher-risk operation than one honestly-labelled combined commit.
+- [Phase 07]: 07-03: every above-parity field on «Табло» BUILT, none CUT — all 11 counter/ranking fields measured 22/23 (95.65%) on the founder's cohort, clearing BUILD_THRESHOLD=0.50 with room to spare — D-02's kill rule never fired this plan — the ledger's own numbers (07-01) already licensed every candidate field
+- [Phase 07]: 07-03: farmScore/fightScore/pushScore/supportScore corrected from floor:false to floor:true in the match-record ledger — D-18/D-05: the Dota client's own screen shows Valve's four scores regardless of measured fill rate, so the parity floor governs them unconditionally — corrected in the same commit that builds their render
 
 ### Pending Todos
 
@@ -470,8 +473,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T09:02:21.845Z
-Stopped at: Completed 07-02-PLAN.md
+Last session: 2026-09-04T09:30:56.495Z
+Stopped at: Completed 07-03-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
