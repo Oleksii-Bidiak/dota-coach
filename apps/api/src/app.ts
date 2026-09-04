@@ -38,6 +38,7 @@ import {
   type EntitlementStore,
 } from "./entitlements/entitlementStore";
 import { registerDamageRoutes } from "./routes/damage";
+import { registerHealingRoutes } from "./routes/healing";
 import { registerMatchRecordRoutes } from "./routes/matchRecord";
 import { registerRoomRoutes } from "./routes/rooms";
 import { registerTeamLayerRoutes } from "./routes/teamLayer";
@@ -227,6 +228,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     // `deps.replays` — the seam SPEC-0039 proved is the one that goes missing
     // on a live request while every unit test stays green.
     registerDamageRoutes(app, deps, requireSession);
+    // Phase 7, 07-06. Same scope shape as damage — 0 vendor calls, own
+    // coverage member, session-gated WHO-may-ask over all ten players.
+    registerHealingRoutes(app, deps, requireSession);
     // SPEC-0075: the match page's team layer — the room composer's second
     // home, session-scoped the way damage is (WHO may ask, not WHAT).
     registerTeamLayerRoutes(app, deps, requireSession);

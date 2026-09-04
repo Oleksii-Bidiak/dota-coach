@@ -1608,8 +1608,8 @@ export interface ParsedReplay {
    * when the parse never looked, `[]` when it looked and named no player
    * row — and the two must stay distinct on the same "this parse never
    * looked" principle the streams above already state. Unlike the streams
-   * this parser stopped wiring into `ParsedReplay` (heals, abilityCasts,
-   * ...), this ONE reaches the analyzer's own type — a scoreboard row is
+   * this parser stopped wiring into `ParsedReplay` (abilityCasts, ...),
+   * this ONE reaches the analyzer's own type — a scoreboard row is
    * the eventual dialogue-evidence input this plan's objective names,
    * not a read-floor stream with no consumer yet.
    */
@@ -1626,6 +1626,27 @@ export interface ParsedReplay {
    * nothing does.
    */
   gameEvents?: readonly DerivedGameEvent[];
+  /**
+   * Phase 7, 07-06. The `HEAL` stream, on the same absence terms as every
+   * stream above: absent when the parse never looked, `[]` when it looked
+   * and resolved no heal at all — and the two must stay distinct on the
+   * same "this parse never looked" principle. Unlike its read-floor
+   * siblings (`abilityCasts`, `playerStats`, ...), this ONE now reaches the
+   * analyzer's own type: `healingService.ts`'s `buildMatchHealing` is its
+   * named consumer, reading it through {@link summariseMatchHealing}.
+   *
+   * `resourceSampleHasNoConsumer.test.ts`'s heal-stream row is intentionally
+   * NOT deleted here: its own doc comment ties retirement to a verdict
+   * landing in `docs/DATA-VERDICTS.md`, and the 2026-09-03 doc quarantine
+   * moved that file to `docs/archive/registries/DATA-VERDICTS.md` — archived,
+   * non-normative, not a place to land a new verdict. This field's own
+   * consumer stays outside that pin's reach without any change there: the
+   * pin's route/service check scans for the reader function name
+   * (`readDerivedHeals`), which `healingService.ts` never spells — it reads
+   * this composed field instead, the same way `damageService.ts` never
+   * spells `readDerivedDamage`.
+   */
+  heals?: readonly DerivedHealEvent[];
 }
 
 /**

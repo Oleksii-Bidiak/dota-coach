@@ -1664,19 +1664,19 @@ function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
  * to `[]` (the duel needs 12 contested creeps, so an empty stream is as
  * silent as none), while `heroDeaths`, `itemPurchases`, `itemUses`, `damage`,
  * `modifiers`, `playerRanks`, `goldLostSteps`, `resourceSamples`,
- * `itemStates`, `ownedUnitSamples`, `matchMetadataPlayers` and `gameEvents`
- * stay ABSENT when never written — "this parse never looked" must not read
- * as "nothing happened". All thirteen absent ⇒ `undefined`. Throws
+ * `itemStates`, `ownedUnitSamples`, `matchMetadataPlayers`, `gameEvents` and
+ * `heals` stay ABSENT when never written — "this parse never looked" must
+ * not read as "nothing happened". All fourteen absent ⇒ `undefined`. Throws
  * `DerivedReplayShapeError` on a malformed row: the degradation policy
  * belongs to the caller. `itemStateDescriptors` (SPEC-0085, 01.3-06) is not
- * a fourteenth stream in this rule — it is the other half of `itemStates`,
+ * a fifteenth stream in this rule — it is the other half of `itemStates`,
  * and `readDerivedItemStates` already folds it in before this function ever
  * sees the result.
  *
  * `matchMetadataPlayers` (Phase 1.5, 01.5-03, D-01/D-04) is the first of the
  * eleven-read-floor-style streams to reach THIS composition — every other
- * stream added since SPEC-0086 (`heals`, `abilityCasts`, ...) deliberately
- * stayed off `ParsedReplay` because it had no named consumer yet
+ * stream added since SPEC-0086 (`abilityCasts`, ...) deliberately stayed off
+ * `ParsedReplay` because it had no named consumer yet
  * (`resourceSampleHasNoConsumer.test.ts`'s own family of pins). The
  * per-player scoreboard is different: it is the dialogue-evidence input this
  * plan's own objective names, so it joins the composition here rather than
@@ -1689,6 +1689,12 @@ function payloadCarriesLegacyPossessionShape(raw: unknown): boolean {
  * so the plumbing exists once the referee work lands; until then
  * `resourceSampleHasNoConsumer.test.ts` pins that nothing reads it, on
  * `resourceSamples`/`itemStates`/`ownedUnitSamples`'s own precedent.
+ *
+ * `heals` (Phase 7, 07-06) joins for the same reason `matchMetadataPlayers`
+ * did: it now HAS a named consumer, `healingService.ts`'s `buildMatchHealing`
+ * — see {@link ParsedReplay}'s own field comment for why wiring it in here
+ * does not need `resourceSampleHasNoConsumer.test.ts`'s heal-stream row
+ * touched.
  */
 export function readParsedReplay(
   raw: unknown,
@@ -1721,6 +1727,9 @@ export function readParsedReplay(
   // this stream is wired here too, on different terms than
   // matchMetadataPlayers beside it.
   const gameEvents = readDerivedGameEvents(raw, match.matchId);
+  // Phase 7, 07-06. See this function's own doc comment for why this stream
+  // now joins the composition.
+  const heals = readDerivedHeals(raw, match.matchId);
   if (
     creepDeaths === undefined &&
     heroDeaths === undefined &&
@@ -1734,7 +1743,8 @@ export function readParsedReplay(
     itemStates === undefined &&
     ownedUnitSamples === undefined &&
     matchMetadataPlayers === undefined &&
-    gameEvents === undefined
+    gameEvents === undefined &&
+    heals === undefined
   ) {
     return undefined;
   }
@@ -1753,5 +1763,6 @@ export function readParsedReplay(
     ...(ownedUnitSamples === undefined ? {} : { ownedUnitSamples }),
     ...(matchMetadataPlayers === undefined ? {} : { matchMetadataPlayers }),
     ...(gameEvents === undefined ? {} : { gameEvents }),
+    ...(heals === undefined ? {} : { heals }),
   };
 }

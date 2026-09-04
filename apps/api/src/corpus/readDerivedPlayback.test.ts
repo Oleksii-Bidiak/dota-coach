@@ -390,4 +390,25 @@ describe("readParsedReplay — the ONE absence rule for both consumers", () => {
     expect(modifiersOnly!.modifiers).toEqual([modifier]);
     expect("damage" in modifiersOnly!).toBe(false);
   });
+
+  it("keeps a heals-only row (Phase 7, 07-06) — the heal stream's first consumer", () => {
+    // `heals` joins the composition this plan wires in; the same "any one
+    // stream present" rule applies, on `damage`/`modifiers`'s own precedent.
+    const heal = {
+      timeSeconds: 450,
+      clockSeconds: 450,
+      targetUnit: "npc_dota_hero_omniknight",
+      targetTeam: 2,
+      targetSource: "npc_dota_hero_omniknight",
+      value: 200,
+      health: 600,
+      lastHits: 20,
+      networth: 3000,
+    };
+
+    const healsOnly = readParsedReplay({ positions: [], heals: [heal] }, match);
+    expect(healsOnly).toBeDefined();
+    expect(healsOnly!.heals).toEqual([heal]);
+    expect("damage" in healsOnly!).toBe(false);
+  });
 });
