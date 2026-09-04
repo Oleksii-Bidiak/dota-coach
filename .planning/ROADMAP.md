@@ -67,6 +67,21 @@ not another phase. Insertion after a met gate needs his word, and today it does
 not have it: phase insertion is FROZEN until three lessons fire on his own
 matches.
 
+**Checked 2026-09-04 — LIFTED ONCE, for Phase 7.1 only.** The automatic
+discharge has NOT arrived: the last teaching source is still `episode-rule`
+(2026-08-15), so the three-lesson condition is unmet and this freeze stands for
+every other phase. The founder lifted it for one insertion by name («знімаю
+заморозку для цієї фази»), after being shown that the freeze applied and that
+the phase as first proposed — «readability» — failed rule 1 below on its own
+terms. What he approved is the reframed phase, named by a sentence the product
+could not say before. Re-check the automatic condition with:
+
+```
+grep -n "episode-rule" .planning/ROADMAP.md .planning/STATE.md | head
+```
+
+This lift is not a precedent: the next insertion needs its own word.
+
 **What produced the second rule, measured rather than felt.** Phase C's clause-1
 gate was met on **2026-08-18**, at covered mechanism-rate
 **64.7% (121/187)** against a 60% bar. **Seven phases were then INSERTED** — 1.1
@@ -131,6 +146,20 @@ claim in «Судження» checkable by the reader against a table on the sam
 - [ ] **Phase 7: Повний запис матчу** - All ten players at Dota Plus parity: damage, mitigation, healing and control-duration tables, the itemisation timeline, and per-minute economy
       **Visible:** YES — the match page stops being partial. Absorbs dissolved Phase 1.9 as Tasks 1–3.
       **Depends on**: nothing new. The streams are banked; `pnpm replay:streams` already prints most of the inputs.
+
+- [ ] **Phase 7.1: Запис називає кого і чим** (INSERTED 2026-09-04 — freeze lifted by the founder for this phase only, see the stamp above) - Every number carries its ability, its caster and its target: an ability × hero matrix instead of one collapsed total
+      **Visible:** YES — the page says «Spectral Dagger Spectre був на 8 героях» instead of «контроль: 51с». The founder could not judge Phase 7's criterion 6 («не можу судити через подання»), and this is why: the record holds the attribution and throws it away on the way to the screen.
+      **Depends on**: Phase 7. Nothing is re-parsed — `sourceHeroId` is already banked on **10,901 of 11,780** `add` events (92.5%) on match `8978267656`; the other 7.5% are fountain, towers, creeps and Roshan, i.e. genuinely not heroes.
+
+      **Success Criteria** (every number measured on match `8978267656`, 2026-09-04):
+
+          1. The ability × hero matrix renders: **105 abilities × 10 heroes, 443 of 1,050 cells non-empty (42.2%)**. The `drow_ranger_trueshot` row reads 4,773.1s total, of which 3,458.1s on Drow herself.
+          2. Each cell names WHO applied it, not only who bore it. The **self / ally / enemy** split is 100% structural (`bearerHeroId` vs `sourceHeroId`: self 1,931, ally 964, enemy 1,689, no hero source 879 of 5,463) and it — not polarity — is what colour encodes.
+          3. **Polarity is NOT claimed.** Only **865 of 5,463 (15.8%)** hero-bearer adds carry a direction-pure typed flag; `auraModifier` splits self:188/ally:851/enemy:338 and is uninformative. No negative/positive colour ships until a per-ability polarity table exists, and its absence is named on screen rather than hidden.
+          4. **«Захисні вікна» is deleted, not renamed.** Measured: of the top-12 rows (2,070 of 4,111 windows) **53.7% are ordinary buffs, 29.7% are debuffs the bearer is SUFFERING**, and ≤14% are protective. The column measured the opposite of its name.
+          5. Illusions are not conflated with the hero: **853 of 5,463 adds (15.6%)** land on an illusion and `bearerHeroId` does not distinguish them.
+          6. The unnameable remainder is a named hole with its denominator: **1,318 of 5,463 adds (24.1%)** carry no `modifierAbility` and cannot be a row.
+          7. `disableKind` stops counting self-casts as applied control: **80 of 173** `motionControllerModifier` events are self-applied (Eul's, Force Staff on oneself), and today's «Контроль» column sums them as control the hero applied.
 
 - [ ] **Phase 8: Драфт і мета** - What the draft asked of each player: matchups, lane assignments, power-spike windows, and the patch's meta context
       **Visible:** YES — a draft view on the match page.
@@ -954,25 +983,25 @@ first place a number appears.
 - [x] 07-01-PLAN.md — D-01: measure the record's per-field source ledger before any scope is cut, and take the founder's ruling on the two live stream pins
 - [x] 07-02-PLAN.md — TRACER: «Табло» end to end at the Dota-client parity floor, the seventh view and first in the row
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2** _(blocked on Wave 1 completion)_
 
 - [x] 07-03-PLAN.md — «Табло» above parity: counters, Valve's four scores, the ten-player coverage pair, and the «—» vs «0» convention
 - [x] 07-04-PLAN.md — Tasks 1-3: the mitigation, healing and control-duration finders in packages/core, with criterion 5's structural unverified fence
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3** _(blocked on Wave 2 completion)_
 
 - [x] 07-05-PLAN.md — D-13: the economy curve tab, ten lines with death and purchase markers, and the workspace's first charting library
 - [x] 07-06-PLAN.md — three session-scoped endpoints over the three finders, API-only
 
-**Wave 4** *(blocked on Wave 3 completion)*
+**Wave 4** _(blocked on Wave 3 completion)_
 
 - [x] 07-07-PLAN.md — D-09: the itemisation timeline on one shared time axis, one row per player
 
-**Wave 5** *(blocked on Wave 4 completion)*
+**Wave 5** _(blocked on Wave 4 completion)_
 
 - [x] 07-08-PLAN.md — the three finder views and sections, seven view ids, and criterion 5's visible verdict label
 
-**Wave 6** *(blocked on Wave 5 completion)*
+**Wave 6** _(blocked on Wave 5 completion)_
 
 - [x] 07-09-PLAN.md — D-20's three summary columns on «Табло» and criterion 6's coverage checklist for match 8978267656
 
