@@ -240,11 +240,22 @@ type CriticalDamage struct {
 	rawTimestamp   float64
 }
 
-// PlayerStatsEvent is one `DOTA_COMBATLOG_PLAYERSTATS` entry — 315 entries on
-// the probe replay, all fields set on every entry (315/315 throughout).
-// Question (SPEC-0086): how long was this hero disabled — stunned, slowed —
-// and how many observer wards did they place? The raw source behind Dota
-// Plus's ЕФЕКТИ tab, presently unread anywhere in this codebase.
+// PlayerStatsEvent is one `DOTA_COMBATLOG_PLAYERSTATS` entry. Question
+// (SPEC-0086): how long was this hero disabled — stunned, slowed — and how
+// many observer wards did they place? The raw source behind Dota Plus's
+// ЕФЕКТИ tab.
+//
+// AttackerHeroID is frequently absent on real matches — the "315 entries on
+// the probe replay, all fields set on every entry" claim this comment used
+// to make does not generalise. Measured 2026-09-03 on a 10-match probe:
+// 65.8% of rows lack AttackerHeroID. The mechanism: resolveEvents (below)
+// resolves it by pure string equality between AttackerUnit and the ten
+// rostered heroes' own class names (heroIDOrNil in damage.go), and
+// attacker_name routinely holds an ability/item/modifier name instead
+// (lina_dragon_slave, modifier_eul_cyclone). DamageSource/TargetSource carry
+// an npc_dota_hero_* string on 55.3% of the resulting unattributed rows —
+// the TypeScript-side fallback recovering them lives in
+// apps/api/src/corpus/playerStatsAttribution.ts, not here.
 type PlayerStatsEvent struct {
 	TimeSeconds  float64 `json:"timeSeconds"`
 	ClockSeconds int     `json:"clockSeconds"`
