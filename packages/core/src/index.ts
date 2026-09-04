@@ -20,6 +20,7 @@ export * from "./domain/episodeFacts";
 export * from "./domain/killerKindRepair";
 export * from "./domain/creepStream";
 export * from "./domain/heroIcons";
+export * from "./domain/abilityIcons";
 export * from "./domain/heroNames";
 export * from "./domain/fights";
 export * from "./domain/roomTeamLayer";
