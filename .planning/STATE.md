@@ -12,7 +12,7 @@ progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 93
-  completed_plans: 89
+  completed_plans: 90
   percent: 29
 ---
 
@@ -28,9 +28,16 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 6.5 of 9
+Plan: 7 of 9
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
+
+**07.1-06 CLOSED OUT 2026-09-05.** Its SUMMARY was missing while three of its
+commits were already on develop, which tripped execute-phase's safe-resume gate;
+it was closed out from the evidence rather than re-executed, and three of its own
+acceptance criteria are recorded there as UNMET rather than assumed — including
+«is there anything on this screen you cannot interpret», which has no recorded
+answer and should be asked again when 06.1 lands.
 
 **The inserted plan is WRITTEN, not yet executed — 2026-09-05.**
 `07.1-06.1-PLAN.md` (Wave 6.5, five tasks) closes all five changes; the

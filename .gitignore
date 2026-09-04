@@ -53,3 +53,6 @@ screens/
 # docs/generated/replay-inventory-entities.json; this half is regenerable from
 # the preserved .dem files via `pnpm replay:reparse-local -- --census-only`.
 data/inventory/
+
+# GSD session lock — holds a live PID, never shared
+.planning/milestone.lock
