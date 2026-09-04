@@ -49,6 +49,25 @@ export interface MatchRecordRow {
    */
   lane?: PlayerPerformance["lane"];
   role?: PlayerPerformance["role"];
+
+  /**
+   * 07-03 Task 1: the above-parity fields the ledger licenses
+   * (`docs/generated/match-record-ledger.json`, `BUILD_THRESHOLD`). All
+   * copied verbatim from `DerivedMatchMetadataPlayer` — no derivation, no
+   * rounding — `undefined` whenever `metadata` is absent or the row's own
+   * field was never banked, never `0`.
+   */
+  netWorthRank?: number;
+  campsStacked?: number;
+  observerWardsPlaced?: number;
+  sentryWardsPlaced?: number;
+  wardsDewarded?: number;
+  couriersKilled?: number;
+  supportGoldSpent?: number;
+  rampages?: number;
+  tripleKills?: number;
+  aegisSnatched?: number;
+  rapiersPurchased?: number;
 }
 
 export interface MatchRecord {
@@ -138,6 +157,17 @@ export function composeMatchRecord(
         towerDamage: player.towerDamage,
         lane: player.lane,
         role: player.role,
+        netWorthRank: meta?.netWorthRank,
+        campsStacked: meta?.campsStacked,
+        observerWardsPlaced: meta?.observerWardsPlaced,
+        sentryWardsPlaced: meta?.sentryWardsPlaced,
+        wardsDewarded: meta?.wardsDewarded,
+        couriersKilled: meta?.couriersKilled,
+        supportGoldSpent: meta?.supportGoldSpent,
+        rampages: meta?.rampages,
+        tripleKills: meta?.tripleKills,
+        aegisSnatched: meta?.aegisSnatched,
+        rapiersPurchased: meta?.rapiersPurchased,
       };
     }),
   };

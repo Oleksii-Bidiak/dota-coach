@@ -651,6 +651,23 @@ export interface MatchRecordRow {
   /** Carried on the row for a later plan (D-04); Task 2 does not render it. */
   lane?: "safe" | "mid" | "off";
   role?: string;
+  /**
+   * 07-03: the above-parity fields the ledger licenses
+   * (`docs/generated/match-record-ledger.json`). See `MatchRecordRow` in
+   * `@dotacoach/core` — copied verbatim off `DerivedMatchMetadataPlayer`,
+   * `undefined` whenever unread, never `0`.
+   */
+  netWorthRank?: number;
+  campsStacked?: number;
+  observerWardsPlaced?: number;
+  sentryWardsPlaced?: number;
+  wardsDewarded?: number;
+  couriersKilled?: number;
+  supportGoldSpent?: number;
+  rampages?: number;
+  tripleKills?: number;
+  aegisSnatched?: number;
+  rapiersPurchased?: number;
 }
 
 export interface MatchRecordResponse {

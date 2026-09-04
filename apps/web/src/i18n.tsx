@@ -96,6 +96,23 @@ export interface UiStrings {
   scoreboardLastHits: string;
   scoreboardDenies: string;
   scoreboardHeroDamage: string;
+  /**
+   * D-19's "rest" (Phase 7, 07-03): the above-parity columns the ledger
+   * licenses (`docs/generated/match-record-ledger.json`). Grouped as the
+   * ranking column, the support counters, the farm counter, then the
+   * rare-event counters (Claude's Discretion, D-19).
+   */
+  scoreboardNetWorthRank: string;
+  scoreboardObserverWardsPlaced: string;
+  scoreboardSentryWardsPlaced: string;
+  scoreboardWardsDewarded: string;
+  scoreboardSupportGoldSpent: string;
+  scoreboardCouriersKilled: string;
+  scoreboardCampsStacked: string;
+  scoreboardRampages: string;
+  scoreboardTripleKills: string;
+  scoreboardAegisSnatched: string;
+  scoreboardRapiersPurchased: string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -472,6 +489,17 @@ const en: UiStrings = {
   scoreboardLastHits: "LH",
   scoreboardDenies: "DN",
   scoreboardHeroDamage: "Hero damage",
+  scoreboardNetWorthRank: "Net worth rank",
+  scoreboardObserverWardsPlaced: "Obs wards placed",
+  scoreboardSentryWardsPlaced: "Sentry wards placed",
+  scoreboardWardsDewarded: "Wards destroyed",
+  scoreboardSupportGoldSpent: "Support gold spent",
+  scoreboardCouriersKilled: "Couriers killed",
+  scoreboardCampsStacked: "Camps stacked",
+  scoreboardRampages: "Rampages",
+  scoreboardTripleKills: "Triple kills",
+  scoreboardAegisSnatched: "Aegis snatched",
+  scoreboardRapiersPurchased: "Rapiers bought",
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -804,6 +832,17 @@ const uk: UiStrings = {
   scoreboardLastHits: "LH",
   scoreboardDenies: "DN",
   scoreboardHeroDamage: "Шкода героям",
+  scoreboardNetWorthRank: "Місце за багатством",
+  scoreboardObserverWardsPlaced: "Постав. спостереж. вардів",
+  scoreboardSentryWardsPlaced: "Постав. сентрі вардів",
+  scoreboardWardsDewarded: "Знищено вардів",
+  scoreboardSupportGoldSpent: "Витрачено на саппорт",
+  scoreboardCouriersKilled: "Вбито кур'єрів",
+  scoreboardCampsStacked: "Застаковано таборів",
+  scoreboardRampages: "Рампейджі",
+  scoreboardTripleKills: "Потрійні вбивства",
+  scoreboardAegisSnatched: "Забрано Aegis",
+  scoreboardRapiersPurchased: "Куплено Рапір",
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",

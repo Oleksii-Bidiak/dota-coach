@@ -151,3 +151,97 @@ describe("composeMatchRecord — Task 2, D-19's full column order", () => {
     expect(record.rows[0]!.denies).not.toBeUndefined();
   });
 });
+
+describe("composeMatchRecord — 07-03 Task 1, the — vs 0 convention on the above-parity columns", () => {
+  it("renders an undefined campsStacked as undefined, never 0", () => {
+    const match = tenPlayerMatch();
+    const metadata = [metadataRow(0)];
+    const record = composeMatchRecord(match, metadata);
+    expect(record.rows[0]!.campsStacked).toBeUndefined();
+  });
+
+  it("renders a genuinely zero campsStacked as 0, distinguishable from undefined", () => {
+    const match = tenPlayerMatch();
+    const metadata = [metadataRow(0, { campsStacked: 0 })];
+    const record = composeMatchRecord(match, metadata);
+    expect(record.rows[0]!.campsStacked).toBe(0);
+    expect(record.rows[0]!.campsStacked).not.toBeUndefined();
+  });
+
+  it("copies a present campsStacked verbatim", () => {
+    const match = tenPlayerMatch();
+    const metadata = [metadataRow(0, { campsStacked: 7 })];
+    const record = composeMatchRecord(match, metadata);
+    expect(record.rows[0]!.campsStacked).toBe(7);
+  });
+
+  it("holds the same undefined/0/verbatim convention for netWorthRank and observerWardsPlaced", () => {
+    const undefinedCase = composeMatchRecord(tenPlayerMatch(), [
+      metadataRow(0),
+    ]);
+    expect(undefinedCase.rows[0]!.netWorthRank).toBeUndefined();
+    expect(undefinedCase.rows[0]!.observerWardsPlaced).toBeUndefined();
+
+    const zeroCase = composeMatchRecord(tenPlayerMatch(), [
+      metadataRow(0, { netWorthRank: 0, observerWardsPlaced: 0 }),
+    ]);
+    expect(zeroCase.rows[0]!.netWorthRank).toBe(0);
+    expect(zeroCase.rows[0]!.observerWardsPlaced).toBe(0);
+
+    const presentCase = composeMatchRecord(tenPlayerMatch(), [
+      metadataRow(0, { netWorthRank: 3, observerWardsPlaced: 12 }),
+    ]);
+    expect(presentCase.rows[0]!.netWorthRank).toBe(3);
+    expect(presentCase.rows[0]!.observerWardsPlaced).toBe(12);
+  });
+
+  it("never converts an absent metadata field into 0 — every above-parity field is undefined on all ten rows when metadata is entirely absent", () => {
+    const record = composeMatchRecord(tenPlayerMatch());
+    expect(record.rows).toHaveLength(10);
+    for (const row of record.rows) {
+      expect(row.campsStacked).toBeUndefined();
+      expect(row.netWorthRank).toBeUndefined();
+      expect(row.observerWardsPlaced).toBeUndefined();
+      expect(row.sentryWardsPlaced).toBeUndefined();
+      expect(row.wardsDewarded).toBeUndefined();
+      expect(row.couriersKilled).toBeUndefined();
+      expect(row.supportGoldSpent).toBeUndefined();
+      expect(row.rampages).toBeUndefined();
+      expect(row.tripleKills).toBeUndefined();
+      expect(row.aegisSnatched).toBeUndefined();
+      expect(row.rapiersPurchased).toBeUndefined();
+    }
+  });
+
+  it("copies every above-parity field verbatim off DerivedMatchMetadataPlayer", () => {
+    const metadata = [
+      metadataRow(0, {
+        netWorthRank: 1,
+        campsStacked: 2,
+        observerWardsPlaced: 3,
+        sentryWardsPlaced: 4,
+        wardsDewarded: 5,
+        couriersKilled: 6,
+        supportGoldSpent: 7,
+        rampages: 8,
+        tripleKills: 9,
+        aegisSnatched: 10,
+        rapiersPurchased: 11,
+      }),
+    ];
+    const record = composeMatchRecord(tenPlayerMatch(), metadata);
+    expect(record.rows[0]).toMatchObject({
+      netWorthRank: 1,
+      campsStacked: 2,
+      observerWardsPlaced: 3,
+      sentryWardsPlaced: 4,
+      wardsDewarded: 5,
+      couriersKilled: 6,
+      supportGoldSpent: 7,
+      rampages: 8,
+      tripleKills: 9,
+      aegisSnatched: 10,
+      rapiersPurchased: 11,
+    });
+  });
+});

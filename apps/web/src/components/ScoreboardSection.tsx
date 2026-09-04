@@ -18,24 +18,43 @@ import { ErrorNote, Loading } from "./Notices";
  */
 
 /**
- * D-15/D-16: an absent value renders as a BLANK cell here, never `0` — the
- * `—` mark itself is D-16's deferred wording and lands in 07-03; until then
- * an absent value is an empty cell, which this comment records so the
- * interim state is not read as the final convention. A genuinely present
- * `0` (e.g. `denies: 0`) is never blanked — unlike `DamageSection.tsx`'s
- * "blank on a real zero" option (that column config's own name is spelled
- * with the case this file's own gate greps for, so it is deliberately not
- * spelled here), which this section does not copy: it renders blank for a
- * REAL zero, which is the opposite of D-15.
+ * D-15/D-16: an absent value renders as `—` here, never `0` — the whole
+ * point of the mark is that the test is on PRESENCE (`=== undefined`),
+ * never on truthiness. A `if (!v)` here would make a real zero
+ * indistinguishable from an unread field, which is the single defect this
+ * helper exists to prevent — the opposite of `DamageSection.tsx`'s
+ * "blank on a real zero" column option, which this section does not copy.
+ * D-16: no explanatory caption is added anywhere near the dash — the
+ * founder's own ruling defers that wording, because one caption cannot
+ * honestly say both «Valve never recorded it» and «our parser is broken».
  */
-function numericCell(value: number | undefined): string {
-  return value === undefined ? "" : value.toLocaleString();
+function optionalNumeric(
+  key: string,
+  label: string,
+  read: (row: MatchRecordRow) => number | undefined,
+): DataColumn<MatchRecordRow> {
+  return {
+    key,
+    label,
+    mono: true,
+    align: "right",
+    render: (row) => {
+      const v = read(row);
+      return v === undefined ? "—" : v.toLocaleString();
+    },
+  };
 }
 
 /**
  * D-19's column order: hero, level, K/D/A, net worth, GPM/XPM, LH/DN, hero
- * damage. `lane`/`role`/`towerDamage` are on the row for a later plan
- * (07-03's "rest" of the order) but are not columns yet.
+ * damage, then the "rest" (07-03): the ranking column (`netWorthRank`), the
+ * support counters grouped together (Claude's Discretion under D-19 — a
+ * support's row reads as one thing rather than four scattered ones), the
+ * farm counter, then the rare-event counters. `lane`/`role`/`towerDamage`
+ * are still on the row for a later plan but are not columns yet. Every
+ * above-parity field here cleared the ledger's `BUILD_THRESHOLD` on the
+ * founder's own cohort (`docs/generated/match-record-ledger.json`) — see
+ * this plan's own SUMMARY for the measured pair per field.
  */
 function scoreboardColumns(
   t: UiStrings,
@@ -56,76 +75,75 @@ function scoreboardColumns(
         </span>
       ),
     },
-    {
-      key: "level",
-      label: t.scoreboardLevel,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.level),
-    },
-    {
-      key: "kills",
-      label: t.scoreboardKills,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.kills),
-    },
-    {
-      key: "deaths",
-      label: t.scoreboardDeaths,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.deaths),
-    },
-    {
-      key: "assists",
-      label: t.scoreboardAssists,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.assists),
-    },
-    {
-      key: "networth",
-      label: t.scoreboardNetWorth,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.networth),
-    },
-    {
-      key: "gpm",
-      label: t.scoreboardGpm,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.goldPerMinute),
-    },
-    {
-      key: "xpm",
-      label: t.scoreboardXpm,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.experiencePerMinute),
-    },
-    {
-      key: "lastHits",
-      label: t.scoreboardLastHits,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.lastHits),
-    },
-    {
-      key: "denies",
-      label: t.scoreboardDenies,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.denies),
-    },
-    {
-      key: "heroDamage",
-      label: t.scoreboardHeroDamage,
-      mono: true,
-      align: "right",
-      render: (row) => numericCell(row.heroDamage),
-    },
+    optionalNumeric("level", t.scoreboardLevel, (row) => row.level),
+    optionalNumeric("kills", t.scoreboardKills, (row) => row.kills),
+    optionalNumeric("deaths", t.scoreboardDeaths, (row) => row.deaths),
+    optionalNumeric("assists", t.scoreboardAssists, (row) => row.assists),
+    optionalNumeric("networth", t.scoreboardNetWorth, (row) => row.networth),
+    optionalNumeric("gpm", t.scoreboardGpm, (row) => row.goldPerMinute),
+    optionalNumeric("xpm", t.scoreboardXpm, (row) => row.experiencePerMinute),
+    optionalNumeric("lastHits", t.scoreboardLastHits, (row) => row.lastHits),
+    optionalNumeric("denies", t.scoreboardDenies, (row) => row.denies),
+    optionalNumeric(
+      "heroDamage",
+      t.scoreboardHeroDamage,
+      (row) => row.heroDamage,
+    ),
+    // --- D-19's "rest" (07-03): the ranking column. ---
+    optionalNumeric(
+      "netWorthRank",
+      t.scoreboardNetWorthRank,
+      (row) => row.netWorthRank,
+    ),
+    // --- The support counters, grouped (Claude's Discretion, D-19). ---
+    optionalNumeric(
+      "observerWardsPlaced",
+      t.scoreboardObserverWardsPlaced,
+      (row) => row.observerWardsPlaced,
+    ),
+    optionalNumeric(
+      "sentryWardsPlaced",
+      t.scoreboardSentryWardsPlaced,
+      (row) => row.sentryWardsPlaced,
+    ),
+    optionalNumeric(
+      "wardsDewarded",
+      t.scoreboardWardsDewarded,
+      (row) => row.wardsDewarded,
+    ),
+    optionalNumeric(
+      "supportGoldSpent",
+      t.scoreboardSupportGoldSpent,
+      (row) => row.supportGoldSpent,
+    ),
+    optionalNumeric(
+      "couriersKilled",
+      t.scoreboardCouriersKilled,
+      (row) => row.couriersKilled,
+    ),
+    // --- The farm counter. ---
+    optionalNumeric(
+      "campsStacked",
+      t.scoreboardCampsStacked,
+      (row) => row.campsStacked,
+    ),
+    // --- The rare-event counters. ---
+    optionalNumeric("rampages", t.scoreboardRampages, (row) => row.rampages),
+    optionalNumeric(
+      "tripleKills",
+      t.scoreboardTripleKills,
+      (row) => row.tripleKills,
+    ),
+    optionalNumeric(
+      "aegisSnatched",
+      t.scoreboardAegisSnatched,
+      (row) => row.aegisSnatched,
+    ),
+    optionalNumeric(
+      "rapiersPurchased",
+      t.scoreboardRapiersPurchased,
+      (row) => row.rapiersPurchased,
+    ),
   ];
 }
 

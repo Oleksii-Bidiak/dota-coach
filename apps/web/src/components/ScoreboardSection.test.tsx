@@ -76,7 +76,7 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 1: hero + net worth)", 
     expect(lichRow).not.toHaveTextContent("ти");
   });
 
-  it("renders an absent networth as a blank cell, never as 0", async () => {
+  it("renders an absent networth as a dash, never as 0", async () => {
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
       coverage: "ok",
       rows: [row({ networth: undefined })],
@@ -87,7 +87,7 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 1: hero + net worth)", 
     const table = await screen.findByRole("table", { name: "Radiant" });
     const cells = within(table).getAllByRole("cell");
     // Column order (D-19): hero, level, K, D, A, net worth, GPM, XPM, LH, DN, hero damage.
-    expect(cells[5]).toHaveTextContent("");
+    expect(cells[5]).toHaveTextContent("—");
   });
 
   it("names the empty side rather than rendering a zero-row table silently", async () => {
@@ -139,6 +139,17 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 2: D-19's full column o
       "LH",
       "DN",
       "Шкода героям",
+      "Місце за багатством",
+      "Постав. спостереж. вардів",
+      "Постав. сентрі вардів",
+      "Знищено вардів",
+      "Витрачено на саппорт",
+      "Вбито кур'єрів",
+      "Застаковано таборів",
+      "Рампейджі",
+      "Потрійні вбивства",
+      "Забрано Aegis",
+      "Куплено Рапір",
     ]);
   });
 
@@ -154,5 +165,69 @@ describe("ScoreboardSection (Phase 7, D-07/D-08 — Task 2: D-19's full column o
     const cells = within(table).getAllByRole("cell");
     // Column order: hero, level, K, D, A, net worth, GPM, XPM, LH, denies.
     expect(cells[9]).toHaveTextContent("0");
+  });
+});
+
+describe("ScoreboardSection (Phase 7, 07-03 — Task 1: the — vs 0 convention)", () => {
+  it("renders an undefined campsStacked as —", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ campsStacked: undefined })],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    const cells = within(table).getAllByRole("cell");
+    // Column order after hero damage: netWorthRank, observerWardsPlaced,
+    // sentryWardsPlaced, wardsDewarded, supportGoldSpent, couriersKilled,
+    // campsStacked (index 17 — 11 base columns + 6 above), rampages, ...
+    expect(cells[17]).toHaveTextContent("—");
+  });
+
+  it("renders a campsStacked of 0 as 0, never a blank or a dash", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ campsStacked: 0 })],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    const cells = within(table).getAllByRole("cell");
+    expect(cells[17]).toHaveTextContent("0");
+  });
+
+  it("renders a present campsStacked of 7 as 7", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [row({ campsStacked: 7 })],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    const cells = within(table).getAllByRole("cell");
+    expect(cells[17]).toHaveTextContent("7");
+  });
+
+  it("holds the same — vs 0 convention for netWorthRank and observerWardsPlaced", async () => {
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [
+        row({
+          netWorthRank: undefined,
+          observerWardsPlaced: 0,
+        }),
+      ],
+    });
+
+    render();
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    const cells = within(table).getAllByRole("cell");
+    // netWorthRank at index 11, observerWardsPlaced at index 12.
+    expect(cells[11]).toHaveTextContent("—");
+    expect(cells[12]).toHaveTextContent("0");
   });
 });
