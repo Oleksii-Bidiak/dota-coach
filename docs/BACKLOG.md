@@ -2722,6 +2722,27 @@ cards:coverage` by the LANE column (rotation cards buy specificity,
       — this line owns only the per-minute queueing, and by the time it
       lands `callBudget.ts` should already take `VendorCaps`.
 
+- [ ] **[analysis] A per-ability polarity table — is this modifier good or bad
+      for the hero carrying it?** DEFERRED by founder ruling 2026-09-04, out of
+      Phase 7.1's scope, recorded here so it is not re-derived from scratch next
+      time. **Why it is needed:** Valve's «ЕФЕКТИ» tab colours effects
+      negative/positive, and that split is not computable from the wire.
+      Measured on match `8978267656`: only **865 of 5,463** hero-bearer
+      `add` events (15.8%) carry a direction-pure typed flag; `auraModifier`
+      splits self:188 / ally:851 / enemy:338 and says nothing about polarity,
+      and `motionControllerModifier` is self-applied in **80 of 173** cases
+      (Eul's and Force Staff on oneself), so it cannot be assumed hostile.
+      Team relation is a strong heuristic but demonstrably not a referee —
+      `item_assault` and `lich_frost_shield` are the SAME modifier name serving
+      a defensive role on allies and a hostile one on enemies within one match.
+      **What Phase 7.1 ships instead:** the self / ally / enemy relation, which
+      is 100% structural. **Cost if built:** a hand-authored table, ~105
+      distinct abilities on one match and several hundred across the hero pool,
+      which is authored knowledge rather than a read — the kind of asset
+      `.claude/rules/analysis-quality.md` says must name its authority and the
+      patch it was checked on. Re-check whether the wire has improved with:
+      `grep -n "motionControllerModifier\|auraModifier" packages/core/src/domain/replayDerived.ts`
+
 ## Done
 
 Moved to `docs/archive/journals/BACKLOG-DONE.md` on 2026-09-03. Closed work is
