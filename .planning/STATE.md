@@ -83,11 +83,46 @@ Four changes, in his words, with what each means:
    without navigating («співставляти їх»): the client puts ШКОДА | ЛІКУВАННЯ |
    ЗНИЖЕННЯ next to each other with the `-2:00 … 45:00` slider spanning all.
 
-**Fifth item, observed rather than requested — needs his word before it is
-planned.** In the client the columns are the **five opponents of ONE selected
-player** (radio list on the left), not all ten heroes of the match. That, not
-only the accordion, is why the client's table reads. Our 89×10 grid answers for
-everyone at once. Not in his four asks; do not implement unasked.
+5. **Round the fractions** to one decimal place, or at worst two («варто
+   округляти дроби, до десятої або хоча б до сотої»). Applies to every number
+   the matrix prints, durations and percentages alike.
+
+**Settled the same day, so nobody re-opens it.** Colour meaning «this effect is
+harmful by nature» is **DEFERRED** by his word — «відкладається і приймаю твою
+рекомендацію: за раз забагато роботи». The structural reading in item 2 is what
+ships. D-05's polarity refusal is untouched.
+
+**A misreading of mine, corrected by him — recorded so it does not come back.**
+I proposed that the client's columns are the five opponents of ONE selected
+player and that this is why its table reads. **Wrong.** He corrected: «там усі
+10, просто проскролено вниз. тому і кажу, треба матрицю на усіх 10.» The client
+panel is horizontally clipped, not narrowed. The 10-hero matrix STAYS. The
+readability win is the accordion and the side-by-side panels, not a narrower
+scope.
+
+**A real gap he pointed at, measured and then deferred with its number.**
+«на одному зі скрінів є лікан і там відображається зодомнований сатир: і по
+ньому є статистика» — the client attributes a DOMINATED or SUMMONED unit to its
+owning player, as its own row (`screens/photo_2026-08-20_15-49-37.jpg`, selected
+player @bandit / LYCAN, a wolf row at 52). Our matrix keys rows and columns on
+heroes, so such a unit has nowhere to land.
+
+Measured on `8978267656`, 2026-09-05: **all 100 `noSource` adds carry
+`sourceTeam === 4` (wild neutral); none is on a player team.** Across all 11,780
+adds in the stream, the only non-hero npc sources on a player team are **towers
+and the fort** — no summons, no dominated creeps apply a modifier to a hero in
+this match at all. The satyr he saw is in a DIFFERENT match (the screenshot's
+roster is Jakiro/Windranger/Spirit Breaker/Sven/Slardar vs
+Grimstroke/Lion/Luna/Oracle/Lycan), not in the exemplar.
+
+So the earlier "the 100 are neutrals, therefore not a hole" conclusion **holds
+for this match** — but it is not a statement about the product. Requirement on
+the RESULT, for whichever plan takes it: a modifier applied by a unit under a
+player's control must either be attributed to that player or be named as a hole
+with its denominator — it may never be silently dropped. Building the
+attribution now would be building against a zero-count path in the only match we
+can verify it on, which is why it is deferred rather than added to the inserted
+plan.
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
 віхи. **«База»**: post-match statistics, drafts and meta at parity with
