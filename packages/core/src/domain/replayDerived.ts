@@ -936,10 +936,27 @@ export interface DerivedCriticalDamage {
 }
 
 /**
- * One `PLAYERSTATS` entry — 315 on the probe replay, every field set on
- * every entry. How long was this hero disabled — stunned, slowed — and how
- * many observer wards did they place? The raw source behind Dota Plus's
- * ЕФЕКТИ tab, presently unread anywhere in this codebase.
+ * One `PLAYERSTATS` entry. How long was this hero disabled — stunned,
+ * slowed — and how many observer wards did they place? The raw source
+ * behind Dota Plus's ЕФЕКТИ tab.
+ *
+ * **`attackerHeroId` is frequently absent on real matches — the "315 on the
+ * probe replay, every field set on every entry" claim this comment used to
+ * make does not generalise.** Measured 2026-09-03 on a 10-match probe:
+ * 65.8% of rows lack `attackerHeroId`, and 30% of a match's players get it
+ * on zero rows. The mechanism: the parser resolves `attackerHeroId` by pure
+ * string equality between `attackerUnit` (the wire's `attacker_name`) and
+ * the ten rostered heroes' class names (`heroIDOrNil`,
+ * `services/replay-parser/internal/parse/damage.go`, called from
+ * `resolveEvents` in `combatlogfloor.go`) — and `attacker_name` routinely
+ * holds an ability, item or modifier name instead of a hero's own class
+ * name (`lina_dragon_slave`, `modifier_eul_cyclone`), which never matches.
+ * `damageSource`/`targetSource` carry an `npc_dota_hero_*` string on 55.3%
+ * of the resulting unattributed rows — the fallback recovering them lives
+ * in `apps/api/src/corpus/` (`playerStatsAttribution.ts`), not here: this
+ * stream is one of the pins `apps/api/src/corpus/resourceSampleHasNoConsumer.test.ts`
+ * measures, and the pin's own doc comment names `apps/api/src/corpus/` as
+ * the boundary a fallback reading it may live inside.
  */
 export interface DerivedPlayerStatsEvent {
   timeSeconds: number;
