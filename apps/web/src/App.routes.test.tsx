@@ -669,4 +669,62 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
       expect(nearestOverflowAncestor(table)).not.toBeNull();
     },
   );
+
+  it("«Табло»'s scoreboard still scrolls inside its own container with D-20's three summary columns present (07-09)", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchRecord).mockResolvedValue({
+      coverage: "ok",
+      rows: [
+        {
+          heroId: 1,
+          heroName: "Hero 1",
+          isRadiant: true,
+          kills: 0,
+          deaths: 0,
+          assists: 0,
+          goldPerMinute: 400,
+          experiencePerMinute: 450,
+          lastHits: 100,
+          denies: 0,
+        },
+      ],
+    });
+    vi.mocked(api.fetchMatchMitigation).mockResolvedValue({
+      coverage: "ok",
+      windows: [],
+    });
+    vi.mocked(api.fetchMatchHealing).mockResolvedValue({
+      coverage: "ok",
+      heroes: [],
+      unattributed: [],
+      events: 0,
+    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
+      coverage: "ok",
+      entries: [],
+    });
+
+    window.location.hash = "#/match/8879735392/scoreboard";
+    renderWithProviders(<App />);
+
+    const table = await screen.findByRole("table", { name: "Radiant" });
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    // D-20's three columns append after the rare-event counters — asserted
+    // present here rather than assumed, so a column that silently vanished
+    // (or that broke the row's wrap) fails THIS test rather than only being
+    // noticed on a phone.
+    expect(headers).toEqual(
+      expect.arrayContaining([
+        "Захисні вікна",
+        "Дано хілу",
+        "Тривалість контролю",
+      ]),
+    );
+    // The same D-25 guard Guard 2b already proves for the pre-07-09 columns —
+    // re-run here with the three new ones present, so the row doubling this
+    // plan adds does not reopen the phone floor.
+    expect(nearestOverflowAncestor(table)).not.toBeNull();
+  });
 });
