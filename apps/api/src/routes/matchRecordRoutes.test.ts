@@ -349,6 +349,76 @@ describe("GET /api/players/:id/matches/:matchId/record", () => {
     expect(response.payload).not.toContain("comparison");
   });
 
+  it(
+    "attaches an itemisation timeline of ten rows with empty purchases when itemPurchases is absent, axis spanning the match duration " +
+      "(07-07 Task 2, D-09)",
+    async () => {
+      const cache = createMemoryVendorCache();
+      await cache.putMatch(MATCH_ID, tenPlayerRawMatch());
+      const replays: DerivedReplayReader = {
+        getDerived: async () => {
+          throw new Error("must not call getDerived");
+        },
+        getStreams: async () => ({ matchMetadataPlayers: [] }),
+      };
+      const app = buildApp({
+        sessions,
+        replays,
+        deps: { dotaClient: vendorlessClient(), cache },
+      });
+
+      const body = (await getRecord(app, STEAM_ID)).json();
+
+      expect(body.itemisation.rows).toHaveLength(10);
+      for (const row of body.itemisation.rows) {
+        expect(row.purchases).toEqual([]);
+      }
+      expect(body.itemisation.axis).toEqual({
+        fromSeconds: 0,
+        toSeconds: 2300,
+      });
+    },
+  );
+
+  it(
+    "carries a display name alongside Valve's own item key on every purchase " +
+      "(07-07 Task 2) — attached at the service edge, never in core's own output",
+    async () => {
+      const cache = createMemoryVendorCache();
+      await cache.putMatch(MATCH_ID, tenPlayerRawMatch());
+      const replays: DerivedReplayReader = {
+        getDerived: async () => {
+          throw new Error("must not call getDerived");
+        },
+        getStreams: async () => ({
+          matchMetadataPlayers: [],
+          itemPurchases: [
+            {
+              timeSeconds: 460,
+              clockSeconds: 460,
+              item: "item_blink",
+              buyerHeroId: 1,
+            },
+          ],
+        }),
+      };
+      const app = buildApp({
+        sessions,
+        replays,
+        deps: { dotaClient: vendorlessClient(), cache },
+      });
+
+      const body = (await getRecord(app, STEAM_ID)).json();
+
+      const row = body.itemisation.rows.find(
+        (r: { heroId: number }) => r.heroId === 1,
+      );
+      expect(row.purchases).toEqual([
+        { item: "item_blink", itemName: "Blink Dagger", clockSeconds: 460 },
+      ]);
+    },
+  );
+
   it("refuses another player's account", async () => {
     const { app, ready } = makeApp({ cachedMatch: true });
     await ready;

@@ -722,6 +722,44 @@ export interface EconomyPurchaseMarker {
   item: string;
 }
 
+/**
+ * D-09's itemisation timeline (Phase 7, 07-07): one purchase, with a display
+ * name attached at the SERVICE edge (`matchRecordService.ts`'s
+ * `ItemisationPurchaseResponse`) — `item` is Valve's own key, `itemName` is
+ * the mechanically prettified or verified display name, so this component
+ * never resolves a name itself.
+ */
+export interface ItemisationPurchaseResponse {
+  item: string;
+  itemName: string;
+  clockSeconds: number;
+}
+
+/** One player's row. `purchases` is always an array — even empty, for a
+ * player who bought nothing in a stream that WAS read (D-15: absence is
+ * `undefined`, never a stand-in `0`/`[]` for "nobody looked"). `levelUps`
+ * and `abilityUpgrades` are `undefined` when the metadata row never carried
+ * them — never an empty array standing in for absence. */
+export interface ItemisationTimelineRow {
+  heroId: number;
+  isRadiant: boolean;
+  steamAccountId?: number;
+  purchases: ItemisationPurchaseResponse[];
+  levelUps?: number[];
+  abilityUpgrades?: number[];
+}
+
+/**
+ * The whole timeline. `axis` is a SINGLE top-level object, never one per
+ * row — D-09's whole point is one shared domain across all ten rows, so a
+ * component that read a per-row axis instead would answer a different
+ * question than the one this shape exists to make readable.
+ */
+export interface ItemisationTimelineResponse {
+  axis: { fromSeconds: number; toSeconds: number };
+  rows: ItemisationTimelineRow[];
+}
+
 export interface MatchRecordResponse {
   coverage: "ok" | "no-match" | "no-parse" | "no-metadata-stream";
   rows: MatchRecordRow[];
@@ -734,6 +772,10 @@ export interface MatchRecordResponse {
   curves?: EconomyCurves;
   deaths?: EconomyDeathMarker[];
   purchases?: EconomyPurchaseMarker[];
+  /** Same optional-on-the-client-mirror-only reasoning as `curves` above —
+   * the server always sends it, but pre-existing fixtures across this
+   * codebase construct `MatchRecordResponse` without it. */
+  itemisation?: ItemisationTimelineResponse;
 }
 
 export async function fetchMatchRecord(

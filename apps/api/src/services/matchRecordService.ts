@@ -1,6 +1,8 @@
 import {
   composeEconomyCurves,
+  composeItemisationTimeline,
   composeMatchRecord,
+  displayNameForKey,
   goldLostBy,
   heroName,
   pairGoldLostSteps,
@@ -8,7 +10,9 @@ import {
   type DerivedHeroDeath,
   type DerivedItemPurchase,
   type DerivedGoldLostStep,
+  type DerivedMatchMetadataPlayer,
   type EconomyCurves,
+  type ItemisationTimeline,
   type MatchRecordRow,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
@@ -67,6 +71,37 @@ export interface EconomyPurchaseMarker {
   item: string;
 }
 
+/**
+ * D-09's itemisation timeline (Phase 7, 07-07): one purchase with a display
+ * name attached HERE, at the service edge — `packages/core`'s own
+ * `TimelinePurchase` carries only Valve's key (ADR-0011: naming is a
+ * render-time concern, and core stays free of it), the same split
+ * `MatchRecordResponseRow.heroName` already draws for hero names.
+ */
+export interface ItemisationPurchaseResponse {
+  item: string;
+  itemName: string;
+  clockSeconds: number;
+}
+
+/** One player's timeline row, on the response side — `TimelineRow` from
+ * `packages/core` with its purchases widened to carry a display name each. */
+export interface ItemisationTimelineResponseRow {
+  heroId: number;
+  isRadiant: boolean;
+  steamAccountId?: number;
+  purchases: ItemisationPurchaseResponse[];
+  levelUps?: readonly number[];
+  abilityUpgrades?: readonly number[];
+}
+
+/** The whole timeline, response-shaped — the same single top-level `axis`
+ * `ItemisationTimeline` from `packages/core` carries, unchanged. */
+export interface ItemisationTimelineResponse {
+  axis: ItemisationTimeline["axis"];
+  rows: ItemisationTimelineResponseRow[];
+}
+
 export interface MatchRecordResult {
   coverage: MatchRecordCoverage;
   rows: MatchRecordResponseRow[];
@@ -78,9 +113,58 @@ export interface MatchRecordResult {
   curves: EconomyCurves;
   deaths: EconomyDeathMarker[];
   purchases: EconomyPurchaseMarker[];
+  /**
+   * D-09's itemisation timeline (07-07): the same `matchMetadataPlayers` and
+   * `itemPurchases` reads this service already does above, composed into
+   * ten rows on one shared axis by `composeItemisationTimeline` — no new
+   * stream, no fourth endpoint.
+   */
+  itemisation: ItemisationTimelineResponse;
 }
 
 const EMPTY_CURVES: EconomyCurves = { netWorth: [], level: [] };
+const EMPTY_ITEMISATION: ItemisationTimelineResponse = {
+  axis: { fromSeconds: 0, toSeconds: 0 },
+  rows: [],
+};
+
+/**
+ * Valve's own display name where one exists (SPEC-0047), the mechanically
+ * prettified key where it does not — the same fallback
+ * `EconomyCurveSection.tsx`'s `prettifyItem` already established client-side
+ * for the economy tab's purchase markers. Kept here rather than shared: this
+ * plan's naming happens at the SERVICE edge (unlike 07-05's markers, which
+ * stay raw keys and prettify in the component), so the two call sites answer
+ * different questions about where naming belongs.
+ */
+function prettifyItemKey(item: string): string {
+  return (
+    displayNameForKey(item) ?? item.replace(/^item_/, "").replace(/_/g, " ")
+  );
+}
+
+/** Attaches `itemName` to every purchase — the ONLY shape difference from
+ * `packages/core`'s own `ItemisationTimeline`, which carries no display
+ * names by design (ADR-0011). */
+function withDisplayNames(
+  timeline: ItemisationTimeline,
+): ItemisationTimelineResponse {
+  return {
+    axis: timeline.axis,
+    rows: timeline.rows.map((row) => ({
+      heroId: row.heroId,
+      isRadiant: row.isRadiant,
+      steamAccountId: row.steamAccountId,
+      levelUps: row.levelUps,
+      abilityUpgrades: row.abilityUpgrades,
+      purchases: row.purchases.map((purchase) => ({
+        item: purchase.item,
+        itemName: prettifyItemKey(purchase.item),
+        clockSeconds: purchase.clockSeconds,
+      })),
+    })),
+  };
+}
 
 /**
  * Attaches a paired gold cost to each death (07-01 Task 3's ruling: the
@@ -129,13 +213,14 @@ export async function buildMatchRecord(
       curves: EMPTY_CURVES,
       deaths: [],
       purchases: [],
+      itemisation: EMPTY_ITEMISATION,
     };
   }
   const match = mapStratzMatch(rawMatch);
 
   const withFloor = (
     coverage: MatchRecordCoverage,
-    metadata?: ReturnType<typeof readDerivedMatchMetadataPlayers>,
+    metadata?: readonly DerivedMatchMetadataPlayer[],
     heroDeaths?: readonly DerivedHeroDeath[],
     itemPurchases?: readonly DerivedItemPurchase[],
     goldLostSteps?: readonly DerivedGoldLostStep[],
@@ -148,6 +233,13 @@ export async function buildMatchRecord(
     curves: composeEconomyCurves(match, metadata),
     deaths: deathMarkersWithGoldCost(heroDeaths ?? [], goldLostSteps ?? []),
     purchases: purchaseMarkers(itemPurchases ?? []),
+    // D-09: the roster pre-seed and the axis-duration fallback both live in
+    // `composeItemisationTimeline` itself — an absent `itemPurchases` still
+    // yields ten rows with empty `purchases` arrays and an axis spanning the
+    // match's own duration, never a dropped field.
+    itemisation: withDisplayNames(
+      composeItemisationTimeline(match, itemPurchases, metadata),
+    ),
   });
 
   // D-05: the ten floor rows come from `match` alone — `composeMatchRecord`
