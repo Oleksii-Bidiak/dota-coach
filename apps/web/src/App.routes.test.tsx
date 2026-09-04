@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "./api";
 import { App } from "./App";
+import { ui } from "./i18n";
+import { matchEffectsResponse } from "./test/effectsFixtures";
 import { renderWithProviders } from "./test/renderWithProviders";
 
 // Same boundary the other App test mocks: these are App's contract, and
@@ -421,10 +423,9 @@ describe("the match page (SPEC-0060)", () => {
       unattributed: [],
       events: 0,
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "no-parse",
-      entries: [],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({ coverage: "no-parse" }),
+    );
 
     const views = [
       ["timeline", "Хронологія"],
@@ -575,24 +576,31 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
 
   it("introduces no NEW horizontal-scroll ancestor between the page body and any wide table (1.5 D-25)", async () => {
     signedIn();
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        {
-          sourceHeroId: 14,
-          bearerHeroId: 31,
-          kind: "stun",
-          declaredSeconds: 2.5,
-          actualSeconds: 2.4,
-          purgedSeconds: undefined,
-          unverified: true,
-        },
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          {
+            sourceHeroId: 14,
+            bearerHeroId: 31,
+            kind: "stun",
+            declaredSeconds: 2.5,
+            actualSeconds: 2.4,
+            purgedSeconds: undefined,
+            unverified: true,
+          },
+        ],
+      }),
+    );
     window.location.hash = "#/match/8879735392/effects";
     renderWithProviders(<App />);
 
-    const table = await screen.findByRole("table");
+    // Scoped by name — 07.1-01 adds three more tables to this page (the
+    // ability x hero matrix's self/ally/enemy blocks); this assertion is
+    // about EffectsSection's own table specifically, not "the one table on
+    // the page" (which this view no longer has).
+    const table = await screen.findByRole("table", {
+      name: ui.uk.effectsHeading,
+    });
     const wrapper = nearestOverflowAncestor(table);
     expect(wrapper).not.toBeNull();
     // Above the table's OWN scroll wrapper, nothing else up to the document
@@ -646,27 +654,34 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
         unattributed: [],
         events: 500,
       });
-      vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-        coverage: "ok",
-        entries: [
-          {
-            sourceHeroId: 14,
-            bearerHeroId: 31,
-            kind: "stun",
-            declaredSeconds: 2.5,
-            actualSeconds: 2.4,
-            purgedSeconds: undefined,
-            unverified: true,
-          },
-        ],
-      });
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+        matchEffectsResponse({
+          entries: [
+            {
+              sourceHeroId: 14,
+              bearerHeroId: 31,
+              kind: "stun",
+              declaredSeconds: 2.5,
+              actualSeconds: 2.4,
+              purgedSeconds: undefined,
+              unverified: true,
+            },
+          ],
+        }),
+      );
 
       window.location.hash = `#/match/8879735392/${viewId}`;
       renderWithProviders(<App />);
 
       const section = await screen.findByRole("region", { name: region });
-      const table = within(section).getByRole("table");
-      expect(nearestOverflowAncestor(table)).not.toBeNull();
+      // "effects" now carries FOUR tables (the matrix's three direction
+      // blocks plus EffectsSection's own) — every one of them must still
+      // sit inside its own overflow-x-auto ancestor, not only the first
+      // one `getByRole` would have found.
+      const tables = within(section).getAllByRole("table");
+      for (const table of tables) {
+        expect(nearestOverflowAncestor(table)).not.toBeNull();
+      }
     },
   );
 
@@ -699,10 +714,7 @@ describe("the seven-view row (Phase 7, 07-08 — the phone floor survives the ro
       unattributed: [],
       events: 0,
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(matchEffectsResponse());
 
     window.location.hash = "#/match/8879735392/scoreboard";
     renderWithProviders(<App />);

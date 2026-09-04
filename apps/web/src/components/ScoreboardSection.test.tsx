@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
+import { matchEffectsResponse } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { ScoreboardSection } from "./ScoreboardSection";
 
@@ -89,10 +90,7 @@ beforeEach(() => {
     unattributed: [],
     events: 0,
   });
-  vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-    coverage: "ok",
-    entries: [],
-  });
+  vi.mocked(api.fetchMatchEffects).mockResolvedValue(matchEffectsResponse());
 });
 
 function render() {
@@ -326,17 +324,18 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       unattributed: [],
       events: 1,
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        effectsEntry({
-          sourceHeroId: 8,
-          bearerHeroId: 31,
-          actualSeconds: 45,
-          unverified: false,
-        }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          effectsEntry({
+            sourceHeroId: 8,
+            bearerHeroId: 31,
+            actualSeconds: 45,
+            unverified: false,
+          }),
+        ],
+      }),
+    );
 
     render();
 
@@ -397,12 +396,17 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       coverage: "ok",
       rows: TWO_ROWS,
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        effectsEntry({ sourceHeroId: 8, bearerHeroId: 31, actualSeconds: 12 }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          effectsEntry({
+            sourceHeroId: 8,
+            bearerHeroId: 31,
+            actualSeconds: 12,
+          }),
+        ],
+      }),
+    );
 
     render();
 
@@ -428,12 +432,13 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       unattributed: [],
       events: 1,
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        effectsEntry({ sourceHeroId: 8, bearerHeroId: 8, actualSeconds: 10 }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          effectsEntry({ sourceHeroId: 8, bearerHeroId: 8, actualSeconds: 10 }),
+        ],
+      }),
+    );
 
     render();
 
@@ -457,23 +462,24 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       coverage: "ok",
       rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        effectsEntry({
-          sourceHeroId: 8,
-          bearerHeroId: 31,
-          actualSeconds: 3,
-          unverified: false,
-        }),
-        effectsEntry({
-          sourceHeroId: 8,
-          bearerHeroId: 31,
-          actualSeconds: 4,
-          unverified: true,
-        }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          effectsEntry({
+            sourceHeroId: 8,
+            bearerHeroId: 31,
+            actualSeconds: 3,
+            unverified: false,
+          }),
+          effectsEntry({
+            sourceHeroId: 8,
+            bearerHeroId: 31,
+            actualSeconds: 4,
+            unverified: true,
+          }),
+        ],
+      }),
+    );
 
     render();
 
@@ -489,17 +495,18 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       coverage: "ok",
       rows: [row({ heroId: 8, heroName: "Juggernaut", isRadiant: true })],
     });
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        effectsEntry({
-          sourceHeroId: 8,
-          bearerHeroId: 31,
-          actualSeconds: 3,
-          unverified: false,
-        }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          effectsEntry({
+            sourceHeroId: 8,
+            bearerHeroId: 31,
+            actualSeconds: 3,
+            unverified: false,
+          }),
+        ],
+      }),
+    );
 
     render();
 

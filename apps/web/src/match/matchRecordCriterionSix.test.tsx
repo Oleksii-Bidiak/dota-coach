@@ -7,8 +7,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
+import { matchEffectsResponse } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchDamageView } from "./MatchDamageView";
+import { MatchEffectsView } from "./MatchEffectsView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTimelineView } from "./MatchTimelineView";
 
@@ -192,6 +194,34 @@ const damage: api.MatchDamageResponse = {
   events: 500,
 };
 
+/**
+ * Phase 7.1, 07.1-01 — the exemplar's own tracer ability, applied by Doom
+ * (the founder's own hero, D-04's framing) both to himself and to the
+ * killer, so the matrix section has at least one real row on this match.
+ */
+const effectsMatrix: api.AbilityMatrix = {
+  rows: [
+    {
+      abilityKey: "drow_ranger_trueshot",
+      cells: {
+        self: { [String(VIEWER_HERO_ID)]: { count: 1, totalSeconds: 4 } },
+        ally: {},
+        enemy: { [String(VIEWER_HERO_ID)]: { count: 1, totalSeconds: 2 } },
+      },
+      totals: {
+        self: { count: 1, totalSeconds: 4 },
+        ally: { count: 0, totalSeconds: undefined },
+        enemy: { count: 1, totalSeconds: 2 },
+      },
+    },
+  ],
+  heroIds: ALL_HERO_IDS,
+  population: 2,
+  unnamedCount: 0,
+  illusionCount: 0,
+  noSourceCount: 0,
+};
+
 /** The one death this fixture carries, with a killer named at the SAME
  * clock via a death-tagged insight (`DEATH_INSIGHT_IDS`) — the only pairing
  * `MatchTimelineView` is willing to draw (SPEC-0061/SPEC-0072). */
@@ -237,10 +267,9 @@ beforeEach(() => {
     unattributed: [],
     events: 0,
   });
-  vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-    coverage: "ok",
-    entries: [],
-  });
+  vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+    matchEffectsResponse({ matrix: effectsMatrix }),
+  );
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: true });
 });
 
@@ -253,6 +282,12 @@ function renderScoreboard() {
 function renderDamage() {
   return renderWithProviders(
     <MatchDamageView steamAccountId={STEAM_ID} matchId={MATCH_ID} />,
+  );
+}
+
+function renderEffects() {
+  return renderWithProviders(
+    <MatchEffectsView steamAccountId={STEAM_ID} matchId={MATCH_ID} />,
   );
 }
 
@@ -488,6 +523,19 @@ describe(
     });
   },
 );
+
+describe("Phase 7.1, 07.1-01 — the ability x hero matrix renders on the founder's own match", () => {
+  it("FINDABLE: the «Ефекти» view's matrix section shows at least one ability row for match 8978267656, addressed by its own accessible name", async () => {
+    renderEffects();
+
+    const section = await screen.findByRole("region", {
+      name: "Ефекти: матриця здібність × герой",
+    });
+    expect(
+      within(section).getAllByText("drow_ranger_trueshot").length,
+    ).toBeGreaterThan(0);
+  });
+});
 
 describe("Additional named holes this plan's own action text flags", () => {
   it("NAMED HOLE: the mitigation AMOUNT stays a hole — DOTA_COMBATLOG_PHYSICAL_DAMAGE_PREVENTED appears in no replay", () => {

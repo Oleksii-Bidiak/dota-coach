@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
+import { matchEffectsResponse } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { EffectsSection } from "./EffectsSection";
 import { ReportView } from "./ReportView";
@@ -39,13 +40,14 @@ function render() {
 
 describe("EffectsSection (Phase 7, 07-08 — Task 1: hero-to-hero entries)", () => {
   it("renders every entry for both teams, hero names resolved client-side", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [
-        entry({ sourceHeroId: 14, bearerHeroId: 31 }),
-        entry({ sourceHeroId: 8, bearerHeroId: 5, kind: "root" }),
-      ],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          entry({ sourceHeroId: 14, bearerHeroId: 31 }),
+          entry({ sourceHeroId: 8, bearerHeroId: 5, kind: "root" }),
+        ],
+      }),
+    );
 
     render();
 
@@ -59,10 +61,9 @@ describe("EffectsSection (Phase 7, 07-08 — Task 1: hero-to-hero entries)", () 
   });
 
   it("shows declared and actual side by side, plus purged, with no delta computed", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [entry({ purgedSeconds: 1.1 })],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({ entries: [entry({ purgedSeconds: 1.1 })] }),
+    );
 
     render();
 
@@ -87,10 +88,13 @@ describe("EffectsSection (Phase 7, 07-08 — Task 1: hero-to-hero entries)", () 
   });
 
   it("renders a dash for an open-ended duration, never a zero (D-15)", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [entry({ actualSeconds: undefined, purgedSeconds: undefined })],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          entry({ actualSeconds: undefined, purgedSeconds: undefined }),
+        ],
+      }),
+    );
 
     render();
 
@@ -104,10 +108,9 @@ describe("EffectsSection (Phase 7, 07-08 — Task 1: hero-to-hero entries)", () 
 
 describe("EffectsSection (Phase 7, 07-08 — criterion 5's visible verdict label)", () => {
   it("shows the verdict label when the payload says unverified", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [entry({ unverified: true })],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({ entries: [entry({ unverified: true })] }),
+    );
 
     render();
 
@@ -123,10 +126,9 @@ describe("EffectsSection (Phase 7, 07-08 — criterion 5's visible verdict label
   });
 
   it("hides the verdict label when every entry says verified — driven by the flag, never hardcoded", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [entry({ unverified: false })],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({ entries: [entry({ unverified: false })] }),
+    );
 
     render();
 
@@ -137,10 +139,7 @@ describe("EffectsSection (Phase 7, 07-08 — criterion 5's visible verdict label
   });
 
   it("hides the verdict label when there are no entries at all", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "ok",
-      entries: [],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(matchEffectsResponse());
 
     render();
 
@@ -153,10 +152,9 @@ describe("EffectsSection (Phase 7, 07-08 — criterion 5's visible verdict label
 
 describe("EffectsSection (Phase 7, 07-08 — coverage and query states)", () => {
   it("names the absent stream instead of rendering an empty table", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue({
-      coverage: "no-modifier-stream",
-      entries: [],
-    });
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({ coverage: "no-modifier-stream" }),
+    );
 
     render();
 
@@ -178,7 +176,7 @@ describe("EffectsSection (Phase 7, 07-08 — coverage and query states)", () => 
     render();
 
     expect(screen.queryByRole("region", { name: /Ефекти/ })).toBeNull();
-    resolve({ coverage: "ok", entries: [entry()] });
+    resolve(matchEffectsResponse({ entries: [entry()] }));
     await waitFor(() =>
       expect(screen.getByRole("region", { name: /Ефекти/ })).toBeDefined(),
     );
