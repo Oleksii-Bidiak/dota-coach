@@ -21,8 +21,12 @@
  * hero-bearer adds carry a direction-pure typed flag, and `item_assault`/
  * `lich_frost_shield` are the same modifier serving opposite roles on allies
  * versus enemies inside one match — team relation is a strong heuristic and
- * demonstrably not a referee for polarity.
+ * demonstrably not a referee for polarity. `packages/core/src/analysis/
+ * polarityFence.test.ts` (07.1-03) proves this structurally, reading this
+ * file's own source text.
  */
+
+import type { CoveragePair } from "./coveragePair";
 
 /** Who applied the effect, relative to who bears it — D-04's structural axis. */
 export type CasterRelation = "self" | "ally" | "enemy";
@@ -66,24 +70,28 @@ export interface AbilityMatrixRow {
 /**
  * One match's whole matrix. `heroIds` is the roster in COLUMN order.
  *
- * The four counters are raw numbers over the SAME population — every
- * hero-bearer `add` entry seen — so a future edit cannot drop an entry into
- * neither a cell nor a counter (D-06, criterion 5/6): `population` equals
- * the sum of every add that reached a cell plus `illusionCount` plus
- * `unnamedCount` plus `noSourceCount`.
+ * **The three holes are {@link CoveragePair} values, not raw counts (07.1-03,
+ * D-06, criterion 5/6).** Each carries its OWN numerator (`banked`) against
+ * the SAME denominator — `population`, every hero-bearer `add` entry seen —
+ * so a renderer never computes a ratio and never has to know which pair it
+ * holds by position: `unnamed.stream`/`illusion.stream`/`noSource.stream`
+ * name the hole. `population` also stays a top-level field the three pairs
+ * share, so the identity a test checks — every add that reached a cell, plus
+ * the three hole numerators, equals `population` exactly — reads directly
+ * off the matrix without unpacking a pair first.
  */
 export interface AbilityMatrix {
   rows: readonly AbilityMatrixRow[];
   /** The match roster, in column order. */
   heroIds: readonly number[];
-  /** Every hero-bearer `add` entry seen — the population the other three counters are checked against. */
+  /** Every hero-bearer `add` entry seen — the denominator all three holes below share. */
   population: number;
-  /** `add` entries with no `modifierAbility` — no row can be named (D-06's «без назви здібності» hole). */
-  unnamedCount: number;
+  /** `add` entries with no `modifierAbility` — no row can be named (D-06's «без назви здібності» hole, criterion 6). */
+  unnamed: CoveragePair;
   /** `add` entries borne by an illusion — never folded into the real hero's own cell (D-06's illusion hole, criterion 5). */
-  illusionCount: number;
+  illusion: CoveragePair;
   /** `add` entries with no `sourceHeroId`, or one outside the roster — no caster relation could be classified. */
-  noSourceCount: number;
+  noSource: CoveragePair;
 }
 
 /**

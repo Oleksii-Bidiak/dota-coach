@@ -6,6 +6,7 @@ import {
   type AbilityMatrixRow,
   type CasterRelation,
 } from "./abilityMatrix";
+import { computeCoveragePair, type CoveragePair } from "./coveragePair";
 import { disableKind } from "./disableIntervals";
 
 /**
@@ -16,9 +17,21 @@ import { disableKind } from "./disableIntervals";
  *
  * **Nothing is silently dropped (D-06).** Every hero-bearer `add` is
  * classified into exactly one of: a cell (self/ally/enemy), the illusion
- * counter, the unnamed counter, or the no-source counter — `summariseEffectMatrix`
- * is where those four ways are exhaustive, which is what lets a test assert
- * they sum back to the population.
+ * hole, the unnamed hole, or the no-source hole — {@link EffectMatrixTally}
+ * is the ONE place that writes `population` and the three hole counters
+ * (07.1-03, criterion 6's "one site per hole" requirement, so 07.1-04 can add
+ * a window membership test in one line per site). `summariseEffectMatrix`
+ * classifies; the tally only counts — which is what lets a test exercise the
+ * tally directly, and a SECOND test assert the four ways are exhaustive.
+ *
+ * **Re-check command (`.claude/rules/documentation.md`):** the three hole
+ * figures cited below (criteria 3/5/6) were measured on match `8978267656` on
+ * 2026-09-04; Postgres was unreachable when 07.1-03 tried to re-confirm them.
+ * Re-measure with `pnpm --filter @dotacoach/api replay:streams -- --match
+ * 8978267656`, then re-run `summariseEffectMatrix` over the returned
+ * `modifiers` stream and read `population`/`unnamed.banked`/`illusion.banked`/
+ * `noSource.banked` directly off the result — do not restate the numbers
+ * below as if they were re-checked today.
  *
  * Pure per `.claude/rules/core-portability.md` — plain data in, plain data
  * out, no `node:*`, no DOM, no network.
@@ -82,6 +95,69 @@ function orderingSeconds(
   );
 }
 
+/** Which of the four exhaustive outcomes one hero-bearer `add` landed in. */
+type EffectMatrixOutcome = "cell" | "unnamed" | "illusion" | "noSource";
+
+/**
+ * The population and three-hole counters, as `CoveragePair`s (07.1-03,
+ * D-06). {@link EffectMatrixTally.record} is the ONE site that increments
+ * `population` and a hole counter — never a scattered `+= 1` per branch —
+ * so 07.1-04's window membership test is a single added condition inside
+ * `record`, not a hunt across the module. A test exercises this helper
+ * directly, on its own, with no `DerivedModifierEvent` involved at all —
+ * the "one site" property is checked on the SHAPE of the code (one writer),
+ * never by counting how many times a literal appears in this file's text.
+ */
+export interface EffectMatrixTally {
+  /** The single write site — every `add` this pass sees calls this exactly once, with the outcome it was classified into. */
+  record(outcome: EffectMatrixOutcome): void;
+  /** Snapshots the running counts into `CoveragePair`s, sharing one `population` denominator. */
+  toPairs(): {
+    population: number;
+    unnamed: CoveragePair;
+    illusion: CoveragePair;
+    noSource: CoveragePair;
+  };
+}
+
+export function createEffectMatrixTally(): EffectMatrixTally {
+  let population = 0;
+  let unnamed = 0;
+  let illusion = 0;
+  let noSource = 0;
+  return {
+    record(outcome) {
+      population += 1;
+      if (outcome === "unnamed") unnamed += 1;
+      else if (outcome === "illusion") illusion += 1;
+      else if (outcome === "noSource") noSource += 1;
+    },
+    toPairs() {
+      return {
+        population,
+        unnamed: computeCoveragePair({
+          stream: "unnamedAbility",
+          banked: unnamed,
+          bankedAny: unnamed,
+          population,
+        }),
+        illusion: computeCoveragePair({
+          stream: "illusionBearer",
+          banked: illusion,
+          bankedAny: illusion,
+          population,
+        }),
+        noSource: computeCoveragePair({
+          stream: "noHeroSource",
+          banked: noSource,
+          bankedAny: noSource,
+          population,
+        }),
+      };
+    },
+  };
+}
+
 /**
  * @param modifiers every entry of the match's `modifiers` stream, unfiltered.
  * @param heroIds the match roster — a bearer or source this list does not
@@ -95,11 +171,7 @@ export function summariseEffectMatrix(
   const roster = new Set(heroIds);
   const rows = new Map<string, RowBuild>();
   const pending = new Map<string, PendingSpan[]>();
-
-  let population = 0;
-  let unnamedCount = 0;
-  let illusionCount = 0;
-  let noSourceCount = 0;
+  const tally = createEffectMatrixTally();
 
   const ordered = [...modifiers].sort(
     (a, b) =>
@@ -113,25 +185,24 @@ export function summariseEffectMatrix(
     const key = `${event.bearerHeroId}|${event.modifier}`;
 
     if (event.event === "add") {
-      population += 1;
-
       // Criterion 5 (D-06): an illusion is never folded into the real
       // hero's own cell — counted and stopped, not classified.
       if (event.bearerIsIllusion === true) {
-        illusionCount += 1;
+        tally.record("illusion");
         continue;
       }
       // D-06's «без назви здібності» hole: no name, no row.
       if (event.modifierAbility === undefined) {
-        unnamedCount += 1;
+        tally.record("unnamed");
         continue;
       }
       // No hero source (or one this roster does not list) means no caster
       // relation can be read off the wire — counted, never guessed.
       if (event.sourceHeroId === undefined || !roster.has(event.sourceHeroId)) {
-        noSourceCount += 1;
+        tally.record("noSource");
         continue;
       }
+      tally.record("cell");
 
       const relation = casterRelation(
         event.sourceHeroId,
@@ -206,12 +277,13 @@ export function summariseEffectMatrix(
         : 0;
   });
 
+  const pairs = tally.toPairs();
   return {
     rows: builtRows,
     heroIds: [...heroIds],
-    population,
-    unnamedCount,
-    illusionCount,
-    noSourceCount,
+    population: pairs.population,
+    unnamed: pairs.unnamed,
+    illusion: pairs.illusion,
+    noSource: pairs.noSource,
   };
 }

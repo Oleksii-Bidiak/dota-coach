@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DerivedModifierEvent } from "../domain/replayDerived";
-import { summariseEffectMatrix } from "./effectMatrix";
+import { createEffectMatrixTally, summariseEffectMatrix } from "./effectMatrix";
 
 /** Bearer 10, allies 10/11, enemy 12 (team 3 vs team 2). */
 const ROSTER = [10, 11, 12];
@@ -137,7 +137,7 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     const matrix = summariseEffectMatrix(modifiers, ROSTER);
 
-    expect(matrix.illusionCount).toBe(1);
+    expect(matrix.illusion.banked).toBe(1);
     expect(matrix.rows).toHaveLength(1);
     expect(matrix.rows[0]!.abilityKey).toBe("test_ability");
     expect(matrix.rows[0]!.cells.ally["10"]!.count).toBe(1);
@@ -156,7 +156,7 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     const matrix = summariseEffectMatrix(modifiers, ROSTER);
 
-    expect(matrix.unnamedCount).toBe(1);
+    expect(matrix.unnamed.banked).toBe(1);
     expect(matrix.rows).toHaveLength(0);
   });
 
@@ -177,11 +177,11 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     const matrix = summariseEffectMatrix(modifiers, ROSTER);
 
-    expect(matrix.noSourceCount).toBe(2);
+    expect(matrix.noSource.banked).toBe(2);
     expect(matrix.rows).toHaveLength(0);
   });
 
-  it("sums the four counters back to the population on a mixed fixture — nothing lands in neither a cell nor a counter", () => {
+  it("sums the three hole numerators plus every classified cell back to the population — nothing lands in neither a cell nor a hole", () => {
     const modifiers: DerivedModifierEvent[] = [
       addEvent({
         modifier: "m1",
@@ -231,9 +231,9 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
     );
     expect(
       classified +
-        matrix.illusionCount +
-        matrix.unnamedCount +
-        matrix.noSourceCount,
+        matrix.illusion.banked +
+        matrix.unnamed.banked +
+        matrix.noSource.banked,
     ).toBe(matrix.population);
   });
 
@@ -275,5 +275,170 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     expect(forward).toEqual(["ability_aaa", "ability_bbb", "ability_zzz"]);
     expect(shuffled).toEqual(forward);
+  });
+});
+
+describe("summariseEffectMatrix — the three holes as CoveragePairs (07.1-03, D-06, criteria 5/6)", () => {
+  /**
+   * Distinct, non-round counts per hole (2 unnamed, 3 illusion, 1 noSource,
+   * 4 classified into cells — a mixed fixture where no two holes could be
+   * confused by accidentally sharing a count). Population is therefore 10.
+   */
+  function mixedFixture(): readonly DerivedModifierEvent[] {
+    const events: DerivedModifierEvent[] = [];
+    let t = 0;
+    for (let i = 0; i < 2; i += 1) {
+      events.push(
+        addEvent({
+          modifier: `unnamed_${i}`,
+          sourceHeroId: 11,
+          sourceTeam: 2,
+          modifierAbility: undefined,
+          timeSeconds: (t += 1),
+        }),
+      );
+    }
+    for (let i = 0; i < 3; i += 1) {
+      events.push(
+        addEvent({
+          modifier: `illusion_${i}`,
+          sourceHeroId: 11,
+          sourceTeam: 2,
+          bearerIsIllusion: true,
+          timeSeconds: (t += 1),
+        }),
+      );
+    }
+    events.push(
+      addEvent({
+        modifier: "no_source_0",
+        sourceHeroId: undefined,
+        timeSeconds: (t += 1),
+      }),
+    );
+    for (let i = 0; i < 4; i += 1) {
+      events.push(
+        addEvent({
+          modifier: `cell_${i}`,
+          modifierAbility: `cell_ability_${i}`,
+          sourceHeroId: 11,
+          sourceTeam: 2,
+          timeSeconds: (t += 1),
+        }),
+      );
+    }
+    return events;
+  }
+
+  it("gives each of the three pairs its own numerator against the SAME shared population", () => {
+    const matrix = summariseEffectMatrix(mixedFixture(), ROSTER);
+
+    expect(matrix.population).toBe(10);
+    expect(matrix.unnamed.banked).toBe(2);
+    expect(matrix.illusion.banked).toBe(3);
+    expect(matrix.noSource.banked).toBe(1);
+    // Every pair reads the SAME denominator — the shared population, not a
+    // per-hole subtotal — which is what lets a renderer show three
+    // different numerators against one number the reader can sanity-check.
+    expect(matrix.unnamed.population).toBe(10);
+    expect(matrix.illusion.population).toBe(10);
+    expect(matrix.noSource.population).toBe(10);
+  });
+
+  it("never emits a fractional pair value, and never a value exceeding its own denominator", () => {
+    const matrix = summariseEffectMatrix(mixedFixture(), ROSTER);
+
+    for (const pair of [matrix.unnamed, matrix.illusion, matrix.noSource]) {
+      expect(Number.isInteger(pair.banked)).toBe(true);
+      expect(Number.isInteger(pair.bankedAny)).toBe(true);
+      expect(Number.isInteger(pair.population)).toBe(true);
+      expect(pair.banked).toBeLessThanOrEqual(pair.population);
+      expect(pair.bankedAny).toBeLessThanOrEqual(pair.population);
+    }
+  });
+
+  it("reads three pairs at zero on both halves for an empty stream, and does not throw", () => {
+    expect(() => summariseEffectMatrix([], ROSTER)).not.toThrow();
+
+    const matrix = summariseEffectMatrix([], ROSTER);
+
+    expect(matrix.population).toBe(0);
+    for (const pair of [matrix.unnamed, matrix.illusion, matrix.noSource]) {
+      expect(pair.banked).toBe(0);
+      expect(pair.bankedAny).toBe(0);
+      expect(pair.population).toBe(0);
+    }
+  });
+});
+
+describe("createEffectMatrixTally — the single write site 07.1-04 will window (07.1-03, criterion 6)", () => {
+  it("increments population together with exactly the matching hole counter", () => {
+    const tally = createEffectMatrixTally();
+    tally.record("unnamed");
+    tally.record("illusion");
+    tally.record("illusion");
+    tally.record("noSource");
+    tally.record("cell");
+    tally.record("cell");
+
+    const pairs = tally.toPairs();
+
+    expect(pairs.population).toBe(6);
+    expect(pairs.unnamed).toEqual({
+      stream: "unnamedAbility",
+      banked: 1,
+      bankedAny: 1,
+      population: 6,
+    });
+    expect(pairs.illusion).toEqual({
+      stream: "illusionBearer",
+      banked: 2,
+      bankedAny: 2,
+      population: 6,
+    });
+    expect(pairs.noSource).toEqual({
+      stream: "noHeroSource",
+      banked: 1,
+      bankedAny: 1,
+      population: 6,
+    });
+  });
+
+  it("returns three zeroed pairs when nothing was ever recorded", () => {
+    const pairs = createEffectMatrixTally().toPairs();
+
+    expect(pairs.population).toBe(0);
+    expect(pairs.unnamed).toEqual({
+      stream: "unnamedAbility",
+      banked: 0,
+      bankedAny: 0,
+      population: 0,
+    });
+    expect(pairs.illusion).toEqual({
+      stream: "illusionBearer",
+      banked: 0,
+      bankedAny: 0,
+      population: 0,
+    });
+    expect(pairs.noSource).toEqual({
+      stream: "noHeroSource",
+      banked: 0,
+      bankedAny: 0,
+      population: 0,
+    });
+  });
+
+  it("a `cell` outcome grows only the population, never a hole counter", () => {
+    const tally = createEffectMatrixTally();
+    tally.record("cell");
+    tally.record("cell");
+    tally.record("cell");
+
+    const pairs = tally.toPairs();
+
+    expect(pairs.population).toBe(3);
+    expect(pairs.unnamed.banked).toBe(0);
+    expect(pairs.illusion.banked).toBe(0);
+    expect(pairs.noSource.banked).toBe(0);
   });
 });

@@ -1,4 +1,5 @@
 import {
+  computeCoveragePair,
   summariseControlDurations,
   summariseEffectMatrix,
   type AbilityMatrix,
@@ -47,21 +48,24 @@ import { readParsedReplay } from "../corpus/readDerivedPlayback";
  * `summariseEffectMatrix` is a sibling pipeline over the one narrow
  * `getStreams(matchId, ["modifiers"])` call above — no second stream read,
  * no second vendor call. A `coverage !== "ok"` answer returns
- * {@link EMPTY_MATRIX}: empty rows, empty hero ids, zeroed counters, never a
- * partially-built matrix.
+ * {@link EMPTY_MATRIX}: empty rows, empty hero ids, three zeroed
+ * `CoveragePair` holes (07.1-03, D-06), never a partially-built matrix.
  */
 
 export type EffectsCoverage =
   "ok" | "no-match" | "no-parse" | "no-modifier-stream";
+
+const zeroPair = (stream: string) =>
+  computeCoveragePair({ stream, banked: 0, bankedAny: 0, population: 0 });
 
 /** Never partially built — every `none(...)` branch returns exactly this. */
 const EMPTY_MATRIX: AbilityMatrix = {
   rows: [],
   heroIds: [],
   population: 0,
-  unnamedCount: 0,
-  illusionCount: 0,
-  noSourceCount: 0,
+  unnamed: zeroPair("unnamedAbility"),
+  illusion: zeroPair("illusionBearer"),
+  noSource: zeroPair("noHeroSource"),
 };
 
 export interface MatchEffectsResult {

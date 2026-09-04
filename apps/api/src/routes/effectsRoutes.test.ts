@@ -298,9 +298,24 @@ describe("GET /api/players/:id/matches/:matchId/effects", () => {
       rows: [],
       heroIds: [],
       population: 0,
-      unnamedCount: 0,
-      illusionCount: 0,
-      noSourceCount: 0,
+      unnamed: {
+        stream: "unnamedAbility",
+        banked: 0,
+        bankedAny: 0,
+        population: 0,
+      },
+      illusion: {
+        stream: "illusionBearer",
+        banked: 0,
+        bankedAny: 0,
+        population: 0,
+      },
+      noSource: {
+        stream: "noHeroSource",
+        banked: 0,
+        bankedAny: 0,
+        population: 0,
+      },
     });
   });
 
