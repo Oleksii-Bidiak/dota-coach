@@ -158,6 +158,86 @@ describe("summariseControlDurations", () => {
   });
 });
 
+describe("summariseControlDurations — D-09/C-7: a hero controlling himself is not control he applied", () => {
+  it("produces no entry for a self-cast, while an identical control applied by a different hero still produces one", () => {
+    const selfCast = summariseControlDurations(
+      [
+        add(10, { sourceHeroId: 2, bearerHeroId: 2 }),
+        remove(12, 2, { sourceHeroId: 2, bearerHeroId: 2 }),
+      ],
+      ROSTER,
+    );
+    expect(selfCast.entries).toEqual([]);
+
+    const appliedByAnother = summariseControlDurations(
+      [
+        add(10, { sourceHeroId: 2, bearerHeroId: 1 }),
+        remove(12, 2, { sourceHeroId: 2, bearerHeroId: 1 }),
+      ],
+      ROSTER,
+    );
+    expect(appliedByAnother.entries).toHaveLength(1);
+  });
+
+  it("drops the per-hero applied total by exactly the self-cast entries' own contribution, and nothing else", () => {
+    const summary = summariseControlDurations(
+      [
+        // Hero 2 stuns HIMSELF for 5s — excluded.
+        add(10, { sourceHeroId: 2, bearerHeroId: 2, stunDuration: 5 }),
+        remove(15, 5, { sourceHeroId: 2, bearerHeroId: 2 }),
+        // Hero 2 stuns hero 1 (somebody else) for 3s — kept.
+        add(20, { sourceHeroId: 2, bearerHeroId: 1, stunDuration: 3 }),
+        remove(23, 3, { sourceHeroId: 2, bearerHeroId: 1 }),
+      ],
+      ROSTER,
+    );
+    const rows = sumControlDurationByHero(summary, ROSTER);
+    // Computed in the test, off the same fixture (the acceptance criterion's
+    // own wording): only the control hero 2 applied to somebody ELSE counts.
+    const appliedToOthers = summary.entries
+      .filter((entry) => entry.sourceHeroId === 2)
+      .reduce((total, entry) => total + (entry.actualSeconds ?? 0), 0);
+    expect(appliedToOthers).toBe(3);
+    expect(rows.find((r) => r.heroId === 2)?.totalActualSeconds).toBe(3);
+  });
+
+  it("still gives a hero whose only control was on himself a row reading zero, not an absent row", () => {
+    const summary = summariseControlDurations(
+      [
+        add(10, { sourceHeroId: 3, bearerHeroId: 3 }),
+        remove(12, 2, { sourceHeroId: 3, bearerHeroId: 3 }),
+      ],
+      ROSTER,
+    );
+    const rows = sumControlDurationByHero(summary, ROSTER);
+    expect(rows.find((r) => r.heroId === 3)).toMatchObject({
+      totalActualSeconds: 0,
+      entryCount: 0,
+    });
+  });
+
+  it("does not create an orphan or an open-ended entry in the pairing audit from the exclusion — a skipped add must not later look like a lost one", () => {
+    const closed = summariseControlDurations(
+      [
+        add(10, { sourceHeroId: 2, bearerHeroId: 2 }),
+        remove(12, 2, { sourceHeroId: 2, bearerHeroId: 2 }),
+      ],
+      ROSTER,
+    );
+    expect(closed.pairing.orphanRemoves).toBe(0);
+    expect(closed.pairing.openEnded).toBe(0);
+    expect(closed.pairing.matched).toBe(0);
+
+    // Open-ended: the self-cast add never gets a remove anywhere in the stream.
+    const openEnded = summariseControlDurations(
+      [add(10, { sourceHeroId: 2, bearerHeroId: 2 })],
+      ROSTER,
+    );
+    expect(openEnded.pairing.openEnded).toBe(0);
+    expect(openEnded.entries).toEqual([]);
+  });
+});
+
 describe("sumControlDurationByHero", () => {
   const summaryFor = (
     entries: ControlDurationSummary["entries"],
