@@ -65,20 +65,20 @@ function byValue(a: { value: number }, b: { value: number }): number {
 }
 
 /**
- * @param heals every entry of the match's `HEAL` stream, unfiltered.
+ * @param healEvents every entry of the match's `HEAL` stream, unfiltered.
  * @param heroIds the match roster. A hero who received and gave no healing
  * at all still gets a row, so the view can show ten players rather than
  * "the ones who did something" — `damageSummary.ts`'s own discipline.
  */
 export function summariseMatchHealing(
-  heals: readonly DerivedHealEvent[],
+  healEvents: readonly DerivedHealEvent[],
   heroIds: readonly number[],
 ): HealingSummary {
   const heroes = new Map<number, HeroHealingSummary>();
   for (const heroId of heroIds) heroes.set(heroId, emptyHero(heroId));
   const unattributed = new Map<string, UnattributedHealing>();
 
-  for (const heal of heals) {
+  for (const heal of healEvents) {
     if (heal.targetHeroId === undefined) {
       // The wire names no hero for this heal at all (a summon, a building) —
       // crediting it to the nearest hero would be the exact invention
@@ -112,6 +112,6 @@ export function summariseMatchHealing(
   return {
     heroes: [...heroes.values()],
     unattributed: [...unattributed.values()].sort(byValue),
-    events: heals.length,
+    events: healEvents.length,
   };
 }
