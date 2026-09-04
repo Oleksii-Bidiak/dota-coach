@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: Completed 07.1-01-PLAN.md
-last_updated: "2026-09-04T18:51:41.695Z"
+stopped_at: Completed 07.1-02-PLAN.md
+last_updated: "2026-09-04T19:14:02.259Z"
 last_activity: 2026-09-04
 last_activity_desc: Phase 07.1 execution started
-state_head: 781654d4abd2075fa376a323d66e6e4e06f16026
+state_head: 76a09a7009b85b5a3adc171c16d9d155920eae90
 progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 92
-  completed_plans: 85
+  completed_plans: 86
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
-Plan: 2 of 8
+Plan: 3 of 8
 Status: Ready to execute
 
 **Restructured 2026-09-03, founder approved.** The roadmap is now three
@@ -214,6 +214,7 @@ _Updated after each plan completion_
 | Phase 07 P08 | ~40 min | 2 tasks | 21 files |
 | Phase 07 P09 | ~30 min | 2 tasks | 6 files |
 | Phase 07.1 P01 | ~50min | 2 tasks | 19 files |
+| Phase 07.1 P02 | ~8 min commit span | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -447,6 +448,9 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-09: named holes found beyond the plan's own three candidates, each proven absent by a real test -- player's lane + lane opponents (laneCreepDuel.ts read only by the coaching pipeline), LH/DN per-minute breakdown, the hero-damage series (graphHeroDamage), buybacks + Devour/abilityCasts (still pinned), inventorySnapshot (measured, never wired).
 - [Phase 07.1]: 07.1-01: ability x hero matrix ships end to end (packages/core finder -> effectsService -> shipped /effects route -> new EffectMatrixSection above EffectsSection); AbilityMatrixTable built for reuse by 07.1-07/07.1-08 — ROADMAP scope ruling already commits three consumers (Ефекти/Шкода/Лікування), clearing the rule-of-three bar on first use
 - [Phase 07.1]: 07.1-01: caster relation (self/ally/enemy, D-04) is 100% structural; no polarity field anywhere in the payload or renderer (D-05), enforced by two source-text gates plus designTokens.test.ts — Only 15.8% of hero-bearer adds carry a direction-pure typed flag; team relation is a strong heuristic and demonstrably not a polarity referee
+- [Phase 07.1]: abilityIconUrl always returns a string (never undefined) — no closed set to pre-validate an ability/item key against, unlike heroIconUrl's ~130-hero roster; missing assets degrade at the caller's own <img onError>.
+- [Phase 07.1]: AbilityIcon stays icon-only (mirrors HeroPortrait); AbilityLabel is the separate composed unit that owns the row's text, so the icon disappearing on error can never blank the label.
+- [Phase 07.1]: The duration/count toggle (D-02) is local component state in EffectMatrixSectionBody, never the query key — one Radio group governs all three relation blocks, no refetch on toggle.
 
 ### Pending Todos
 
@@ -495,8 +499,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T18:51:41.007Z
-Stopped at: Completed 07.1-01-PLAN.md
+Last session: 2026-09-04T19:14:01.564Z
+Stopped at: Completed 07.1-02-PLAN.md
 Resume file: None
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
