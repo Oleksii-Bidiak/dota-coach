@@ -680,9 +680,34 @@ export interface MatchRecordRow {
   supportScore?: number;
 }
 
+/**
+ * D-13's economy tab (Phase 7, 07-05): one hero's curve, whichever curve it
+ * is. `points` absent means the series was never banked for this player —
+ * never an empty array, never a series of zeros (D-12: nobody is hidden).
+ */
+export interface HeroSeries {
+  heroId: number;
+  isRadiant: boolean;
+  points?: number[];
+}
+
+/** D-10 (net worth, copied verbatim) and D-11 (LEVEL, amended — see
+ * `EconomyCurveSection.tsx`'s own doc comment). */
+export interface EconomyCurves {
+  netWorth: HeroSeries[];
+  level: HeroSeries[];
+}
+
 export interface MatchRecordResponse {
   coverage: "ok" | "no-match" | "no-parse" | "no-metadata-stream";
   rows: MatchRecordRow[];
+  /**
+   * Optional on this client-side mirror only — the server always sends it
+   * (`matchRecordService.ts`'s `MatchRecordResult` carries it unconditionally)
+   * — so an older cached response or a fixture that predates this field
+   * degrades to "no curves" rather than a type error.
+   */
+  curves?: EconomyCurves;
 }
 
 export async function fetchMatchRecord(

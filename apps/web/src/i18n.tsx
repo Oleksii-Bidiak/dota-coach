@@ -131,6 +131,20 @@ export interface UiStrings {
   valveFightScoreLabel: string;
   valvePushScoreLabel: string;
   valveSupportScoreLabel: string;
+  /**
+   * D-13's economy tab (Phase 7, 07-05) — its own tab inside «Табло», never
+   * inline in the scoreboard. `economyLevelLabel` is the D-11 ruling's own
+   * word: LEVEL, never XP — `DerivedMatchMetadataPlayer` carries no
+   * `graphXp`, and labelling a derived level curve as XP would be the exact
+   * defect `.claude/rules/analysis-quality.md` names under "Read a field's
+   * meaning before trusting its name."
+   */
+  economyViewLead: string;
+  economyNetWorthLabel: string;
+  economyLevelLabel: string;
+  /** The accessible text equivalent beside each chart (a screen reader gets
+   * no image otherwise) — one line per hero, the curve's own final value. */
+  economyCurveSummaryLabel: (curveLabel: string) => string;
   /** The whole match's damage, by source (renamed from «Подробиці», 01.5-06). */
   regionDamageView: string;
   damageViewLead: string;
@@ -527,6 +541,11 @@ const en: UiStrings = {
   valveFightScoreLabel: "Fight score",
   valvePushScoreLabel: "Push score",
   valveSupportScoreLabel: "Support score",
+  economyViewLead:
+    "Per-minute economy for all ten players — net worth is the client's own banked series, level is derived from banked level-up times.",
+  economyNetWorthLabel: "Net worth",
+  economyLevelLabel: "Level",
+  economyCurveSummaryLabel: (curveLabel) => `${curveLabel} — final values`,
   regionDamageView: "Damage breakdown",
   damageViewLead:
     "Who dealt how much, over the whole game. The same numbers on a single moment live in the timeline — there they answer a different question.",
@@ -879,6 +898,11 @@ const uk: UiStrings = {
   valveFightScoreLabel: "Оцінка файтів",
   valvePushScoreLabel: "Оцінка пушу",
   valveSupportScoreLabel: "Оцінка саппорту",
+  economyViewLead:
+    "Економіка щохвилини для всіх десятьох гравців — чиста вартість це власний банкований ряд клієнта, рівень виведено з банкованих часів підвищення рівня.",
+  economyNetWorthLabel: "Чиста вартість",
+  economyLevelLabel: "Рівень",
+  economyCurveSummaryLabel: (curveLabel) => `${curveLabel} — фінальні значення`,
   regionDamageView: "Подробиці про шкоду",
   damageViewLead:
     "Хто скільки завдав за всю гру. Ті самі числа на окремому моменті живуть у хронології — там вони відповідають на інше питання.",

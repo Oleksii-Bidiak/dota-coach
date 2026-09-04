@@ -1,6 +1,8 @@
 import {
+  composeEconomyCurves,
   composeMatchRecord,
   heroName,
+  type EconomyCurves,
   type MatchRecordRow,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
@@ -28,6 +30,12 @@ export interface MatchRecordResponseRow extends MatchRecordRow {
 export interface MatchRecordResult {
   coverage: MatchRecordCoverage;
   rows: MatchRecordResponseRow[];
+  /**
+   * D-13's economy tab (07-05 Task 2): the same `matchMetadataPlayers` read
+   * this service already does for `rows` above, reused rather than a second
+   * endpoint or a second read of the same column.
+   */
+  curves: EconomyCurves;
 }
 
 export async function buildMatchRecord(
@@ -36,7 +44,11 @@ export async function buildMatchRecord(
 ): Promise<MatchRecordResult> {
   const rawMatch = await deps.cache.getMatch(matchId);
   if (rawMatch === undefined || rawMatch === null) {
-    return { coverage: "no-match", rows: [] };
+    return {
+      coverage: "no-match",
+      rows: [],
+      curves: { netWorth: [], level: [] },
+    };
   }
   const match = mapStratzMatch(rawMatch);
 
@@ -49,6 +61,7 @@ export async function buildMatchRecord(
       ...row,
       heroName: heroName(row.heroId),
     })),
+    curves: composeEconomyCurves(match, metadata),
   });
 
   // D-05: the ten floor rows come from `match` alone — `composeMatchRecord`
