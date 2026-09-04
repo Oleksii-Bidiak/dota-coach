@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DerivedModifierEvent } from "../domain/replayDerived";
 import { createEffectMatrixTally, summariseEffectMatrix } from "./effectMatrix";
+import type { MatchWindow } from "./matchWindow";
 
 /** Bearer 10, allies 10/11, enemy 12 (team 3 vs team 2). */
 const ROSTER = [10, 11, 12];
@@ -458,6 +459,296 @@ describe("carriesTypedFlag (07.1-03, D-05, criterion 3) — read indirectly thro
       );
       expect(matrix.typedFlag.banked).toBe(0);
     }
+  });
+});
+
+describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterion 8)", () => {
+  it("an absent window reproduces the exact matrix an existing fixture produced before this task — the no-window path is unchanged, proven rather than assumed", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "modifier_a_self",
+        sourceHeroId: 10,
+        sourceTeam: 2,
+        timeSeconds: 100,
+      }),
+      removeEvent({
+        modifier: "modifier_a_self",
+        sourceHeroId: 10,
+        sourceTeam: 2,
+        timeSeconds: 102,
+        modifierElapsedDuration: 2,
+      }),
+    ];
+
+    const noArgAtAll = summariseEffectMatrix(modifiers, ROSTER);
+    const explicitlyUndefined = summariseEffectMatrix(
+      modifiers,
+      ROSTER,
+      undefined,
+    );
+
+    expect(explicitlyUndefined).toEqual(noArgAtAll);
+    expect(noArgAtAll.rows[0]!.cells.self["10"]).toEqual({
+      count: 1,
+      totalSeconds: 2,
+    });
+    expect(noArgAtAll.population).toBe(1);
+  });
+
+  it("a span entirely inside the window contributes its whole length to both count and duration", () => {
+    const window: MatchWindow = { fromSeconds: 0, toSeconds: 100 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_inside",
+        modifierAbility: "inside_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 10,
+      }),
+      removeEvent({
+        modifier: "m_inside",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 15,
+        modifierElapsedDuration: 5,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    const cell = matrix.rows[0]!.cells.ally["10"]!;
+    expect(cell.count).toBe(1);
+    expect(cell.totalSeconds).toBe(5);
+  });
+
+  it("count and duration agree about membership: a span entirely clipped away by the window contributes to neither", () => {
+    const window: MatchWindow = { fromSeconds: 10, toSeconds: 20 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_outside",
+        modifierAbility: "outside_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 5,
+      }),
+      removeEvent({
+        modifier: "m_outside",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 8,
+        modifierElapsedDuration: 3,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    expect(matrix.rows).toHaveLength(0);
+    expect(matrix.population).toBe(0);
+  });
+
+  it("a span crossing the END of the window is clipped to the overlap — the remove lands after the window closes", () => {
+    const window: MatchWindow = { fromSeconds: 0, toSeconds: 10 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_tail",
+        modifierAbility: "tail_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 8,
+      }),
+      removeEvent({
+        modifier: "m_tail",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 20,
+        modifierElapsedDuration: 12, // toSeconds = 8 + 12 = 20, past the window
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    const cell = matrix.rows[0]!.cells.ally["10"]!;
+    expect(cell.count).toBe(1);
+    expect(cell.totalSeconds).toBe(2); // [8, 10] only
+  });
+
+  it("a boundary touch — the add lands exactly on the window's own end — yields zero seconds, never a negative one (the shared-instant convention)", () => {
+    const window: MatchWindow = { fromSeconds: 0, toSeconds: 10 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_boundary",
+        modifierAbility: "boundary_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 10,
+      }),
+      removeEvent({
+        modifier: "m_boundary",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 15,
+        modifierElapsedDuration: 5,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    const cell = matrix.rows[0]!.cells.ally["10"]!;
+    // The add itself is inside (inclusive), so it still counts — but the
+    // span's overlap with the window is exactly zero, and a zero overlap
+    // never bumps `totalSeconds` above its initial `undefined`.
+    expect(cell.count).toBe(1);
+    expect(cell.totalSeconds).toBeUndefined();
+  });
+
+  it("an open-ended span (no remove anywhere) still earns a windowed duration, clipped to the window's own end — never guessed past it", () => {
+    const window: MatchWindow = { fromSeconds: 0, toSeconds: 30 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_open",
+        modifierAbility: "open_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 20,
+      }),
+      // No matching remove anywhere in the stream.
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    const cell = matrix.rows[0]!.cells.ally["10"]!;
+    expect(cell.count).toBe(1);
+    expect(cell.totalSeconds).toBe(10); // [20, 30]
+  });
+
+  it("an open-ended span outside the window is never opened at all — absent a window, its duration stays undefined forever, as before 07.1-04", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_open_unwindowed",
+        modifierAbility: "open_unwindowed_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 20,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER);
+
+    const cell = matrix.rows[0]!.cells.ally["10"]!;
+    expect(cell.count).toBe(1);
+    expect(cell.totalSeconds).toBeUndefined();
+  });
+
+  it("a window whose start is after its end excludes every add — no row, zero population", () => {
+    const inverted: MatchWindow = { fromSeconds: 100, toSeconds: 10 };
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m_inverted",
+        modifierAbility: "inverted_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 50,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, inverted);
+
+    expect(matrix.rows).toHaveLength(0);
+    expect(matrix.population).toBe(0);
+  });
+
+  it("narrowing the window shrinks a hole's shared denominator (population), not only its own numerator — criterion 8 reaching the coverage pairs", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "unnamed_early",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        timeSeconds: 5,
+      }),
+      addEvent({
+        modifier: "unnamed_late",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        timeSeconds: 50,
+      }),
+    ];
+
+    const wide = summariseEffectMatrix(modifiers, ROSTER, {
+      fromSeconds: 0,
+      toSeconds: 100,
+    });
+    expect(wide.population).toBe(2);
+    expect(wide.unnamed.banked).toBe(2);
+    expect(wide.unnamed.population).toBe(2);
+
+    // Narrowed past `unnamed_late` (timeSeconds 50) — both the numerator AND
+    // the shared denominator shrink together, never just one of them.
+    const narrow = summariseEffectMatrix(modifiers, ROSTER, {
+      fromSeconds: 0,
+      toSeconds: 10,
+    });
+    expect(narrow.population).toBe(1);
+    expect(narrow.unnamed.banked).toBe(1);
+    expect(narrow.unnamed.population).toBe(1);
+  });
+
+  it("the cells-plus-holes identity still holds INSIDE a narrowed window — nothing falls outside both inside the new bounds", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "m1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 5,
+      }), // cell, inside
+      addEvent({
+        modifier: "m2",
+        sourceHeroId: 12,
+        sourceTeam: 3,
+        bearerIsIllusion: true,
+        timeSeconds: 6,
+      }), // illusion, inside
+      addEvent({
+        modifier: "m3",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        timeSeconds: 7,
+      }), // unnamed, inside
+      addEvent({ modifier: "m4", sourceHeroId: undefined, timeSeconds: 8 }), // noSource, inside
+      addEvent({
+        modifier: "m5",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 50,
+      }), // cell, OUTSIDE the narrowed window below
+    ];
+    const window: MatchWindow = { fromSeconds: 0, toSeconds: 10 };
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER, window);
+
+    expect(matrix.population).toBe(4); // m5 excluded entirely
+    const classified = matrix.rows.reduce(
+      (sum, row) =>
+        sum +
+        (["self", "ally", "enemy"] as const).reduce(
+          (relationSum, relation) =>
+            relationSum +
+            Object.values(row.cells[relation]).reduce(
+              (cellSum, cell) => cellSum + cell.count,
+              0,
+            ),
+          0,
+        ),
+      0,
+    );
+    expect(
+      classified +
+        matrix.illusion.banked +
+        matrix.unnamed.banked +
+        matrix.noSource.banked,
+    ).toBe(matrix.population);
   });
 });
 

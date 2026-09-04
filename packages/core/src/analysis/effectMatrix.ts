@@ -8,6 +8,11 @@ import {
 } from "./abilityMatrix";
 import { computeCoveragePair, type CoveragePair } from "./coveragePair";
 import { disableKind } from "./disableIntervals";
+import {
+  clipSpanToWindow,
+  timeInWindow,
+  type MatchWindow,
+} from "./matchWindow";
 
 /**
  * The ability × hero matrix (Phase 7.1, `07.1-CONTEXT.md` D-01…D-06) —
@@ -39,6 +44,22 @@ import { disableKind } from "./disableIntervals";
  * `modifiers` stream and read `population`/`unnamed.banked`/`illusion.banked`/
  * `noSource.banked`/`typedFlag.banked` directly off the result — do not
  * restate the numbers below as if they were re-checked today.
+ *
+ * **The optional `window` (07.1-04, D-07, criterion 8) gates ONE thing: an
+ * `add`'s own `timeSeconds`.** An `add` outside `[window.fromSeconds,
+ * window.toSeconds]` is skipped in its entirety — it opens no pending span,
+ * writes to no cell, and is never handed to {@link EffectMatrixTally.record},
+ * so `population` and all three holes shrink with the window exactly the way
+ * the cells do (the identity — classified cells plus the three holes equal
+ * `population` — holds INSIDE a narrowed window for the same reason it holds
+ * unwindowed: every `add` still lands in exactly one bucket, only fewer
+ * `add`s are considered at all). Because every span this pass ever opens
+ * therefore already starts inside the window, the only clipping a closed or
+ * open-ended span ever needs is at its TAIL — {@link clipSpanToWindow} is
+ * still the general clip (it clips either end, or both), reused rather than
+ * re-derived, but in this file's own wiring the head is already inside by
+ * construction. `window === undefined` takes neither branch and is
+ * byte-identical to this module before 07.1-04.
  *
  * Pure per `.claude/rules/core-portability.md` — plain data in, plain data
  * out, no `node:*`, no DOM, no network.
@@ -214,10 +235,14 @@ function carriesTypedFlag(event: DerivedModifierEvent): boolean {
  * @param heroIds the match roster — a bearer or source this list does not
  * name is not a hero this pass classifies, the same discipline
  * `controlDurations.ts` and `mitigationSummary.ts` both apply.
+ * @param window optional (07.1-04, D-07, criterion 8). Absent is
+ * byte-identical to this function before 07.1-04 — see the module comment
+ * above for exactly what gates on it and why.
  */
 export function summariseEffectMatrix(
   modifiers: readonly DerivedModifierEvent[],
   heroIds: readonly number[],
+  window?: MatchWindow,
 ): AbilityMatrix {
   const roster = new Set(heroIds);
   const rows = new Map<string, RowBuild>();
@@ -236,6 +261,17 @@ export function summariseEffectMatrix(
     const key = `${event.bearerHeroId}|${event.modifier}`;
 
     if (event.event === "add") {
+      // 07.1-04, D-07/criterion 8: the window reaches the coverage pairs
+      // too. The membership test for an `add` is whether its OWN time falls
+      // inside the window — applied here, before ANY classification, so an
+      // `add` outside the window opens no pending span, writes no cell, and
+      // is counted into neither a hole nor `population`. Every span this
+      // pass opens below therefore already starts inside the window, which
+      // is what lets the closing half only ever need to clip a TAIL.
+      if (window !== undefined && !timeInWindow(event.timeSeconds, window)) {
+        continue;
+      }
+
       const hasTypedFlag = carriesTypedFlag(event);
 
       // Criterion 5 (D-06): an illusion is never folded into the real
@@ -293,13 +329,57 @@ export function summariseEffectMatrix(
       event.modifierElapsedDuration !== undefined
         ? opened.fromSeconds + event.modifierElapsedDuration
         : event.timeSeconds;
-    const span = toSeconds - opened.fromSeconds;
 
     const row = rows.get(opened.abilityKey);
     if (row === undefined) continue;
     const cell = row.cells[opened.relation].get(String(opened.bearerHeroId));
     if (cell === undefined) continue;
-    cell.totalSeconds = (cell.totalSeconds ?? 0) + span;
+
+    if (window === undefined) {
+      cell.totalSeconds =
+        (cell.totalSeconds ?? 0) + (toSeconds - opened.fromSeconds);
+    } else {
+      // `opened.fromSeconds` already passed the window-membership gate
+      // above, so this only ever clips the TAIL (the remove landed after
+      // `window.toSeconds`) — the general clip still handles it correctly,
+      // it simply never needs to touch the head here.
+      const { overlapSeconds } = clipSpanToWindow(
+        { start: opened.fromSeconds, end: toSeconds },
+        window,
+      );
+      if (overlapSeconds > 0) {
+        cell.totalSeconds = (cell.totalSeconds ?? 0) + overlapSeconds;
+      }
+    }
+  }
+
+  // Open-ended spans (behaviour 5): never closed by a `remove`, so nothing
+  // in the loop above ever touches their `totalSeconds`. When a window is
+  // present, a span still pending here was DEFINITELY active at least
+  // through the window's own end — nothing ever closed it — so it earns a
+  // windowed duration too, clipped the same way, never guessed past the
+  // window. `count` was already bumped at `add` time; only `totalSeconds`
+  // is missing. Absent a window, behaviour is unchanged: an open-ended
+  // span's `totalSeconds` stays `undefined` forever, exactly as before
+  // 07.1-04.
+  if (window !== undefined) {
+    for (const queue of pending.values()) {
+      for (const opened of queue) {
+        const row = rows.get(opened.abilityKey);
+        if (row === undefined) continue;
+        const cell = row.cells[opened.relation].get(
+          String(opened.bearerHeroId),
+        );
+        if (cell === undefined) continue;
+        const { overlapSeconds } = clipSpanToWindow(
+          { start: opened.fromSeconds },
+          window,
+        );
+        if (overlapSeconds > 0) {
+          cell.totalSeconds = (cell.totalSeconds ?? 0) + overlapSeconds;
+        }
+      }
+    }
   }
 
   const builtRows: AbilityMatrixRow[] = Array.from(rows.entries()).map(
