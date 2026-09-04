@@ -1,4 +1,4 @@
-import type { DerivedModifierEvent } from "@dotacoach/core";
+import type { DerivedModifierEvent } from "../domain/replayDerived";
 
 /**
  * Disables as INTERVALS on the match clock (SPEC-0049 §A), and the union of
@@ -10,10 +10,10 @@ import type { DerivedModifierEvent } from "@dotacoach/core";
  * copies can drift, and the drift would look exactly like the corpus having
  * changed. One home, two probes.
  *
- * Pure — no I/O, no database. It lives in `apps/api` rather than
- * `packages/core` because nothing in the product reads it: the modifier stream
- * has no detector, and `core` is the shared vocabulary of things that DO reach
- * a report.
+ * Pure — no I/O, no database. Moved into `packages/core` by Phase 7 Task 1
+ * (`1.5 D-19`): `controlDurations.ts` reads the same `modifiers` stream and
+ * needs `disableKind`/`buildDisableIntervals` as its own building blocks, so
+ * the shared vocabulary of things that reach a report now includes this file.
  */
 
 /** The wire's own typed flags — no name matching, no invented list. */

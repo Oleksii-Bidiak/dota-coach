@@ -43,6 +43,7 @@ export * from "./analysis/deadMapDeath";
 export * from "./analysis/laneCreepDuel";
 export * from "./analysis/tpDiscipline";
 export * from "./analysis/damageSummary";
+export * from "./analysis/disableIntervals";
 export * from "./analysis/matchRecord";
 export * from "./analysis/coveragePair";
 export * from "./analysis/ownedUnits";

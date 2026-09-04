@@ -8,7 +8,8 @@ import type { DerivedDamageEvent } from "@dotacoach/core";
  * Both are swept rather than asserted — §A tries every bit and every pair, §B
  * runs the whole analysis at three gap widths — so a second copy of either
  * would let the sweep and the headline drift apart while printing identically.
- * That is the same reason `disableIntervals.ts` exists.
+ * That is the same reason `packages/core/src/analysis/disableIntervals.ts`
+ * exists.
  *
  * Pure — no I/O, no database, no snapshot loading. It lives in `apps/api`
  * rather than `packages/core` because nothing in the product reads it: SPEC-0066

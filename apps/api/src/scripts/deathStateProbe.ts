@@ -4,8 +4,6 @@ import { resolve } from "node:path";
 import { sql } from "drizzle-orm";
 
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import type { DerivedDamageEvent, MechanicSnapshot } from "@dotacoach/core";
-
 import {
   buildDisableIntervals,
   clipDisablesToWindow,
@@ -13,7 +11,10 @@ import {
   disableBeganWithin,
   emptyPairingAudit,
   unionLength,
-} from "../corpus/disableIntervals";
+  type DerivedDamageEvent,
+  type MechanicSnapshot,
+} from "@dotacoach/core";
+
 import { readParsedReplay } from "../corpus/readDerivedPlayback";
 import { createPostgresDerivedReplayReader } from "../corpus/derivedReplayReader";
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";

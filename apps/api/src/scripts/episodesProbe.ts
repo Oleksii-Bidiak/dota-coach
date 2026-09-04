@@ -2,7 +2,14 @@ import { parseArgs } from "node:util";
 
 import { sql } from "drizzle-orm";
 
-import type { Match, MatchEpisodes, ParsedReplay } from "@dotacoach/core";
+import {
+  buildDisableIntervals,
+  emptyPairingAudit,
+  unionDisabledSecondsBefore,
+  type Match,
+  type MatchEpisodes,
+  type ParsedReplay,
+} from "@dotacoach/core";
 import { mapStratzMatch, mapStratzPlayback } from "@dotacoach/dota-client";
 
 import {
@@ -16,11 +23,6 @@ import {
   EPISODE_BURST_GAP_SECONDS,
   EPISODE_BURST_CAP_SECONDS,
 } from "../corpus/episodeFacts";
-import {
-  buildDisableIntervals,
-  emptyPairingAudit,
-  unionDisabledSecondsBefore,
-} from "../corpus/disableIntervals";
 import { ACTIVATABLE_ITEMS } from "../corpus/activatableItems";
 import { createPostgresDerivedReplayReader } from "../corpus/derivedReplayReader";
 import { readParsedReplay } from "../corpus/readDerivedPlayback";

@@ -1,6 +1,6 @@
-import type { DerivedModifierEvent } from "@dotacoach/core";
 import { describe, expect, it } from "vitest";
 
+import type { DerivedModifierEvent } from "../domain/replayDerived";
 import {
   buildDisableIntervals,
   clipDisablesToWindow,

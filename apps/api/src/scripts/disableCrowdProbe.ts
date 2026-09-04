@@ -5,18 +5,16 @@ import {
   BRACKETS,
   bracketPairKey,
   bracketPairLabel,
-  type Bracket,
-  type PlayerPlayback,
-} from "@dotacoach/core";
-
-import {
   buildDisableIntervals,
   disableActiveWithin,
   disableBeganWithin,
   emptyPairingAudit,
   unionDisabledSecondsBefore,
+  type Bracket,
   type PairingAudit,
-} from "../corpus/disableIntervals";
+  type PlayerPlayback,
+} from "@dotacoach/core";
+
 import {
   CROWD_BUCKETS,
   coPresentByRadius,

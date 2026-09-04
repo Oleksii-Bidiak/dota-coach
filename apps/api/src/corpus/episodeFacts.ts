@@ -4,6 +4,10 @@ import {
   pairGoldLostSteps,
   regionAt,
   EPISODE_FACTS_VERSION,
+  buildDisableIntervals,
+  clipDisablesToWindow,
+  emptyPairingAudit,
+  unionDisabledSecondsBefore,
   type DeathEvent,
   type DerivedDamageEvent,
   type DerivedGoldLostStep,
@@ -13,6 +17,7 @@ import {
   type DerivedItemUse,
   type DerivedModifierEvent,
   type DerivedResourceSample,
+  type DisableInterval,
   type EpisodeAvailabilityFactor,
   type EpisodeAvailabilityOption,
   type EpisodeControlFactor,
@@ -35,13 +40,6 @@ import {
   spikeFor,
 } from "@dotacoach/core";
 
-import {
-  buildDisableIntervals,
-  clipDisablesToWindow,
-  emptyPairingAudit,
-  unionDisabledSecondsBefore,
-  type DisableInterval,
-} from "./disableIntervals";
 import {
   lastRowAtOrBefore,
   livingSampleAt,
