@@ -1,0 +1,522 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import { eq } from "drizzle-orm";
+
+import { mapStratzMatch } from "@dotacoach/dota-client";
+import { summariseEffectMatrix, type AbilityMatrix } from "@dotacoach/core";
+
+import { createPostgresVendorCache } from "../cache/postgresVendorCache";
+import { readDerivedModifiers } from "../corpus/readDerivedPlayback";
+import { PARSER_VERSION } from "../corpus/replayParse";
+import {
+  readStreamManifest,
+  type DerivedStreamKey,
+  type StreamManifest,
+} from "../corpus/streamManifest";
+import { createDb } from "../db";
+import { matchReplayDerived } from "../db/schema";
+import { loadEnv, loadEnvFiles } from "../env";
+
+/**
+ * ```
+ * pnpm effect-matrix:coverage
+ * pnpm effect-matrix:coverage -- --match <matchId>
+ * pnpm effect-matrix:coverage -- --match <matchId> --out <path>
+ * ```
+ *
+ * Phase 7.1, `07.1-06` Task 1 — the GENERATED measurement `07.1-06-PLAN.md`'s
+ * checkpoint puts in front of the founder, beside the live «Ефекти» screen.
+ * `.claude/rules/documentation.md` § Journals is the rule this file exists to
+ * honour: the eight ROADMAP criteria in `.planning/ROADMAP.md` § Phase 7.1
+ * were measured once, by hand, on 2026-09-04, and restating that reading here
+ * from memory would be exactly the "memory of a measurement" the rule warns
+ * ages silently and then gets cited as current. This script re-derives every
+ * number through the SHIPPED code path — `summariseEffectMatrix`
+ * (`@dotacoach/core`), the same finder `effectsService.ts` calls for the
+ * live `/effects` route — over the SAME banked `modifiers` stream, on the
+ * SAME match, and writes the result to `docs/generated/`, naming the command,
+ * the match, the parser version of the row it read, and the date.
+ *
+ * **0 vendor calls, structurally** — this module opens no vendor client, no
+ * downloader and no call budget, so it cannot spend one: it reads the
+ * `matches` vendor CACHE (already banked jsonb, mapped locally by
+ * `mapStratzMatch`) and `match_replay_derived`'s own `modifiers` column,
+ * exactly as `damageSummary.ts`/`replayStreams.ts`/`matchRecordLedger.ts`
+ * already do. The contract is the import list above, not this sentence.
+ *
+ * **Never the full composed payload.** Like `replayStreams.ts` (see its own
+ * module comment), this selects exactly the three columns it needs
+ * (`parser_version`, `stream_manifest`, `modifiers`) rather than
+ * `getDerived()`'s whole-row `||`-concatenation, which OOM-killed the local
+ * Postgres container on a fully-banked row (STATE.md, 2026-08-29).
+ *
+ * **Pairs, never percentages.** Every figure below is a `{ banked,
+ * population }`-shaped pair (or the ability×hero grid's own `{ rows,
+ * heroColumns, cellsNonEmpty, cellsTotal }`), per
+ * `.claude/rules/analysis-quality.md`'s "coverage prints as a pair, never a
+ * bare percentage". No division happens anywhere in this file.
+ *
+ * **Every figure carries the 2026-09-04 ROADMAP reading beside it, and a
+ * `moved` flag.** `ROADMAP_BASELINE` below is that frozen reading, transcribed
+ * once from `.planning/ROADMAP.md` § Phase 7.1 criteria 1, 2, 3, 5, 6, 7 — it
+ * is not re-derived, on purpose: it is the OLD number this run compares
+ * against, and overwriting it silently is the exact failure D-06/D-08's own
+ * "silence hides a moved number" reasoning warns against. A `moved: true`
+ * is not a bug in this script; it is the whole point of running it.
+ *
+ * **Criterion 7's figure (self-cast `motionControllerModifier` events) is
+ * NOT read off `summariseControlDurations`.** That function (Phase 7.1
+ * `07.1-05`, D-09) EXCLUDES a self-cast before it ever reaches its own
+ * `entries` array — by design, that is the fix — which means it has no
+ * counter left that could report how many were excluded. This script counts
+ * directly off the raw `modifiers` stream instead, replicating
+ * `disableKind`'s own "motion" reading (`motionControllerModifier === true`)
+ * on `add` events whose bearer is a rostered hero, and separately counting
+ * the subset where `sourceHeroId === bearerHeroId` — the exact condition
+ * `controlDurations.ts`'s own self-cast exclusion tests against. See
+ * `computeSelfCastMotionController` below.
+ *
+ * **If the database refuses the connection**, the artifact is written anyway
+ * — every figure recorded as unmeasured (`null`), carrying the refusal
+ * message and the exact command that retries it. An artifact that simply
+ * fails to exist gates the next reader with nothing to run; one that exists
+ * and says "unmeasured, retry with X" gates them with an instruction.
+ *
+ * **Re-check command**, restated here rather than only in this file's own
+ * history: run this script again. There is no second command — the artifact
+ * IS the re-check.
+ */
+
+/** The exemplar match `07.1-06-PLAN.md`'s checkpoint is walked against. */
+const EXEMPLAR_MATCH_ID = 8978267656;
+
+/** The full ability×hero grid — Criterion 1. */
+interface GridFigure {
+  rows: number;
+  heroColumns: number;
+  cellsNonEmpty: number;
+  cellsTotal: number;
+}
+
+/** The self/ally/enemy split, with the no-hero-source remainder — Criterion 2. */
+interface CasterRelationFigure {
+  self: number;
+  ally: number;
+  enemy: number;
+  noHeroSource: number;
+  population: number;
+}
+
+/** A single `{ banked, population }` pair — the shape every other criterion below shares. */
+interface BankedFigure {
+  banked: number;
+  population: number;
+}
+
+/** Criterion 7's own shape — a `{ selfApplied, total }` pair over `motionControllerModifier` `add` events. */
+interface SelfCastFigure {
+  selfApplied: number;
+  total: number;
+}
+
+/**
+ * `.planning/ROADMAP.md` § Phase 7.1, "every number measured on match
+ * `8978267656`, 2026-09-04" — transcribed once, verbatim, and never
+ * recomputed by this file. This is the OLD reading every run compares
+ * today's figures against; see the module comment for why it must not move.
+ */
+const ROADMAP_BASELINE: {
+  measuredOn: string;
+  grid: GridFigure;
+  casterRelation: CasterRelationFigure;
+  typedFlag: BankedFigure;
+  illusion: BankedFigure;
+  unnamedAbility: BankedFigure;
+  selfCastMotionController: SelfCastFigure;
+} = {
+  measuredOn: "2026-09-04",
+  // Criterion 1: "105 abilities × 10 heroes, 443 of 1,050 cells non-empty (42.2%)".
+  grid: { rows: 105, heroColumns: 10, cellsNonEmpty: 443, cellsTotal: 1050 },
+  // Criterion 2: "self 1,931, ally 964, enemy 1,689, no hero source 879 of 5,463".
+  casterRelation: {
+    self: 1931,
+    ally: 964,
+    enemy: 1689,
+    noHeroSource: 879,
+    population: 5463,
+  },
+  // Criterion 3: "Only 865 of 5,463 (15.8%) hero-bearer adds carry a direction-pure typed flag".
+  typedFlag: { banked: 865, population: 5463 },
+  // Criterion 5: "853 of 5,463 adds (15.6%) land on an illusion".
+  illusion: { banked: 853, population: 5463 },
+  // Criterion 6: "1,318 of 5,463 adds (24.1%) carry no modifierAbility".
+  unnamedAbility: { banked: 1318, population: 5463 },
+  // Criterion 7: "80 of 173 motionControllerModifier events are self-applied".
+  selfCastMotionController: { selfApplied: 80, total: 173 },
+};
+
+/** A measured figure, its frozen ROADMAP baseline, and whether the two disagree. `measured: null` means this run could not reach a number at all. */
+interface ComparedFigure<T> {
+  measured: T | null;
+  roadmap: T;
+  /** `null` only alongside `measured: null` — there is nothing to compare. */
+  moved: boolean | null;
+}
+
+function compare<T extends object>(
+  measured: T | null,
+  roadmap: T,
+): ComparedFigure<T> {
+  if (measured === null) return { measured: null, roadmap, moved: null };
+  const moved = (Object.keys(roadmap) as (keyof T)[]).some(
+    (key) => measured[key] !== roadmap[key],
+  );
+  return { measured, roadmap, moved };
+}
+
+/**
+ * Criterion 1's grid: every (ability, hero) pair on the full rectangle, and
+ * how many of them carry ANY event at all — self, ally or enemy alike. This
+ * is deliberately the Valve-shape reading (one cell per ability×hero,
+ * regardless of which of the three relation blocks holds its data), matching
+ * how the ROADMAP's own 443/1,050 figure counts a "cell".
+ */
+function computeGrid(matrix: AbilityMatrix): GridFigure {
+  const cellsTotal = matrix.rows.length * matrix.heroIds.length;
+  let cellsNonEmpty = 0;
+  for (const row of matrix.rows) {
+    for (const heroId of matrix.heroIds) {
+      const key = String(heroId);
+      if (
+        row.cells.self[key] !== undefined ||
+        row.cells.ally[key] !== undefined ||
+        row.cells.enemy[key] !== undefined
+      ) {
+        cellsNonEmpty += 1;
+      }
+    }
+  }
+  return {
+    rows: matrix.rows.length,
+    heroColumns: matrix.heroIds.length,
+    cellsNonEmpty,
+    cellsTotal,
+  };
+}
+
+/**
+ * Criterion 2's self/ally/enemy split, summed across every row and hero
+ * column — `AbilityMatrix` itself carries no top-level relation counter (only
+ * the per-cell `count`), so this sums what the finder already classified
+ * rather than reclassifying anything.
+ */
+function computeCasterRelation(matrix: AbilityMatrix): CasterRelationFigure {
+  let self = 0;
+  let ally = 0;
+  let enemy = 0;
+  for (const row of matrix.rows) {
+    for (const heroId of matrix.heroIds) {
+      const key = String(heroId);
+      self += row.cells.self[key]?.count ?? 0;
+      ally += row.cells.ally[key]?.count ?? 0;
+      enemy += row.cells.enemy[key]?.count ?? 0;
+    }
+  }
+  return {
+    self,
+    ally,
+    enemy,
+    noHeroSource: matrix.noSource.banked,
+    population: matrix.population,
+  };
+}
+
+/**
+ * Criterion 7 — see the module comment for why this is a direct count over
+ * the raw stream rather than a read of `summariseControlDurations`'s output.
+ * Scoped to `add` events whose bearer is a rostered hero, matching exactly
+ * the scope `disableKind`/`controlDurations.ts` already apply before
+ * classifying a "motion" disable — never all three event kinds, which would
+ * double-count a paired `remove` carrying the same flag.
+ */
+function computeSelfCastMotionController(
+  modifiers: readonly {
+    event: string;
+    bearerHeroId?: number;
+    sourceHeroId?: number;
+    motionControllerModifier?: boolean;
+  }[],
+  heroIds: readonly number[],
+): SelfCastFigure {
+  const roster = new Set(heroIds);
+  let total = 0;
+  let selfApplied = 0;
+  for (const event of modifiers) {
+    if (event.event !== "add") continue;
+    if (event.motionControllerModifier !== true) continue;
+    if (event.bearerHeroId === undefined || !roster.has(event.bearerHeroId))
+      continue;
+    total += 1;
+    if (event.sourceHeroId === event.bearerHeroId) selfApplied += 1;
+  }
+  return { selfApplied, total };
+}
+
+/** `matchRecordLedger.ts`'s own helper, restated here — a third real duplication has not appeared yet to justify sharing it. */
+function isConnectionRefused(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  if (code === "ECONNREFUSED") return true;
+  const message = (error as { message?: unknown }).message;
+  return typeof message === "string" && message.includes("ECONNREFUSED");
+}
+
+/** `replayStreams.ts`'s own helper, restated here for the same reason. `null` in the column becomes the manifest-attempted-but-empty array, or `undefined` when the row predates this stream entirely. */
+function presentOrUndefined(
+  key: DerivedStreamKey,
+  column: unknown,
+  manifest: StreamManifest | undefined,
+): unknown {
+  if (Array.isArray(column)) return column;
+  return manifest?.streams.includes(key) ? [] : undefined;
+}
+
+type CoverageStatus =
+  | "ok"
+  | "db-unreachable"
+  | "no-match"
+  | "no-derived-row"
+  | "no-modifier-stream";
+
+interface CoverageArtifact {
+  $comment: string;
+  command: string;
+  match: number;
+  measuredAt: string;
+  status: CoverageStatus;
+  /** Present only when `status !== "ok"` — the human-readable reason, never invented. */
+  note: string | null;
+  /** Present only when `status === "db-unreachable"`. */
+  refusal: { reason: string; retryCommand: string } | null;
+  parserVersion: string | null;
+  isCurrentParser: boolean | null;
+  figures: {
+    grid: ComparedFigure<GridFigure>;
+    casterRelation: ComparedFigure<CasterRelationFigure>;
+    typedFlag: ComparedFigure<BankedFigure>;
+    illusion: ComparedFigure<BankedFigure>;
+    unnamedAbility: ComparedFigure<BankedFigure>;
+    selfCastMotionController: ComparedFigure<SelfCastFigure>;
+  };
+}
+
+const UNMEASURED_FIGURES: CoverageArtifact["figures"] = {
+  grid: compare(null, ROADMAP_BASELINE.grid),
+  casterRelation: compare(null, ROADMAP_BASELINE.casterRelation),
+  typedFlag: compare(null, ROADMAP_BASELINE.typedFlag),
+  illusion: compare(null, ROADMAP_BASELINE.illusion),
+  unnamedAbility: compare(null, ROADMAP_BASELINE.unnamedAbility),
+  selfCastMotionController: compare(
+    null,
+    ROADMAP_BASELINE.selfCastMotionController,
+  ),
+};
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+async function main(): Promise<number> {
+  const { values } = parseArgs({
+    args: process.argv.slice(2).filter((arg) => arg !== "--"),
+    options: {
+      match: { type: "string" },
+      out: { type: "string" },
+    },
+  });
+
+  const matchId = Number(values.match ?? EXEMPLAR_MATCH_ID);
+  if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+    fail("usage: pnpm effect-matrix:coverage -- --match <matchId>");
+  }
+
+  const command = `pnpm effect-matrix:coverage -- --match ${matchId}`;
+  const here = dirname(fileURLToPath(import.meta.url));
+  const repoRoot = join(here, "../../../..");
+  const outPath =
+    values.out !== undefined
+      ? resolve(process.cwd(), values.out)
+      : join(
+          repoRoot,
+          "docs/generated",
+          `effect-matrix-coverage-${matchId}.json`,
+        );
+
+  const writeArtifact = (
+    partial: Omit<
+      CoverageArtifact,
+      "$comment" | "command" | "match" | "measuredAt"
+    >,
+  ): void => {
+    const artifact: CoverageArtifact = {
+      $comment:
+        "Generated by `pnpm effect-matrix:coverage -- --match <matchId>` — " +
+        "see apps/api/src/scripts/effectMatrixCoverage.ts. Do not hand-edit.",
+      command,
+      match: matchId,
+      measuredAt: new Date().toISOString(),
+      ...partial,
+    };
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(outPath, `${JSON.stringify(artifact, null, 2)}\n`);
+    console.log(`wrote ${outPath} (status: ${artifact.status})`);
+  };
+
+  loadEnvFiles();
+  const env = loadEnv(process.env);
+  if (env.DATABASE_URL === undefined) {
+    const retryCommand = command;
+    writeArtifact({
+      status: "db-unreachable",
+      note: "DATABASE_URL is not set — the banked rows live there.",
+      refusal: { reason: "DATABASE_URL is not set", retryCommand },
+      parserVersion: null,
+      isCurrentParser: null,
+      figures: UNMEASURED_FIGURES,
+    });
+    return 0;
+  }
+
+  const db = createDb(env.DATABASE_URL);
+  try {
+    const cache = createPostgresVendorCache(db);
+    const cached = await cache.getMatch(matchId);
+    if (cached === undefined || cached === null) {
+      writeArtifact({
+        status: "no-match",
+        note: `match ${matchId} is not in the vendor cache.`,
+        refusal: null,
+        parserVersion: null,
+        isCurrentParser: null,
+        figures: UNMEASURED_FIGURES,
+      });
+      return 0;
+    }
+    const match = mapStratzMatch(cached);
+    const heroIds = match.players.map((player) => player.heroId);
+
+    // One lean, per-column select — never the full-row `derivedPayload()`
+    // join. See the module comment above for why.
+    const rows = await db
+      .select({
+        parserVersion: matchReplayDerived.parserVersion,
+        streamManifest: matchReplayDerived.streamManifest,
+        modifiers: matchReplayDerived.modifiers,
+      })
+      .from(matchReplayDerived)
+      .where(eq(matchReplayDerived.matchId, matchId))
+      .limit(1);
+    const row = rows[0];
+    if (row === undefined) {
+      writeArtifact({
+        status: "no-derived-row",
+        note: `match ${matchId} has no derived replay row.`,
+        refusal: null,
+        parserVersion: null,
+        isCurrentParser: null,
+        figures: UNMEASURED_FIGURES,
+      });
+      return 0;
+    }
+
+    const manifest = readStreamManifest(row.streamManifest);
+    const modifiers = readDerivedModifiers(
+      { modifiers: presentOrUndefined("modifiers", row.modifiers, manifest) },
+      matchId,
+    );
+    if (modifiers === undefined) {
+      writeArtifact({
+        status: "no-modifier-stream",
+        note:
+          `match ${matchId} carries no modifiers stream on this row. ` +
+          "If its .dem is still on disk, pnpm replay:reparse-local fixes that.",
+        refusal: null,
+        parserVersion: row.parserVersion,
+        isCurrentParser: row.parserVersion === PARSER_VERSION,
+        figures: UNMEASURED_FIGURES,
+      });
+      return 0;
+    }
+
+    // No window — this run answers for the WHOLE match, matching the
+    // ROADMAP baseline's own scope (criterion 8's window slider is a
+    // separate, orthogonal reading, verified live in Task 2/3, not here).
+    const matrix = summariseEffectMatrix(modifiers, heroIds);
+
+    writeArtifact({
+      status: "ok",
+      note: null,
+      refusal: null,
+      parserVersion: row.parserVersion,
+      isCurrentParser: row.parserVersion === PARSER_VERSION,
+      figures: {
+        grid: compare(computeGrid(matrix), ROADMAP_BASELINE.grid),
+        casterRelation: compare(
+          computeCasterRelation(matrix),
+          ROADMAP_BASELINE.casterRelation,
+        ),
+        typedFlag: compare(
+          {
+            banked: matrix.typedFlag.banked,
+            population: matrix.typedFlag.population,
+          },
+          ROADMAP_BASELINE.typedFlag,
+        ),
+        illusion: compare(
+          {
+            banked: matrix.illusion.banked,
+            population: matrix.illusion.population,
+          },
+          ROADMAP_BASELINE.illusion,
+        ),
+        unnamedAbility: compare(
+          {
+            banked: matrix.unnamed.banked,
+            population: matrix.unnamed.population,
+          },
+          ROADMAP_BASELINE.unnamedAbility,
+        ),
+        selfCastMotionController: compare(
+          computeSelfCastMotionController(modifiers, heroIds),
+          ROADMAP_BASELINE.selfCastMotionController,
+        ),
+      },
+    });
+    return 0;
+  } catch (error) {
+    if (isConnectionRefused(error)) {
+      writeArtifact({
+        status: "db-unreachable",
+        note: `Postgres refused the connection at ${env.DATABASE_URL}.`,
+        refusal: {
+          reason: error instanceof Error ? error.message : String(error),
+          retryCommand: "docker compose up -d postgres && " + command,
+        },
+        parserVersion: null,
+        isCurrentParser: null,
+        figures: UNMEASURED_FIGURES,
+      });
+      return 0;
+    }
+    throw error;
+  } finally {
+    await db.$client.end();
+  }
+}
+
+const code = await main();
+process.exit(code);
