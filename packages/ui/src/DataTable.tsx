@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 
 export interface DataColumn<Row> {
   key: string;
@@ -10,6 +10,22 @@ export interface DataColumn<Row> {
   render: (row: Row) => ReactNode;
 }
 
+/**
+ * Per-row in-place disclosure (07.1-06.1 Task 4) — optional, and absent by
+ * default so every existing consumer renders byte-identically. When present,
+ * each row's FIRST cell gains a leading button ahead of its own content
+ * (never a new column, which would need a header label of its own,
+ * `screens/photo_2026-08-20_15-49-36.jpg`'s own chevron-left-of-the-icon
+ * shape); a second table row holding one cell spanning every column carries
+ * `renderExpansion`'s output, rendered only while that row is open.
+ */
+export interface DataTableExpansion<Row> {
+  /** The expansion content for one row — rendered inside a full-width row directly beneath it, only while open. */
+  renderExpansion: (row: Row) => ReactNode;
+  /** The disclosure button's accessible name for one row. */
+  expandLabel: (row: Row) => string;
+}
+
 export interface DataTableProps<Row> {
   /** The table's accessible name — its caption. Required. */
   label: string;
@@ -19,6 +35,8 @@ export interface DataTableProps<Row> {
   rowKey: (row: Row) => string;
   /** Said when there is nothing — never an empty grid. */
   empty: string;
+  /** Absent ⇒ byte-identical to the pre-07.1-06.1 component. Present ⇒ every row gets an in-place disclosure. */
+  expansion?: DataTableExpansion<Row>;
 }
 
 /**
@@ -37,8 +55,16 @@ export interface DataTableProps<Row> {
  * survives with `border-separate` and `border-spacing`.
  *
  * There is no `onRowClick`: a clickable row that is not a control is
- * unreachable by keyboard, and the honest version is a control INSIDE a cell,
- * which `render` already allows.
+ * unreachable by keyboard, and the honest version is a control INSIDE a cell
+ * (07.1-06.1 Task 4's `expansion` prop is exactly that — a real `<button>`
+ * with `aria-expanded`/`aria-controls`, never a click handler on the `<tr>`
+ * itself), which `render` already allowed for anything short of a row-level
+ * disclosure.
+ *
+ * **Open state is a `Set` of row keys held HERE** — the one kind of state
+ * `packages/ui/CLAUDE.md` allows, because it is state the control needs to
+ * render. Every row starts closed; nothing above ever fetches or recomputes
+ * because of it.
  */
 export function DataTable<Row>({
   label,
@@ -46,7 +72,24 @@ export function DataTable<Row>({
   rows,
   rowKey,
   empty,
+  expansion,
 }: DataTableProps<Row>) {
+  const [openRowKeys, setOpenRowKeys] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+
+  function toggleRow(key: string): void {
+    setOpenRowKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
   return (
     <table className="w-full border border-hairline border-separate border-spacing-px bg-hairline text-left">
       <caption className="pb-2 text-left font-mono text-label-sm tracking-label-sm text-dim uppercase">
@@ -78,22 +121,51 @@ export function DataTable<Row>({
             </td>
           </tr>
         ) : (
-          rows.map((row) => (
-            <tr key={rowKey(row)}>
-              {columns.map((column) => (
-                <td
-                  key={column.key}
-                  className={`bg-panel px-3.5 py-2.5 text-body ${
-                    column.mono
-                      ? "font-mono text-copy-2xs tabular-nums"
-                      : "text-copy-sm"
-                  } ${column.align === "right" ? "text-right" : "text-left"}`}
-                >
-                  {column.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))
+          rows.map((row) => {
+            const key = rowKey(row);
+            const isOpen = expansion !== undefined && openRowKeys.has(key);
+            const panelId = `${key}-expansion`;
+            return (
+              <Fragment key={key}>
+                <tr>
+                  {columns.map((column, columnIndex) => (
+                    <td
+                      key={column.key}
+                      className={`bg-panel px-3.5 py-2.5 text-body ${
+                        column.mono
+                          ? "font-mono text-copy-2xs tabular-nums"
+                          : "text-copy-sm"
+                      } ${column.align === "right" ? "text-right" : "text-left"}`}
+                    >
+                      {expansion !== undefined && columnIndex === 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          aria-label={expansion.expandLabel(row)}
+                          onClick={() => toggleRow(key)}
+                          className="mr-1.5 inline-block w-3 font-mono text-dim"
+                        >
+                          <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                        </button>
+                      )}
+                      {column.render(row)}
+                    </td>
+                  ))}
+                </tr>
+                {isOpen && (
+                  <tr id={panelId}>
+                    <td
+                      colSpan={columns.length}
+                      className="bg-raised px-3.5 py-3"
+                    >
+                      {expansion!.renderExpansion(row)}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })
         )}
       </tbody>
     </table>

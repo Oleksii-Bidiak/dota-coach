@@ -1,4 +1,11 @@
-import { DataTable, RelationPanel, type DataColumn } from "@dotacoach/ui";
+import { abilityRowBreakdown, displayNameForKey } from "@dotacoach/core";
+import {
+  DataTable,
+  RelationBreakdown,
+  RelationPanel,
+  type DataColumn,
+  type DataTableExpansion,
+} from "@dotacoach/ui";
 import type {
   AbilityMatrixCell,
   AbilityMatrixRow,
@@ -60,6 +67,12 @@ export interface AbilityMatrixLabels {
   heroName: (heroId: number) => string;
   seconds: (value: number) => string;
   count: (value: number) => string;
+  /** 07.1-06.1 Task 4 — the row disclosure's accessible name, given the ability's resolved display name (or raw key). */
+  expandLabel: (abilityName: string) => string;
+  /** The expanded breakdown list's own accessible name, given the panel heading it belongs to. */
+  breakdownLabel: (heading: string) => string;
+  /** A breakdown entry's share, already rounded to one decimal place with a percent sign. */
+  sharePercent: (share: number) => string;
 }
 
 export interface AbilityMatrixTableProps {
@@ -131,6 +144,46 @@ function columnsFor(
   ];
 }
 
+/** The ability's resolved display name, falling back to the raw datafeed key — `AbilityLabel`'s own `displayNameForKey(...) ?? abilityKey` fallback, restated here for the disclosure's accessible name. */
+function abilityNameFor(abilityKey: string): string {
+  return displayNameForKey(abilityKey) ?? abilityKey;
+}
+
+/**
+ * 07.1-06.1 Task 4's disclosure: `abilityRowBreakdown` (`@dotacoach/core`)
+ * supplies the per-target arithmetic, this only maps its output onto
+ * `RelationBreakdown`'s already-resolved label shape — no computation of its
+ * own beyond picking which already-present field `mode` reads, the same
+ * discipline `columnsFor` above already keeps.
+ */
+function expansionFor(
+  relation: CasterRelation,
+  heroIds: readonly number[],
+  labels: AbilityMatrixLabels,
+  mode: AbilityMatrixMode,
+  heading: string,
+): DataTableExpansion<AbilityMatrixRow> {
+  const format = mode === "duration" ? labels.seconds : labels.count;
+  return {
+    expandLabel: (row) => labels.expandLabel(abilityNameFor(row.abilityKey)),
+    renderExpansion: (row) => {
+      const entries = abilityRowBreakdown(row, relation, heroIds, mode);
+      return (
+        <RelationBreakdown
+          relation={relation}
+          label={labels.breakdownLabel(heading)}
+          rows={entries.map((entry) => ({
+            name: labels.heroName(entry.heroId),
+            shareLabel: labels.sharePercent(entry.share),
+            valueLabel: format(entry.value),
+            share: entry.share,
+          }))}
+        />
+      );
+    },
+  };
+}
+
 export function AbilityMatrixTable({
   rows,
   heroIds,
@@ -155,6 +208,13 @@ export function AbilityMatrixTable({
                   rows={rows}
                   rowKey={(row) => row.abilityKey}
                   empty={labels.empty}
+                  expansion={expansionFor(
+                    relation,
+                    heroIds,
+                    labels,
+                    mode,
+                    heading,
+                  )}
                 />
               </div>
             </div>

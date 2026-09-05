@@ -553,6 +553,29 @@ export interface UiStrings {
   /** A cell/total's occurrence count in count mode. */
   abilityMatrixCountValue: (count: number) => string;
   /**
+   * The in-place accordion (07.1-06.1 Task 4, founder ruling 2026-09-05 item
+   * 3) — every ability row arrives collapsed and this is its disclosure
+   * control's accessible name. Static regardless of open/closed state (the
+   * DataTable's own `aria-expanded` carries that); takes the ability's
+   * resolved display name, falling back to the raw datafeed key exactly the
+   * way `AbilityLabel` already does — a founder checking a row against his
+   * replay needs the key, and a button named after a key nobody recognises
+   * is worse than one named after neither.
+   */
+  abilityMatrixExpandLabel: (abilityName: string) => string;
+  /** The per-target breakdown list's own accessible name, taking the panel heading (self/ally/enemy) it belongs to. */
+  abilityMatrixBreakdownLabel: (heading: string) => string;
+  /**
+   * A breakdown row's share, formatted to exactly one decimal place with a
+   * percent sign — Task 5's rounding contract, declared here with its
+   * signature so this task's own tests can assert against it. The value
+   * PASSED IN is the exact, unrounded share `abilityRowBreakdown` computed;
+   * rounding happens ONLY here, at display time
+   * (`.claude/rules/analysis-quality.md`: the renderer computes nothing,
+   * nothing generated is rounded).
+   */
+  abilityMatrixSharePercentValue: (share: number) => string;
+  /**
    * D-06's three named holes (07.1-03, criteria 5/6) — visible lines under
    * the three blocks, each a full sentence carrying its own numerator AND
    * the shared population denominator via `CoveragePair`. Never a footnote,
@@ -1050,6 +1073,9 @@ const en: UiStrings = {
   abilityMatrixModeDuration: "Duration",
   abilityMatrixModeCount: "Count",
   abilityMatrixCountValue: (count) => `×${count}`,
+  abilityMatrixExpandLabel: (abilityName) => `Expand ${abilityName}`,
+  abilityMatrixBreakdownLabel: (heading) => `${heading} breakdown`,
+  abilityMatrixSharePercentValue: (share) => `${(share * 100).toFixed(1)}%`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
     `Map auras — towers, the fountain, the road — not hero abilities: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry no ability name${wholeMatch === false ? " (windowed)" : ""}. Composition: pnpm effect-matrix:coverage.`,
   abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>
@@ -1490,6 +1516,9 @@ const uk: UiStrings = {
   abilityMatrixModeCount: "Кількість",
   abilityMatrixCountValue: (count) =>
     `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
+  abilityMatrixExpandLabel: (abilityName) => `Розгорнути ${abilityName}`,
+  abilityMatrixBreakdownLabel: (heading) => `Розподіл: ${heading}`,
+  abilityMatrixSharePercentValue: (share) => `${(share * 100).toFixed(1)}%`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
     `Аури карти — вежі, фонтан, дорога — не здібності героїв: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без назви здібності${wholeMatch === false ? " (у вікні)" : ""}. Склад: pnpm effect-matrix:coverage.`,
   abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>

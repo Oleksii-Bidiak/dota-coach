@@ -12,7 +12,12 @@ export { Callout, type CalloutProps, type CalloutTone } from "./Callout";
 export { Card, type CardProps } from "./Card";
 export { Checkbox, type CheckboxProps } from "./Checkbox";
 export { Chip, type ChipProps, type ChipTone } from "./Chip";
-export { DataTable, type DataColumn, type DataTableProps } from "./DataTable";
+export {
+  DataTable,
+  type DataColumn,
+  type DataTableExpansion,
+  type DataTableProps,
+} from "./DataTable";
 export { Dialog, type DialogProps } from "./Dialog";
 export { FindingsBand, type FindingsBandProps } from "./FindingsBand";
 export {
@@ -58,6 +63,11 @@ export { Radio, type RadioProps } from "./Radio";
 // same reason `tones.ts` is not — see the comment near the bottom of this
 // file. `RelationPanel`/`RelationBreakdown` below are the only places its
 // classes reach a screen.
+export {
+  RelationBreakdown,
+  type RelationBreakdownProps,
+  type RelationBreakdownRow,
+} from "./RelationBreakdown";
 export { RelationPanel, type RelationPanelProps } from "./RelationPanel";
 export type { ReportLayout } from "./reportLayout";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";

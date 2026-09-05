@@ -141,6 +141,9 @@ export function EffectMatrixSectionBody({
               heroName,
               seconds: t.effectsSecondsValue,
               count: t.abilityMatrixCountValue,
+              expandLabel: t.abilityMatrixExpandLabel,
+              breakdownLabel: t.abilityMatrixBreakdownLabel,
+              sharePercent: t.abilityMatrixSharePercentValue,
             }}
           />
           {/* D-06's three named holes, directly under the blocks — visible

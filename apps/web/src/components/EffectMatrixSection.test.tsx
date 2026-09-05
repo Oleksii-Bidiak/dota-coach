@@ -714,6 +714,81 @@ describe("EffectMatrixSection — the reworded unnamed/no-source coverage senten
   });
 });
 
+describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, founder ruling 2026-09-05 item 3)", () => {
+  it("every ability row's disclosure reports itself unexpanded on first render", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    const disclosure = within(allyBlock).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+    });
+    expect(disclosure).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("activating a row's disclosure reveals the breakdown INSIDE that same panel region, and the control reports itself expanded", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    const disclosure = within(allyBlock).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+    });
+
+    await user.click(disclosure);
+
+    expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    const breakdown = within(allyBlock).getByRole("list", {
+      name: ui.uk.abilityMatrixBreakdownLabel(ui.uk.abilityMatrixAllyHeading),
+    });
+    // hero 8's ally cell (count 1, totalSeconds 5) is the fixture's only entry.
+    expect(within(breakdown).getByText(heroName(8))).toBeInTheDocument();
+
+    await user.click(disclosure);
+    expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(allyBlock).queryByRole("list", {
+        name: ui.uk.abilityMatrixBreakdownLabel(ui.uk.abilityMatrixAllyHeading),
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a collapsed row's ten hero columns plus the ability and total columns — the scope fence, checked rather than promised", async () => {
+    // The ten-hero matrix stays on ALL TEN heroes (founder correction,
+    // .planning/STATE.md 2026-09-05) — this asserts the column COUNT rather
+    // than trusting the plan's own prose.
+    const TEN_HERO_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow()],
+          heroIds: TEN_HERO_IDS,
+          population: 1,
+        },
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const table = within(allyBlock).getByRole("table");
+    // ability + 10 hero columns + total = 12 cells on the one collapsed row.
+    expect(within(table).getAllByRole("cell")).toHaveLength(12);
+  });
+});
+
 describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion 8)", () => {
   const WIDE_MATRIX: api.AbilityMatrix = {
     ...EMPTY_MATRIX,

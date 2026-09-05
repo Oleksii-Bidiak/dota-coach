@@ -7,6 +7,12 @@ import { describe, expect, it } from "vitest";
 // reaches OUTSIDE this package, into `apps/web`.
 import effectMatrixSource from "./effectMatrix.ts?raw";
 import abilityMatrixSource from "./abilityMatrix.ts?raw";
+// 07.1-06.1 Task 4 — the fence GAINS a third core module in the same plan
+// that loosens its renderer half, the shape a deliberate weakening should
+// have (see this file's own 2026-09-05 doc comment above). The per-target
+// breakdown reads `AbilityMatrixRow`, never a polarity field, and declares
+// nothing about which entries helped or hurt.
+import abilityRowBreakdownSource from "./abilityRowBreakdown.ts?raw";
 // The renderer's own text — `unverifiedFence.test.ts` taught this repo that
 // a fence scoped to ONE file's text does not protect a second file
 // (07.1-RESEARCH.md § Traps, item 2): a polarity field or a valenced tone
@@ -125,6 +131,7 @@ describe("the polarity fence — packages/core (D-05, ROADMAP criterion 3)", () 
   const modules: Record<string, string> = {
     "effectMatrix.ts": stripComments(effectMatrixSource),
     "abilityMatrix.ts": stripComments(abilityMatrixSource),
+    "abilityRowBreakdown.ts": stripComments(abilityRowBreakdownSource),
   };
 
   for (const [name, code] of Object.entries(modules)) {
