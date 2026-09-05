@@ -63,6 +63,58 @@ const DEFAULT_ROSTER: api.EffectsRosterEntry[] = [
   { heroId: 14, isRadiant: false, isViewer: true },
 ];
 
+/** Row A: Pudge (14, the default viewer) applies it to ally 8. */
+function rowCastBy14(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_from_14",
+    sourceHeroId: 14,
+    cells: {
+      self: {},
+      ally: { "8": { count: 1, totalSeconds: 5 } },
+      enemy: {},
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 5 },
+      enemy: { count: 0, totalSeconds: undefined },
+    },
+  };
+}
+
+/** Row B: Juggernaut (8) applies a DIFFERENT ability to ally 14 (Pudge). */
+function rowCastBy8(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_from_8",
+    sourceHeroId: 8,
+    cells: {
+      self: {},
+      ally: { "14": { count: 1, totalSeconds: 3 } },
+      enemy: {},
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 3 },
+      enemy: { count: 0, totalSeconds: undefined },
+    },
+  };
+}
+
+/** A row split across TWO relation blocks — the merged case a three-panel table could not express in one row. Cast by Pudge (14, the default viewer): ally cell for hero 8, enemy cell for hero 31. */
+function rowSplitAcrossBlocks(): api.AbilityMatrixRow {
+  return matrixRow({
+    cells: {
+      self: {},
+      ally: { "8": { count: 1, totalSeconds: 5 } },
+      enemy: { "31": { count: 1, totalSeconds: 9 } },
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 5 },
+      enemy: { count: 1, totalSeconds: 9 },
+    },
+  });
+}
+
 function response(
   over: Partial<api.MatchEffectsResponse> = {},
 ): api.MatchEffectsResponse {
@@ -103,7 +155,7 @@ function renderWindowed() {
 }
 
 describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
-  it("renders all three blocks by their accessible name, the ability row by its human name (D-03) and one hero column by visible text", async () => {
+  it("renders exactly one table for the whole matrix — a count, never a presence check (07.1-06.5)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -111,21 +163,17 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    expect(
-      within(region).getByRole("region", {
-        name: ui.uk.abilityMatrixSelfHeading,
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(region).getByRole("region", {
-        name: ui.uk.abilityMatrixAllyHeading,
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(region).getByRole("region", {
-        name: ui.uk.abilityMatrixEnemyHeading,
-      }),
-    ).toBeInTheDocument();
+    expect(within(region).getAllByRole("table")).toHaveLength(1);
+  });
+
+  it("renders the ability row by its human name (D-03) and one hero column by visible text", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
     // No assertion touches a CSS class, a data-testid or DOM structure —
     // every read here is by accessible role/name or visible text. The
     // ability row is addressed by its HUMAN NAME (07.1-02, D-03) — proving
@@ -137,22 +185,29 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     expect(within(region).getAllByText(heroName(8)).length).toBeGreaterThan(0);
   });
 
-  it("renders the total column, one per block, summing that row's cells in the same block", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+  it("shows the row's whole-row total in the total column for a row with cells in TWO different blocks — the number per-panel totals could not express", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowSplitAcrossBlocks()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(allyBlock).getByRole("table");
+    const table = within(region).getByRole("table");
     const cells = within(table).getAllByRole("cell");
-    // ability, hero(8), hero(31), hero(14), total — the fixture's only ally
-    // cell is hero 8 at 5s, so the total for this row is also 5s. The matrix
-    // reads its own duration formatter (07.1-06.3 Task 3), not
-    // effectsSecondsValue.
+    // ability, hero(8)=ally 5s, hero(31)=enemy 9s, hero(14)=—, total.
+    // Whole-row total is 5 + 9 = 14, which no single relation block held.
     expect(cells[cells.length - 1]).toHaveTextContent(
-      ui.uk.abilityMatrixDurationValue(5),
+      ui.uk.abilityMatrixDurationValue(14),
     );
   });
 
@@ -279,14 +334,10 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     const group = screen.getByRole("group", {
       name: ui.uk.abilityMatrixModeLabel,
     });
-    const allyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
+    const table = screen.getByRole("table");
     // Columns: ability, hero(8), hero(31), hero(14), total — hero 8's ally
     // cell (index 1) is matrixRow()'s default: count 1, totalSeconds 5.
-    const durationCells = within(
-      within(allyBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const durationCells = within(table).getAllByRole("cell");
     // The matrix's own formatter (07.1-06.3 Task 3), not effectsSecondsValue.
     expect(durationCells[1]).toHaveTextContent(
       ui.uk.abilityMatrixDurationValue(5),
@@ -298,9 +349,7 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
       }),
     );
 
-    const countCells = within(
-      within(allyBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const countCells = within(table).getAllByRole("cell");
     expect(countCells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
     expect(countCells[1]).not.toHaveTextContent(
       ui.uk.abilityMatrixDurationValue(5),
@@ -313,22 +362,17 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const table = screen.getByRole("table");
     // hero 31's ally cell (index 2): no `add` ever landed here.
-    const durationCells = within(
-      within(allyBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const durationCells = within(table).getAllByRole("cell");
     expect(durationCells[2]).toHaveTextContent("—");
 
     await user.click(
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     );
 
-    const countCells = within(
-      within(allyBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const countCells = within(table).getAllByRole("cell");
     expect(countCells[2]).toHaveTextContent("—");
   });
 
@@ -347,22 +391,17 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
 
     render();
 
-    const selfBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixSelfHeading,
-    });
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const table = screen.getByRole("table");
     // hero 31's self cell (index 2): count 2, no closed span.
-    const durationCells = within(
-      within(selfBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const durationCells = within(table).getAllByRole("cell");
     expect(durationCells[2]).toHaveTextContent("—");
 
     await user.click(
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     );
 
-    const countCells = within(
-      within(selfBlock).getByRole("table"),
-    ).getAllByRole("cell");
+    const countCells = within(table).getAllByRole("cell");
     expect(countCells[2]).toHaveTextContent(ui.uk.abilityMatrixCountValue(2));
   });
 
@@ -385,6 +424,30 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     );
     await user.click(
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeDuration }),
+    );
+
+    expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
+  });
+
+  it("does not refetch when the direction changes — presentation only, the same rule as the mode toggle (07.1-06.5)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const callsBeforeToggle = vi.mocked(api.fetchMatchEffects).mock.calls
+      .length;
+
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsCaster,
+      }),
     );
 
     expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
@@ -749,35 +812,39 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-    const disclosure = within(allyBlock).getByRole("button", {
+    const disclosure = within(region).getByRole("button", {
       name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("activating a row's disclosure reveals the breakdown INSIDE that same panel region, and the control reports itself expanded", async () => {
+  it("activating a row's disclosure reveals its breakdown, named after the ROW (ability + caster), and the control reports itself expanded", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-    const disclosure = within(allyBlock).getByRole("button", {
+    const disclosure = within(region).getByRole("button", {
       name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
 
     await user.click(disclosure);
 
     expect(disclosure).toHaveAttribute("aria-expanded", "true");
-    const breakdown = within(allyBlock).getByRole("list", {
-      name: ui.uk.abilityMatrixBreakdownLabel(ui.uk.abilityMatrixAllyHeading),
+    const breakdownLabel = ui.uk.abilityMatrixBreakdownLabel(
+      abilityName,
+      heroName(14),
+    );
+    const breakdown = within(region).getByRole("list", {
+      name: breakdownLabel,
     });
     // hero 8's ally cell (count 1, totalSeconds 5) is the fixture's only entry.
     expect(within(breakdown).getByText(heroName(8))).toBeInTheDocument();
@@ -785,10 +852,42 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     await user.click(disclosure);
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
     expect(
-      within(allyBlock).queryByRole("list", {
-        name: ui.uk.abilityMatrixBreakdownLabel(ui.uk.abilityMatrixAllyHeading),
-      }),
+      within(region).queryByRole("list", { name: breakdownLabel }),
     ).not.toBeInTheDocument();
+  });
+
+  it("expanding a row reveals a breakdown listing targets from MORE THAN ONE relation block — the merged case (07.1-06.5 Task 3)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowSplitAcrossBlocks()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    const disclosure = within(region).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
+    });
+    await user.click(disclosure);
+
+    const breakdown = within(region).getByRole("list", {
+      name: ui.uk.abilityMatrixBreakdownLabel(abilityName, heroName(14)),
+    });
+    // hero 8 (the ally target) and hero 31 (the enemy target) both render in
+    // the SAME breakdown list — a merged row's targets can be allies and
+    // enemies at once.
+    expect(within(breakdown).getByText(heroName(8))).toBeInTheDocument();
+    expect(within(breakdown).getByText(heroName(31))).toBeInTheDocument();
   });
 
   it("keeps a collapsed row's ten hero columns plus the ability and total columns — the scope fence, checked rather than promised", async () => {
@@ -809,42 +908,153 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(allyBlock).getByRole("table");
+    const table = within(region).getByRole("table");
     // ability + 10 hero columns + total = 12 cells on the one collapsed row.
     expect(within(table).getAllByRole("cell")).toHaveLength(12);
   });
 });
 
-describe("EffectMatrixSection — three panels side by side, and every fraction rounded (07.1-06.1 Task 5, founder ruling 2026-09-05 items 4/5)", () => {
-  it("renders all three panel regions as siblings of one another, each addressable by its own accessible name", async () => {
+describe("EffectMatrixSection — one merged table replaces three panels (07.1-06.5 Task 3, founder ruling 2026-09-05)", () => {
+  /**
+   * Retires two guarantees the panels used to carry, per the plan's own
+   * instruction: 07.1-06.1 Task 5's "three panel regions as siblings" and
+   * 07.1-06.3 Task 2's "self panel goes last" both asserted something about
+   * THREE DOM regions that no longer exist — a merged table has exactly one
+   * region and one table. The case each was protecting is restated below as
+   * the assertion that carries the SAME meaning forward: a self-relation
+   * cell and an enemy-relation cell are distinguishable in the SAME row
+   * (Task 3's own acceptance criterion), which is what the panel split and
+   * the panel order together existed to make visible.
+   */
+  it("a cell for an enemy-block hero and a cell for an ally-block hero in the SAME row are both found by their relation's own words, and differ from each other", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowSplitAcrossBlocks()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+
+    const allyCellName = `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixAllyHeading}`;
+    const enemyCellName = `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixEnemyHeading}`;
+    expect(
+      screen.getByRole("cell", { name: allyCellName }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("cell", { name: enemyCellName }),
+    ).toBeInTheDocument();
+    expect(allyCellName).not.toBe(enemyCellName);
+  });
+
+  it("the same distinction survives the as-bearer direction too — the two cells stay readable regardless of which hero is selected", async () => {
+    const user = userEvent.setup();
+    const rosterViewer8: api.EffectsRosterEntry[] = [
+      { heroId: 8, isRadiant: true, isViewer: true },
+      { heroId: 31, isRadiant: false, isViewer: false },
+      { heroId: 14, isRadiant: false, isViewer: false },
+    ];
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        roster: rosterViewer8,
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowSplitAcrossBlocks()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    // Hero 8 (viewer, now bearer) pulls this row into view; hero 31's enemy
+    // cell renders alongside it in the SAME row, still distinguishable.
+    expect(
+      screen.getByRole("cell", {
+        name: `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixBearerAllyHeading}`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("cell", {
+        name: `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixBearerEnemyHeading}`,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("prints a legend line as visible text, composed from the same headings the cells read, and it changes when the direction is flipped", async () => {
+    const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
 
-    const matrixSection = await screen.findByRole("region", {
+    const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const selfPanel = within(matrixSection).getByRole("region", {
-      name: ui.uk.abilityMatrixSelfHeading,
-    });
-    const allyPanel = within(matrixSection).getByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
-    const enemyPanel = within(matrixSection).getByRole("region", {
-      name: ui.uk.abilityMatrixEnemyHeading,
-    });
+    const forwardLegend = ui.uk.abilityMatrixLegend(
+      ui.uk.abilityMatrixSelfHeading,
+      ui.uk.abilityMatrixAllyHeading,
+      ui.uk.abilityMatrixEnemyHeading,
+    );
+    expect(within(region).getByText(forwardLegend)).toBeInTheDocument();
 
-    // "Siblings" is a structural fact about the layout the founder asked
-    // for («щоб їх можна було співставляти без переходу») — checked via
-    // element identity, never via a class name or test id.
-    expect(selfPanel.parentElement).not.toBeNull();
-    expect(selfPanel.parentElement).toBe(allyPanel.parentElement);
-    expect(allyPanel.parentElement).toBe(enemyPanel.parentElement);
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    const reverseLegend = ui.uk.abilityMatrixLegend(
+      ui.uk.abilityMatrixBearerSelfHeading,
+      ui.uk.abilityMatrixBearerAllyHeading,
+      ui.uk.abilityMatrixBearerEnemyHeading,
+    );
+    expect(within(region).getByText(reverseLegend)).toBeInTheDocument();
+    expect(reverseLegend).not.toBe(forwardLegend);
   });
 
+  it("gives the table its own accessible name via the hidden caption (hideCaption) — a DIFFERENT string from the visible legend, so nothing duplicates now that there is no panel heading (07.1-06.2 Task 4 defect one, retired now that only one table exists)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    // The table's OWN accessible name — found exactly once, via role/name.
+    expect(
+      within(region).getByRole("table", { name: ui.uk.abilityMatrixTableName }),
+    ).toBeInTheDocument();
+    // The legend is the visible relation text near the table, and it is a
+    // DIFFERENT string from the table's own name — the two can no longer
+    // collide the way a panel heading and a table caption once did.
+    const legend = ui.uk.abilityMatrixLegend(
+      ui.uk.abilityMatrixSelfHeading,
+      ui.uk.abilityMatrixAllyHeading,
+      ui.uk.abilityMatrixEnemyHeading,
+    );
+    expect(within(region).getByText(legend)).toBeInTheDocument();
+    expect(legend).not.toBe(ui.uk.abilityMatrixTableName);
+  });
+});
+
+describe("EffectMatrixSection — every fraction rounded in the breakdown (07.1-06.1 Task 5, founder ruling 2026-09-05 items 4/5)", () => {
   /**
    * Hero 8 and hero 31 share the ally block 1:2 on BOTH readings — a share
    * that does NOT round to a whole percentage (33.3% / 66.7%), so the
@@ -886,24 +1096,25 @@ describe("EffectMatrixSection — three panels side by side, and every fraction 
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-    const disclosure = within(allyBlock).getByRole("button", {
+    const disclosure = within(region).getByRole("button", {
       name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
     await user.click(disclosure);
 
-    expect(within(allyBlock).getByText("66.7%")).toBeInTheDocument();
-    expect(within(allyBlock).getByText("33.3%")).toBeInTheDocument();
+    expect(within(region).getByText("66.7%")).toBeInTheDocument();
+    expect(within(region).getByText("33.3%")).toBeInTheDocument();
 
     // Same fixture, read directly off the core finder: the share is the
     // EXACT unrounded fraction, never 66.7/100 or 0.667 — the rounding
-    // above is provably display-only.
+    // above is provably display-only. No relation parameter any more
+    // (07.1-06.5 Task 1) — every hero with a cell anywhere in the row comes
+    // back, and this fixture's only cells are in the ally block.
     const entries = abilityRowBreakdown(
       rowWithUnevenAllySplit(),
-      "ally",
       HERO_IDS,
       "count",
     );
@@ -930,17 +1141,17 @@ describe("EffectMatrixSection — three panels side by side, and every fraction 
 
       render();
 
-      const allyBlock = await screen.findByRole("region", {
-        name: ui.en.abilityMatrixAllyHeading,
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
       });
       const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-      const disclosure = within(allyBlock).getByRole("button", {
+      const disclosure = within(region).getByRole("button", {
         name: ui.en.abilityMatrixExpandLabel(abilityName, heroName(14)),
       });
       await user.click(disclosure);
 
-      expect(within(allyBlock).getByText("66.7%")).toBeInTheDocument();
-      expect(within(allyBlock).getByText("33.3%")).toBeInTheDocument();
+      expect(within(region).getByText("66.7%")).toBeInTheDocument();
+      expect(within(region).getByText("33.3%")).toBeInTheDocument();
     } finally {
       localStorage.removeItem("dotacoach.locale");
     }
@@ -1160,7 +1371,7 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     expect(option).toHaveProperty("checked", true);
   });
 
-  it("renders the no-roster sentence in place of the rail and the panels when the response carries no roster at all, while the four coverage lines still print", async () => {
+  it("renders the no-roster sentence in place of the rail and the table when the response carries no roster at all, while the four coverage lines still print", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({ roster: [] }),
     );
@@ -1197,41 +1408,7 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     ).toBeInTheDocument();
   });
 
-  /** Row A: Pudge (14, the default viewer) applies it to ally 8. Row B: Juggernaut (8) applies a DIFFERENT ability to ally 14 (Pudge). */
-  function rowCastBy14(): api.AbilityMatrixRow {
-    return {
-      abilityKey: "ability_from_14",
-      sourceHeroId: 14,
-      cells: {
-        self: {},
-        ally: { "8": { count: 1, totalSeconds: 5 } },
-        enemy: {},
-      },
-      totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 1, totalSeconds: 5 },
-        enemy: { count: 0, totalSeconds: undefined },
-      },
-    };
-  }
-  function rowCastBy8(): api.AbilityMatrixRow {
-    return {
-      abilityKey: "ability_from_8",
-      sourceHeroId: 8,
-      cells: {
-        self: {},
-        ally: { "14": { count: 1, totalSeconds: 3 } },
-        enemy: {},
-      },
-      totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 1, totalSeconds: 3 },
-        enemy: { count: 0, totalSeconds: undefined },
-      },
-    };
-  }
-
-  it("switching the direction control changes the SET of ability names visible in a panel — the toggle changes the answer, not the label", async () => {
+  it("switching the direction control changes the SET of ability names visible — the toggle changes the answer, not the label", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
@@ -1246,15 +1423,15 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
 
     // «Він діяв» (default) — the selected hero (Pudge, 14) is the CASTER:
     // only the row HE applied is visible.
-    expect(within(allyBlock).getByText("ability_from_14")).toBeInTheDocument();
+    expect(within(region).getByText("ability_from_14")).toBeInTheDocument();
     expect(
-      within(allyBlock).queryByText("ability_from_8"),
+      within(region).queryByText("ability_from_8"),
     ).not.toBeInTheDocument();
 
     await user.click(
@@ -1264,16 +1441,14 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     );
 
     // «На нього діяли» — Pudge is now the BEARER: only the row applied TO
-    // him is visible, the opposite set. `allyBlock` stays the same DOM node
-    // (RelationPanel's own `key="ally"`) even though its accessible name
-    // just changed to the bearer-side heading.
-    expect(within(allyBlock).getByText("ability_from_8")).toBeInTheDocument();
+    // him is visible, the opposite set.
+    expect(within(region).getByText("ability_from_8")).toBeInTheDocument();
     expect(
-      within(allyBlock).queryByText("ability_from_14"),
+      within(region).queryByText("ability_from_14"),
     ).not.toBeInTheDocument();
   });
 
-  it("shows every visible row's caster name — read off the row itself, never off a cell (checked on a caster with NO cell of his own in this panel)", async () => {
+  it("shows every visible row's caster name — read off the row itself, never off a cell (checked on a caster with NO cell of his own)", async () => {
     // The default fixture: Pudge (14) is the caster but the ally block only
     // carries a cell for hero 8 — Pudge's own name cannot be coming from a
     // cell value, because he has none here.
@@ -1281,11 +1456,18 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
 
-    expect(within(allyBlock).getByText(heroName(14))).toBeInTheDocument();
+    // The COMPOSED caster label ("Джерело: Pudge"), never the bare hero
+    // name — bare "Pudge" alone is now ambiguous (07.1-06.5 Task 3 also
+    // prints it as the selected column's header AND the rail's own radio
+    // label), so this asserts the one string that can only come from the
+    // ability row's own caster line.
+    expect(
+      within(region).getByText(ui.uk.abilityMatrixCasterLabel(heroName(14))),
+    ).toBeInTheDocument();
   });
 
   it("renders two rows sharing an ability key from different casters — both render, each with its own disclosure accessible name", async () => {
@@ -1339,7 +1521,9 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
 
     render();
 
-    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
     // Hero 8 is selected by default (roster's own viewer); the «as-caster»
     // direction shows neither row (neither caster is 8) — switch to «на
     // нього діяли» so both rows (both applying to bearer 8) appear at once.
@@ -1349,15 +1533,12 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
       }),
     );
 
-    const allyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixBearerAllyHeading,
-    });
     const abilityName = displayNameForKey("shared_ability") ?? "shared_ability";
 
-    const disclosure14 = within(allyBlock).getByRole("button", {
+    const disclosure14 = within(region).getByRole("button", {
       name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
-    const disclosure31 = within(allyBlock).getByRole("button", {
+    const disclosure31 = within(region).getByRole("button", {
       name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(31)),
     });
 
@@ -1367,21 +1548,7 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
   });
 });
 
-describe("EffectMatrixSection — the three defects the rendered screen exposed (07.1-06.2 Task 4)", () => {
-  it("prints a panel's heading exactly once as visible text — before this task it was two (defect one)", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
-
-    render();
-
-    const allyPanel = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
-
-    expect(
-      within(allyPanel).getAllByText(ui.uk.abilityMatrixAllyHeading),
-    ).toHaveLength(1);
-  });
-
+describe("EffectMatrixSection — the disclosure that opens onto nothing (07.1-06.2 Task 4 defect two)", () => {
   /** No closed span for hero 8's ally cell — a count with no duration. */
   function rowWithNoClosedSpanForAlly(): api.AbilityMatrixRow {
     return {
@@ -1400,7 +1567,7 @@ describe("EffectMatrixSection — the three defects the rendered screen exposed 
     };
   }
 
-  it("offers no disclosure for a row whose block has a cell with a count but no closed span, in duration mode — while a sibling row with a duration still does (defect two)", async () => {
+  it("offers no disclosure for a row whose cell has a count but no closed span, in duration mode — while a sibling row with a duration still does", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
@@ -1415,56 +1582,52 @@ describe("EffectMatrixSection — the three defects the rendered screen exposed 
     render();
 
     // EffectMatrixSectionBody's own default mode is "duration" — no toggle needed.
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
 
     const siblingAbilityName = displayNameForKey("drow_ranger_trueshot")!;
     expect(
-      within(allyBlock).getByRole("button", {
+      within(region).getByRole("button", {
         name: ui.uk.abilityMatrixExpandLabel(siblingAbilityName, heroName(14)),
       }),
     ).toBeInTheDocument();
 
     expect(
-      within(allyBlock).queryByRole("button", {
+      within(region).queryByRole("button", {
         name: ui.uk.abilityMatrixExpandLabel("ability_no_span", heroName(14)),
       }),
     ).not.toBeInTheDocument();
     // The row's own cell content still renders — only the control is gone.
-    expect(within(allyBlock).getByText("ability_no_span")).toBeInTheDocument();
+    expect(within(region).getByText("ability_no_span")).toBeInTheDocument();
   });
 });
 
-describe("EffectMatrixSection — the selected hero's column, findable at a glance (07.1-06.3 Task 1, founder ruling 2026-09-05)", () => {
-  it("marks the selected hero's own header in every panel — and only that hero's", async () => {
+describe("EffectMatrixSection — the selected hero's own column, findable at a glance (07.1-06.3 Task 1, founder ruling 2026-09-05)", () => {
+  it("marks the selected hero's own header in the table — and only that hero's", async () => {
     // response()'s DEFAULT_ROSTER marks hero 14 (Pudge) as the viewer, so 14
     // is the default selected hero (EffectMatrixSectionBody's own lazy init).
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
 
-    for (const headingName of [
-      ui.uk.abilityMatrixSelfHeading,
-      ui.uk.abilityMatrixAllyHeading,
-      ui.uk.abilityMatrixEnemyHeading,
-    ]) {
-      const panel = await screen.findByRole("region", { name: headingName });
-      expect(
-        within(panel).getByRole("columnheader", {
-          name: heroName(14),
-          current: true,
-        }),
-      ).toBeInTheDocument();
-      // A mark on every column would mark nothing — the same query rejects
-      // an unselected hero's header in the same panel.
-      expect(
-        within(panel).queryByRole("columnheader", {
-          name: heroName(8),
-          current: true,
-        }),
-      ).not.toBeInTheDocument();
-    }
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(
+      within(region).getByRole("columnheader", {
+        name: heroName(14),
+        current: true,
+      }),
+    ).toBeInTheDocument();
+    // A mark on every column would mark nothing — the same query rejects
+    // an unselected hero's header.
+    expect(
+      within(region).queryByRole("columnheader", {
+        name: heroName(8),
+        current: true,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the mark on the same hero's column after switching direction", async () => {
@@ -1473,11 +1636,11 @@ describe("EffectMatrixSection — the selected hero's column, findable at a glan
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
     expect(
-      within(allyBlock).getByRole("columnheader", {
+      within(region).getByRole("columnheader", {
         name: heroName(14),
         current: true,
       }),
@@ -1489,13 +1652,9 @@ describe("EffectMatrixSection — the selected hero's column, findable at a glan
       }),
     );
 
-    // Same DOM section (RelationPanel's own key="ally"), now carrying the
-    // reverse heading — the mark must still be on hero 14's column.
-    const bearerAllyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixBearerAllyHeading,
-    });
+    // Same DOM table — the mark must still be on hero 14's column.
     expect(
-      within(bearerAllyBlock).getByRole("columnheader", {
+      within(region).getByRole("columnheader", {
         name: heroName(14),
         current: true,
       }),
@@ -1522,10 +1681,10 @@ describe("EffectMatrixSection — the selected hero's column, findable at a glan
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(allyBlock).getByRole("table");
+    const table = within(region).getByRole("table");
     // ability + 10 hero columns + total.
     expect(within(table).getAllByRole("columnheader")).toHaveLength(12);
     expect(
@@ -1537,75 +1696,16 @@ describe("EffectMatrixSection — the selected hero's column, findable at a glan
   });
 });
 
-describe("EffectMatrixSection — the panel that cannot change goes last (07.1-06.3 Task 2, founder ruling 2026-09-05)", () => {
-  /** Each named region's own index among its (shared) parent's children — the structural fact, never a class name or test id. */
-  function panelOrder(
-    matrixSection: HTMLElement,
-    headings: readonly string[],
-  ): number[] {
-    const panels = headings.map((name) =>
-      within(matrixSection).getByRole("region", { name }),
-    );
-    const container = panels[0]!.parentElement!;
-    expect(panels.every((panel) => panel.parentElement === container)).toBe(
-      true,
-    );
-    const siblings = Array.from(container.children);
-    return panels.map((panel) => siblings.indexOf(panel));
-  }
-
-  it("orders the three panels allies, enemies, self in the forward («він діяв») direction — the one panel a toggle cannot change comes last", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
-
-    render();
-
-    const matrixSection = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixHeading,
-    });
-    const [allyIndex, enemyIndex, selfIndex] = panelOrder(matrixSection, [
-      ui.uk.abilityMatrixAllyHeading,
-      ui.uk.abilityMatrixEnemyHeading,
-      ui.uk.abilityMatrixSelfHeading,
-    ]);
-    expect(allyIndex).toBeLessThan(enemyIndex!);
-    expect(enemyIndex).toBeLessThan(selfIndex!);
-  });
-
-  it("keeps self last in the reverse («на нього діяли») direction too, with the reverse trio of headings", async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
-
-    render();
-    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    const matrixSection = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixHeading,
-    });
-    const [allyIndex, enemyIndex, selfIndex] = panelOrder(matrixSection, [
-      ui.uk.abilityMatrixBearerAllyHeading,
-      ui.uk.abilityMatrixBearerEnemyHeading,
-      ui.uk.abilityMatrixBearerSelfHeading,
-    ]);
-    expect(allyIndex).toBeLessThan(enemyIndex!);
-    expect(enemyIndex).toBeLessThan(selfIndex!);
-  });
-});
-
 describe("EffectMatrixSection — one decimal everywhere, including whole numbers (07.1-06.3 Task 3, founder ruling 2026-09-05 item 5)", () => {
   it("prints a whole-second duration in the matrix WITH a decimal point — the matrix-only formatter, never effectsSecondsValue's bare-integer branch", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(allyBlock).getByRole("table");
+    const table = within(region).getByRole("table");
     const cells = within(table).getAllByRole("cell");
     // hero 8's ally cell (index 1) — the fixture's own 5-second total, a
     // WHOLE number, is the case effectsSecondsValue would print bare.
@@ -1621,10 +1721,10 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
 
       render();
 
-      const allyBlock = await screen.findByRole("region", {
-        name: ui.en.abilityMatrixAllyHeading,
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
       });
-      const table = within(allyBlock).getByRole("table");
+      const table = within(region).getByRole("table");
       const cells = within(table).getAllByRole("cell");
       expect(cells[1]).toHaveTextContent("5.0s");
     } finally {
@@ -1643,39 +1743,23 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     );
 
-    const allyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
-    const table = within(allyBlock).getByRole("table");
+    const table = screen.getByRole("table");
     const cells = within(table).getAllByRole("cell");
     expect(cells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
     expect(cells[1]).not.toHaveTextContent(/\.0/);
   });
 });
 
-describe("EffectMatrixSection — an empty panel names ITSELF, never the whole direction (07.1-06.4 Task 2)", () => {
-  /** Pudge (14, the default viewer/caster) applies it to enemy hero 8 ONLY — the ally and self blocks have nothing. */
-  function rowAppliedToEnemyOnly(): api.AbilityMatrixRow {
-    return matrixRow({
-      cells: {
-        self: {},
-        ally: {},
-        enemy: { "8": { count: 1, totalSeconds: 5 } },
-      },
-      totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 0, totalSeconds: undefined },
-        enemy: { count: 1, totalSeconds: 5 },
-      },
-    });
-  }
-
-  it("names the ally panel as the one that's empty while the enemy panel, in the SAME render, holds real rows — the Spectre defect", async () => {
+describe("EffectMatrixSection — the empty table names the hero and the direction (07.1-06.5 Task 3 — replaces 07.1-06.4 Task 2's per-panel empty line, retired with the panels)", () => {
+  it("a hero with no rows in the current direction gets an empty message naming him, and flipping the direction gives him rows", async () => {
+    const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
           ...EMPTY_MATRIX,
-          rows: [rowAppliedToEnemyOnly()],
+          // Only a row cast by hero 8 — Pudge (14, the default viewer)
+          // applied nothing in this fixture.
+          rows: [rowCastBy8()],
           heroIds: HERO_IDS,
           population: 1,
         },
@@ -1684,67 +1768,41 @@ describe("EffectMatrixSection — an empty panel names ITSELF, never the whole d
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
-    const enemyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixEnemyHeading,
-    });
-
-    // The ally panel says IT is empty, naming itself via its own heading —
-    // never the bare "this direction" line that made the founder read a
-    // populated enemy panel as missing.
     expect(
-      within(allyBlock).getByText(
-        ui.uk.abilityMatrixLensEmpty(ui.uk.abilityMatrixAllyHeading),
+      within(region).getByText(
+        ui.uk.abilityMatrixLensEmpty(
+          heroName(14),
+          ui.uk.abilityMatrixDirectionAsCaster,
+        ),
       ),
     ).toBeInTheDocument();
-    // The enemy panel, in the SAME render, holds a real row — proving the
-    // ally panel's empty line cannot be read as a claim about the whole
-    // direction.
-    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-    expect(within(enemyBlock).getAllByText(abilityName).length).toBeGreaterThan(
-      0,
-    );
-  });
+    expect(
+      within(region).queryByText("ability_from_8"),
+    ).not.toBeInTheDocument();
 
-  it("prints a different empty line in each of the self, ally and enemy panels — never one shared sentence", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
-      response({
-        matrix: { ...EMPTY_MATRIX, rows: [], heroIds: HERO_IDS, population: 0 },
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
       }),
     );
 
-    render();
-
-    const selfBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixSelfHeading,
-    });
-    const allyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
-    });
-    const enemyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixEnemyHeading,
-    });
-
-    const selfEmpty = ui.uk.abilityMatrixLensEmpty(
-      ui.uk.abilityMatrixSelfHeading,
-    );
-    const allyEmpty = ui.uk.abilityMatrixLensEmpty(
-      ui.uk.abilityMatrixAllyHeading,
-    );
-    const enemyEmpty = ui.uk.abilityMatrixLensEmpty(
-      ui.uk.abilityMatrixEnemyHeading,
-    );
-
-    expect(within(selfBlock).getByText(selfEmpty)).toBeInTheDocument();
-    expect(within(allyBlock).getByText(allyEmpty)).toBeInTheDocument();
-    expect(within(enemyBlock).getByText(enemyEmpty)).toBeInTheDocument();
-    // Asserted, not assumed: three distinct strings, not one repeated.
-    expect(new Set([selfEmpty, allyEmpty, enemyEmpty]).size).toBe(3);
+    // Pudge is the BEARER of ability_from_8's ally cell — the row appears,
+    // and the empty message is gone.
+    expect(within(region).getByText("ability_from_8")).toBeInTheDocument();
+    expect(
+      within(region).queryByText(
+        ui.uk.abilityMatrixLensEmpty(
+          heroName(14),
+          ui.uk.abilityMatrixDirectionAsCaster,
+        ),
+      ),
+    ).not.toBeInTheDocument();
   });
 
-  it("changes the ally panel's empty line when the direction toggle flips — same relation, different heading, different sentence", async () => {
+  it("prints a different empty message for the direction it is in — same hero, different sentence", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
@@ -1754,13 +1812,14 @@ describe("EffectMatrixSection — an empty panel names ITSELF, never the whole d
 
     render();
 
-    const allyBlock = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixAllyHeading,
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
     });
     const forwardEmpty = ui.uk.abilityMatrixLensEmpty(
-      ui.uk.abilityMatrixAllyHeading,
+      heroName(14),
+      ui.uk.abilityMatrixDirectionAsCaster,
     );
-    expect(within(allyBlock).getByText(forwardEmpty)).toBeInTheDocument();
+    expect(within(region).getByText(forwardEmpty)).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("radio", {
@@ -1768,26 +1827,22 @@ describe("EffectMatrixSection — an empty panel names ITSELF, never the whole d
       }),
     );
 
-    // Same DOM section (RelationPanel's own key="ally"), now carrying the
-    // reverse heading.
-    const bearerAllyBlock = screen.getByRole("region", {
-      name: ui.uk.abilityMatrixBearerAllyHeading,
-    });
     const reverseEmpty = ui.uk.abilityMatrixLensEmpty(
-      ui.uk.abilityMatrixBearerAllyHeading,
+      heroName(14),
+      ui.uk.abilityMatrixDirectionAsBearer,
     );
-    expect(within(bearerAllyBlock).getByText(reverseEmpty)).toBeInTheDocument();
+    expect(within(region).getByText(reverseEmpty)).toBeInTheDocument();
     expect(reverseEmpty).not.toBe(forwardEmpty);
   });
 
-  it("prints the panel-named empty line in English too", async () => {
+  it("prints the empty message in English too, and it is NOT the sentence 07.1-06.4 deleted", async () => {
     localStorage.setItem("dotacoach.locale", "en");
     try {
       vi.mocked(api.fetchMatchEffects).mockResolvedValue(
         response({
           matrix: {
             ...EMPTY_MATRIX,
-            rows: [rowAppliedToEnemyOnly()],
+            rows: [rowCastBy8()],
             heroIds: HERO_IDS,
             population: 1,
           },
@@ -1796,14 +1851,19 @@ describe("EffectMatrixSection — an empty panel names ITSELF, never the whole d
 
       render();
 
-      const allyBlock = await screen.findByRole("region", {
-        name: ui.en.abilityMatrixAllyHeading,
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
       });
-      expect(
-        within(allyBlock).getByText(
-          ui.en.abilityMatrixLensEmpty(ui.en.abilityMatrixAllyHeading),
-        ),
-      ).toBeInTheDocument();
+      const emptyMessage = ui.en.abilityMatrixLensEmpty(
+        heroName(14),
+        ui.en.abilityMatrixDirectionAsCaster,
+      );
+      expect(within(region).getByText(emptyMessage)).toBeInTheDocument();
+      // The deleted sentence stays deleted (07.1-06.4's own acceptance
+      // criterion) — this is a NEW string, never that literal.
+      expect(emptyMessage).not.toBe(
+        "Nothing here for the selected hero in this direction.",
+      );
     } finally {
       localStorage.removeItem("dotacoach.locale");
     }

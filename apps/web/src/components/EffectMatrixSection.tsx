@@ -167,9 +167,11 @@ export function EffectMatrixSectionBody({
   // carrying the label with no second web edit.
   const anyUnverified = data.entries.some((entry) => entry.unverified);
 
-  // The trio of panel headings the direction reads (07.1-06.2 Task 3) — no
+  // The trio of relation headings the direction reads (07.1-06.2 Task 3;
+  // no longer panel headings since 07.1-06.5's merge into one table) — no
   // new heading prop on `AbilityMatrixTable`, only a different choice of
-  // which already-typed `self`/`ally`/`enemy` string to pass it.
+  // which already-typed `self`/`ally`/`enemy` string to pass it. The same
+  // trio now also feeds the table's per-cell qualifier and its legend.
   const relationHeadings =
     direction === "as-caster"
       ? {
@@ -221,7 +223,7 @@ export function EffectMatrixSectionBody({
                 onSelect={setSelectedHeroId}
               />
             </div>
-            {/* min-w-0 so the horizontal rail this side owns (the panels'
+            {/* min-w-0 so the horizontal rail this side owns (the table's
                 own overflow-x-auto, inside AbilityMatrixTable) scrolls
                 instead of pushing the whole layout wide. */}
             <div className="min-w-0 flex-1">
@@ -280,7 +282,17 @@ export function EffectMatrixSectionBody({
                     self: relationHeadings.self,
                     ally: relationHeadings.ally,
                     enemy: relationHeadings.enemy,
-                    lensEmpty: t.abilityMatrixLensEmpty,
+                    // 07.1-06.5 Task 3 — the direction is resolved HERE
+                    // (this section already knows it), so
+                    // AbilityMatrixTable only ever needs to know which
+                    // hero was empty.
+                    lensEmpty: (selectedHeroName) =>
+                      t.abilityMatrixLensEmpty(
+                        selectedHeroName,
+                        direction === "as-caster"
+                          ? t.abilityMatrixDirectionAsCaster
+                          : t.abilityMatrixDirectionAsBearer,
+                      ),
                     heroName,
                     // 07.1-06.3 Task 3 — the matrix's OWN one-decimal
                     // formatter, never effectsSecondsValue: EffectsSection's
@@ -295,6 +307,7 @@ export function EffectMatrixSectionBody({
                     sharePercent: t.abilityMatrixSharePercentValue,
                     casterLabel: t.abilityMatrixCasterLabel,
                     tableName: t.abilityMatrixTableName,
+                    legend: t.abilityMatrixLegend,
                   }}
                 />
               </div>

@@ -553,29 +553,42 @@ export interface UiStrings {
   /** The caster's name, printed under the ability name in every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
   abilityMatrixCasterLabel: (casterName: string) => string;
   /**
-   * A panel that has nothing for the selected hero in the current
-   * direction — never the whole-match "no ability entries" line. Takes the
-   * panel's own already-resolved heading (07.1-06.4 Task 2) — the SAME
-   * string `abilityMatrixSelfHeading`/`AllyHeading`/`EnemyHeading` (or
-   * their bearer-direction twins) already carries, so the empty line is
-   * built from ONE source of the relation's name rather than a second
-   * vocabulary that could drift from the heading it sits under. Replaces a
-   * single direction-agnostic string that read as a claim about the WHOLE
-   * direction when it sat on the ally panel `07.1-06.3` moved first.
+   * The (now single) table has nothing for the selected hero in the current
+   * direction (07.1-06.5 Task 3 — a panel's own heading is no longer
+   * available to build this from; a merged table has no panel to name).
+   * Takes the selected hero's OWN resolved name and the direction's OWN
+   * resolved label (`abilityMatrixDirectionAsCaster`/`AsBearer`) instead of
+   * a heading — a NEW string, deliberately: `07.1-06.4`'s own acceptance
+   * criterion greps for the exact sentence it deleted (the shared,
+   * direction-agnostic "nothing here in this direction" line both locales
+   * shipped before that plan), and reviving that literal here would make two
+   * plans' records contradict each other.
    */
-  abilityMatrixLensEmpty: (heading: string) => string;
-  /** The response carries no roster at all — rendered in place of the rail and the panels. */
+  abilityMatrixLensEmpty: (heroName: string, directionLabel: string) => string;
+  /** The response carries no roster at all — rendered in place of the rail and the table. */
   abilityMatrixNoRoster: string;
   /**
    * The table's OWN accessible name (07.1-06.2 Task 4, defect one — the
-   * panel heading printed twice: `RelationPanel`'s own heading, then
-   * `DataTable`'s own caption repeating the same words). Composes the panel
-   * heading into a name describing the TABLE, never the bare heading —
-   * given to `DataTable` with its caption hidden from paint, so the eye
-   * sees the heading once and a screen reader still hears two different
-   * names for the region and the grid inside it.
+   * panel heading printed twice). **No longer composes a heading
+   * (07.1-06.5 Task 3)** — a merged table has exactly one identity, not one
+   * per panel, so this is a plain string rather than a function. Given to
+   * `DataTable` with its caption hidden from paint.
    */
-  abilityMatrixTableName: (heading: string) => string;
+  abilityMatrixTableName: string;
+  /**
+   * The legend line above the table (07.1-06.5 Task 3) — states what each of
+   * the two cell colours means, composed from the SAME three resolved
+   * heading strings (`abilityMatrixSelfHeading`/`AllyHeading`/`EnemyHeading`,
+   * or their bearer-direction twins) every cell's own qualifier and the
+   * (now-deleted) panel headings used — never a second, independently
+   * worded name for a relation. `self` and `ally` group together on one
+   * side (they share the friendly ink); `enemy` reads alone on the other.
+   */
+  abilityMatrixLegend: (
+    selfHeading: string,
+    allyHeading: string,
+    enemyHeading: string,
+  ) => string;
   /**
    * The datafeed key, as a tooltip alongside the resolved display name (or
    * as the sole visible text when no name is verified) — 07.1-02, D-03: a
@@ -629,8 +642,18 @@ export interface UiStrings {
    * controls a screen reader cannot tell apart.
    */
   abilityMatrixExpandLabel: (abilityName: string, casterName: string) => string;
-  /** The per-target breakdown list's own accessible name, taking the panel heading (self/ally/enemy) it belongs to. */
-  abilityMatrixBreakdownLabel: (heading: string) => string;
+  /**
+   * The per-target breakdown list's own accessible name (07.1-06.5 Task 3 —
+   * no longer the panel heading it belonged to, since a merged table has no
+   * panel). Names the ROW it belongs to instead — the ability and its
+   * caster, the SAME two facts `abilityMatrixExpandLabel`'s disclosure
+   * control already resolves for this row, so the button and the list it
+   * opens are named from the same two facts rather than two different ones.
+   */
+  abilityMatrixBreakdownLabel: (
+    abilityName: string,
+    casterName: string,
+  ) => string;
   /**
    * A breakdown row's share, formatted to exactly one decimal place with a
    * percent sign — Task 5's rounding contract, declared here with its
@@ -1161,10 +1184,16 @@ const en: UiStrings = {
   abilityMatrixDirectionAsCaster: "He applied it",
   abilityMatrixDirectionAsBearer: "It was applied to him",
   abilityMatrixCasterLabel: (casterName) => `Cast by ${casterName}`,
-  abilityMatrixLensEmpty: (heading) =>
-    `${heading}: nothing here for the selected hero.`,
+  // 07.1-06.5 Task 3 — a NEW sentence, deliberately not the one 07.1-06.4
+  // deleted (see the interface's own doc comment for why).
+  abilityMatrixLensEmpty: (heroName, directionLabel) =>
+    `No rows for ${heroName} in this direction (${directionLabel}).`,
   abilityMatrixNoRoster: "No roster was returned for this match.",
-  abilityMatrixTableName: (heading) => `${heading}: ability × hero grid`,
+  abilityMatrixTableName: "Ability × hero grid",
+  // Groups self/ally (the shared friendly ink) against enemy (the other) —
+  // composed from the SAME three heading strings the cell qualifier uses.
+  abilityMatrixLegend: (selfHeading, allyHeading, enemyHeading) =>
+    `Green: ${selfHeading} / ${allyHeading}. Red: ${enemyHeading}.`,
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
   abilityMatrixModeLabel: "Show",
   abilityMatrixModeDuration: "Duration",
@@ -1176,7 +1205,9 @@ const en: UiStrings = {
   abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)}s`,
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Expand ${abilityName}, cast by ${casterName}`,
-  abilityMatrixBreakdownLabel: (heading) => `${heading} breakdown`,
+  // 07.1-06.5 Task 3 — names the ROW (ability + caster), never a panel.
+  abilityMatrixBreakdownLabel: (abilityName, casterName) =>
+    `Breakdown: ${abilityName}, cast by ${casterName}`,
   // Deliberately NOT routed through `oneDecimal` above: a share must print
   // to EXACTLY one decimal place always (Task 5's own behaviour contract),
   // including a whole percentage like 100 — `oneDecimal`'s bare-integer
@@ -1626,10 +1657,14 @@ const uk: UiStrings = {
   abilityMatrixDirectionAsCaster: "Він діяв",
   abilityMatrixDirectionAsBearer: "На нього діяли",
   abilityMatrixCasterLabel: (casterName) => `Джерело: ${casterName}`,
-  abilityMatrixLensEmpty: (heading) =>
-    `${heading}: для обраного героя тут немає записів.`,
+  // 07.1-06.5 Task 3 — НОВЕ речення, свідомо не те, що видалила 07.1-06.4
+  // (див. власний коментар інтерфейсу — чому).
+  abilityMatrixLensEmpty: (heroName, directionLabel) =>
+    `Немає записів для ${heroName} у цьому напрямку (${directionLabel}).`,
   abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
-  abilityMatrixTableName: (heading) => `${heading}: сітка здібність × герой`,
+  abilityMatrixTableName: "Сітка здібність × герой",
+  abilityMatrixLegend: (selfHeading, allyHeading, enemyHeading) =>
+    `Зелений: ${selfHeading} / ${allyHeading}. Червоний: ${enemyHeading}.`,
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
   abilityMatrixModeLabel: "Показати",
   abilityMatrixModeDuration: "Тривалість",
@@ -1640,7 +1675,9 @@ const uk: UiStrings = {
   abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)} с`,
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Розгорнути ${abilityName}, джерело ${casterName}`,
-  abilityMatrixBreakdownLabel: (heading) => `Розподіл: ${heading}`,
+  // 07.1-06.5 Task 3 — називає РЯДОК (здібність + джерело), більше не панель.
+  abilityMatrixBreakdownLabel: (abilityName, casterName) =>
+    `Розподіл: ${abilityName}, джерело ${casterName}`,
   abilityMatrixSharePercentValue: (share) => `${(share * 100).toFixed(1)}%`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
     `Аури карти — вежі, фонтан, дорога — не здібності героїв: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без назви здібності${wholeMatch === false ? " (у вікні)" : ""}. Склад: pnpm effect-matrix:coverage.`,
