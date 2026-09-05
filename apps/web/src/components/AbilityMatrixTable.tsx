@@ -105,8 +105,19 @@ export interface AbilityMatrixLabels {
   self: string;
   ally: string;
   enemy: string;
-  /** A panel that has nothing for the selected hero in the current direction — never the whole-match "no ability entries" line (07.1-06.2 Task 3). */
-  lensEmpty: string;
+  /**
+   * A panel that has nothing for the selected hero in the current direction
+   * — never the whole-match "no ability entries" line (07.1-06.2 Task 3).
+   * Takes the SAME resolved heading `headingFor` already built for this
+   * panel (07.1-06.4 Task 2) — never a second name for the relation, so a
+   * heading and its own empty line cannot drift apart. Built this way
+   * because the previous shared, direction-agnostic string ("nothing here
+   * in this direction") read as a claim about the WHOLE direction when it
+   * sat on the ally panel `07.1-06.3` moved first: the founder selected
+   * Spectre, read it there, and concluded 133 enemy effects were missing —
+   * only her ally panel was ever empty.
+   */
+  lensEmpty: (heading: string) => string;
   heroName: (heroId: number) => string;
   seconds: (value: number) => string;
   count: (value: number) => string;
@@ -351,7 +362,10 @@ export function AbilityMatrixTable({
                   )}
                   rows={panelRows}
                   rowKey={rowKeyFor}
-                  empty={labels.lensEmpty}
+                  // Built from THIS panel's own heading (07.1-06.4 Task 2)
+                  // — the string names which panel is empty, never the
+                  // direction as a whole.
+                  empty={labels.lensEmpty(heading)}
                   expansion={expansionFor(
                     relation,
                     heroIds,

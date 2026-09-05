@@ -552,8 +552,18 @@ export interface UiStrings {
   abilityMatrixDirectionAsBearer: string;
   /** The caster's name, printed under the ability name in every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
   abilityMatrixCasterLabel: (casterName: string) => string;
-  /** A panel that has nothing for the selected hero in the current direction — never the whole-match "no ability entries" line. */
-  abilityMatrixLensEmpty: string;
+  /**
+   * A panel that has nothing for the selected hero in the current
+   * direction — never the whole-match "no ability entries" line. Takes the
+   * panel's own already-resolved heading (07.1-06.4 Task 2) — the SAME
+   * string `abilityMatrixSelfHeading`/`AllyHeading`/`EnemyHeading` (or
+   * their bearer-direction twins) already carries, so the empty line is
+   * built from ONE source of the relation's name rather than a second
+   * vocabulary that could drift from the heading it sits under. Replaces a
+   * single direction-agnostic string that read as a claim about the WHOLE
+   * direction when it sat on the ally panel `07.1-06.3` moved first.
+   */
+  abilityMatrixLensEmpty: (heading: string) => string;
   /** The response carries no roster at all — rendered in place of the rail and the panels. */
   abilityMatrixNoRoster: string;
   /**
@@ -1151,8 +1161,8 @@ const en: UiStrings = {
   abilityMatrixDirectionAsCaster: "He applied it",
   abilityMatrixDirectionAsBearer: "It was applied to him",
   abilityMatrixCasterLabel: (casterName) => `Cast by ${casterName}`,
-  abilityMatrixLensEmpty:
-    "Nothing here for the selected hero in this direction.",
+  abilityMatrixLensEmpty: (heading) =>
+    `${heading}: nothing here for the selected hero.`,
   abilityMatrixNoRoster: "No roster was returned for this match.",
   abilityMatrixTableName: (heading) => `${heading}: ability × hero grid`,
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
@@ -1616,7 +1626,8 @@ const uk: UiStrings = {
   abilityMatrixDirectionAsCaster: "Він діяв",
   abilityMatrixDirectionAsBearer: "На нього діяли",
   abilityMatrixCasterLabel: (casterName) => `Джерело: ${casterName}`,
-  abilityMatrixLensEmpty: "У цьому напрямку для обраного героя немає записів.",
+  abilityMatrixLensEmpty: (heading) =>
+    `${heading}: для обраного героя тут немає записів.`,
   abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
   abilityMatrixTableName: (heading) => `${heading}: сітка здібність × герой`,
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,

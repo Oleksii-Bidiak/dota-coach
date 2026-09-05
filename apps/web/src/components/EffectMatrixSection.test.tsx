@@ -1652,3 +1652,160 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
     expect(cells[1]).not.toHaveTextContent(/\.0/);
   });
 });
+
+describe("EffectMatrixSection — an empty panel names ITSELF, never the whole direction (07.1-06.4 Task 2)", () => {
+  /** Pudge (14, the default viewer/caster) applies it to enemy hero 8 ONLY — the ally and self blocks have nothing. */
+  function rowAppliedToEnemyOnly(): api.AbilityMatrixRow {
+    return matrixRow({
+      cells: {
+        self: {},
+        ally: {},
+        enemy: { "8": { count: 1, totalSeconds: 5 } },
+      },
+      totals: {
+        self: { count: 0, totalSeconds: undefined },
+        ally: { count: 0, totalSeconds: undefined },
+        enemy: { count: 1, totalSeconds: 5 },
+      },
+    });
+  }
+
+  it("names the ally panel as the one that's empty while the enemy panel, in the SAME render, holds real rows — the Spectre defect", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowAppliedToEnemyOnly()],
+          heroIds: HERO_IDS,
+          population: 1,
+        },
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const enemyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixEnemyHeading,
+    });
+
+    // The ally panel says IT is empty, naming itself via its own heading —
+    // never the bare "this direction" line that made the founder read a
+    // populated enemy panel as missing.
+    expect(
+      within(allyBlock).getByText(
+        ui.uk.abilityMatrixLensEmpty(ui.uk.abilityMatrixAllyHeading),
+      ),
+    ).toBeInTheDocument();
+    // The enemy panel, in the SAME render, holds a real row — proving the
+    // ally panel's empty line cannot be read as a claim about the whole
+    // direction.
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    expect(within(enemyBlock).getAllByText(abilityName).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("prints a different empty line in each of the self, ally and enemy panels — never one shared sentence", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: { ...EMPTY_MATRIX, rows: [], heroIds: HERO_IDS, population: 0 },
+      }),
+    );
+
+    render();
+
+    const selfBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixSelfHeading,
+    });
+    const allyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const enemyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixEnemyHeading,
+    });
+
+    const selfEmpty = ui.uk.abilityMatrixLensEmpty(
+      ui.uk.abilityMatrixSelfHeading,
+    );
+    const allyEmpty = ui.uk.abilityMatrixLensEmpty(
+      ui.uk.abilityMatrixAllyHeading,
+    );
+    const enemyEmpty = ui.uk.abilityMatrixLensEmpty(
+      ui.uk.abilityMatrixEnemyHeading,
+    );
+
+    expect(within(selfBlock).getByText(selfEmpty)).toBeInTheDocument();
+    expect(within(allyBlock).getByText(allyEmpty)).toBeInTheDocument();
+    expect(within(enemyBlock).getByText(enemyEmpty)).toBeInTheDocument();
+    // Asserted, not assumed: three distinct strings, not one repeated.
+    expect(new Set([selfEmpty, allyEmpty, enemyEmpty]).size).toBe(3);
+  });
+
+  it("changes the ally panel's empty line when the direction toggle flips — same relation, different heading, different sentence", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: { ...EMPTY_MATRIX, rows: [], heroIds: HERO_IDS, population: 0 },
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const forwardEmpty = ui.uk.abilityMatrixLensEmpty(
+      ui.uk.abilityMatrixAllyHeading,
+    );
+    expect(within(allyBlock).getByText(forwardEmpty)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    // Same DOM section (RelationPanel's own key="ally"), now carrying the
+    // reverse heading.
+    const bearerAllyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixBearerAllyHeading,
+    });
+    const reverseEmpty = ui.uk.abilityMatrixLensEmpty(
+      ui.uk.abilityMatrixBearerAllyHeading,
+    );
+    expect(within(bearerAllyBlock).getByText(reverseEmpty)).toBeInTheDocument();
+    expect(reverseEmpty).not.toBe(forwardEmpty);
+  });
+
+  it("prints the panel-named empty line in English too", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+        response({
+          matrix: {
+            ...EMPTY_MATRIX,
+            rows: [rowAppliedToEnemyOnly()],
+            heroIds: HERO_IDS,
+            population: 1,
+          },
+        }),
+      );
+
+      render();
+
+      const allyBlock = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixAllyHeading,
+      });
+      expect(
+        within(allyBlock).getByText(
+          ui.en.abilityMatrixLensEmpty(ui.en.abilityMatrixAllyHeading),
+        ),
+      ).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+});
