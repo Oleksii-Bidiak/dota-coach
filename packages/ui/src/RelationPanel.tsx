@@ -31,18 +31,21 @@ export function RelationPanel({
   children,
 }: RelationPanelProps) {
   return (
-    // `min-w-0` resets the flexbox `min-width: auto` default (07.1-06.4,
-    // closing a regression `07.1-06.1` shipped) — this section is the flex
-    // item `AbilityMatrixTable`'s own `lg:flex-row` arranges three of, side
-    // by side, and each one's own content floors at `min-w-[960px]`
-    // (`apps/web/src/components/AbilityMatrixTable.tsx`). Without this
-    // reset a flex item never shrinks below its content's minimum, so three
-    // uncapped 960px+ items pushed the whole DOCUMENT wider than the
-    // viewport instead of staying inside the rail that already wraps them
-    // in `overflow-x-auto` — measured before this fix at 2646px against a
-    // 1585px viewport. A caller elsewhere with narrower or unconstrained
-    // content is unaffected: `min-w-0` only removes a floor, it adds none.
-    <section aria-label={heading} className="mt-4 min-w-0">
+    // **No `min-w-0` here, and that is a decision with a measurement behind
+    // it.** `07.1-06.4` added one to stop the DOCUMENT scrolling sideways
+    // (2646px against a 1585px viewport). It worked, and it cost more than
+    // it saved: with the floor removed, the three panels this section is a
+    // flex item of collapsed to 226-236px each while their tables still
+    // declared `min-w-[960px]`, so every panel's content spilled over its
+    // neighbour — measured 2026-09-05, `contentSpillsPastPanel: true` on all
+    // three, `anyPanelContentOverlapsTheNext: true`, and not one column
+    // header fitting inside its own panel. Overlapping tables are worse than
+    // an outer scrollbar, so the reset was reverted.
+    //
+    // The real problem is not a missing class: three ten-column tables want
+    // ~2880px and the viewport has ~1000px. Something must scroll, and WHICH
+    // thing scrolls is a layout decision, not a CSS default to correct.
+    <section aria-label={heading} className="mt-4">
       <SectionHeading level="sub">
         {heading}{" "}
         <span aria-hidden="true" className={RELATION_TEXT[relation]}>
