@@ -556,6 +556,164 @@ describe("EffectMatrixSection — the three D-06 holes and the polarity refusal 
   });
 });
 
+describe("EffectMatrixSection — the reworded unnamed/no-source coverage sentences (07.1-06.1 Task 2, founder ruling 2026-09-05)", () => {
+  /** Distinct, non-round numbers — same convention as `DISTINCT_MATRIX_HOLES` above. */
+  const HOLES: Pick<
+    api.AbilityMatrix,
+    "population" | "unnamed" | "illusion" | "noSource" | "typedFlag"
+  > = {
+    population: 50,
+    unnamed: {
+      stream: "unnamedAbility",
+      banked: 7,
+      bankedAny: 7,
+      population: 50,
+    },
+    illusion: {
+      stream: "illusionBearer",
+      banked: 13,
+      bankedAny: 13,
+      population: 50,
+    },
+    noSource: {
+      stream: "noHeroSource",
+      banked: 4,
+      bankedAny: 4,
+      population: 50,
+    },
+    typedFlag: {
+      stream: "typedEffectFlag",
+      banked: 19,
+      bankedAny: 19,
+      population: 50,
+    },
+  };
+
+  function withHoles(): api.MatchEffectsResponse {
+    return response({
+      matrix: {
+        ...EMPTY_MATRIX,
+        rows: [matrixRow()],
+        heroIds: HERO_IDS,
+        ...HOLES,
+      },
+    });
+  }
+
+  it("states the unnamed hole's class — map furniture — its pair, and the re-check command, in Ukrainian", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(withHoles());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const line = within(region).getByText(
+      ui.uk.abilityMatrixUnnamedCoverageLine(HOLES.unnamed),
+    );
+    expect(line.textContent).toContain("вежі");
+    expect(line.textContent).toContain("фонтан");
+    expect(line.textContent).toContain("дорога");
+    expect(line.textContent).toContain("7");
+    expect(line.textContent).toContain("50");
+    expect(line.textContent).toContain("pnpm effect-matrix:coverage");
+  });
+
+  it("states the unnamed hole's class, its pair, and the re-check command, in English", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(withHoles());
+
+      render();
+
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
+      });
+      const line = within(region).getByText(
+        ui.en.abilityMatrixUnnamedCoverageLine(HOLES.unnamed),
+      );
+      expect(line.textContent).toContain("towers");
+      expect(line.textContent).toContain("fountain");
+      expect(line.textContent).toContain("road");
+      expect(line.textContent).toContain("7");
+      expect(line.textContent).toContain("50");
+      expect(line.textContent).toContain("pnpm effect-matrix:coverage");
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+
+  it("states the no-source hole's class — neutrals, Roshan, the Tormentor — its pair, the this-match scope, and the re-check command, in Ukrainian", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(withHoles());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const line = within(region).getByText(
+      ui.uk.abilityMatrixNoSourceCoverageLine(HOLES.noSource),
+    );
+    expect(line.textContent).toContain("Нейтрали");
+    expect(line.textContent).toContain("Рошан");
+    expect(line.textContent).toContain("Тормент");
+    expect(line.textContent).toContain("4");
+    expect(line.textContent).toContain("50");
+    expect(line.textContent).toContain("цьому матчі");
+    expect(line.textContent).toContain("pnpm effect-matrix:coverage");
+  });
+
+  it("states the no-source hole's class, its pair, the this-match scope, and the re-check command, in English", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(withHoles());
+
+      render();
+
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
+      });
+      const line = within(region).getByText(
+        ui.en.abilityMatrixNoSourceCoverageLine(HOLES.noSource),
+      );
+      expect(line.textContent).toContain("Neutral creeps");
+      expect(line.textContent).toContain("Roshan");
+      expect(line.textContent).toContain("Tormentor");
+      expect(line.textContent).toContain("4");
+      expect(line.textContent).toContain("50");
+      expect(line.textContent).toContain("this match");
+      expect(line.textContent).toContain("pnpm effect-matrix:coverage");
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+
+  it("still renders the illusion sentence and the polarity refusal with their own pairs, in English", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(withHoles());
+
+      render();
+
+      const region = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixHeading,
+      });
+      expect(
+        within(region).getByText(
+          ui.en.abilityMatrixIllusionCoverageLine(HOLES.illusion),
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(region).getByText(
+          ui.en.abilityMatrixPolarityRefusal(HOLES.typedFlag),
+        ),
+      ).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+});
+
 describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion 8)", () => {
   const WIDE_MATRIX: api.AbilityMatrix = {
     ...EMPTY_MATRIX,

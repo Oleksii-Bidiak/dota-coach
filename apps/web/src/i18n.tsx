@@ -560,6 +560,21 @@ export interface UiStrings {
    * missing cannot decide whether to trust the total. `wholeMatch` is an
    * optional forward-compat qualifier 07.1-04's window will set — unused
    * today, so no call site passes it yet.
+   *
+   * **The unnamed and no-source lines are CLASS statements (07.1-06.1 Task
+   * 2, founder ruling 2026-09-05).** Each names what its entries ARE — map
+   * furniture (auras from towers, the fountain, the road) for the unnamed
+   * hole, neutral creeps/Roshan/the Tormentor for the no-source one — over a
+   * distribution `pnpm effect-matrix:coverage` measures into
+   * `docs/generated/effect-matrix-coverage-<matchId>.json`, never a
+   * hand-copied enumeration. That is the exact failure
+   * `.planning/STATE.md`'s own prose breakdown of the unnamed hole
+   * committed: its named modifiers do not sum to the remainder it then
+   * states. A reader who wants the breakdown runs the named command; no
+   * count from the composition is copied into either string here, a
+   * comment, or this TSDoc — not even as an illustration. The illusion line
+   * below keeps its own wording unchanged — it names the ONE genuine hole of
+   * the three.
    */
   abilityMatrixUnnamedCoverageLine: (
     pair: CoveragePair,
@@ -1036,11 +1051,11 @@ const en: UiStrings = {
   abilityMatrixModeCount: "Count",
   abilityMatrixCountValue: (count) => `×${count}`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
-    `No ability name: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+    `Map auras — towers, the fountain, the road — not hero abilities: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry no ability name${wholeMatch === false ? " (windowed)" : ""}. Composition: pnpm effect-matrix:coverage.`,
   abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>
     `Bearer is an illusion, not the hero: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
   abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
-    `No known source: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+    `Neutral creeps, Roshan and the Tormentor — not heroes: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry no hero source in this match${wholeMatch === false ? " (windowed)" : ""}. A unit under a player's control landing here would be a real hole — on this match none did. Composition: pnpm effect-matrix:coverage.`,
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Not claimed: whether an effect helped or hurt. Only ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry an unambiguous typed flag${wholeMatch === false ? " (windowed)" : ""} — team relation is a strong heuristic, not a referee. A per-ability table is deferred; see docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Time window",
@@ -1476,11 +1491,11 @@ const uk: UiStrings = {
   abilityMatrixCountValue: (count) =>
     `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
-    `Без назви здібності: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+    `Аури карти — вежі, фонтан, дорога — не здібності героїв: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без назви здібності${wholeMatch === false ? " (у вікні)" : ""}. Склад: pnpm effect-matrix:coverage.`,
   abilityMatrixIllusionCoverageLine: (pair, wholeMatch) =>
     `Носій — ілюзія, а не герой: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
   abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
-    `Без відомого джерела: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+    `Нейтрали, Рошан і Тормент — не герої: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без героя-джерела в цьому матчі${wholeMatch === false ? " (у вікні)" : ""}. Юніт під контролем гравця тут був би справжньою прогалиною — у цьому матчі таких немає. Склад: pnpm effect-matrix:coverage.`,
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Не стверджується: чи ефект допоміг, чи зашкодив. Лише ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів мають однозначний тип-прапор напрямку${wholeMatch === false ? " (у вікні)" : ""} — приналежність до команди є сильною евристикою, але не суддею. Таблиця по кожній здібності відкладена; див. docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Часове вікно",
