@@ -77,9 +77,10 @@ const IN_USE = [
   // 07.1-06.1 Task 4 — an expanded ability row's per-target breakdown, the
   // first screen to use this component.
   "RelationBreakdown",
-  // 07.1-06.1 Task 3 — the ability × hero matrix's three relation panels
-  // (self/ally/enemy), the first screen to use this component.
-  "RelationPanel",
+  // 07.1-06.5 Task 2 — the merged ability × hero matrix's per-cell caster-
+  // relation colour, replacing RelationPanel (deleted — no consumer left
+  // once the three relation panels became one table).
+  "RelationValue",
   "SectionHeading",
   // «Вхід і матчі»'s canonical header strip (SPEC-0075 Phase 1b).
   "StatCell",

@@ -66,14 +66,15 @@ export { Quote, type QuoteProps } from "./Quote";
 export { Radio, type RadioProps } from "./Radio";
 // The relation colour-palette module is deliberately NOT exported, for the
 // same reason `tones.ts` is not — see the comment near the bottom of this
-// file. `RelationPanel`/`RelationBreakdown` below are the only places its
-// classes reach a screen.
+// file. `RelationValue`/`RelationBreakdown` below are the only places its
+// classes reach a screen (07.1-06.5 Task 2 — `RelationPanel` deleted, no
+// consumer left after the effects matrix merged into one table).
 export {
   RelationBreakdown,
   type RelationBreakdownProps,
   type RelationBreakdownRow,
 } from "./RelationBreakdown";
-export { RelationPanel, type RelationPanelProps } from "./RelationPanel";
+export { RelationValue, type RelationValueProps } from "./RelationValue";
 export type { ReportLayout } from "./reportLayout";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
 export { Select, type SelectOption, type SelectProps } from "./Select";
@@ -95,8 +96,8 @@ export { VerdictBand, type VerdictBandProps } from "./VerdictBand";
 // maps is a caller that can pick its own colour, which is the thing
 // `.claude/rules/frontend.md` bans. Components take a tone; only they know what
 // one looks like. The relation colour-palette module (07.1-06.1 Task 3) is
-// withheld for the same reason — `RelationPanel`/`RelationBreakdown` are the
-// only places its classes reach a screen.
+// withheld for the same reason — `RelationValue`/`RelationBreakdown` are the
+// only places its classes reach a screen (07.1-06.5 Task 2).
 export {
   ThemeToggle,
   type ThemeName,

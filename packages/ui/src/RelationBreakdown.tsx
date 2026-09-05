@@ -4,6 +4,13 @@ import { RELATION_BAR_BG, type CasterRelation } from "./casterRelationPalette";
 export interface RelationBreakdownRow {
   /** The target's own display name — already resolved by the caller. */
   name: string;
+  /**
+   * This row's OWN relation (07.1-06.5 Task 2) — moved off the component and
+   * onto each row, because a merged table's row can target allies and
+   * enemies at once: a single component-level relation would paint an enemy
+   * target the friendly colour. Each row's track is coloured independently.
+   */
+  relation: CasterRelation;
   /** The rounded percentage, already formatted (e.g. "41.0%") — Task 5's rounding contract. */
   shareLabel: string;
   /** The absolute value, already formatted (e.g. "51" or "3.2s"). */
@@ -13,8 +20,7 @@ export interface RelationBreakdownRow {
 }
 
 export interface RelationBreakdownProps {
-  relation: CasterRelation;
-  /** The list's own accessible name — e.g. the panel heading this breakdown belongs to. */
+  /** The list's own accessible name — e.g. the ability row this breakdown belongs to. */
   label: string;
   rows: readonly RelationBreakdownRow[];
 }
@@ -36,15 +42,13 @@ export interface RelationBreakdownProps {
  * relation) on one component, which is the drift Task 3's threat register
  * (`T-7.1-06.1-C`) exists to name.
  *
- * Colour comes from `casterRelationPalette`'s bar entry — this is the
- * SECOND consumer of that map (`RelationPanel` is the first), which is why
- * the map is a module rather than a constant folded into one component.
+ * Colour comes from `casterRelationPalette`'s bar entry, read PER ROW
+ * (07.1-06.5 Task 2 — previously one relation for the whole list, now each
+ * row's own `relation` field) — this is the SECOND consumer of that map
+ * (`RelationValue` is the first), which is why the map is a module rather
+ * than a constant folded into one component.
  */
-export function RelationBreakdown({
-  relation,
-  label,
-  rows,
-}: RelationBreakdownProps) {
+export function RelationBreakdown({ label, rows }: RelationBreakdownProps) {
   return (
     <ul aria-label={label} className="flex flex-col gap-1.5">
       {rows.map((row) => (
@@ -55,7 +59,7 @@ export function RelationBreakdown({
           <span className="flex h-1.5 flex-1 border border-hairline bg-raised">
             <span
               aria-hidden="true"
-              className={RELATION_BAR_BG[relation]}
+              className={RELATION_BAR_BG[row.relation]}
               style={{ width: `${row.share * 100}%` }}
             />
           </span>

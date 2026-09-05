@@ -22,8 +22,10 @@
  *
  * Withheld from `index.ts`, exactly as `tones.ts` is (see the comment there):
  * a caller that can import this map is a caller that can pick its own
- * colour. `RelationPanel` and `RelationBreakdown` are the only places these
- * classes ever reach a screen.
+ * colour. `RelationValue` and `RelationBreakdown` are the only places these
+ * classes ever reach a screen (07.1-06.5 Task 2 — `RelationPanel`, the
+ * original third consumer, is deleted: a merged table has no per-panel
+ * region left to colour, only per-cell and per-breakdown-row values).
  */
 export type CasterRelation = "self" | "ally" | "enemy";
 

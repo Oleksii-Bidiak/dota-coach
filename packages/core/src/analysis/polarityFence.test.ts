@@ -174,17 +174,20 @@ describe("the polarity fence — the renderer (AbilityMatrixTable.tsx)", () => {
     },
   );
 
-  // 07.1-06.1 Task 3 (founder ruling 2026-09-05, item 2) REPLACES the
-  // previous positive assertion here, which pinned a neutral mark — red and
-  // green make that assertion false on purpose. The new one states what IS
-  // true, and is stronger for being a SHAPE rather than a literal: the
-  // renderer imports the shared panel component and hands it the relation,
-  // so the colour it displays is a total function of the relation and of
-  // nothing else. This is not an assertion about which colours exist — that
-  // is the THIRD describe block below, over the colour modules themselves.
-  it("hands the relation to RelationPanel rather than choosing a colour itself", () => {
-    expect(code).toContain("RelationPanel");
+  // 07.1-06.5 Task 2 REPLACES the previous assertion here, which named
+  // `RelationPanel` — deleted in this same wave once the three relation
+  // panels merged into one table. The new one states what IS true and is
+  // stronger for being a SHAPE rather than a literal: the renderer hands a
+  // relation to a `packages/ui` component (per cell, via `RelationValue`;
+  // per breakdown row, via `RelationBreakdown`) rather than choosing a
+  // colour itself. This is not an assertion about which colours exist —
+  // that is the THIRD describe block below, over the colour modules
+  // themselves.
+  it("hands the relation to RelationValue/RelationBreakdown rather than choosing a colour itself", () => {
+    expect(code).toContain("RelationValue");
     expect(code).toContain("relation={relation}");
+    expect(code).toContain("RelationBreakdown");
+    expect(code).not.toContain("RelationPanel");
     // Never a colour class or a colour-map import IN THIS FILE — the whole
     // point of the move.
     expect(code).not.toContain("casterRelationPalette");
@@ -222,8 +225,15 @@ function isTestFile(path: string): boolean {
  * (`casterRelationPalette.ts` defines the map; it cannot "import" itself)
  * or IMPORTS it — either way, it is a module that renders a colour keyed on
  * the caster relation, exactly the population this half exists to fence.
- * Today this finds `casterRelationPalette.ts` and `RelationPanel.tsx`; a
- * module added later joins automatically, with no edit to this file.
+ *
+ * **Corrected 07.1-06.5 Task 2 — this comment was stale.** It named only
+ * `casterRelationPalette.ts` and `RelationPanel.tsx`, but `RelationBreakdown.tsx`
+ * has ALSO been in the discovered set since 07.1-06.1 (it imports the
+ * palette's bar entry) — the comment simply never said so. Today, after
+ * `RelationPanel.tsx` is deleted and `RelationValue.tsx` takes its place as
+ * the per-cell consumer, this finds `casterRelationPalette.ts`,
+ * `RelationBreakdown.tsx` and `RelationValue.tsx` — three modules. A module
+ * added later joins automatically, with no edit to this file.
  */
 function isColourModule(path: string, rawSource: string): boolean {
   if (isTestFile(path)) return false;
