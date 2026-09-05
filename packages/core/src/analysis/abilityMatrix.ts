@@ -148,3 +148,81 @@ export function casterRelation(
   if (sourceHeroId === bearerHeroId) return "self";
   return sourceTeam === bearerTeam ? "ally" : "enemy";
 }
+
+/** {@link abilityMatrixCellAt}'s result — the cell together with the block it was found in, so a caller never has to re-derive the relation from a lookup that already knows it. */
+export interface AbilityMatrixCellLookup {
+  readonly cell: AbilityMatrixCell;
+  readonly relation: CasterRelation;
+}
+
+/**
+ * Reads back which relation block a hero's cell already landed in, for ONE
+ * row — it does **not** classify anything. {@link casterRelation} stays the
+ * ONE classifier, applied once by `effectMatrix.ts` at build time, when a
+ * cell is first written; this only looks up which of the three blocks a
+ * cell is already sitting in, given the row and a hero id. There is no
+ * second definition of «ally» here.
+ *
+ * That reuse is licensed by a measurement, not an assumption: on the live
+ * `8978267656` payload, 2026-09-05, 409 distinct (row, bearer) pairs exist
+ * across all three blocks, **0** of them present in more than one block, and
+ * **0** disagreeing with the relation independently re-derived from the two
+ * hero ids and their team flags. `self`/`ally`/`enemy` is therefore a
+ * PARTITION of one dataset — a structural property of `casterRelation`
+ * itself (it reads only `sourceHeroId`/`bearerHeroId`/`sourceTeam`/
+ * `bearerTeam`, and a hero does not change team mid-match), not a
+ * coincidence of this one match.
+ *
+ * That invariant is a property of the FINDER, not something this function
+ * can enforce on a hand-built row, so the scan order below is deterministic
+ * and documented: `self`, then `ally`, then `enemy`. A row that (only a
+ * hand-built fixture could) place the same hero in two blocks still gets a
+ * stable, repeatable answer — and a reader who finds one in the wild should
+ * read this comment as "the finder broke its own invariant", not as a bug
+ * in this lookup.
+ */
+export function abilityMatrixCellAt(
+  row: AbilityMatrixRow,
+  heroId: number,
+): AbilityMatrixCellLookup | undefined {
+  const bearerKey = String(heroId);
+  const scanOrder: readonly CasterRelation[] = ["self", "ally", "enemy"];
+  for (const relation of scanOrder) {
+    const cell = row.cells[relation][bearerKey];
+    if (cell !== undefined) return { cell, relation };
+  }
+  return undefined;
+}
+
+/**
+ * The row's total across all three relation blocks, as a cell of the same
+ * shape `row.totals[relation]` already uses — the number a merged table's
+ * single «усього» column reads, exactly `totals.self + totals.ally +
+ * totals.enemy` because the three blocks partition the row's cells (see
+ * {@link abilityMatrixCellAt}'s own measurement).
+ *
+ * `count` sums unconditionally — it is never optional. `totalSeconds` is the
+ * part to get right: optional in, optional out, **never coerced through
+ * zero**. This is a DISPLAY total, not an ordering key — contrast
+ * `effectMatrix.ts`'s own `orderingSeconds`, which deliberately treats an
+ * absent block total as `0` for sort purposes. Copying that here would be
+ * silently wrong: a row that never closed a single span would print
+ * `0.0 с` where today (and after this function) it prints an em dash. A
+ * block with a count and no closed span contributes to the count and not to
+ * the seconds.
+ */
+export function abilityMatrixRowTotal(
+  row: AbilityMatrixRow,
+): AbilityMatrixCell {
+  const blocks: readonly CasterRelation[] = ["self", "ally", "enemy"];
+  let count = 0;
+  let totalSeconds: number | undefined;
+  for (const relation of blocks) {
+    const block = row.totals[relation];
+    count += block.count;
+    if (block.totalSeconds !== undefined) {
+      totalSeconds = (totalSeconds ?? 0) + block.totalSeconds;
+    }
+  }
+  return { count, totalSeconds };
+}

@@ -1,8 +1,5 @@
-import type {
-  AbilityMatrixCell,
-  AbilityMatrixRow,
-  CasterRelation,
-} from "./abilityMatrix";
+import { abilityMatrixCellAt, abilityMatrixRowTotal } from "./abilityMatrix";
+import type { AbilityMatrixCell, AbilityMatrixRow } from "./abilityMatrix";
 
 /**
  * The lens over the ability × hero matrix that answers «show me only what
@@ -16,16 +13,22 @@ import type {
  * correction of 2026-09-05 stands: «там усі 10, просто проскролено вниз.
  * тому і кажу, треба матрицю на усіх 10.» `summariseEffectMatrix` still runs
  * over the whole roster and the response still carries all ten heroes — this
- * function only decides which ALREADY-BUILT rows a caller renders in ONE
- * relation panel, for ONE selected hero, in ONE direction. Nothing here
- * reaches into the finder or narrows what is computed.
+ * function only decides which ALREADY-BUILT rows a caller renders, for ONE
+ * selected hero, in ONE direction. Nothing here reaches into the finder or
+ * narrows what is computed.
  *
- * **Both directions read the SAME `casterRelation` classification already
- * stored on the row's blocks** (`abilityMatrix.ts`'s own `casterRelation`
- * function, applied once, by `effectMatrix.ts`, at build time) — there is no
- * second classifier here and no second definition of «ally». The direction
- * only changes which hero is fixed (the caster or the bearer) and which
- * total the rows are ordered by; it never re-derives self/ally/enemy.
+ * **No relation parameter (07.1-06.5 Task 1) — one merged table, not one
+ * panel per relation.** `self`/`ally`/`enemy` is a partition of one dataset
+ * (see `abilityMatrixCellAt`'s own measurement in `abilityMatrix.ts`), so a
+ * caller no longer asks this lens for ONE relation's rows; it asks for every
+ * row that matches the direction, and reads each cell's relation back via
+ * `abilityMatrixCellAt` at render time. Both directions still read the SAME
+ * `casterRelation` classification already stored on the row's blocks
+ * (`abilityMatrix.ts`'s own `casterRelation` function, applied once, by
+ * `effectMatrix.ts`, at build time) — there is no second classifier here and
+ * no second definition of «ally». The direction only changes which hero is
+ * fixed (the caster or the bearer) and which total the rows are ordered by;
+ * it never re-derives self/ally/enemy.
  *
  * Pure per `.claude/rules/core-portability.md` — plain data in, plain data
  * out, no `node:*`, no DOM, no network, tests included.
@@ -102,35 +105,44 @@ function compareByOrderingValue(
 }
 
 /**
- * Returns the rows to render for ONE relation panel, for ONE selected hero,
- * in ONE direction. See the module comment for what "lens, not a narrower
- * computation" means, and why both directions share one classifier.
+ * Returns every row to render, for ONE selected hero, in ONE direction — the
+ * whole merged table, never one relation's slice of it. See the module
+ * comment for what "lens, not a narrower computation" means, and why both
+ * directions share one classifier.
+ *
+ * **`as-caster`** keeps every row this hero applied (`row.sourceHeroId ===
+ * lens.heroId`), ordered by the row's WHOLE-TABLE total in the current mode
+ * (`abilityMatrixRowTotal`) — every row shown was applied BY the selected
+ * hero, so the row's own total is the quantity being compared.
+ *
+ * **`as-bearer`** keeps every row holding a cell for this hero in ANY block
+ * (`abilityMatrixCellAt`), ordered by that hero's OWN cell value, wherever
+ * it lives — every row shown touched him, and that one cell is the quantity
+ * he is reading for.
  */
 export function selectAbilityMatrixRows(
   rows: readonly AbilityMatrixRow[],
-  relation: CasterRelation,
   lens: AbilityMatrixLens,
 ): readonly AbilityMatrixRow[] {
   if (lens.direction === "as-caster") {
     const matched = rows
       .filter((row) => row.sourceHeroId === lens.heroId)
-      .filter((row) => Object.keys(row.cells[relation]).length > 0)
       .map((row) => ({
         row,
-        value: valueFor(row.totals[relation], lens.mode),
+        value: valueFor(abilityMatrixRowTotal(row), lens.mode),
       }));
     matched.sort(compareByOrderingValue);
     return matched.map((entry) => entry.row);
   }
 
-  // "as-bearer" — the selected hero is fixed as the BEARER, whoever cast it.
-  const bearerKey = String(lens.heroId);
-  const matched = rows
-    .filter((row) => row.cells[relation][bearerKey] !== undefined)
-    .map((row) => ({
-      row,
-      value: valueFor(row.cells[relation][bearerKey], lens.mode),
-    }));
+  // "as-bearer" — the selected hero is fixed as the BEARER, whoever cast it,
+  // wherever the cell landed.
+  const matched: { row: AbilityMatrixRow; value: number | undefined }[] = [];
+  for (const row of rows) {
+    const lookup = abilityMatrixCellAt(row, lens.heroId);
+    if (lookup === undefined) continue;
+    matched.push({ row, value: valueFor(lookup.cell, lens.mode) });
+  }
   matched.sort(compareByOrderingValue);
   return matched.map((entry) => entry.row);
 }

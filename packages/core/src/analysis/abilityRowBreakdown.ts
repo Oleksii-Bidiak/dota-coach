@@ -1,3 +1,4 @@
+import { abilityMatrixCellAt, abilityMatrixRowTotal } from "./abilityMatrix";
 import type {
   AbilityMatrixCell,
   AbilityMatrixRow,
@@ -14,6 +15,12 @@ import type {
  * loosened elsewhere (Task 3) — this file reads their OUTPUT (one already-
  * built `AbilityMatrixRow`) and adds no member to either of them.
  *
+ * **No relation parameter (07.1-06.5 Task 1) — a merged table's row can
+ * target both allies and enemies at once**, so this function no longer asks
+ * for one relation's slice; it returns every target the row has a cell for,
+ * ANYWHERE, each entry carrying its own relation (read back via
+ * `abilityMatrixCellAt`, never re-classified).
+ *
  * **`share` is EXACT, never rounded.** Rounding is Task 5's job and happens
  * at the point of display, in `apps/web/src/i18n.tsx` — a rounded value
  * entering `packages/core` would corrupt the measurement criterion C-1 is
@@ -27,12 +34,14 @@ import type {
 /** D-02's toggle, restated locally — `packages/core` does not import `apps/web`'s own `AbilityMatrixMode`. */
 export type AbilityRowBreakdownMode = "duration" | "count";
 
-/** One target's share of an ability row's block total — never a percentage string, that is Task 5's job at display time. */
+/** One target's share of the row's WHOLE-ROW total — never a percentage string, that is Task 5's job at display time. */
 export interface AbilityRowBreakdownEntry {
   readonly heroId: number;
+  /** The relation this target's cell was found in — read back via `abilityMatrixCellAt`, never re-derived. A merged row's targets can carry different relations from each other. */
+  readonly relation: CasterRelation;
   /** The raw duration (seconds) or count, on `mode`'s own terms. */
   readonly value: number;
-  /** This entry's EXACT, unrounded share of the block's own total — `0` when the block's total is `0`, never a non-number. */
+  /** This entry's EXACT, unrounded share of the row's own whole-row total — `0` when that total is `0`, never a non-number. */
   readonly share: number;
 }
 
@@ -46,36 +55,37 @@ function valueFor(
 }
 
 /**
- * One ability row's per-target breakdown for ONE relation block — the
- * arithmetic behind Task 3's `RelationPanel`/Task 4's `RelationBreakdown`
- * wiring. Heroes with no cell in this block are omitted entirely (never
- * returned with a zero); the returned shares are EXACT and sum to the
- * block's own total's fraction of itself (i.e. to 1, floating-point
- * rounding aside) whenever the total is positive.
+ * One ability row's per-target breakdown across ALL THREE relation blocks —
+ * the arithmetic behind the expanded accordion row. Heroes with no cell
+ * anywhere in this row are omitted entirely (never returned with a zero);
+ * the returned shares are EXACT and sum to 1 (floating-point rounding
+ * aside) whenever the row's whole-row total is positive.
  *
- * `share` is computed against `row.totals[relation]` — the SAME total
- * `AbilityMatrixTable`'s own "усього" column already reads, on
- * `ProgressBar`'s own guarded-divisor discipline: a zero (or entirely
- * unmeasured, i.e. no closed span anywhere in this block) total yields a
- * share of `0` for every entry, never a division result that is not a
- * number.
+ * `share` is computed against the row's WHOLE-ROW total —
+ * `abilityMatrixRowTotal` in `abilityMatrix.ts`, the SAME total
+ * `AbilityMatrixTable`'s own «усього» column already reads, so the number in
+ * the expanded list and the number in the total column are the same number.
+ * On `ProgressBar`'s own guarded-divisor discipline: a zero (or entirely
+ * unmeasured, i.e. no closed span anywhere in the row) total yields a share
+ * of `0` for every entry, never a division result that is not a number.
  */
 export function abilityRowBreakdown(
   row: AbilityMatrixRow,
-  relation: CasterRelation,
   heroIds: readonly number[],
   mode: AbilityRowBreakdownMode,
 ): readonly AbilityRowBreakdownEntry[] {
-  const block = row.cells[relation];
-  const total = valueFor(row.totals[relation], mode) ?? 0;
+  const total = valueFor(abilityMatrixRowTotal(row), mode) ?? 0;
   const divisor = total > 0 ? total : 1;
 
   const entries: AbilityRowBreakdownEntry[] = [];
   for (const heroId of heroIds) {
-    const value = valueFor(block[String(heroId)], mode);
+    const lookup = abilityMatrixCellAt(row, heroId);
+    if (lookup === undefined) continue;
+    const value = valueFor(lookup.cell, mode);
     if (value === undefined) continue;
     entries.push({
       heroId,
+      relation: lookup.relation,
       value,
       share: total > 0 ? value / divisor : 0,
     });
