@@ -1529,3 +1529,62 @@ describe("EffectMatrixSection — the selected hero's column, findable at a glan
     ).toBeInTheDocument();
   });
 });
+
+describe("EffectMatrixSection — the panel that cannot change goes last (07.1-06.3 Task 2, founder ruling 2026-09-05)", () => {
+  /** Each named region's own index among its (shared) parent's children — the structural fact, never a class name or test id. */
+  function panelOrder(
+    matrixSection: HTMLElement,
+    headings: readonly string[],
+  ): number[] {
+    const panels = headings.map((name) =>
+      within(matrixSection).getByRole("region", { name }),
+    );
+    const container = panels[0]!.parentElement!;
+    expect(panels.every((panel) => panel.parentElement === container)).toBe(
+      true,
+    );
+    const siblings = Array.from(container.children);
+    return panels.map((panel) => siblings.indexOf(panel));
+  }
+
+  it("orders the three panels allies, enemies, self in the forward («він діяв») direction — the one panel a toggle cannot change comes last", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const matrixSection = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const [allyIndex, enemyIndex, selfIndex] = panelOrder(matrixSection, [
+      ui.uk.abilityMatrixAllyHeading,
+      ui.uk.abilityMatrixEnemyHeading,
+      ui.uk.abilityMatrixSelfHeading,
+    ]);
+    expect(allyIndex).toBeLessThan(enemyIndex!);
+    expect(enemyIndex).toBeLessThan(selfIndex!);
+  });
+
+  it("keeps self last in the reverse («на нього діяли») direction too, with the reverse trio of headings", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    const matrixSection = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const [allyIndex, enemyIndex, selfIndex] = panelOrder(matrixSection, [
+      ui.uk.abilityMatrixBearerAllyHeading,
+      ui.uk.abilityMatrixBearerEnemyHeading,
+      ui.uk.abilityMatrixBearerSelfHeading,
+    ]);
+    expect(allyIndex).toBeLessThan(enemyIndex!);
+    expect(enemyIndex).toBeLessThan(selfIndex!);
+  });
+});

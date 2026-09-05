@@ -78,7 +78,17 @@ import { optionalNumeric } from "./dataTableHelpers";
  * computes nothing).
  */
 
-const RELATIONS: readonly CasterRelation[] = ["self", "ally", "enemy"];
+/**
+ * Panel order (07.1-06.3 Task 2, founder ruling 2026-09-05): allies, then
+ * enemies, then self — self LAST, always, regardless of direction. A
+ * self-cast has the SAME hero as caster and as bearer, so the self panel is
+ * byte-identical in both readings — it is the one panel a direction toggle
+ * can never change. Putting it FIRST (the pre-07.1-06.3 order) taught the
+ * founder the toggle was broken: he flipped it, looked at the panel that
+ * never moves, and reported that nothing changed. Do not "restore" the
+ * self→ally→enemy progression that looks more natural — it is the defect.
+ */
+const RELATIONS: readonly CasterRelation[] = ["ally", "enemy", "self"];
 
 /** D-02's toggle: which of `AbilityMatrixCell`'s two already-present fields a column reads. */
 export type AbilityMatrixMode = "duration" | "count";
@@ -290,7 +300,8 @@ export function AbilityMatrixTable({
     // app's existing wide breakpoint, on `MatchTimelineView.tsx`'s own
     // idiom (`lg:flex-row`) — a layout change, never a merge of the three
     // match VIEWS, whose addressing SPEC-0060 fixes and this plan does not
-    // touch. Panel order is self, then ally, then enemy — unchanged.
+    // touch. Panel order is `RELATIONS`' own — allies, enemies, self
+    // (07.1-06.3 Task 2, see that constant's own doc comment for why).
     <div className="overflow-x-auto">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {RELATIONS.map((relation) => {
