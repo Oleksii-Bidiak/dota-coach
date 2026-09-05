@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.3 executed and verified on screen; waves 7-8 need RE-PLANNING
+stopped_at: 07.1-06.4 half shipped; horizontal overflow OPEN as window 26; waves 7-8 need RE-PLANNING
 last_updated: "2026-09-05T00:00:00.000Z"
 last_activity: 2026-09-05
 last_activity_desc: 07.1-06.2 executed - the caster is named on screen, C-2 met, rows 267 to 23
@@ -11,8 +11,8 @@ state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
-  total_plans: 95
-  completed_plans: 93
+  total_plans: 96
+  completed_plans: 94
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 9 of 11 — 07.1-06.3 EXECUTED and SEEN ON SCREEN 2026-09-05
+Plan: 10 of 12 — 07.1-06.4 HALF SHIPPED 2026-09-05 (Task 2 landed, Task 1 reverted)
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
 
