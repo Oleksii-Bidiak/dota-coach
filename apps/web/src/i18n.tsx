@@ -709,6 +709,24 @@ export interface UiStrings {
   ) => string;
 }
 
+/**
+ * The one-decimal rounding contract (07.1-06.1 Task 5, founder ruling
+ * 2026-09-05 item 5 — «варто округляти дроби, до десятої або хоча б до
+ * сотої»), LOCAL to this file and shared by both locale blocks below since
+ * the rule is locale-agnostic: an integer prints bare, anything else prints
+ * to exactly one decimal place. Mirrors `packages/core/src/analysis/
+ * progress.ts`'s own `formatValue` shape.
+ *
+ * Rounding happens HERE and nowhere else. `packages/core` keeps exact
+ * values, the API payload keeps exact values, and the generated coverage
+ * artifact keeps integer counts and pairs — rounding any of those would
+ * corrupt the measurement criterion C-1 is checked against
+ * (`.claude/rules/analysis-quality.md`).
+ */
+function oneDecimal(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
 const en: UiStrings = {
   navSurfaces: "App sections",
   navMatchViews: "Match views",
@@ -1056,7 +1074,7 @@ const en: UiStrings = {
   effectsDeclaredColumnLabel: "Declared",
   effectsActualColumnLabel: "Actual",
   effectsPurgedColumnLabel: "Purged",
-  effectsSecondsValue: (seconds) => `${seconds}s`,
+  effectsSecondsValue: (seconds) => `${oneDecimal(seconds)}s`,
   effectsUnverifiedHeading: "Control-duration referee",
   effectsUnverifiedNote:
     "UNVERIFIED — no referee exists yet for control durations from this stream. The closest candidate (net_worth_rank / camps_stacked / stun_duration ties, measured against the game-events layer) killed its own ≥90% agreement bar: stun_duration read 4/140 (2.9%) on the 15-replay corpus (01.5-07, measured 2026-09-02). Every duration above stays unverified until a referee clears that bar.",
@@ -1075,6 +1093,11 @@ const en: UiStrings = {
   abilityMatrixCountValue: (count) => `×${count}`,
   abilityMatrixExpandLabel: (abilityName) => `Expand ${abilityName}`,
   abilityMatrixBreakdownLabel: (heading) => `${heading} breakdown`,
+  // Deliberately NOT routed through `oneDecimal` above: a share must print
+  // to EXACTLY one decimal place always (Task 5's own behaviour contract),
+  // including a whole percentage like 100 — `oneDecimal`'s bare-integer
+  // branch exists for durations, where a whole SECOND is meant to read
+  // without a decimal point, the opposite convention for this value.
   abilityMatrixSharePercentValue: (share) => `${(share * 100).toFixed(1)}%`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>
     `Map auras — towers, the fountain, the road — not hero abilities: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry no ability name${wholeMatch === false ? " (windowed)" : ""}. Composition: pnpm effect-matrix:coverage.`,
@@ -1498,7 +1521,7 @@ const uk: UiStrings = {
   effectsDeclaredColumnLabel: "Заявлено",
   effectsActualColumnLabel: "Фактично",
   effectsPurgedColumnLabel: "Знято",
-  effectsSecondsValue: (seconds) => `${seconds} с`,
+  effectsSecondsValue: (seconds) => `${oneDecimal(seconds)} с`,
   effectsUnverifiedHeading: "Суддя тривалості контролю",
   effectsUnverifiedNote:
     "НЕ ВЕРИФІКОВАНО — судді для тривалостей контролю з цього потоку ще немає. Найближчий кандидат (зв'язки net_worth_rank / camps_stacked / stun_duration проти шару ігрових подій) провалив власну планку згоди ≥90%: stun_duration показав 4/140 (2.9%) на корпусі з 15 реплеїв (01.5-07, виміряно 2026-09-02). Кожна тривалість вище лишається неверифікованою, доки суддя не подолає цю планку.",

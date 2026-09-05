@@ -191,16 +191,26 @@ export function AbilityMatrixTable({
   mode,
 }: AbilityMatrixTableProps) {
   return (
-    <>
-      {RELATIONS.map((relation) => {
-        const heading = headingFor(labels, relation);
-        return (
-          <RelationPanel relation={relation} heading={heading} key={relation}>
-            {/* WR-01: this wrapper inherits the shared overflow-x-auto +
-                min-w- floor every wide table in this codebase already uses
-                (`07.1-CONTEXT.md` § Deferred) — not a new instance of the
-                unresolved rule tension, just this table's own copy of it. */}
-            <div className="overflow-x-auto">
+    // 07.1-06.1 Task 5 (founder ruling 2026-09-05 item 4, «щоб їх можна було
+    // співставляти без переходу») — ONE horizontal rail owns the overflow
+    // for all three panels together, so the PAGE BODY never scrolls
+    // sideways (WR-01: this is the shared overflow-x-auto/min-w- idiom every
+    // wide table in this codebase already uses, `07.1-CONTEXT.md` § Deferred
+    // — not a new instance of the unresolved rule tension). Inside it, the
+    // panels stack in a column at narrow widths and run as a row above the
+    // app's existing wide breakpoint, on `MatchTimelineView.tsx`'s own
+    // idiom (`lg:flex-row`) — a layout change, never a merge of the three
+    // match VIEWS, whose addressing SPEC-0060 fixes and this plan does not
+    // touch. Panel order is self, then ally, then enemy — unchanged.
+    <div className="overflow-x-auto">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        {RELATIONS.map((relation) => {
+          const heading = headingFor(labels, relation);
+          return (
+            <RelationPanel relation={relation} heading={heading} key={relation}>
+              {/* Each panel keeps its own minimum width floor so the ten
+                  hero columns stay readable, whether it is stacked or
+                  running in the row. */}
               <div className="min-w-[960px]">
                 <DataTable
                   label={heading}
@@ -217,10 +227,10 @@ export function AbilityMatrixTable({
                   )}
                 />
               </div>
-            </div>
-          </RelationPanel>
-        );
-      })}
-    </>
+            </RelationPanel>
+          );
+        })}
+      </div>
+    </div>
   );
 }

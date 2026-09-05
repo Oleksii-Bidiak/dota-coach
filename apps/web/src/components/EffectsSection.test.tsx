@@ -87,6 +87,55 @@ describe("EffectsSection (Phase 7, 07-08 — Task 1: hero-to-hero entries)", () 
     ).not.toBeInTheDocument();
   });
 
+  it("prints a whole-second duration with no decimal point, and a fractional one to exactly one decimal place (07.1-06.1 Task 5)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      matchEffectsResponse({
+        entries: [
+          entry({
+            declaredSeconds: 3,
+            actualSeconds: 2.567,
+            purgedSeconds: undefined,
+          }),
+        ],
+      }),
+    );
+
+    render();
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("3 с")).toBeInTheDocument();
+    expect(within(table).getByText("2.6 с")).toBeInTheDocument();
+  });
+
+  it("prints the same rounding in English — whole bare, fractional to one decimal", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+        matchEffectsResponse({
+          entries: [
+            entry({
+              declaredSeconds: 3,
+              actualSeconds: 2.567,
+              purgedSeconds: undefined,
+            }),
+          ],
+        }),
+      );
+
+      renderWithProviders(
+        <LocaleProvider>
+          <EffectsSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+        </LocaleProvider>,
+      );
+
+      const table = await screen.findByRole("table");
+      expect(within(table).getByText("3s")).toBeInTheDocument();
+      expect(within(table).getByText("2.6s")).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+
   it("renders a dash for an open-ended duration, never a zero (D-15)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({

@@ -1,4 +1,8 @@
-import { displayNameForKey, heroName } from "@dotacoach/core";
+import {
+  abilityRowBreakdown,
+  displayNameForKey,
+  heroName,
+} from "@dotacoach/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -789,6 +793,135 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
   });
 });
 
+describe("EffectMatrixSection — three panels side by side, and every fraction rounded (07.1-06.1 Task 5, founder ruling 2026-09-05 items 4/5)", () => {
+  it("renders all three panel regions as siblings of one another, each addressable by its own accessible name", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const matrixSection = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const selfPanel = within(matrixSection).getByRole("region", {
+      name: ui.uk.abilityMatrixSelfHeading,
+    });
+    const allyPanel = within(matrixSection).getByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const enemyPanel = within(matrixSection).getByRole("region", {
+      name: ui.uk.abilityMatrixEnemyHeading,
+    });
+
+    // "Siblings" is a structural fact about the layout the founder asked
+    // for («щоб їх можна було співставляти без переходу») — checked via
+    // element identity, never via a class name or test id.
+    expect(selfPanel.parentElement).not.toBeNull();
+    expect(selfPanel.parentElement).toBe(allyPanel.parentElement);
+    expect(allyPanel.parentElement).toBe(enemyPanel.parentElement);
+  });
+
+  /**
+   * Hero 8 and hero 31 share the ally block 1:2 on BOTH readings — a share
+   * that does NOT round to a whole percentage (33.3% / 66.7%), so the
+   * rounding is provably one decimal place rather than a coincidence.
+   * Both `count` and `totalSeconds` carry the same ratio so the fixture
+   * renders identically regardless of the section's default mode
+   * ("duration" — `EffectMatrixSectionBody`'s own initial state).
+   */
+  function rowWithUnevenAllySplit(): api.AbilityMatrixRow {
+    return matrixRow({
+      cells: {
+        self: {},
+        ally: {
+          "8": { count: 1, totalSeconds: 1 },
+          "31": { count: 2, totalSeconds: 2 },
+        },
+        enemy: {},
+      },
+      totals: {
+        self: { count: 0, totalSeconds: undefined },
+        ally: { count: 3, totalSeconds: 3 },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    });
+  }
+
+  it("prints an expanded row's share to exactly one decimal place with a percent sign — Ukrainian, and the underlying float stays exact in core", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowWithUnevenAllySplit()],
+          heroIds: HERO_IDS,
+          population: 3,
+        },
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+    const disclosure = within(allyBlock).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+    });
+    await user.click(disclosure);
+
+    expect(within(allyBlock).getByText("66.7%")).toBeInTheDocument();
+    expect(within(allyBlock).getByText("33.3%")).toBeInTheDocument();
+
+    // Same fixture, read directly off the core finder: the share is the
+    // EXACT unrounded fraction, never 66.7/100 or 0.667 — the rounding
+    // above is provably display-only.
+    const entries = abilityRowBreakdown(
+      rowWithUnevenAllySplit(),
+      "ally",
+      HERO_IDS,
+      "count",
+    );
+    const hero31 = entries.find((entry) => entry.heroId === 31);
+    const hero8 = entries.find((entry) => entry.heroId === 8);
+    expect(hero31?.share).toBe(2 / 3);
+    expect(hero8?.share).toBe(1 / 3);
+  });
+
+  it("prints the same one-decimal share in English", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      const user = userEvent.setup();
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+        response({
+          matrix: {
+            ...EMPTY_MATRIX,
+            rows: [rowWithUnevenAllySplit()],
+            heroIds: HERO_IDS,
+            population: 3,
+          },
+        }),
+      );
+
+      render();
+
+      const allyBlock = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixAllyHeading,
+      });
+      const abilityName = displayNameForKey("drow_ranger_trueshot")!;
+      const disclosure = within(allyBlock).getByRole("button", {
+        name: ui.en.abilityMatrixExpandLabel(abilityName),
+      });
+      await user.click(disclosure);
+
+      expect(within(allyBlock).getByText("66.7%")).toBeInTheDocument();
+      expect(within(allyBlock).getByText("33.3%")).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+});
+
 describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion 8)", () => {
   const WIDE_MATRIX: api.AbilityMatrix = {
     ...EMPTY_MATRIX,
@@ -821,6 +954,19 @@ describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion
   // both at once. The debounce is 300ms in real time — waiting past it with
   // `waitFor` (which itself uses real timers here) is simpler than mixing
   // fake and real clocks and just as effective a proof.
+
+  it("renders exactly one window group on the effects view — a count, not a presence check (07.1-06.1 Task 5)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ matrix: WIDE_MATRIX }),
+    );
+
+    renderWindowed();
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+
+    expect(
+      screen.getAllByRole("group", { name: ui.uk.matchWindowGroupLabel }),
+    ).toHaveLength(1);
+  });
 
   it("costs at most one request per gesture, never one per pixel", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
