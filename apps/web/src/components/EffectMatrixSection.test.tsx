@@ -1428,3 +1428,104 @@ describe("EffectMatrixSection — the three defects the rendered screen exposed 
     expect(within(allyBlock).getByText("ability_no_span")).toBeInTheDocument();
   });
 });
+
+describe("EffectMatrixSection — the selected hero's column, findable at a glance (07.1-06.3 Task 1, founder ruling 2026-09-05)", () => {
+  it("marks the selected hero's own header in every panel — and only that hero's", async () => {
+    // response()'s DEFAULT_ROSTER marks hero 14 (Pudge) as the viewer, so 14
+    // is the default selected hero (EffectMatrixSectionBody's own lazy init).
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    for (const headingName of [
+      ui.uk.abilityMatrixSelfHeading,
+      ui.uk.abilityMatrixAllyHeading,
+      ui.uk.abilityMatrixEnemyHeading,
+    ]) {
+      const panel = await screen.findByRole("region", { name: headingName });
+      expect(
+        within(panel).getByRole("columnheader", {
+          name: heroName(14),
+          current: true,
+        }),
+      ).toBeInTheDocument();
+      // A mark on every column would mark nothing — the same query rejects
+      // an unselected hero's header in the same panel.
+      expect(
+        within(panel).queryByRole("columnheader", {
+          name: heroName(8),
+          current: true,
+        }),
+      ).not.toBeInTheDocument();
+    }
+  });
+
+  it("keeps the mark on the same hero's column after switching direction", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    expect(
+      within(allyBlock).getByRole("columnheader", {
+        name: heroName(14),
+        current: true,
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    // Same DOM section (RelationPanel's own key="ally"), now carrying the
+    // reverse heading — the mark must still be on hero 14's column.
+    const bearerAllyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixBearerAllyHeading,
+    });
+    expect(
+      within(bearerAllyBlock).getByRole("columnheader", {
+        name: heroName(14),
+        current: true,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("still renders all ten hero columns when a hero is selected — the mark makes one findable, it does not narrow the grid", async () => {
+    const TEN_HERO_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow({ sourceHeroId: 1 })],
+          heroIds: TEN_HERO_IDS,
+          population: 1,
+        },
+        roster: TEN_HERO_IDS.map((heroId, index) => ({
+          heroId,
+          isRadiant: index < 5,
+          isViewer: heroId === 1,
+        })),
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const table = within(allyBlock).getByRole("table");
+    // ability + 10 hero columns + total.
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(12);
+    expect(
+      within(table).getByRole("columnheader", {
+        name: heroName(1),
+        current: true,
+      }),
+    ).toBeInTheDocument();
+  });
+});

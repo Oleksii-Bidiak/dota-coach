@@ -79,6 +79,24 @@
   --color-relation-friendly-line: #2c5f3d;
   --color-relation-friendly-fill: #0c1a12;
 
+  /*
+   * ---- selection axis: colour names WHICH COLUMN is picked, never a verdict ----
+   * 07.1-06.3 Task 1 — the selected hero's column, findable at a glance
+   * (`AbilityMatrixTable.tsx`). A THIRD axis, smaller than the tones and the
+   * relation axis above: it names WHICH column carries the hero the reader
+   * picked, never whether a number is good or bad (D-05 untouched — this is
+   * not a verdict) and never who cast an effect (the relation axis is a
+   * different claim about a different thing — a whole PANEL, not one
+   * column). The VALUES are the SAME material `--color-accent` already
+   * uses — copied, not invented, so this speaks the same "this is the one"
+   * language `Radio`'s own checked state already does (`border-accent`,
+   * `bg-accent`): a selected table column and a selected radio option are
+   * the same kind of fact. Only the NAME differs, because the components
+   * differ.
+   */
+  --color-selected: #7dff9b;
+  --color-selected-fill: #0f2417;
+
   --color-scrim: rgb(7 10 9 / 0.86);
 
   /*
@@ -231,6 +249,10 @@
   --color-relation-friendly: #186433;
   --color-relation-friendly-line: #9dc6ab;
   --color-relation-friendly-fill: #dff0e4;
+
+  /* Same material as --color-accent in this theme, for the same reason the dark block states. */
+  --color-selected: #1b7a3e;
+  --color-selected-fill: #dff0e4;
 
   --color-scrim: rgb(14 20 17 / 0.42);
 

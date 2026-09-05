@@ -55,6 +55,14 @@ import { optionalNumeric } from "./dataTableHelpers";
  * named function in core, the same discipline `expansionFor` already keeps
  * with `abilityRowBreakdown`.
  *
+ * **`lens.heroId`'s own column carries a SELECTED mark, in every panel and
+ * both directions (07.1-06.3 Task 1, founder ruling 2026-09-05: «лишити всі
+ * 10, підсвітити його»).** `columnsFor` compares each hero column's own id
+ * against `lens.heroId` and hands the result to `DataColumn.selected` —
+ * `DataTable` (`@dotacoach/ui`) owns the actual mark (a token surface tint
+ * plus a header treatment, announced via `aria-current`), never this file.
+ * All ten columns keep rendering; only the reader's own hero is marked.
+ *
  * **The `mode` prop (D-02) switches every cell — and the total column —
  * between the seconds total and the occurrence count for the SAME
  * `AbilityMatrixCell`.** Both numbers are already on the response this
@@ -166,6 +174,7 @@ function columnsFor(
   heroIds: readonly number[],
   labels: AbilityMatrixLabels,
   mode: AbilityMatrixMode,
+  selectedHeroId: number,
 ): DataColumn<AbilityMatrixRow>[] {
   const format = mode === "duration" ? labels.seconds : labels.count;
   const heroColumns = heroIds.map((heroId) =>
@@ -174,6 +183,11 @@ function columnsFor(
       labels.heroName(heroId),
       (row) => cellValueFor(cellFor(row, relation, heroId), mode),
       format,
+      // 07.1-06.3 Task 1 — the selected hero's own column, findable at a
+      // glance in every panel and both directions (founder ruling
+      // 2026-09-05: «лишити всі 10, підсвітити його»). All ten columns
+      // still render; only this one carries the mark.
+      heroId === selectedHeroId,
     ),
   );
   return [
@@ -303,7 +317,13 @@ export function AbilityMatrixTable({
                   // sees the heading exactly once.
                   label={labels.tableName(heading)}
                   hideCaption
-                  columns={columnsFor(relation, heroIds, labels, mode)}
+                  columns={columnsFor(
+                    relation,
+                    heroIds,
+                    labels,
+                    mode,
+                    lens.heroId,
+                  )}
                   rows={panelRows}
                   rowKey={rowKeyFor}
                   empty={labels.lensEmpty}

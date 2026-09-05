@@ -8,6 +8,17 @@ export interface DataColumn<Row> {
   align?: "left" | "right";
   /** The cell's content. Given the row, so a column can compose. */
   render: (row: Row) => ReactNode;
+  /**
+   * This column carries the reader's SELECTED subject — never a verdict
+   * about the numbers in it (07.1-06.3 Task 1, `AbilityMatrixTable.tsx`'s
+   * selected hero column). Absent/false ⇒ byte-identical to every existing
+   * caller. The caller states the MEANING; this component decides the
+   * markup — a surface tint reaching both the header and every body cell of
+   * the column, an extra ink-plus-border header treatment, and
+   * `aria-current="true"` on the header so a screen reader hears it too,
+   * never only a colour.
+   */
+  selected?: boolean;
 }
 
 /**
@@ -100,6 +111,13 @@ export interface DataTableProps<Row> {
  * viewport-dependent decision is a named parameter never resolved inside
  * this package, and a width that reads comfortably is exactly that kind of
  * decision — it lives with the caller, in `apps/web`.
+ *
+ * **A column can carry `selected` (07.1-06.3 Task 1)** — the caller states
+ * which column holds the reader's own chosen subject; this component paints
+ * the mark (a `--color-selected-fill` tint on every cell of that column plus
+ * an ink-and-border header treatment) and announces it with
+ * `aria-current="true"` on the header cell, never a colour alone. Absent on
+ * every column ⇒ byte-identical to every existing caller.
  */
 export function DataTable<Row>({
   label,
@@ -144,9 +162,12 @@ export function DataTable<Row>({
             <th
               key={column.key}
               scope="col"
-              className={`bg-panel px-3.5 py-2.5 font-mono text-label-sm font-normal tracking-label-sm text-dim uppercase ${
-                column.align === "right" ? "text-right" : "text-left"
-              }`}
+              aria-current={column.selected ? "true" : undefined}
+              className={`px-3.5 py-2.5 font-mono text-label-sm font-normal tracking-label-sm uppercase ${
+                column.selected
+                  ? "bg-selected-fill text-selected border-b-2 border-selected"
+                  : "bg-panel text-dim"
+              } ${column.align === "right" ? "text-right" : "text-left"}`}
             >
               {column.label}
             </th>
@@ -178,7 +199,9 @@ export function DataTable<Row>({
                   {columns.map((column, columnIndex) => (
                     <td
                       key={column.key}
-                      className={`bg-panel px-3.5 py-2.5 text-body ${
+                      className={`px-3.5 py-2.5 text-body ${
+                        column.selected ? "bg-selected-fill" : "bg-panel"
+                      } ${
                         column.mono
                           ? "font-mono text-copy-2xs tabular-nums"
                           : "text-copy-sm"

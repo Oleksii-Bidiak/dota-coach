@@ -225,3 +225,48 @@ describe("DataTable — per-instance expansion targets (07.1-06.2 Task 4, defect
     );
   });
 });
+
+describe("DataTable — the selected column mark (07.1-06.3 Task 1)", () => {
+  it("announces a selected column's header via aria-current, and leaves an unselected header with no such attribute", () => {
+    const columnsWithSelection: DataColumn<Row>[] = [
+      { key: "name", label: "Name", render: (row) => row.name },
+      {
+        key: "value",
+        label: "Value",
+        render: (row) => String(row.value),
+        selected: true,
+      },
+    ];
+    render(
+      <DataTable
+        label="Test table"
+        columns={columnsWithSelection}
+        rows={ROWS}
+        rowKey={(row) => row.id}
+        empty="Nothing here"
+      />,
+    );
+
+    // Found by the accessible query the acceptance criteria names — never a
+    // CSS class or DOM structure.
+    expect(
+      screen.getByRole("columnheader", { name: "Value", current: true }),
+    ).toBeInTheDocument();
+    // A mark everything carries marks nothing: the SAME query rejects the
+    // unselected header, and the header carries no aria-current at all.
+    expect(
+      screen.queryByRole("columnheader", { name: "Name", current: true }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Name" }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("with no column marked selected, no header carries aria-current — every existing caller renders unchanged", () => {
+    renderTable(true);
+
+    for (const header of screen.getAllByRole("columnheader")) {
+      expect(header).not.toHaveAttribute("aria-current");
+    }
+  });
+});

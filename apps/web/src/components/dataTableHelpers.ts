@@ -19,18 +19,26 @@ import type { DataColumn } from "@dotacoach/ui";
  * `format` defaults to `.toLocaleString()` (whole numbers, ScoreboardSection's
  * own use) — a caller with a different unit (seconds, a duration) passes its
  * own formatter rather than this module guessing one.
+ *
+ * `selected` (07.1-06.3 Task 1) rides straight through to `DataColumn.selected` —
+ * this factory computes nothing about it, only forwards what the caller
+ * already knows (a hero id matching the lens, say). Defaults to `false`, so
+ * every existing call site renders exactly as it did before this parameter
+ * existed.
  */
 export function optionalNumeric<Row>(
   key: string,
   label: string,
   read: (row: Row) => number | undefined,
   format: (value: number) => string = (value) => value.toLocaleString(),
+  selected = false,
 ): DataColumn<Row> {
   return {
     key,
     label,
     mono: true,
     align: "right",
+    selected,
     render: (row) => {
       const value = read(row);
       return value === undefined ? "—" : format(value);
