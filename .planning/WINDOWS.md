@@ -338,10 +338,10 @@ last_updated: 2026-09-05T00:47:11.406Z
     "file": ".planning/phases/07.1-zapis-nazivaye-kogo-i-chim/07.1-06.1-PLAN.md",
     "line": null,
     "description": "Manual visual verification of #/match/8978267656/effects (wide+narrow viewport: three-panel layout, enemy=red/self+ally=green colour, accordion, one-decimal rounding) was not performed -- executor's environment forbade starting a dev server. Layout/colour/rounding are proven at the accessible-query/unit level only.",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-09-05T00:47:11.406Z",
-    "resolved_at": null
+    "resolved_at": "2026-09-05T11:30:00.000Z"
   }
 ]
 ````
