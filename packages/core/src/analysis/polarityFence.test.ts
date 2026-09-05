@@ -40,6 +40,46 @@ import abilityMatrixTableSource from "../../../../apps/web/src/components/Abilit
  * `abilityMatrix.ts`), or a valenced TONE could reappear in the RENDERER
  * (`AbilityMatrixTable.tsx`) even if the data stays clean. Both halves must
  * hold for the refusal to be true on screen.
+ *
+ * **2026-09-05 — this fence was DELIBERATELY LOOSENED, and this paragraph
+ * records that as what it is (07.1-06.1 Task 3).** The founder ruled on the
+ * «Ефекти» exemplar: «червони(негативні/ворожі) ефекти і зелений(свої
+ * союзні)» — colour on the STRUCTURAL axis, read enemy-cast = red,
+ * self-/ally-cast = green. Red and green are a valenced tone, and the
+ * renderer half above used to forbid ANY colour reaching `AbilityMatrixTable`
+ * at all. This is a deliberate weakening of a guarantee shipped three waves
+ * earlier, in `07.1-03`.
+ *
+ * **Still guaranteed, unchanged:**
+ * - Neither `effectMatrix.ts` nor `abilityMatrix.ts` declares a field naming
+ *   a direction verdict, and neither imports anything from the tone layer.
+ * - `AbilityMatrixTable.tsx` itself declares no direction-verdict field and
+ *   imports nothing from the tone layer OR from the new relation-colour
+ *   layer — it makes no colour decision of its own.
+ * - Colour is a TOTAL FUNCTION of the caster relation and of nothing else:
+ *   `AbilityMatrixTable.tsx` hands the relation to `RelationPanel` and the
+ *   panel alone decides the class, checked by the renderer describe block
+ *   below and by the third describe block over the colour modules
+ *   themselves.
+ * - D-05's measurement is UNCHANGED (still 865/5,463 direction-pure) and its
+ *   on-screen refusal line (`abilityMatrixPolarityRefusal`) still ships.
+ *
+ * **No longer guaranteed:** the renderer is no longer colour-free. Before
+ * this date, `AbilityMatrixTable.tsx` rendered no colour at all beyond the
+ * neutral tone; now it renders red or green depending on who cast an effect.
+ * That is NOT polarity — nothing here claims an effect helped or hurt, only
+ * who applied it — but it is a colour, and the old "no colour reaches this
+ * screen" guarantee is the one item this loosening trades away.
+ *
+ * **A third describe block, added in the SAME commit that loosens the
+ * renderer half, is what keeps this a fence rather than a relocation.** It
+ * covers every `packages/ui` module that reads the relation map — DISCOVERED
+ * (a Vite `import.meta.glob`, never a hand-maintained list of imports), so a
+ * colour module added later joins it with no test edit. This is the trap
+ * `unverifiedFence.test.ts`'s own doc comment already names: a refusal
+ * scoped to one file's text does not protect a second file, and a refusal
+ * that merely relocates into an unchecked file has not survived — it has
+ * been withdrawn quietly.
  */
 
 /**
@@ -121,10 +161,110 @@ describe("the polarity fence — the renderer (AbilityMatrixTable.tsx)", () => {
     },
   );
 
-  it("uses only the neutral tone for its caster-relation mark, on Chip's own tone prop", () => {
-    // A positive assertion alongside the negative ones above: the ONE tone
-    // this component is allowed to reach for is spelled out, so a future
-    // reader sees what IS true, not only what is forbidden.
-    expect(code).toContain('tone="neutral"');
+  // 07.1-06.1 Task 3 (founder ruling 2026-09-05, item 2) REPLACES the
+  // previous positive assertion here, which pinned a neutral mark — red and
+  // green make that assertion false on purpose. The new one states what IS
+  // true, and is stronger for being a SHAPE rather than a literal: the
+  // renderer imports the shared panel component and hands it the relation,
+  // so the colour it displays is a total function of the relation and of
+  // nothing else. This is not an assertion about which colours exist — that
+  // is the THIRD describe block below, over the colour modules themselves.
+  it("hands the relation to RelationPanel rather than choosing a colour itself", () => {
+    expect(code).toContain("RelationPanel");
+    expect(code).toContain("relation={relation}");
+    // Never a colour class or a colour-map import IN THIS FILE — the whole
+    // point of the move.
+    expect(code).not.toContain("casterRelationPalette");
+    expect(code).not.toContain("RELATION_TEXT");
+    expect(code).not.toContain("RELATION_LINE");
+    expect(code).not.toContain("RELATION_FILL");
+    expect(code).not.toContain("RELATION_BAR_BG");
+  });
+});
+
+/**
+ * Every `packages/ui` source file's raw text, read EAGERLY at collection
+ * time — proven to resolve across the package boundary (07.1-06.1 Task 3):
+ * this glob is rooted at THIS file's own directory
+ * (`packages/core/src/analysis/`), three levels up to `packages/`, then into
+ * `ui/src`, the same relative-path discipline the `AbilityMatrixTable.tsx`
+ * import above already uses one level further out.
+ */
+const uiSourceModules = import.meta.glob("../../../ui/src/**/*.{ts,tsx}", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+}) as Record<string, string>;
+
+/** A module IMPORTS the relation map — never a bare substring match, which would also catch `index.ts`'s own comment explaining why the map is withheld. */
+const IMPORTS_COLOUR_PALETTE = /from\s+["'][^"']*casterRelationPalette["']/;
+
+/** Test files are never colour modules themselves — they check one, they do not become one by mentioning its name. */
+function isTestFile(path: string): boolean {
+  return path.endsWith(".test.ts") || path.endsWith(".test.tsx");
+}
+
+/**
+ * The discovery rule (07.1-06.1 Task 3): a module either IS the palette
+ * (`casterRelationPalette.ts` defines the map; it cannot "import" itself)
+ * or IMPORTS it — either way, it is a module that renders a colour keyed on
+ * the caster relation, exactly the population this half exists to fence.
+ * Today this finds `casterRelationPalette.ts` and `RelationPanel.tsx`; a
+ * module added later joins automatically, with no edit to this file.
+ */
+function isColourModule(path: string, rawSource: string): boolean {
+  if (isTestFile(path)) return false;
+  if (path.endsWith("/casterRelationPalette.ts")) return true;
+  return IMPORTS_COLOUR_PALETTE.test(rawSource);
+}
+
+const discoveredColourModules: Record<string, string> = {};
+for (const [path, raw] of Object.entries(uiSourceModules)) {
+  if (isColourModule(path, raw)) {
+    discoveredColourModules[path.split("/").pop()!] = stripComments(raw);
+  }
+}
+
+describe("the polarity fence — the shared-package colour modules (packages/ui/src, discovered)", () => {
+  it("discovers a non-empty set of colour modules", () => {
+    // A glob that silently resolved to nothing would pass every rejection
+    // below by finding zero modules to check — themeParity.test.ts's own
+    // null-check trap (a renamed selector must fail loudly), restated here
+    // for a glob instead of a regex match.
+    expect(Object.keys(discoveredColourModules).length).toBeGreaterThan(0);
+  });
+
+  for (const [name, code] of Object.entries(discoveredColourModules)) {
+    it.each(DIRECTION_VERDICT_SPELLINGS)(
+      `${name} declares no field naming a direction verdict (rejects "%s")`,
+      (spelling) => {
+        expect(code).not.toContain(spelling);
+      },
+    );
+
+    it.each(TONE_LAYER_IMPORTS)(
+      `${name} imports nothing from the tone layer (rejects "%s")`,
+      (spelling) => {
+        expect(code).not.toContain(spelling);
+      },
+    );
+  }
+
+  it("the palette's exported maps key exactly the three relation members — a fourth key meaning a verdict cannot be added without failing", () => {
+    const entry = Object.entries(uiSourceModules).find(([path]) =>
+      path.endsWith("/casterRelationPalette.ts"),
+    );
+    expect(entry, "casterRelationPalette.ts was not discovered").toBeDefined();
+    const raw = entry![1];
+    const match =
+      /RELATION_TEXT:\s*Record<CasterRelation,\s*string>\s*=\s*\{([^}]*)\}/.exec(
+        raw,
+      );
+    expect(
+      match,
+      "RELATION_TEXT map not found in casterRelationPalette.ts",
+    ).not.toBeNull();
+    const keys = [...match![1]!.matchAll(/(\w+)\s*:/g)].map((m) => m[1]);
+    expect(new Set(keys)).toEqual(new Set(["self", "ally", "enemy"]));
   });
 });

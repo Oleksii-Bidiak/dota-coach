@@ -54,6 +54,11 @@ export {
 } from "./QuizQuestionCard";
 export { Quote, type QuoteProps } from "./Quote";
 export { Radio, type RadioProps } from "./Radio";
+// The relation colour-palette module is deliberately NOT exported, for the
+// same reason `tones.ts` is not — see the comment near the bottom of this
+// file. `RelationPanel`/`RelationBreakdown` below are the only places its
+// classes reach a screen.
+export { RelationPanel, type RelationPanelProps } from "./RelationPanel";
 export type { ReportLayout } from "./reportLayout";
 export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
 export { Select, type SelectOption, type SelectProps } from "./Select";
@@ -74,7 +79,9 @@ export { VerdictBand, type VerdictBandProps } from "./VerdictBand";
 // `tones.ts` is deliberately NOT exported: a caller that can import the class
 // maps is a caller that can pick its own colour, which is the thing
 // `.claude/rules/frontend.md` bans. Components take a tone; only they know what
-// one looks like.
+// one looks like. The relation colour-palette module (07.1-06.1 Task 3) is
+// withheld for the same reason — `RelationPanel`/`RelationBreakdown` are the
+// only places its classes reach a screen.
 export {
   ThemeToggle,
   type ThemeName,

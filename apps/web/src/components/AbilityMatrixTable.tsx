@@ -1,9 +1,4 @@
-import {
-  Chip,
-  DataTable,
-  SectionHeading,
-  type DataColumn,
-} from "@dotacoach/ui";
+import { DataTable, RelationPanel, type DataColumn } from "@dotacoach/ui";
 import type {
   AbilityMatrixCell,
   AbilityMatrixRow,
@@ -20,12 +15,16 @@ import { optionalNumeric } from "./dataTableHelpers";
  *
  * **THREE blocks, one per caster relation (D-04)** — Valve's own «ЕФЕКТИ»
  * layout (`.planning/reference/screens/04-effects-disable-durations.jpg`):
- * self, ally, enemy, each its own labelled `<section>` and its own
- * `DataTable`, so the split is legible to a screen reader and a keyboard —
- * not only to an eye. Direction is named in the heading's WORDS and carried
- * by a `Chip tone="neutral"` mark beside it — never by a valenced colour
- * (D-05: a tone that meant a verdict would be exactly the polarity claim
- * this phase refuses).
+ * self, ally, enemy, each its own labelled region and its own `DataTable`, so
+ * the split is legible to a screen reader and a keyboard — not only to an
+ * eye. Direction is named in the heading's WORDS and, since 07.1-06.1 Task 3
+ * (founder ruling 2026-09-05 item 2), carried by a RELATION colour too —
+ * enemy-cast reads red, self-/ally-cast reads green — via `RelationPanel`
+ * from `@dotacoach/ui`, the ONLY place that colour reaches a screen. This
+ * component makes no colour decision of its own: it hands the relation to
+ * `RelationPanel` and renders nothing else about it. Still never a POLARITY
+ * colour (D-05: a tone that meant a verdict would be exactly the claim this
+ * phase refuses) — the relation is structural, not a verdict.
  *
  * **The ability column carries an icon and its display name (D-03, wired
  * 07.1-02)** via `AbilityLabel` — falling back to the raw datafeed key when
@@ -143,10 +142,7 @@ export function AbilityMatrixTable({
       {RELATIONS.map((relation) => {
         const heading = headingFor(labels, relation);
         return (
-          <section aria-label={heading} className="mt-4" key={relation}>
-            <SectionHeading level="sub">
-              {heading} <Chip tone="neutral">●</Chip>
-            </SectionHeading>
+          <RelationPanel relation={relation} heading={heading} key={relation}>
             {/* WR-01: this wrapper inherits the shared overflow-x-auto +
                 min-w- floor every wide table in this codebase already uses
                 (`07.1-CONTEXT.md` § Deferred) — not a new instance of the
@@ -162,7 +158,7 @@ export function AbilityMatrixTable({
                 />
               </div>
             </div>
-          </section>
+          </RelationPanel>
         );
       })}
     </>

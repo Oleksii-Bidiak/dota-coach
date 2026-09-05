@@ -60,6 +60,25 @@
   --color-neutral-line: #1b2620;
   --color-neutral-fill: #0d1210;
 
+  /*
+   * ---- relation axis: colour names WHO CAST IT, never a verdict ----
+   * 07.1-06.1 Task 3 (founder ruling 2026-09-05, item 2): «червони(негативні/
+   * ворожі) ефекти і зелений(свої союзні)», read structurally — enemy-cast
+   * reads red, self-/ally-cast reads green. This is a SECOND AXIS, not a
+   * fifth tone — four tones remain the ceiling above, and this axis names
+   * WHO applied an effect, never whether it helped or hurt (D-05's polarity
+   * refusal is unaffected by this axis existing). The VALUES are the SAME
+   * material the negative/positive tones already use in each theme — copied,
+   * not invented, so "red" here and "red" on a tone chip are one colour; only
+   * the NAME differs, because the meaning differs.
+   */
+  --color-relation-enemy: #ff6b6b;
+  --color-relation-enemy-line: #5f2c2c;
+  --color-relation-enemy-fill: #1a0c0c;
+  --color-relation-friendly: #6fe39a;
+  --color-relation-friendly-line: #2c5f3d;
+  --color-relation-friendly-fill: #0c1a12;
+
   --color-scrim: rgb(7 10 9 / 0.86);
 
   /*
@@ -205,6 +224,13 @@
   --color-neutral: #48544c;
   --color-neutral-line: #c8cfc6;
   --color-neutral-fill: #f7f8f6;
+
+  --color-relation-enemy: #9b1c1c;
+  --color-relation-enemy-line: #d3a3a3;
+  --color-relation-enemy-fill: #f6e4e4;
+  --color-relation-friendly: #186433;
+  --color-relation-friendly-line: #9dc6ab;
+  --color-relation-friendly-fill: #dff0e4;
 
   --color-scrim: rgb(14 20 17 / 0.42);
 
