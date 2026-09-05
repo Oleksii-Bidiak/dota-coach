@@ -6,7 +6,11 @@ import { parseArgs } from "node:util";
 import { eq } from "drizzle-orm";
 
 import { mapStratzMatch } from "@dotacoach/dota-client";
-import { summariseEffectMatrix, type AbilityMatrix } from "@dotacoach/core";
+import {
+  summariseEffectMatrix,
+  type AbilityMatrix,
+  type DerivedModifierEvent,
+} from "@dotacoach/core";
 
 import { createPostgresVendorCache } from "../cache/postgresVendorCache";
 import { readDerivedModifiers } from "../corpus/readDerivedPlayback";
@@ -88,6 +92,22 @@ import { loadEnv, loadEnvFiles } from "../env";
  * **Re-check command**, restated here rather than only in this file's own
  * history: run this script again. There is no second command — the artifact
  * IS the re-check.
+ *
+ * **`composition` (07.1-06.1 Task 1) sits BESIDE `figures`, never inside
+ * it.** `figures` stays the frozen criteria-versus-baseline comparison and
+ * gains no member here. The founder's ruling of 2026-09-05 rewords the two
+ * coverage sentences to say what the `unnamed`/`noSource` holes ARE, and a
+ * class statement over a generated distribution is the only honest way to
+ * write that — `.planning/STATE.md`'s own hand-written breakdown of the 996
+ * unnamed entries does not reconcile (four named modifiers sum to 970, the
+ * stated 26-count remainder lists 28 parts), which is what a hand-copied
+ * enumeration does within a day of being written. `computeUnnamedComposition`
+ * and `computeNoSourceComposition` below replicate `summariseEffectMatrix`'s
+ * own four-way classification order (illusion, then unnamed, then no-source,
+ * then cell) so each composition sums to the SAME numerator the finder
+ * already reports — asserted by this script's own verify command, never
+ * trusted by inspection. Both are `null` whenever `figures` itself is
+ * unmeasured, on `UNMEASURED_COMPOSITION`'s own terms.
  */
 
 /** The exemplar match `07.1-06-PLAN.md`'s checkpoint is walked against. */
@@ -265,6 +285,196 @@ function computeSelfCastMotionController(
   return { selfApplied, total };
 }
 
+/** Valve's own wire team id for wild-neutral camps — the value STATE.md's 2026-09-05 measurement pins every `noSource` add's `sourceTeam` to on match `8978267656`. Never a player's own team, which is exactly what `playerTeamSource` below checks against. */
+const WILD_NEUTRAL_TEAM = 4;
+
+/** One distinct string with its occurrence count — the shared entry shape every `topCounts` distribution returns before a caller names its own field. */
+interface NamedCount {
+  name: string;
+  count: number;
+}
+
+/** `topCounts`'s own return shape — top ten by count descending (name ascending on a tie), the summed remainder, and how many distinct names existed before truncation. Counting only: no division anywhere in this file. */
+interface TopCountsResult {
+  top: readonly NamedCount[];
+  otherCount: number;
+  distinct: number;
+}
+
+/**
+ * The one shared truncate-and-remainder helper every composition below
+ * calls, rather than writing the same sort-slice-sum four times. Reused
+ * for the PRIMARY distribution of each hole (whose remainder is exposed as
+ * that composition's own `otherCount`, asserted by this script's verify
+ * command to reconcile with the hole's numerator) and again for each hole's
+ * `topSourceUnits` — the same algorithm, on the same shape, whether or not
+ * the caller chooses to expose its own remainder.
+ */
+function topCounts(values: readonly string[]): TopCountsResult {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const sorted = [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort(
+      (a, b) =>
+        b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    );
+  const top = sorted.slice(0, 10);
+  const otherCount = sorted
+    .slice(10)
+    .reduce((total, entry) => total + entry.count, 0);
+  return { top, otherCount, distinct: sorted.length };
+}
+
+/** The composition of the `unnamed` hole (`modifierAbility === undefined`) — Task 1's reason to exist: a distribution to check the reworded coverage sentence's class claim against, instead of a memory of one. */
+interface UnnamedComposition {
+  topModifiers: readonly { modifier: string; count: number }[];
+  otherCount: number;
+  distinctModifiers: number;
+  auraModifier: BankedFigure;
+  topSourceUnits: readonly { sourceUnit: string; count: number }[];
+}
+
+/** The composition of the `noSource` hole (named ability, but no rostered `sourceHeroId`). */
+interface NoSourceComposition {
+  topAbilities: readonly { modifierAbility: string; count: number }[];
+  otherCount: number;
+  topSourceUnits: readonly { sourceUnit: string; count: number }[];
+  sourceTeams: readonly { sourceTeam: number; count: number }[];
+  sourceHeroIdAbsent: BankedFigure;
+  playerTeamSource: number;
+}
+
+const UNMEASURED_COMPOSITION: { unnamed: null; noSource: null } = {
+  unnamed: null,
+  noSource: null,
+};
+
+/**
+ * Scoped EXACTLY the way `summariseEffectMatrix` scopes its own
+ * classification before it reaches the `unnamed` branch: `event === "add"`
+ * only, `bearerHeroId` present and on the roster, illusions removed first.
+ * Getting this scope wrong is how a composition stops summing to the
+ * numerator it claims to explain — this script's own verify command asserts
+ * the sum rather than trusting it.
+ */
+function unnamedSubset(
+  modifiers: readonly DerivedModifierEvent[],
+  roster: ReadonlySet<number>,
+): DerivedModifierEvent[] {
+  return modifiers.filter(
+    (event) =>
+      event.event === "add" &&
+      event.bearerHeroId !== undefined &&
+      roster.has(event.bearerHeroId) &&
+      event.bearerIsIllusion !== true &&
+      event.modifierAbility === undefined,
+  );
+}
+
+/** Same scoping discipline as {@link unnamedSubset}, one branch further — a named `modifierAbility` whose `sourceHeroId` is absent or off-roster. */
+function noSourceSubset(
+  modifiers: readonly DerivedModifierEvent[],
+  roster: ReadonlySet<number>,
+): DerivedModifierEvent[] {
+  return modifiers.filter(
+    (event) =>
+      event.event === "add" &&
+      event.bearerHeroId !== undefined &&
+      roster.has(event.bearerHeroId) &&
+      event.bearerIsIllusion !== true &&
+      event.modifierAbility !== undefined &&
+      (event.sourceHeroId === undefined || !roster.has(event.sourceHeroId)),
+  );
+}
+
+/**
+ * `computeUnnamedComposition` — see the module comment. Reports raw wire
+ * `modifier`/`sourceUnit` strings, never an invented unit taxonomy: there is
+ * no unit-kind field on {@link DerivedModifierEvent}, and naming the CLASS a
+ * distribution belongs to is the reader's job, on screen, over a distribution
+ * he can check — `.claude/rules/analysis-quality.md`'s field-meaning rule.
+ */
+function computeUnnamedComposition(
+  modifiers: readonly DerivedModifierEvent[],
+  heroIds: readonly number[],
+): UnnamedComposition {
+  const roster = new Set(heroIds);
+  const subset = unnamedSubset(modifiers, roster);
+  const modifierCounts = topCounts(subset.map((event) => event.modifier));
+  const sourceUnitCounts = topCounts(subset.map((event) => event.sourceUnit));
+  const auraBanked = subset.filter(
+    (event) => event.auraModifier === true,
+  ).length;
+  return {
+    topModifiers: modifierCounts.top.map(({ name, count }) => ({
+      modifier: name,
+      count,
+    })),
+    otherCount: modifierCounts.otherCount,
+    distinctModifiers: modifierCounts.distinct,
+    auraModifier: { banked: auraBanked, population: subset.length },
+    topSourceUnits: sourceUnitCounts.top.map(({ name, count }) => ({
+      sourceUnit: name,
+      count,
+    })),
+  };
+}
+
+/**
+ * `computeNoSourceComposition` — see the module comment. `playerTeamSource`
+ * is the field that keeps the deferred dominated/summoned-unit attribution
+ * work honest (`.planning/STATE.md`'s founder ruling, item 4): it is emitted
+ * every run, so the deferral announces itself the day it stops being zero,
+ * rather than sitting as a claim in a document nobody re-checks.
+ */
+function computeNoSourceComposition(
+  modifiers: readonly DerivedModifierEvent[],
+  heroIds: readonly number[],
+): NoSourceComposition {
+  const roster = new Set(heroIds);
+  const subset = noSourceSubset(modifiers, roster);
+  const abilityCounts = topCounts(
+    subset.map((event) => event.modifierAbility as string),
+  );
+  const sourceUnitCounts = topCounts(subset.map((event) => event.sourceUnit));
+  const teamCounts = new Map<number, number>();
+  for (const event of subset) {
+    teamCounts.set(
+      event.sourceTeam,
+      (teamCounts.get(event.sourceTeam) ?? 0) + 1,
+    );
+  }
+  const sourceTeams = [...teamCounts.entries()]
+    .map(([sourceTeam, count]) => ({ sourceTeam, count }))
+    .sort((a, b) => b.count - a.count || a.sourceTeam - b.sourceTeam);
+  const sourceHeroIdAbsentBanked = subset.filter(
+    (event) => event.sourceHeroId === undefined,
+  ).length;
+  const playerTeamSource = subset.filter(
+    (event) => event.sourceTeam !== WILD_NEUTRAL_TEAM,
+  ).length;
+  return {
+    topAbilities: abilityCounts.top.map(({ name, count }) => ({
+      modifierAbility: name,
+      count,
+    })),
+    otherCount: abilityCounts.otherCount,
+    topSourceUnits: sourceUnitCounts.top.map(({ name, count }) => ({
+      sourceUnit: name,
+      count,
+    })),
+    sourceTeams,
+    sourceHeroIdAbsent: {
+      banked: sourceHeroIdAbsentBanked,
+      population: subset.length,
+    },
+    playerTeamSource,
+  };
+}
+
 /** `matchRecordLedger.ts`'s own helper, restated here — a third real duplication has not appeared yet to justify sharing it. */
 function isConnectionRefused(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
@@ -310,6 +520,11 @@ interface CoverageArtifact {
     illusion: ComparedFigure<BankedFigure>;
     unnamedAbility: ComparedFigure<BankedFigure>;
     selfCastMotionController: ComparedFigure<SelfCastFigure>;
+  };
+  /** Beside `figures`, never inside it — see the module comment. `null` on every non-`ok` status, on {@link UNMEASURED_COMPOSITION}'s own terms. */
+  composition: {
+    unnamed: UnnamedComposition | null;
+    noSource: NoSourceComposition | null;
   };
 }
 
@@ -387,6 +602,7 @@ async function main(): Promise<number> {
       parserVersion: null,
       isCurrentParser: null,
       figures: UNMEASURED_FIGURES,
+      composition: UNMEASURED_COMPOSITION,
     });
     return 0;
   }
@@ -403,6 +619,7 @@ async function main(): Promise<number> {
         parserVersion: null,
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
+        composition: UNMEASURED_COMPOSITION,
       });
       return 0;
     }
@@ -429,6 +646,7 @@ async function main(): Promise<number> {
         parserVersion: null,
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
+        composition: UNMEASURED_COMPOSITION,
       });
       return 0;
     }
@@ -448,6 +666,7 @@ async function main(): Promise<number> {
         parserVersion: row.parserVersion,
         isCurrentParser: row.parserVersion === PARSER_VERSION,
         figures: UNMEASURED_FIGURES,
+        composition: UNMEASURED_COMPOSITION,
       });
       return 0;
     }
@@ -495,6 +714,10 @@ async function main(): Promise<number> {
           ROADMAP_BASELINE.selfCastMotionController,
         ),
       },
+      composition: {
+        unnamed: computeUnnamedComposition(modifiers, heroIds),
+        noSource: computeNoSourceComposition(modifiers, heroIds),
+      },
     });
     return 0;
   } catch (error) {
@@ -509,6 +732,7 @@ async function main(): Promise<number> {
         parserVersion: null,
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
+        composition: UNMEASURED_COMPOSITION,
       });
       return 0;
     }
