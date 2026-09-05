@@ -100,6 +100,16 @@ export interface AbilityMatrixLabels {
   sharePercent: (share: number) => string;
   /** The caster's resolved name, printed under the ability name on every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
   casterLabel: (casterName: string) => string;
+  /**
+   * The table's OWN accessible name (07.1-06.2 Task 4, defect one — the
+   * panel heading printed twice). Composes the panel heading into a name
+   * describing the TABLE — never the bare heading, which is what the
+   * caller's own `RelationPanel` region is already named. A screen reader
+   * then hears the region's name and the table's name as two different
+   * things; the eye sees the heading once, since the caption itself is
+   * hidden from paint.
+   */
+  tableName: (heading: string) => string;
 }
 
 export interface AbilityMatrixTableProps {
@@ -197,6 +207,14 @@ function columnsFor(
  * `RelationBreakdown`'s already-resolved label shape — no computation of its
  * own beyond picking which already-present field `mode` reads, the same
  * discipline `columnsFor` above already keeps.
+ *
+ * **`canExpand` reads the SAME function whose output `renderExpansion`
+ * shows (07.1-06.2 Task 4, defect two)** — a row with an empty breakdown in
+ * the current mode offers no disclosure at all; the button and the content
+ * it would open can never disagree, because both come from one call. The
+ * residual case Task 3's lens filtering does not remove: a row that has
+ * cells in this block but no CLOSED span in duration mode — legitimately
+ * empty, since absence is never a zero.
  */
 function expansionFor(
   relation: CasterRelation,
@@ -212,19 +230,29 @@ function expansionFor(
         abilityNameFor(row.abilityKey),
         labels.heroName(row.sourceHeroId),
       ),
+    canExpand: (row) =>
+      abilityRowBreakdown(row, relation, heroIds, mode).length > 0,
     renderExpansion: (row) => {
       const entries = abilityRowBreakdown(row, relation, heroIds, mode);
       return (
-        <RelationBreakdown
-          relation={relation}
-          label={labels.breakdownLabel(heading)}
-          rows={entries.map((entry) => ({
-            name: labels.heroName(entry.heroId),
-            shareLabel: labels.sharePercent(entry.share),
-            valueLabel: format(entry.value),
-            share: entry.share,
-          }))}
-        />
+        // 07.1-06.2 Task 4, defect three — the width bound lives HERE, in
+        // apps/web, never inside packages/ui (`packages/ui/CLAUDE.md`: a
+        // viewport-dependent decision is a named parameter, never resolved
+        // inside that package). `2rem` is `AppShell`'s own `px-4` at narrow
+        // widths; `40rem` caps the reading width on a desktop where the
+        // table is far wider than a comfortable line.
+        <div className="w-[min(100vw-2rem,40rem)]">
+          <RelationBreakdown
+            relation={relation}
+            label={labels.breakdownLabel(heading)}
+            rows={entries.map((entry) => ({
+              name: labels.heroName(entry.heroId),
+              shareLabel: labels.sharePercent(entry.share),
+              valueLabel: format(entry.value),
+              share: entry.share,
+            }))}
+          />
+        </div>
       );
     },
   };
@@ -268,7 +296,13 @@ export function AbilityMatrixTable({
                   running in the row. */}
               <div className="min-w-[960px]">
                 <DataTable
-                  label={heading}
+                  // 07.1-06.2 Task 4, defect one — the table's own name
+                  // describes the GRID, never the bare heading the region
+                  // already carries; the caption stays present for
+                  // assistive technology but is not painted, so the eye
+                  // sees the heading exactly once.
+                  label={labels.tableName(heading)}
+                  hideCaption
                   columns={columnsFor(relation, heroIds, labels, mode)}
                   rows={panelRows}
                   rowKey={rowKeyFor}

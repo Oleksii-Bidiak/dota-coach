@@ -1359,3 +1359,72 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     expect(disclosure14).not.toBe(disclosure31);
   });
 });
+
+describe("EffectMatrixSection — the three defects the rendered screen exposed (07.1-06.2 Task 4)", () => {
+  it("prints a panel's heading exactly once as visible text — before this task it was two (defect one)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyPanel = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+
+    expect(
+      within(allyPanel).getAllByText(ui.uk.abilityMatrixAllyHeading),
+    ).toHaveLength(1);
+  });
+
+  /** No closed span for hero 8's ally cell — a count with no duration. */
+  function rowWithNoClosedSpanForAlly(): api.AbilityMatrixRow {
+    return {
+      abilityKey: "ability_no_span",
+      sourceHeroId: 14,
+      cells: {
+        self: {},
+        ally: { "8": { count: 3, totalSeconds: undefined } },
+        enemy: {},
+      },
+      totals: {
+        self: { count: 0, totalSeconds: undefined },
+        ally: { count: 3, totalSeconds: undefined },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    };
+  }
+
+  it("offers no disclosure for a row whose block has a cell with a count but no closed span, in duration mode — while a sibling row with a duration still does (defect two)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow(), rowWithNoClosedSpanForAlly()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    // EffectMatrixSectionBody's own default mode is "duration" — no toggle needed.
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+
+    const siblingAbilityName = displayNameForKey("drow_ranger_trueshot")!;
+    expect(
+      within(allyBlock).getByRole("button", {
+        name: ui.uk.abilityMatrixExpandLabel(siblingAbilityName, heroName(14)),
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      within(allyBlock).queryByRole("button", {
+        name: ui.uk.abilityMatrixExpandLabel("ability_no_span", heroName(14)),
+      }),
+    ).not.toBeInTheDocument();
+    // The row's own cell content still renders — only the control is gone.
+    expect(within(allyBlock).getByText("ability_no_span")).toBeInTheDocument();
+  });
+});

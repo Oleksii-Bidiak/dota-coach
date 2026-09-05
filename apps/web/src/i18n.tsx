@@ -557,6 +557,16 @@ export interface UiStrings {
   /** The response carries no roster at all — rendered in place of the rail and the panels. */
   abilityMatrixNoRoster: string;
   /**
+   * The table's OWN accessible name (07.1-06.2 Task 4, defect one — the
+   * panel heading printed twice: `RelationPanel`'s own heading, then
+   * `DataTable`'s own caption repeating the same words). Composes the panel
+   * heading into a name describing the TABLE, never the bare heading —
+   * given to `DataTable` with its caption hidden from paint, so the eye
+   * sees the heading once and a screen reader still hears two different
+   * names for the region and the grid inside it.
+   */
+  abilityMatrixTableName: (heading: string) => string;
+  /**
    * The datafeed key, as a tooltip alongside the resolved display name (or
    * as the sole visible text when no name is verified) — 07.1-02, D-03: a
    * founder checking a row against his own replay needs the exact key
@@ -1125,6 +1135,7 @@ const en: UiStrings = {
   abilityMatrixLensEmpty:
     "Nothing here for the selected hero in this direction.",
   abilityMatrixNoRoster: "No roster was returned for this match.",
+  abilityMatrixTableName: (heading) => `${heading}: ability × hero grid`,
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
   abilityMatrixModeLabel: "Show",
   abilityMatrixModeDuration: "Duration",
@@ -1584,6 +1595,7 @@ const uk: UiStrings = {
   abilityMatrixCasterLabel: (casterName) => `Джерело: ${casterName}`,
   abilityMatrixLensEmpty: "У цьому напрямку для обраного героя немає записів.",
   abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
+  abilityMatrixTableName: (heading) => `${heading}: сітка здібність × герой`,
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
   abilityMatrixModeLabel: "Показати",
   abilityMatrixModeDuration: "Тривалість",

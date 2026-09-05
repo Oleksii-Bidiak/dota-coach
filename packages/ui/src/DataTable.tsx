@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 
 export interface DataColumn<Row> {
   key: string;
@@ -24,6 +24,15 @@ export interface DataTableExpansion<Row> {
   renderExpansion: (row: Row) => ReactNode;
   /** The disclosure button's accessible name for one row. */
   expandLabel: (row: Row) => string;
+  /**
+   * Per-row predicate (07.1-06.2 Task 4, defect two — a disclosure that
+   * opened onto an empty strip). Absent ⇒ every row is expandable, today's
+   * behaviour byte for byte. Present and `false` for a row ⇒ that row's
+   * first cell renders no button at all and cannot be opened — the button
+   * and the content it would show must come from the SAME source, or the
+   * two can disagree, which is the defect restated rather than fixed.
+   */
+  canExpand?: (row: Row) => boolean;
 }
 
 export interface DataTableProps<Row> {
@@ -37,6 +46,16 @@ export interface DataTableProps<Row> {
   empty: string;
   /** Absent ⇒ byte-identical to the pre-07.1-06.1 component. Present ⇒ every row gets an in-place disclosure. */
   expansion?: DataTableExpansion<Row>;
+  /**
+   * 07.1-06.2 Task 4, defect one — the panel heading printed twice (the
+   * caller's own `RelationPanel` heading, then this table's own caption
+   * repeating the same words). Absent ⇒ the caption paints exactly as
+   * before. `true` ⇒ the caption stays present for assistive technology
+   * (the table keeps an accessible name) but stops being PAINTED, on this
+   * package's own visually-hidden idiom — `Radio`/`Checkbox`/`Input`/
+   * `Switch` already hide their real inputs the same way.
+   */
+  hideCaption?: boolean;
 }
 
 /**
@@ -65,6 +84,22 @@ export interface DataTableProps<Row> {
  * `packages/ui/CLAUDE.md` allows, because it is state the control needs to
  * render. Every row starts closed; nothing above ever fetches or recomputes
  * because of it.
+ *
+ * **The expansion target's id is prefixed with a per-instance id (07.1-06.2
+ * Task 4, defect discovered while reading — no per-table prefix means every
+ * `aria-controls` on a page with more than one `DataTable` resolves to the
+ * FIRST table's content).** `useId()` (React 19) gives each mounted
+ * `DataTable` its own namespace, so two tables whose rows happen to share a
+ * `rowKey` still produce two distinct targets.
+ *
+ * **The expansion cell's content sticks to the left edge of the horizontal
+ * scroll area (07.1-06.2 Task 4, defect three).** `sticky left-0`, nothing
+ * more — a layout instruction with no viewport unit and no responsive
+ * prefix, so it is permitted in this package. The WIDTH bound is
+ * deliberately NOT set here: `packages/ui/CLAUDE.md`'s rule is that a
+ * viewport-dependent decision is a named parameter never resolved inside
+ * this package, and a width that reads comfortably is exactly that kind of
+ * decision — it lives with the caller, in `apps/web`.
  */
 export function DataTable<Row>({
   label,
@@ -73,10 +108,12 @@ export function DataTable<Row>({
   rowKey,
   empty,
   expansion,
+  hideCaption,
 }: DataTableProps<Row>) {
   const [openRowKeys, setOpenRowKeys] = useState<ReadonlySet<string>>(
     new Set(),
   );
+  const instanceId = useId();
 
   function toggleRow(key: string): void {
     setOpenRowKeys((current) => {
@@ -92,7 +129,13 @@ export function DataTable<Row>({
 
   return (
     <table className="w-full border border-hairline border-separate border-spacing-px bg-hairline text-left">
-      <caption className="pb-2 text-left font-mono text-label-sm tracking-label-sm text-dim uppercase">
+      <caption
+        className={
+          hideCaption === true
+            ? "sr-only"
+            : "pb-2 text-left font-mono text-label-sm tracking-label-sm text-dim uppercase"
+        }
+      >
         {label}
       </caption>
       <thead>
@@ -123,8 +166,12 @@ export function DataTable<Row>({
         ) : (
           rows.map((row) => {
             const key = rowKey(row);
-            const isOpen = expansion !== undefined && openRowKeys.has(key);
-            const panelId = `${key}-expansion`;
+            // A row the predicate rejects gets no button and can never
+            // open, regardless of what `openRowKeys` happens to hold.
+            const canOpen =
+              expansion !== undefined && (expansion.canExpand?.(row) ?? true);
+            const isOpen = canOpen && openRowKeys.has(key);
+            const panelId = `${instanceId}-${key}-expansion`;
             return (
               <Fragment key={key}>
                 <tr>
@@ -137,12 +184,12 @@ export function DataTable<Row>({
                           : "text-copy-sm"
                       } ${column.align === "right" ? "text-right" : "text-left"}`}
                     >
-                      {expansion !== undefined && columnIndex === 0 && (
+                      {canOpen && columnIndex === 0 && (
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           aria-controls={panelId}
-                          aria-label={expansion.expandLabel(row)}
+                          aria-label={expansion!.expandLabel(row)}
                           onClick={() => toggleRow(key)}
                           className="mr-1.5 inline-block w-3 font-mono text-dim"
                         >
@@ -159,7 +206,9 @@ export function DataTable<Row>({
                       colSpan={columns.length}
                       className="bg-raised px-3.5 py-3"
                     >
-                      {expansion!.renderExpansion(row)}
+                      <div className="sticky left-0">
+                        {expansion!.renderExpansion(row)}
+                      </div>
                     </td>
                   </tr>
                 )}

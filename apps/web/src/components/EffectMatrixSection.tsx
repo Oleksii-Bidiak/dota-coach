@@ -288,6 +288,7 @@ export function EffectMatrixSectionBody({
                     breakdownLabel: t.abilityMatrixBreakdownLabel,
                     sharePercent: t.abilityMatrixSharePercentValue,
                     casterLabel: t.abilityMatrixCasterLabel,
+                    tableName: t.abilityMatrixTableName,
                   }}
                 />
               </div>
