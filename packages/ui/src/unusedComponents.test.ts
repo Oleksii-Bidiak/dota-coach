@@ -66,6 +66,9 @@ const IN_USE = [
   "FindingsBand",
   // Same migration, same reasoning — the report's finding row.
   "InsightCard",
+  // 07.1-06.2 Task 3 (founder ruling 2026-09-05) — the ability × hero
+  // matrix's left-side hero selector, the first screen to use this component.
+  "HeroSelectRail",
   "QuizQuestionCard",
   // Phase 7.1, 07.1-02 (D-02) — the ability × hero matrix's duration/count
   // toggle, the first screen to use this component.

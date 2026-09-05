@@ -87,6 +87,12 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
           heroIds: [14, 31],
           population: 1,
         }),
+        // Hero 14 — the row's own caster — is the viewer (07.1-06.2 Task 3),
+        // so the default «he applied it» direction shows the row above.
+        roster: [
+          { heroId: 14, isRadiant: true, isViewer: true },
+          { heroId: 31, isRadiant: false, isViewer: false },
+        ],
       }),
     );
 

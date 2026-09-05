@@ -50,6 +50,19 @@ function matrixRow(
   };
 }
 
+/**
+ * Pudge (14) is `matrixRow()`'s default caster AND the default viewer here
+ * (07.1-06.2 Task 3) — so every pre-existing fixture below keeps matching
+ * the default «he applied it» direction (`EffectMatrixSectionBody`'s own
+ * initial state) without each call site building its own roster. A test
+ * whose subject IS the roster/selector passes its own via `over`.
+ */
+const DEFAULT_ROSTER: api.EffectsRosterEntry[] = [
+  { heroId: 8, isRadiant: true, isViewer: false },
+  { heroId: 31, isRadiant: false, isViewer: false },
+  { heroId: 14, isRadiant: false, isViewer: true },
+];
+
 function response(
   over: Partial<api.MatchEffectsResponse> = {},
 ): api.MatchEffectsResponse {
@@ -62,9 +75,7 @@ function response(
       heroIds: HERO_IDS,
       population: 1,
     },
-    // Empty by default (07.1-06.2 Task 2) — a test whose subject IS the
-    // roster passes its own.
-    roster: [],
+    roster: DEFAULT_ROSTER,
     ...over,
   };
 }
@@ -736,7 +747,7 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
     const disclosure = within(allyBlock).getByRole("button", {
-      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
   });
@@ -752,7 +763,7 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
     const disclosure = within(allyBlock).getByRole("button", {
-      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
 
     await user.click(disclosure);
@@ -873,7 +884,7 @@ describe("EffectMatrixSection — three panels side by side, and every fraction 
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
     const disclosure = within(allyBlock).getByRole("button", {
-      name: ui.uk.abilityMatrixExpandLabel(abilityName),
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
     });
     await user.click(disclosure);
 
@@ -917,7 +928,7 @@ describe("EffectMatrixSection — three panels side by side, and every fraction 
       });
       const abilityName = displayNameForKey("drow_ranger_trueshot")!;
       const disclosure = within(allyBlock).getByRole("button", {
-        name: ui.en.abilityMatrixExpandLabel(abilityName),
+        name: ui.en.abilityMatrixExpandLabel(abilityName, heroName(14)),
       });
       await user.click(disclosure);
 
@@ -1107,5 +1118,244 @@ describe("EffectMatrixSection — the page-wide window (07.1-04, D-07, criterion
         ).toBeInTheDocument(),
       { timeout: 2000 },
     );
+  });
+});
+
+describe("EffectMatrixSection — the hero selector, the direction toggle, and the caster on the line (07.1-06.2 Task 3, founder ruling 2026-09-05)", () => {
+  it("selects the roster entry marked as the viewer's on first render, even when it is NOT first in column order", async () => {
+    const rosterMarkingNonFirst: api.EffectsRosterEntry[] = [
+      { heroId: 8, isRadiant: true, isViewer: false },
+      { heroId: 31, isRadiant: false, isViewer: true },
+      { heroId: 14, isRadiant: false, isViewer: false },
+    ];
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ roster: rosterMarkingNonFirst }),
+    );
+
+    render();
+
+    const option = await screen.findByRole("radio", { name: heroName(31) });
+    expect(option).toHaveProperty("checked", true);
+  });
+
+  it("selects the first roster entry when nobody is marked as the viewer's", async () => {
+    const rosterMarkingNobody = DEFAULT_ROSTER.map((entry) => ({
+      ...entry,
+      isViewer: false,
+    }));
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ roster: rosterMarkingNobody }),
+    );
+
+    render();
+
+    const option = await screen.findByRole("radio", { name: heroName(8) });
+    expect(option).toHaveProperty("checked", true);
+  });
+
+  it("renders the no-roster sentence in place of the rail and the panels when the response carries no roster at all, while the four coverage lines still print", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({ roster: [] }),
+    );
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    expect(
+      within(region).getByText(ui.uk.abilityMatrixNoRoster),
+    ).toBeInTheDocument();
+    expect(within(region).queryByRole("table")).not.toBeInTheDocument();
+
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixUnnamedCoverageLine(EMPTY_MATRIX.unnamed),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixIllusionCoverageLine(EMPTY_MATRIX.illusion),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixNoSourceCoverageLine(EMPTY_MATRIX.noSource),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(region).getByText(
+        ui.uk.abilityMatrixPolarityRefusal(EMPTY_MATRIX.typedFlag),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  /** Row A: Pudge (14, the default viewer) applies it to ally 8. Row B: Juggernaut (8) applies a DIFFERENT ability to ally 14 (Pudge). */
+  function rowCastBy14(): api.AbilityMatrixRow {
+    return {
+      abilityKey: "ability_from_14",
+      sourceHeroId: 14,
+      cells: {
+        self: {},
+        ally: { "8": { count: 1, totalSeconds: 5 } },
+        enemy: {},
+      },
+      totals: {
+        self: { count: 0, totalSeconds: undefined },
+        ally: { count: 1, totalSeconds: 5 },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    };
+  }
+  function rowCastBy8(): api.AbilityMatrixRow {
+    return {
+      abilityKey: "ability_from_8",
+      sourceHeroId: 8,
+      cells: {
+        self: {},
+        ally: { "14": { count: 1, totalSeconds: 3 } },
+        enemy: {},
+      },
+      totals: {
+        self: { count: 0, totalSeconds: undefined },
+        ally: { count: 1, totalSeconds: 3 },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    };
+  }
+
+  it("switching the direction control changes the SET of ability names visible in a panel — the toggle changes the answer, not the label", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [rowCastBy14(), rowCastBy8()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+
+    // «Він діяв» (default) — the selected hero (Pudge, 14) is the CASTER:
+    // only the row HE applied is visible.
+    expect(within(allyBlock).getByText("ability_from_14")).toBeInTheDocument();
+    expect(
+      within(allyBlock).queryByText("ability_from_8"),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    // «На нього діяли» — Pudge is now the BEARER: only the row applied TO
+    // him is visible, the opposite set. `allyBlock` stays the same DOM node
+    // (RelationPanel's own `key="ally"`) even though its accessible name
+    // just changed to the bearer-side heading.
+    expect(within(allyBlock).getByText("ability_from_8")).toBeInTheDocument();
+    expect(
+      within(allyBlock).queryByText("ability_from_14"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows every visible row's caster name — read off the row itself, never off a cell (checked on a caster with NO cell of his own in this panel)", async () => {
+    // The default fixture: Pudge (14) is the caster but the ally block only
+    // carries a cell for hero 8 — Pudge's own name cannot be coming from a
+    // cell value, because he has none here.
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+
+    expect(within(allyBlock).getByText(heroName(14))).toBeInTheDocument();
+  });
+
+  it("renders two rows sharing an ability key from different casters — both render, each with its own disclosure accessible name", async () => {
+    const user = userEvent.setup();
+    const rosterViewer8: api.EffectsRosterEntry[] = [
+      { heroId: 8, isRadiant: true, isViewer: true },
+      { heroId: 31, isRadiant: false, isViewer: false },
+      { heroId: 14, isRadiant: false, isViewer: false },
+    ];
+    const sharedAbilityRows: api.AbilityMatrixRow[] = [
+      {
+        abilityKey: "shared_ability",
+        sourceHeroId: 14,
+        cells: {
+          self: {},
+          ally: { "8": { count: 1, totalSeconds: 5 } },
+          enemy: {},
+        },
+        totals: {
+          self: { count: 0, totalSeconds: undefined },
+          ally: { count: 1, totalSeconds: 5 },
+          enemy: { count: 0, totalSeconds: undefined },
+        },
+      },
+      {
+        abilityKey: "shared_ability",
+        sourceHeroId: 31,
+        cells: {
+          self: {},
+          ally: { "8": { count: 2, totalSeconds: 6 } },
+          enemy: {},
+        },
+        totals: {
+          self: { count: 0, totalSeconds: undefined },
+          ally: { count: 2, totalSeconds: 6 },
+          enemy: { count: 0, totalSeconds: undefined },
+        },
+      },
+    ];
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        roster: rosterViewer8,
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: sharedAbilityRows,
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    // Hero 8 is selected by default (roster's own viewer); the «as-caster»
+    // direction shows neither row (neither caster is 8) — switch to «на
+    // нього діяли» so both rows (both applying to bearer 8) appear at once.
+    await user.click(
+      screen.getByRole("radio", {
+        name: ui.uk.abilityMatrixDirectionAsBearer,
+      }),
+    );
+
+    const allyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixBearerAllyHeading,
+    });
+    const abilityName = displayNameForKey("shared_ability") ?? "shared_ability";
+
+    const disclosure14 = within(allyBlock).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
+    });
+    const disclosure31 = within(allyBlock).getByRole("button", {
+      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(31)),
+    });
+
+    expect(disclosure14).toBeInTheDocument();
+    expect(disclosure31).toBeInTheDocument();
+    expect(disclosure14).not.toBe(disclosure31);
   });
 });

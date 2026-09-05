@@ -527,13 +527,35 @@ export interface UiStrings {
    */
   abilityMatrixHeading: string;
   abilityMatrixNoStream: string;
-  /** `DataTable`'s own `empty` string — reached when a parsed match had no ability entries at all. */
-  abilityMatrixEmpty: string;
   abilityMatrixAbilityColumnLabel: string;
   abilityMatrixTotalColumnLabel: string;
   abilityMatrixSelfHeading: string;
   abilityMatrixAllyHeading: string;
   abilityMatrixEnemyHeading: string;
+  /**
+   * The «applied to him» reading's own trio of panel headings (07.1-06.2
+   * Task 3, founder ruling 2026-09-05) — sit beside the three above, which
+   * stay the «he applied» reading's own words. Both trios describe the SAME
+   * three relation blocks; only the reading direction of the label changes.
+   */
+  abilityMatrixBearerSelfHeading: string;
+  abilityMatrixBearerAllyHeading: string;
+  abilityMatrixBearerEnemyHeading: string;
+  /** The hero rail's own accessible label — the fieldset's legend (07.1-06.2 Task 3). */
+  abilityMatrixHeroSelectLabel: string;
+  /** The two team headings inside the rail — the client's own words. */
+  abilityMatrixRadiantHeading: string;
+  abilityMatrixDireHeading: string;
+  /** The direction toggle's group label and its two option labels (07.1-06.2 Task 3). */
+  abilityMatrixDirectionLabel: string;
+  abilityMatrixDirectionAsCaster: string;
+  abilityMatrixDirectionAsBearer: string;
+  /** The caster's name, printed under the ability name in every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
+  abilityMatrixCasterLabel: (casterName: string) => string;
+  /** A panel that has nothing for the selected hero in the current direction — never the whole-match "no ability entries" line. */
+  abilityMatrixLensEmpty: string;
+  /** The response carries no roster at all — rendered in place of the rail and the panels. */
+  abilityMatrixNoRoster: string;
   /**
    * The datafeed key, as a tooltip alongside the resolved display name (or
    * as the sole visible text when no name is verified) — 07.1-02, D-03: a
@@ -561,8 +583,13 @@ export interface UiStrings {
    * way `AbilityLabel` already does — a founder checking a row against his
    * replay needs the key, and a button named after a key nobody recognises
    * is worse than one named after neither.
+   *
+   * **Takes the caster's name too (07.1-06.2 Task 3).** Two rows can now
+   * share an ability (criterion C-2 — the row's identity is the (ability,
+   * caster) pair) and two disclosures with one accessible name are two
+   * controls a screen reader cannot tell apart.
    */
-  abilityMatrixExpandLabel: (abilityName: string) => string;
+  abilityMatrixExpandLabel: (abilityName: string, casterName: string) => string;
   /** The per-target breakdown list's own accessible name, taking the panel heading (self/ally/enemy) it belongs to. */
   abilityMatrixBreakdownLabel: (heading: string) => string;
   /**
@@ -1080,18 +1107,31 @@ const en: UiStrings = {
     "UNVERIFIED — no referee exists yet for control durations from this stream. The closest candidate (net_worth_rank / camps_stacked / stun_duration ties, measured against the game-events layer) killed its own ≥90% agreement bar: stun_duration read 4/140 (2.9%) on the 15-replay corpus (01.5-07, measured 2026-09-02). Every duration above stays unverified until a referee clears that bar.",
   abilityMatrixHeading: "Effects: ability × hero matrix",
   abilityMatrixNoStream: "No modifier stream was banked for this match.",
-  abilityMatrixEmpty: "No ability entries in this match.",
   abilityMatrixAbilityColumnLabel: "Ability",
   abilityMatrixTotalColumnLabel: "Total",
   abilityMatrixSelfHeading: "Self-applied",
   abilityMatrixAllyHeading: "Applied to allies",
   abilityMatrixEnemyHeading: "Applied to enemies",
+  abilityMatrixBearerSelfHeading: "Self-applied",
+  abilityMatrixBearerAllyHeading: "Applied by allies",
+  abilityMatrixBearerEnemyHeading: "Applied by enemies",
+  abilityMatrixHeroSelectLabel: "Selected hero",
+  abilityMatrixRadiantHeading: "Radiant",
+  abilityMatrixDireHeading: "Dire",
+  abilityMatrixDirectionLabel: "Direction",
+  abilityMatrixDirectionAsCaster: "He applied it",
+  abilityMatrixDirectionAsBearer: "It was applied to him",
+  abilityMatrixCasterLabel: (casterName) => `Cast by ${casterName}`,
+  abilityMatrixLensEmpty:
+    "Nothing here for the selected hero in this direction.",
+  abilityMatrixNoRoster: "No roster was returned for this match.",
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
   abilityMatrixModeLabel: "Show",
   abilityMatrixModeDuration: "Duration",
   abilityMatrixModeCount: "Count",
   abilityMatrixCountValue: (count) => `×${count}`,
-  abilityMatrixExpandLabel: (abilityName) => `Expand ${abilityName}`,
+  abilityMatrixExpandLabel: (abilityName, casterName) =>
+    `Expand ${abilityName}, cast by ${casterName}`,
   abilityMatrixBreakdownLabel: (heading) => `${heading} breakdown`,
   // Deliberately NOT routed through `oneDecimal` above: a share must print
   // to EXACTLY one decimal place always (Task 5's own behaviour contract),
@@ -1527,19 +1567,31 @@ const uk: UiStrings = {
     "НЕ ВЕРИФІКОВАНО — судді для тривалостей контролю з цього потоку ще немає. Найближчий кандидат (зв'язки net_worth_rank / camps_stacked / stun_duration проти шару ігрових подій) провалив власну планку згоди ≥90%: stun_duration показав 4/140 (2.9%) на корпусі з 15 реплеїв (01.5-07, виміряно 2026-09-02). Кожна тривалість вище лишається неверифікованою, доки суддя не подолає цю планку.",
   abilityMatrixHeading: "Ефекти: матриця здібність × герой",
   abilityMatrixNoStream: "Для цього матчу потік модифікаторів не забанковано.",
-  abilityMatrixEmpty: "У цьому матчі записів здібностей немає.",
   abilityMatrixAbilityColumnLabel: "Здібність",
   abilityMatrixTotalColumnLabel: "Усього",
   abilityMatrixSelfHeading: "На себе",
   abilityMatrixAllyHeading: "На союзників",
   abilityMatrixEnemyHeading: "На ворогів",
+  abilityMatrixBearerSelfHeading: "На себе",
+  abilityMatrixBearerAllyHeading: "Наклали союзники",
+  abilityMatrixBearerEnemyHeading: "Наклали вороги",
+  abilityMatrixHeroSelectLabel: "Обраний герой",
+  abilityMatrixRadiantHeading: "Сяйво",
+  abilityMatrixDireHeading: "Пітьма",
+  abilityMatrixDirectionLabel: "Напрямок",
+  abilityMatrixDirectionAsCaster: "Він діяв",
+  abilityMatrixDirectionAsBearer: "На нього діяли",
+  abilityMatrixCasterLabel: (casterName) => `Джерело: ${casterName}`,
+  abilityMatrixLensEmpty: "У цьому напрямку для обраного героя немає записів.",
+  abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
   abilityMatrixModeLabel: "Показати",
   abilityMatrixModeDuration: "Тривалість",
   abilityMatrixModeCount: "Кількість",
   abilityMatrixCountValue: (count) =>
     `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
-  abilityMatrixExpandLabel: (abilityName) => `Розгорнути ${abilityName}`,
+  abilityMatrixExpandLabel: (abilityName, casterName) =>
+    `Розгорнути ${abilityName}, джерело ${casterName}`,
   abilityMatrixBreakdownLabel: (heading) => `Розподіл: ${heading}`,
   abilityMatrixSharePercentValue: (share) => `${(share * 100).toFixed(1)}%`,
   abilityMatrixUnnamedCoverageLine: (pair, wholeMatch) =>

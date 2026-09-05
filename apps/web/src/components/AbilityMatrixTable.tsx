@@ -1,4 +1,9 @@
-import { abilityRowBreakdown, displayNameForKey } from "@dotacoach/core";
+import {
+  abilityRowBreakdown,
+  displayNameForKey,
+  selectAbilityMatrixRows,
+  type AbilityMatrixLensDirection,
+} from "@dotacoach/core";
 import {
   DataTable,
   RelationBreakdown,
@@ -35,7 +40,20 @@ import { optionalNumeric } from "./dataTableHelpers";
  *
  * **The ability column carries an icon and its display name (D-03, wired
  * 07.1-02)** via `AbilityLabel` — falling back to the raw datafeed key when
- * no name is verified, with the raw key always reachable via a tooltip.
+ * no name is verified, with the raw key always reachable via a tooltip. Since
+ * 07.1-06.2 Task 3 it also carries the CASTER's resolved name on its own
+ * line beneath — criterion C-2, the reason this task exists: the row's
+ * identity is the (ability, caster) pair, and the caster is named on every
+ * row, in BOTH directions.
+ *
+ * **The `lens` prop (07.1-06.2 Task 2/3, founder ruling 2026-09-05) decides
+ * WHICH already-built rows each panel shows** — `selectAbilityMatrixRows`
+ * (`@dotacoach/core`) is a LENS over the whole matrix, never a narrower
+ * computation: `rows`/`heroIds` still describe the full ten-hero response,
+ * and only the rows RENDERED per panel are filtered/ordered to the selected
+ * hero and direction. This component still computes nothing of its own — a
+ * named function in core, the same discipline `expansionFor` already keeps
+ * with `abilityRowBreakdown`.
  *
  * **The `mode` prop (D-02) switches every cell — and the total column —
  * between the seconds total and the occurrence count for the SAME
@@ -57,22 +75,31 @@ const RELATIONS: readonly CasterRelation[] = ["self", "ally", "enemy"];
 /** D-02's toggle: which of `AbilityMatrixCell`'s two already-present fields a column reads. */
 export type AbilityMatrixMode = "duration" | "count";
 
+/** The selected hero and the reading direction (07.1-06.2 Task 2/3) — the mode is a sibling prop, not part of this shape, since it also governs cell formatting independent of the lens. */
+export interface AbilityMatrixTableLens {
+  heroId: number;
+  direction: AbilityMatrixLensDirection;
+}
+
 export interface AbilityMatrixLabels {
   ability: string;
   total: string;
   self: string;
   ally: string;
   enemy: string;
-  empty: string;
+  /** A panel that has nothing for the selected hero in the current direction — never the whole-match "no ability entries" line (07.1-06.2 Task 3). */
+  lensEmpty: string;
   heroName: (heroId: number) => string;
   seconds: (value: number) => string;
   count: (value: number) => string;
-  /** 07.1-06.1 Task 4 — the row disclosure's accessible name, given the ability's resolved display name (or raw key). */
-  expandLabel: (abilityName: string) => string;
+  /** 07.1-06.1 Task 4 — the row disclosure's accessible name, given the ability's resolved display name (or raw key) and, since 07.1-06.2 Task 3, the caster's resolved name — two rows can now share an ability and two disclosures with one accessible name are two controls a screen reader cannot tell apart. */
+  expandLabel: (abilityName: string, casterName: string) => string;
   /** The expanded breakdown list's own accessible name, given the panel heading it belongs to. */
   breakdownLabel: (heading: string) => string;
   /** A breakdown entry's share, already rounded to one decimal place with a percent sign. */
   sharePercent: (share: number) => string;
+  /** The caster's resolved name, printed under the ability name on every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
+  casterLabel: (casterName: string) => string;
 }
 
 export interface AbilityMatrixTableProps {
@@ -80,6 +107,7 @@ export interface AbilityMatrixTableProps {
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
   mode: AbilityMatrixMode;
+  lens: AbilityMatrixTableLens;
 }
 
 function headingFor(
@@ -113,6 +141,16 @@ function cellValueFor(
   return mode === "duration" ? cell.totalSeconds : cell.count;
 }
 
+/** The ability's resolved display name, falling back to the raw datafeed key — `AbilityLabel`'s own `displayNameForKey(...) ?? abilityKey` fallback, restated here for the disclosure's accessible name and the caster line. */
+function abilityNameFor(abilityKey: string): string {
+  return displayNameForKey(abilityKey) ?? abilityKey;
+}
+
+/** A row's identity is the (ability, caster) pair (07.1-06.2 Task 1) — the row key and the disclosure target must agree, or two same-ability rows from different casters collide (React drops a row; `aria-controls` points at the wrong content). */
+function rowKeyFor(row: AbilityMatrixRow): string {
+  return `${row.abilityKey}|${row.sourceHeroId}`;
+}
+
 function columnsFor(
   relation: CasterRelation,
   heroIds: readonly number[],
@@ -132,7 +170,16 @@ function columnsFor(
     {
       key: "ability",
       label: labels.ability,
-      render: (row) => <AbilityLabel abilityKey={row.abilityKey} />,
+      render: (row) => (
+        <div className="flex flex-col gap-0.5">
+          <AbilityLabel abilityKey={row.abilityKey} />
+          {/* The caster, on every row, in BOTH directions (07.1-06.2 Task
+              3, criterion C-2) — never inferred from the ability name. */}
+          <span className="text-copy-2xs text-dim">
+            {labels.casterLabel(labels.heroName(row.sourceHeroId))}
+          </span>
+        </div>
+      ),
     },
     ...heroColumns,
     optionalNumeric<AbilityMatrixRow>(
@@ -142,11 +189,6 @@ function columnsFor(
       format,
     ),
   ];
-}
-
-/** The ability's resolved display name, falling back to the raw datafeed key — `AbilityLabel`'s own `displayNameForKey(...) ?? abilityKey` fallback, restated here for the disclosure's accessible name. */
-function abilityNameFor(abilityKey: string): string {
-  return displayNameForKey(abilityKey) ?? abilityKey;
 }
 
 /**
@@ -165,7 +207,11 @@ function expansionFor(
 ): DataTableExpansion<AbilityMatrixRow> {
   const format = mode === "duration" ? labels.seconds : labels.count;
   return {
-    expandLabel: (row) => labels.expandLabel(abilityNameFor(row.abilityKey)),
+    expandLabel: (row) =>
+      labels.expandLabel(
+        abilityNameFor(row.abilityKey),
+        labels.heroName(row.sourceHeroId),
+      ),
     renderExpansion: (row) => {
       const entries = abilityRowBreakdown(row, relation, heroIds, mode);
       return (
@@ -189,6 +235,7 @@ export function AbilityMatrixTable({
   heroIds,
   labels,
   mode,
+  lens,
 }: AbilityMatrixTableProps) {
   return (
     // 07.1-06.1 Task 5 (founder ruling 2026-09-05 item 4, «щоб їх можна було
@@ -206,6 +253,14 @@ export function AbilityMatrixTable({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {RELATIONS.map((relation) => {
           const heading = headingFor(labels, relation);
+          // The lens, not a narrower computation (07.1-06.2 Task 2/3) —
+          // `rows`/`heroIds` above still describe the whole ten-hero
+          // response; only which rows THIS panel renders is filtered.
+          const panelRows = selectAbilityMatrixRows(rows, relation, {
+            heroId: lens.heroId,
+            direction: lens.direction,
+            mode,
+          });
           return (
             <RelationPanel relation={relation} heading={heading} key={relation}>
               {/* Each panel keeps its own minimum width floor so the ten
@@ -215,9 +270,9 @@ export function AbilityMatrixTable({
                 <DataTable
                   label={heading}
                   columns={columnsFor(relation, heroIds, labels, mode)}
-                  rows={rows}
-                  rowKey={(row) => row.abilityKey}
-                  empty={labels.empty}
+                  rows={panelRows}
+                  rowKey={rowKeyFor}
+                  empty={labels.lensEmpty}
                   expansion={expansionFor(
                     relation,
                     heroIds,

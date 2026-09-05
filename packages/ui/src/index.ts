@@ -21,6 +21,11 @@ export {
 export { Dialog, type DialogProps } from "./Dialog";
 export { FindingsBand, type FindingsBandProps } from "./FindingsBand";
 export {
+  HeroSelectRail,
+  type HeroSelectRailEntry,
+  type HeroSelectRailProps,
+} from "./HeroSelectRail";
+export {
   InsightCard,
   type InsightCardLabels,
   type InsightCardProps,

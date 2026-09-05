@@ -227,6 +227,13 @@ const effectsMatrix: api.AbilityMatrix = emptyAbilityMatrix({
   population: 2,
 });
 
+/** Doom (VIEWER_HERO_ID) — the row's own caster — is the viewer (07.1-06.2 Task 3), so the default «he applied it» direction shows the row above. */
+const effectsRoster: api.EffectsRosterEntry[] = ALL_HERO_IDS.map((heroId) => ({
+  heroId,
+  isRadiant: RADIANT_IDS.includes(heroId),
+  isViewer: heroId === VIEWER_HERO_ID,
+}));
+
 /** The one death this fixture carries, with a killer named at the SAME
  * clock via a death-tagged insight (`DEATH_INSIGHT_IDS`) — the only pairing
  * `MatchTimelineView` is willing to draw (SPEC-0061/SPEC-0072). */
@@ -269,7 +276,7 @@ beforeEach(() => {
     events: 0,
   });
   vi.mocked(api.fetchMatchEffects).mockResolvedValue(
-    matchEffectsResponse({ matrix: effectsMatrix }),
+    matchEffectsResponse({ matrix: effectsMatrix, roster: effectsRoster }),
   );
   vi.mocked(api.requestReport).mockResolvedValue({ report, stored: true });
 });
