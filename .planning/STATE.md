@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06 held at founder gate; 07.1-06.1 planned
+stopped_at: 07.1-06.1 executed; waves 7-8 held pending a look at the screen
 last_updated: "2026-09-05T00:00:00.000Z"
 last_activity: 2026-09-05
-last_activity_desc: Inserted plan 07.1-06.1 written after the founder's approve-with-changes ruling
+last_activity_desc: 07.1-06.1 executed - the five founder-named changes shipped, unseen on screen
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 93
-  completed_plans: 90
+  completed_plans: 91
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 7 of 9
+Plan: 7 of 9 — 07.1-06.1 EXECUTED 2026-09-05
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
 
@@ -39,7 +39,15 @@ acceptance criteria are recorded there as UNMET rather than assumed — includin
 «is there anything on this screen you cannot interpret», which has no recorded
 answer and should be asked again when 06.1 lands.
 
-**The inserted plan is WRITTEN, not yet executed — 2026-09-05.**
+**The inserted plan is EXECUTED — 2026-09-05.** Five commits, all gates green
+(lint, typecheck, 1003 core + 118 ui + 416 web + 1422 api + 32 eval tests).
+The composition is generated and reconciles; the fence discovers three colour
+modules and fails on an empty set; the ten hero columns survive. **Nobody has
+looked at the rendered screen** — the executor could not start a dev server, and
+that is logged as broken window 25 (). Waves 7 and 8 are held on
+that, not on the dependency graph, which no longer blocks them.
+
+**Superseded — kept because it is what the gate demanded:**
 `07.1-06.1-PLAN.md` (Wave 6.5, five tasks) closes all five changes; the
 plan-checker passed it after one revision round. `07.1-07`'s `depends_on` is
 re-pointed at `07.1-06.1`, so the gate lives in the dependency graph rather
