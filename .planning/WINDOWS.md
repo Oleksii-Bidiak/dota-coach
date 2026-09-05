@@ -1,8 +1,8 @@
 ---
 schema_version: 1
-open_count: 14
+open_count: 13
 waived_count: 0
-fixed_count: 11
+fixed_count: 12
 total_count: 25
 last_updated: 2026-09-05T00:47:11.406Z
 ---
@@ -39,7 +39,7 @@ last_updated: 2026-09-05T00:47:11.406Z
 | 22 | 07 | deviation | packages/core/src/domain/replayDerived.ts | 939 | DerivedPlayerStatsEvent's doc comment ('every field set on every entry') is measurably false — 65.8% of rows lack attackerHeroId on 10 real matches; the one-probe-replay measurement that produced it does not generalise. Correction carried forward to 07-04. | fixed |  | 2026-09-03T23:15:24.627Z | 2026-09-04T10:08:08.002Z |
 | 23 | 07 | unmet-truth | packages/core/src/analysis/matchRecord.ts |  | sideIndex() pairs matchMetadataPlayers rows to Match.players ordinally per side (Dota's 0-4/128-132 player_slot convention) — an assumption about vendor player-array ordering never independently verified, because no banked stream carries both playerSlot and a hero/account identity | open |  | 2026-09-04T09:01:31.113Z |  |
 | 24 | 07 | deviation | apps/api/src/services/matchRecordService.ts |  | 07-07 Task 2's acceptance text names a three-key getStreams list; the shipped list is four keys (goldLostSteps, per 07-05's own founder-ruled widening) — the route test asserts the real four-key list, unchanged from 07-05 | open |  | 2026-09-04T12:09:57.092Z |  |
-| 25 | 07.1 | unrun-verify | .planning/phases/07.1-zapis-nazivaye-kogo-i-chim/07.1-06.1-PLAN.md |  | Manual visual verification of #/match/8978267656/effects (wide+narrow viewport: three-panel layout, enemy=red/self+ally=green colour, accordion, one-decimal rounding) was not performed -- executor's environment forbade starting a dev server. Layout/colour/rounding are proven at the accessible-query/unit level only. | open |  | 2026-09-05T00:47:11.406Z |  |
+| 25 | 07.1 | unrun-verify | .planning/phases/07.1-zapis-nazivaye-kogo-i-chim/07.1-06.1-PLAN.md |  | Manual visual verification of #/match/8978267656/effects (wide+narrow viewport: three-panel layout, enemy=red/self+ally=green colour, accordion, one-decimal rounding) was not performed -- executor's environment forbade starting a dev server. Layout/colour/rounding are proven at the accessible-query/unit level only. | fixed |  | 2026-09-05T00:47:11.406Z | 2026-09-05T11:30:00.000Z |
 
 ````json
 [

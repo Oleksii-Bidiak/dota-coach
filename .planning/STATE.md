@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.1 executed; waves 7-8 held pending a look at the screen
+stopped_at: 07.1-06.2 planned after the screen was looked at; waves 7-8 need re-planning
 last_updated: "2026-09-05T00:00:00.000Z"
 last_activity: 2026-09-05
-last_activity_desc: 07.1-06.1 executed - the five founder-named changes shipped, unseen on screen
+last_activity_desc: The screen was looked at; it found criterion C-2 unmet and produced the 07.1-06.2 redesign
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
-  total_plans: 93
+  total_plans: 94
   completed_plans: 91
   percent: 29
 ---
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 7 of 9 — 07.1-06.1 EXECUTED 2026-09-05
+Plan: 7 of 10 — 07.1-06.1 EXECUTED 2026-09-05; 07.1-06.2 PLANNED
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
 
@@ -39,7 +39,42 @@ acceptance criteria are recorded there as UNMET rather than assumed — includin
 «is there anything on this screen you cannot interpret», which has no recorded
 answer and should be asked again when 06.1 lands.
 
-**The inserted plan is EXECUTED — 2026-09-05.** Five commits, all gates green
+**THE SCREEN WAS LOOKED AT — 2026-09-05, and it found two things no test could.**
+
+Rendered on match `8978267656` through a headless-Chrome CDP driver (zero new
+dependencies: Node 24 global `WebSocket` + the installed Chrome). Everything
+07.1-06.1 shipped works on screen — one-decimal rounding, accordions opening in
+place with bar + percentage + absolute, green on «На себе» and red on «На
+ворогів», three panels side by side in a rail with the page body not scrolling,
+all ten hero columns. Broken window 25 is DISCHARGED.
+
+**Finding 1 — criterion C-2 is UNMET, and it is the phase headline.**
+`abilityMatrix.ts` keys a cell by `String(bearerHeroId)`; `effectMatrix.ts`
+reads `sourceHeroId` only to classify self/ally/enemy and then discards it. The
+screen names the bearer and a relation class and never the caster. For an item
+like `Arcane Boots` — five heroes could carry it — the caster is unknowable.
+The phase is called «Запис називає кого і чим» and the record does not name кого.
+
+**Finding 2 — the founder redesigned the surface on seeing it (2026-09-05).**
+Heroes move to a LEFT selector; the selected hero is the SOURCE; a direction
+toggle («він діяв» / «на нього діяли») flips the axis; rows are filtered to that
+hero and sorted by magnitude. Measured wall: 890 (ability, hero) pairs, 386
+non-empty, printed across three panels as ~2,670 cells. His filter removes the
+empty ones by construction. **The ten-hero fence still stands** — the selector
+is a LENS, and the computation stays over the whole roster.
+
+Plus three defects the screen exposed: a doubled panel title (`RelationPanel`
+heading + `DataTable``s own `<caption>`), a blank strip when a row with no
+targets is expanded, and a breakdown whose numbers sit off-screen at 390 px.
+And one the planner found while reading: `DataTable``s expansion id has no
+per-table prefix, so every `aria-controls` resolves to the FIRST panel`s
+content — a screen reader on «На ворогів» opens «На себе».
+
+**`07.1-06.2` is PLANNED, checker-passed, not executed.** It changes the DATA
+shape, so **`07.1-07` and `07.1-08` need RE-PLANNING, not merely unblocking** —
+their `must_haves` assert they copy a shape that is about to change.
+
+**Superseded, kept because it is what the previous gate produced:** Five commits, all gates green
 (lint, typecheck, 1003 core + 118 ui + 416 web + 1422 api + 32 eval tests).
 The composition is generated and reconciles; the fence discovers three colour
 modules and fails on an empty set; the ten hero columns survive. **Nobody has
