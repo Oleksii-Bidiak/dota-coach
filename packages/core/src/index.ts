@@ -49,6 +49,7 @@ export * from "./analysis/controlDurations";
 export * from "./analysis/mitigationSummary";
 export * from "./analysis/abilityMatrix";
 export * from "./analysis/abilityRowBreakdown";
+export * from "./analysis/abilityMatrixLens";
 export * from "./analysis/effectMatrix";
 export * from "./analysis/matchWindow";
 export * from "./analysis/healingSummary";

@@ -482,6 +482,78 @@ describe("GET /api/players/:id/matches/:matchId/effects", () => {
   });
 });
 
+describe("GET /api/players/:id/matches/:matchId/effects — the roster (07.1-06.2 Task 2)", () => {
+  it("carries one roster entry per hero column, with hero ids equal to matrix.heroIds in the same order, on an ok response", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [radiantStunAdd(), radiantStunRemove()],
+      },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("ok");
+    expect(
+      body.roster.map((entry: { heroId: number }) => entry.heroId),
+    ).toEqual(body.matrix.heroIds);
+  });
+
+  it("marks exactly one roster entry as the viewer's when the requesting account played in the match", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [radiantStunAdd(), radiantStunRemove()],
+      },
+    });
+    await ready;
+
+    // STEAM_ID (222) is rawMatch()'s first player, hero 8, radiant.
+    const body = (await getEffects(app, STEAM_ID)).json();
+
+    const viewerEntries = body.roster.filter(
+      (entry: { isViewer: boolean }) => entry.isViewer,
+    );
+    expect(viewerEntries).toHaveLength(1);
+    expect(viewerEntries[0]).toMatchObject({ heroId: 8, isRadiant: true });
+  });
+
+  it("marks no roster entry when the requesting account did not play in the match", async () => {
+    const OUTSIDE_STEAM_ID = 555;
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [radiantStunAdd(), radiantStunRemove()],
+      },
+    });
+    await ready;
+
+    const body = (await getEffects(app, OUTSIDE_STEAM_ID)).json();
+
+    expect(body.coverage).toBe("ok");
+    expect(
+      body.roster.filter((entry: { isViewer: boolean }) => entry.isViewer),
+    ).toHaveLength(0);
+  });
+
+  it("carries an empty roster on a non-ok response", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: { positions: [], creepDeaths: [] },
+    });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).toBe("no-modifier-stream");
+    expect(body.roster).toEqual([]);
+  });
+});
+
 describe("GET /api/players/:id/matches/:matchId/effects — the window (07.1-04, D-07, criterion 8)", () => {
   /** A stun at 500-502s (lion_impale) and a root at 1500-1504s (bane_fiends_grip) — far enough apart that a narrow early window excludes the second. */
   function makeAppWithTwoWindowedAbilities() {

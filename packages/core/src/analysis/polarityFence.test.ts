@@ -13,6 +13,11 @@ import abilityMatrixSource from "./abilityMatrix.ts?raw";
 // breakdown reads `AbilityMatrixRow`, never a polarity field, and declares
 // nothing about which entries helped or hurt.
 import abilityRowBreakdownSource from "./abilityRowBreakdown.ts?raw";
+// 07.1-06.2 Task 2 — the fence GAINS a fourth core module: the lens reads
+// `AbilityMatrixRow` and its own `sourceHeroId`/relation blocks, never a
+// polarity field, and decides only which rows to render, never a direction
+// verdict.
+import abilityMatrixLensSource from "./abilityMatrixLens.ts?raw";
 // The renderer's own text — `unverifiedFence.test.ts` taught this repo that
 // a fence scoped to ONE file's text does not protect a second file
 // (07.1-RESEARCH.md § Traps, item 2): a polarity field or a valenced tone
@@ -132,6 +137,7 @@ describe("the polarity fence — packages/core (D-05, ROADMAP criterion 3)", () 
     "effectMatrix.ts": stripComments(effectMatrixSource),
     "abilityMatrix.ts": stripComments(abilityMatrixSource),
     "abilityRowBreakdown.ts": stripComments(abilityRowBreakdownSource),
+    "abilityMatrixLens.ts": stripComments(abilityMatrixLensSource),
   };
 
   for (const [name, code] of Object.entries(modules)) {

@@ -60,6 +60,15 @@ import { readParsedReplay } from "../corpus/readDerivedPlayback";
  * missing side from {@link defaultMatchWindow} — the match's own observed
  * bounds — rather than an unbounded `±Infinity`, so a caller that narrows
  * only one handle still gets a real, printable bound on the other.
+ *
+ * **`roster` (07.1-06.2 Task 2, founder ruling 2026-09-05) names a DEFAULT
+ * for a client-side hero selector — it is NOT a filter.** The response still
+ * carries all ten players' worth of matrix data, exactly the contract
+ * `effects.ts`'s own doc comment already states; `roster` only marks which
+ * hero the selector should stand on before the reader chooses another. Built
+ * from `match.players` in the SAME map that produces `heroIds`, so the
+ * roster and the matrix's own column order agree BY CONSTRUCTION rather than
+ * by two independent passes that could drift apart.
  */
 
 export type EffectsCoverage =
@@ -79,15 +88,36 @@ const EMPTY_MATRIX: AbilityMatrix = {
   typedFlag: zeroPair("typedEffectFlag"),
 };
 
+/**
+ * One roster entry the client's hero selector reads for its default
+ * selection (07.1-06.2 Task 2). See the module comment for why this is a
+ * default, never a filter.
+ */
+export interface EffectsRosterEntry {
+  heroId: number;
+  isRadiant: boolean;
+  /** `true` for exactly one entry when the requesting account played in this match; `true` for none when it did not. */
+  isViewer: boolean;
+}
+
 export interface MatchEffectsResult {
   coverage: EffectsCoverage;
   entries: ControlDurationEntry[];
   matrix: AbilityMatrix;
+  roster: EffectsRosterEntry[];
 }
 
 export async function buildMatchEffects(
   deps: { cache: VendorCache; replays?: DerivedReplayReader },
   matchId: number,
+  /**
+   * The requesting account's own steam id (07.1-06.2 Task 2) — REQUIRED,
+   * not optional: an optional parameter would silently mark every roster
+   * entry as not-the-viewer, the client's selector would then default to
+   * whichever hero happens to be first, and nothing anywhere would fail.
+   * Marks `roster`'s `isViewer` entry; never filters the response.
+   */
+  viewerSteamAccountId: number,
   /** D-07/criterion 8 (07.1-04). Absent means «the whole match» — reaches only `matrix`, see the module comment above. */
   window?: { fromSeconds?: number; toSeconds?: number },
 ): Promise<MatchEffectsResult> {
@@ -95,6 +125,8 @@ export async function buildMatchEffects(
     coverage,
     entries: [],
     matrix: EMPTY_MATRIX,
+    // Never partially built, beside EMPTY_MATRIX (07.1-06.2 Task 2).
+    roster: [],
   });
 
   const rawMatch = await deps.cache.getMatch(matchId);
@@ -113,7 +145,15 @@ export async function buildMatchEffects(
   const parsed = readParsedReplay(raw, match);
   if (parsed?.modifiers === undefined) return none("no-modifier-stream");
 
-  const heroIds = match.players.map((player) => player.heroId);
+  // The roster and `heroIds` are built from the SAME map (07.1-06.2 Task 2)
+  // so the roster's hero order and the matrix's own column order agree by
+  // construction, never by two independent passes that could drift.
+  const roster: EffectsRosterEntry[] = match.players.map((player) => ({
+    heroId: player.heroId,
+    isRadiant: player.isRadiant,
+    isViewer: player.steamAccountId === viewerSteamAccountId,
+  }));
+  const heroIds = roster.map((entry) => entry.heroId);
   const summary = summariseControlDurations(parsed.modifiers, heroIds);
   const resolvedWindow =
     window === undefined
@@ -137,5 +177,6 @@ export async function buildMatchEffects(
     // the viewer's own side (`1.5 D-10`).
     entries: [...summary.entries],
     matrix,
+    roster,
   };
 }

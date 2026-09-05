@@ -62,6 +62,9 @@ function response(
       heroIds: HERO_IDS,
       population: 1,
     },
+    // Empty by default (07.1-06.2 Task 2) — a test whose subject IS the
+    // roster passes its own.
+    roster: [],
     ...over,
   };
 }

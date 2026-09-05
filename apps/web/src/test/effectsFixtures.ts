@@ -45,6 +45,9 @@ export function matchEffectsResponse(
     coverage: "ok",
     entries: [],
     matrix: emptyAbilityMatrix(),
+    // 07.1-06.2 Task 2 — empty by default; a caller that renders the
+    // selector supplies its own roster.
+    roster: [],
     ...over,
   };
 }

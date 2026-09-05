@@ -65,7 +65,10 @@ const windowSchema = z
  * The account in the path is checked but is NOT a filter on the response:
  * the view is all ten players, which is what the Dota client shows anybody
  * who loads the replay of a finished match — `damage.ts`'s own contract,
- * copied verbatim.
+ * copied verbatim. `params.steamAccountId` also reaches `buildMatchEffects`
+ * as the viewer id (07.1-06.2 Task 2) — it marks `roster`'s `isViewer` entry
+ * for the client's hero selector's default, and still never narrows the
+ * response.
  */
 export function registerEffectsRoutes(
   app: FastifyInstance,
@@ -89,6 +92,7 @@ export function registerEffectsRoutes(
       return buildMatchEffects(
         { cache: deps.cache, replays: deps.replays },
         params.matchId,
+        params.steamAccountId,
         query.from === undefined && query.to === undefined
           ? undefined
           : { fromSeconds: query.from, toSeconds: query.to },

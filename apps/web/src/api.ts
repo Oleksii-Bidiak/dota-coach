@@ -734,10 +734,24 @@ export interface AbilityMatrix {
   typedFlag: CoveragePair;
 }
 
+/**
+ * One roster entry the hero selector reads for its default selection
+ * (07.1-06.2 Task 2) — mirrors `EffectsRosterEntry` (`@dotacoach/api`) field
+ * for field, the same convention this block already follows. A DEFAULT for
+ * a client-side selector, never a filter — the response still carries all
+ * ten players' worth of matrix data.
+ */
+export interface EffectsRosterEntry {
+  heroId: number;
+  isRadiant: boolean;
+  isViewer: boolean;
+}
+
 export interface MatchEffectsResponse {
   coverage: "ok" | "no-match" | "no-parse" | "no-modifier-stream";
   entries: EffectsEntry[];
   matrix: AbilityMatrix;
+  roster: EffectsRosterEntry[];
 }
 
 /**
