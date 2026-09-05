@@ -295,13 +295,27 @@ export function AbilityMatrixTable({
     // for all three panels together, so the PAGE BODY never scrolls
     // sideways (WR-01: this is the shared overflow-x-auto/min-w- idiom every
     // wide table in this codebase already uses, `07.1-CONTEXT.md` § Deferred
-    // — not a new instance of the unresolved rule tension). Inside it, the
-    // panels stack in a column at narrow widths and run as a row above the
-    // app's existing wide breakpoint, on `MatchTimelineView.tsx`'s own
-    // idiom (`lg:flex-row`) — a layout change, never a merge of the three
-    // match VIEWS, whose addressing SPEC-0060 fixes and this plan does not
-    // touch. Panel order is `RELATIONS`' own — allies, enemies, self
-    // (07.1-06.3 Task 2, see that constant's own doc comment for why).
+    // — not a new instance of the unresolved rule tension).
+    //
+    // **What actually makes "never scrolls sideways" true (07.1-06.4,
+    // closing a regression `07.1-06.1` itself shipped):** `overflow-x-auto`
+    // on this div is not sufficient by itself. A flex item with no
+    // `min-width` reset never shrinks below its content's minimum, and each
+    // `RelationPanel` below floors at `min-w-[960px]` — three of those,
+    // unreset, pushed the document to 2646px at a 1585px viewport (and
+    // 2486px at 1265px) before this fix. `RelationPanel`'s own root
+    // `<section>` carries the `min-w-0` that closes that gap
+    // (`packages/ui/src/RelationPanel.tsx`) — without it, this div's own
+    // `overflow-x-auto` never gets content narrow enough to have anything
+    // to clip.
+    //
+    // Inside it, the panels stack in a column at narrow widths and run as a
+    // row above the app's existing wide breakpoint, on
+    // `MatchTimelineView.tsx`'s own idiom (`lg:flex-row`) — a layout
+    // change, never a merge of the three match VIEWS, whose addressing
+    // SPEC-0060 fixes and this plan does not touch. Panel order is
+    // `RELATIONS`' own — allies, enemies, self (07.1-06.3 Task 2, see that
+    // constant's own doc comment for why).
     <div className="overflow-x-auto">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {RELATIONS.map((relation) => {
