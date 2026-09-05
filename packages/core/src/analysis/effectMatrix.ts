@@ -61,6 +61,20 @@ import {
  * construction. `window === undefined` takes neither branch and is
  * byte-identical to this module before 07.1-04.
  *
+ * **Rows are keyed by (ability, caster), not by ability alone (07.1-06.2 Task
+ * 1, criterion C-2).** `rows`'s own key is `` `${abilityKey}|${sourceHeroId}` ``
+ * — an ability applied by two different heroes now yields two
+ * {@link AbilityMatrixRow}s, each carrying only its own caster's cells. A
+ * `PendingSpan` remembers the ROW KEY it opened against, and the `remove`
+ * branch resolves its row through that stored key rather than rebuilding one
+ * from the event — a `remove` carries the bearer and the modifier, but never
+ * the caster who opened the span, so rebuilding a key from it would be a
+ * guess. This is what keeps a closed span landing on the caster who actually
+ * opened it, even when two heroes apply the same modifier to the same bearer
+ * with interleaved add/remove pairs. The `pending` map's own key
+ * (`` `${bearerHeroId}|${modifier}` ``) is UNCHANGED — that pairing is
+ * scoped by bearer and modifier, on Valve's own wire shape, and stays so.
+ *
  * Pure per `.claude/rules/core-portability.md` — plain data in, plain data
  * out, no `node:*`, no DOM, no network.
  */
@@ -72,17 +86,24 @@ const eventRank = (event: DerivedModifierEvent["event"]): number =>
 interface PendingSpan {
   relation: CasterRelation;
   bearerHeroId: number;
-  abilityKey: string;
+  /** The `rows` map key this span opened against — `` `${abilityKey}|${sourceHeroId}` ``. The `remove` branch resolves through THIS, never by rebuilding a key from the remove event, which carries the bearer and the modifier but not the caster who opened the span. */
+  rowKey: string;
   fromSeconds: number;
 }
 
 interface RowBuild {
+  abilityKey: string;
+  sourceHeroId: number;
   disableKind?: string;
   cells: Record<CasterRelation, Map<string, AbilityMatrixCell>>;
 }
 
-function newRowBuild(): RowBuild {
-  return { cells: { self: new Map(), ally: new Map(), enemy: new Map() } };
+function newRowBuild(abilityKey: string, sourceHeroId: number): RowBuild {
+  return {
+    abilityKey,
+    sourceHeroId,
+    cells: { self: new Map(), ally: new Map(), enemy: new Map() },
+  };
 }
 
 function cellFor(
@@ -300,10 +321,13 @@ export function summariseEffectMatrix(
         event.bearerTeam,
       );
       const abilityKey = event.modifierAbility;
-      const row = rows.get(abilityKey) ?? newRowBuild();
+      // 07.1-06.2 Task 1 — the row's identity is the (ability, caster) pair.
+      const rowKey = `${abilityKey}|${event.sourceHeroId}`;
+      const row =
+        rows.get(rowKey) ?? newRowBuild(abilityKey, event.sourceHeroId);
       const kind = disableKind(event);
       if (kind !== undefined) row.disableKind = kind;
-      rows.set(abilityKey, row);
+      rows.set(rowKey, row);
 
       const bearerKey = String(event.bearerHeroId);
       const cell = cellFor(row, relation, bearerKey);
@@ -313,7 +337,7 @@ export function summariseEffectMatrix(
       queue.push({
         relation,
         bearerHeroId: event.bearerHeroId,
-        abilityKey,
+        rowKey,
         fromSeconds: event.timeSeconds,
       });
       pending.set(key, queue);
@@ -330,7 +354,9 @@ export function summariseEffectMatrix(
         ? opened.fromSeconds + event.modifierElapsedDuration
         : event.timeSeconds;
 
-    const row = rows.get(opened.abilityKey);
+    // Resolved through the STORED row key, never rebuilt from this remove
+    // event — see PendingSpan's own doc comment for why.
+    const row = rows.get(opened.rowKey);
     if (row === undefined) continue;
     const cell = row.cells[opened.relation].get(String(opened.bearerHeroId));
     if (cell === undefined) continue;
@@ -365,7 +391,7 @@ export function summariseEffectMatrix(
   if (window !== undefined) {
     for (const queue of pending.values()) {
       for (const opened of queue) {
-        const row = rows.get(opened.abilityKey);
+        const row = rows.get(opened.rowKey);
         if (row === undefined) continue;
         const cell = row.cells[opened.relation].get(
           String(opened.bearerHeroId),
@@ -382,32 +408,37 @@ export function summariseEffectMatrix(
     }
   }
 
-  const builtRows: AbilityMatrixRow[] = Array.from(rows.entries()).map(
-    ([abilityKey, row]) => {
-      const cells: Record<CasterRelation, Record<string, AbilityMatrixCell>> = {
-        self: Object.fromEntries(row.cells.self),
-        ally: Object.fromEntries(row.cells.ally),
-        enemy: Object.fromEntries(row.cells.enemy),
-      };
-      const totals: Record<CasterRelation, AbilityMatrixCell> = {
-        self: totalCell(row.cells.self),
-        ally: totalCell(row.cells.ally),
-        enemy: totalCell(row.cells.enemy),
-      };
-      return { abilityKey, disableKind: row.disableKind, cells, totals };
-    },
-  );
+  const builtRows: AbilityMatrixRow[] = Array.from(rows.values()).map((row) => {
+    const cells: Record<CasterRelation, Record<string, AbilityMatrixCell>> = {
+      self: Object.fromEntries(row.cells.self),
+      ally: Object.fromEntries(row.cells.ally),
+      enemy: Object.fromEntries(row.cells.enemy),
+    };
+    const totals: Record<CasterRelation, AbilityMatrixCell> = {
+      self: totalCell(row.cells.self),
+      ally: totalCell(row.cells.ally),
+      enemy: totalCell(row.cells.enemy),
+    };
+    return {
+      abilityKey: row.abilityKey,
+      sourceHeroId: row.sourceHeroId,
+      disableKind: row.disableKind,
+      cells,
+      totals,
+    };
+  });
 
   // Deterministic order: summed seconds across all three relations,
-  // descending, tie-broken by `abilityKey` ascending.
+  // descending, tie-broken by `abilityKey` ascending, then by
+  // `sourceHeroId` ascending (07.1-06.2 Task 1 — the reshape's own
+  // tie-break, added after the ability key since two rows can now share one).
   builtRows.sort((a, b) => {
     const bySeconds = orderingSeconds(b.totals) - orderingSeconds(a.totals);
     if (bySeconds !== 0) return bySeconds;
-    return a.abilityKey < b.abilityKey
-      ? -1
-      : a.abilityKey > b.abilityKey
-        ? 1
-        : 0;
+    if (a.abilityKey !== b.abilityKey) {
+      return a.abilityKey < b.abilityKey ? -1 : 1;
+    }
+    return a.sourceHeroId - b.sourceHeroId;
   });
 
   const pairs = tally.toPairs();

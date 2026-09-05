@@ -49,7 +49,7 @@ function removeEvent(
 }
 
 describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
-  it("classifies the same ability applied by three different sources into self/ally/enemy respectively", () => {
+  it("splits the same ability applied by three different sources into THREE separate rows — each carrying only its own caster's cell (07.1-06.2 Task 1, criterion C-2)", () => {
     const modifiers: DerivedModifierEvent[] = [
       addEvent({
         modifier: "modifier_a_self",
@@ -94,12 +94,28 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     const matrix = summariseEffectMatrix(modifiers, ROSTER);
 
-    expect(matrix.rows).toHaveLength(1);
-    const row = matrix.rows[0]!;
-    expect(row.abilityKey).toBe("test_ability");
-    expect(row.cells.self["10"]).toEqual({ count: 1, totalSeconds: 2 });
-    expect(row.cells.ally["10"]).toEqual({ count: 1, totalSeconds: 3 });
-    expect(row.cells.enemy["10"]).toEqual({ count: 1, totalSeconds: 5 });
+    // A row's identity is now the (ability, caster) PAIR — three different
+    // casters applying the same `abilityKey` yield three rows, not one.
+    expect(matrix.rows).toHaveLength(3);
+    for (const row of matrix.rows) {
+      expect(row.abilityKey).toBe("test_ability");
+      expect(ROSTER).toContain(row.sourceHeroId);
+    }
+
+    const selfRow = matrix.rows.find((row) => row.sourceHeroId === 10)!;
+    expect(selfRow.cells.self["10"]).toEqual({ count: 1, totalSeconds: 2 });
+    expect(selfRow.cells.ally).toEqual({});
+    expect(selfRow.cells.enemy).toEqual({});
+
+    const allyRow = matrix.rows.find((row) => row.sourceHeroId === 11)!;
+    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, totalSeconds: 3 });
+    expect(allyRow.cells.self).toEqual({});
+    expect(allyRow.cells.enemy).toEqual({});
+
+    const enemyRow = matrix.rows.find((row) => row.sourceHeroId === 12)!;
+    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, totalSeconds: 5 });
+    expect(enemyRow.cells.self).toEqual({});
+    expect(enemyRow.cells.ally).toEqual({});
   });
 
   it("carries a count with no seconds total when the add never pairs — reads as undefined, never 0", () => {
@@ -749,6 +765,182 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
         matrix.unnamed.banked +
         matrix.noSource.banked,
     ).toBe(matrix.population);
+  });
+});
+
+describe("summariseEffectMatrix — the row reshape (07.1-06.2 Task 1, criterion C-2: the record names кого)", () => {
+  it("returns two rows when the same ability is applied by two different heroes — each row naming its own caster and carrying only that caster's own cells", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "cast_by_11",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 10,
+      }),
+      addEvent({
+        modifier: "cast_by_12",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 12,
+        sourceTeam: 3,
+        timeSeconds: 20,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER);
+
+    expect(matrix.rows).toHaveLength(2);
+    const casters = matrix.rows.map((row) => row.sourceHeroId).sort();
+    expect(casters).toEqual([11, 12]);
+
+    const allyRow = matrix.rows.find((row) => row.sourceHeroId === 11)!;
+    expect(allyRow.abilityKey).toBe("shared_ability");
+    expect(allyRow.cells.ally["10"]!.count).toBe(1);
+    expect(allyRow.cells.self).toEqual({});
+    expect(allyRow.cells.enemy).toEqual({});
+
+    const enemyRow = matrix.rows.find((row) => row.sourceHeroId === 12)!;
+    expect(enemyRow.abilityKey).toBe("shared_ability");
+    expect(enemyRow.cells.enemy["10"]!.count).toBe(1);
+    expect(enemyRow.cells.self).toEqual({});
+    expect(enemyRow.cells.ally).toEqual({});
+  });
+
+  it("a closed span lands on the caster who OPENED it — two casters apply the SAME modifier to the SAME bearer with interleaved add/remove pairs, and the remove events' own (irrelevant) sourceHeroId is never consulted", () => {
+    // Hero 11 opens first (t=10), hero 12 opens second (t=15, while 11's
+    // span is still open), hero 11's span closes first (t=20, while 12's is
+    // still open), hero 12's closes last (t=30) — the one interleaving shape
+    // a single-caster fixture cannot exercise. Neither `removeEvent()` call
+    // below overrides `sourceHeroId` — it keeps its own default (10, the
+    // bearer, not either real caster) — which is deliberate: row resolution
+    // must go through the STORED `PendingSpan.rowKey`, never through
+    // whatever the closing `remove` event happens to carry.
+    const modifiers: DerivedModifierEvent[] = [
+      addEvent({
+        modifier: "modifier_shared",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 10,
+      }),
+      addEvent({
+        modifier: "modifier_shared",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 12,
+        sourceTeam: 3,
+        timeSeconds: 15,
+      }),
+      removeEvent({
+        modifier: "modifier_shared",
+        timeSeconds: 20,
+        modifierElapsedDuration: 10, // opened at 10 -> closes at 20
+      }),
+      removeEvent({
+        modifier: "modifier_shared",
+        timeSeconds: 30,
+        modifierElapsedDuration: 15, // opened at 15 -> closes at 30
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER);
+
+    expect(matrix.rows).toHaveLength(2);
+    const allyRow = matrix.rows.find((row) => row.sourceHeroId === 11)!;
+    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, totalSeconds: 10 });
+    const enemyRow = matrix.rows.find((row) => row.sourceHeroId === 12)!;
+    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, totalSeconds: 15 });
+  });
+
+  it("the population and three-hole counters are unaffected by the row reshape — the same add entries land in the same four buckets, only grouped differently across rows", () => {
+    const modifiers: DerivedModifierEvent[] = [
+      // 2 unnamed
+      addEvent({
+        modifier: "u1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        modifierAbility: undefined,
+        timeSeconds: 1,
+      }),
+      addEvent({
+        modifier: "u2",
+        sourceHeroId: 12,
+        sourceTeam: 3,
+        modifierAbility: undefined,
+        timeSeconds: 2,
+      }),
+      // 1 illusion
+      addEvent({
+        modifier: "i1",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        bearerIsIllusion: true,
+        timeSeconds: 3,
+      }),
+      // 1 no-source
+      addEvent({ modifier: "n1", sourceHeroId: undefined, timeSeconds: 4 }),
+      // 2 classified adds, SAME ability, TWO different casters — exactly
+      // what the reshape now splits into two rows.
+      addEvent({
+        modifier: "c1",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 11,
+        sourceTeam: 2,
+        timeSeconds: 5,
+      }),
+      addEvent({
+        modifier: "c2",
+        modifierAbility: "shared_ability",
+        sourceHeroId: 12,
+        sourceTeam: 3,
+        timeSeconds: 6,
+      }),
+    ];
+
+    const matrix = summariseEffectMatrix(modifiers, ROSTER);
+
+    // Pinned literal numbers — the identity is checked, not assumed.
+    expect(matrix.population).toBe(6);
+    expect(matrix.unnamed.banked).toBe(2);
+    expect(matrix.illusion.banked).toBe(1);
+    expect(matrix.noSource.banked).toBe(1);
+    expect(matrix.typedFlag.banked).toBe(0);
+    // The two classified adds share one ability but two casters — the
+    // reshape's own effect is on ROW COUNT, never on the tally above.
+    expect(matrix.rows).toHaveLength(2);
+  });
+
+  it("row ordering ties (same ability, same summed seconds) break by sourceHeroId ascending, deterministic regardless of the casters' order in the input", () => {
+    function build(order: readonly number[]): readonly number[] {
+      const events: DerivedModifierEvent[] = [];
+      for (const casterId of order) {
+        events.push(
+          addEvent({
+            modifier: `m_${casterId}`,
+            modifierAbility: "shared_ability",
+            sourceHeroId: casterId,
+            sourceTeam: 2,
+            timeSeconds: 0,
+          }),
+          removeEvent({
+            modifier: `m_${casterId}`,
+            timeSeconds: 10,
+            modifierElapsedDuration: 10,
+          }),
+        );
+      }
+      return summariseEffectMatrix(events, ROSTER).rows.map(
+        (row) => row.sourceHeroId,
+      );
+    }
+
+    // Hero 10 self-casts (sourceHeroId === bearerHeroId 10), hero 11
+    // ally-casts — different relation blocks, but the SAME summed seconds
+    // (10), which is what forces the tie onto the sourceHeroId tie-break.
+    const forward = build([10, 11]);
+    const shuffled = build([11, 10]);
+
+    expect(forward).toEqual([10, 11]);
+    expect(shuffled).toEqual(forward);
   });
 });
 

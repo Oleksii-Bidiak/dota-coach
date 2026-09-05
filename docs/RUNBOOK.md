@@ -1231,6 +1231,21 @@ pnpm effect-matrix:coverage -- --match <matchId> --out <path>
 ці дірки, читають цей склад, а не пам'ять про вимір: `.claude/rules/documentation.md`
 § Journals.
 
+**`sourceDimension` (07.1-06.2, Task 1) сидить ПОРЯД з `figures` і
+`composition`, ніколи всередині жодної з них.** Криза, яку ця секція
+вимірює: запис тепер називає кого — рядок `AbilityMatrixRow` більше не одна
+здібність, а пара (здібність, той-хто-наклав), тож `computeGrid` спершу
+згортає рядки назад до здібностей, щоб `figures.grid` і далі рахував рівно
+те, що рахував базовий вимір ROADMAP. `sourceDimension` — це нове поле, яке
+називає ціну цієї перебудови цілими числами: `distinctAbilities` (=
+`figures.grid.measured.rows`), `abilitySourceRows` (скільки рядків вийшло
+після перебудови), `abilityBearerPairs` (= `figures.grid.measured.cellsNonEmpty`),
+`abilitySourceBearerCells` (скільки трійок здібність-каст-носій несуть дані —
+завжди ≥ `abilityBearerPairs`), `abilitiesWithMultipleSources` і розподіл
+здібностей за кількістю різних кастерів (топ-10 плюс `otherCount`, що в сумі
+дає `abilitySourceRows`). Жодного ділення в файлі, як і раніше; `null` на
+кожному не-`ok` статусі, так само як `composition`.
+
 ### Перевірка дрейфу — `pnpm replay:drift` (з 01.3-13)
 
 **Місце в тижневому маршруті: ОДРАЗУ ПІСЛЯ `replay:acquire`/`replay:reparse-local`,

@@ -7,6 +7,10 @@ import { abilityRowBreakdown } from "./abilityRowBreakdown";
 function rowWithAllyValues(): AbilityMatrixRow {
   return {
     abilityKey: "drow_ranger_trueshot",
+    // The caster is irrelevant to this function's own arithmetic — a fixed,
+    // arbitrary roster member (Doom, 69) proves the field is read by nobody
+    // here, the same way it is required on every row after 07.1-06.2 Task 1.
+    sourceHeroId: 69,
     cells: {
       self: {},
       ally: {
@@ -56,6 +60,7 @@ describe("abilityRowBreakdown (07.1-06.1 Task 4)", () => {
   it("ties break by hero id ascending", () => {
     const row: AbilityMatrixRow = {
       abilityKey: "drow_ranger_trueshot",
+      sourceHeroId: 69,
       cells: {
         self: {},
         ally: {
@@ -90,6 +95,7 @@ describe("abilityRowBreakdown (07.1-06.1 Task 4)", () => {
   it("omits a present cell whose selected mode's field is undefined — a count with no closed span carries no duration entry", () => {
     const row: AbilityMatrixRow = {
       abilityKey: "drow_ranger_trueshot",
+      sourceHeroId: 69,
       cells: {
         self: {},
         ally: {
@@ -120,6 +126,7 @@ describe("abilityRowBreakdown (07.1-06.1 Task 4)", () => {
   it("returns a share of zero for every entry when the block's total is zero — never a non-number", () => {
     const row: AbilityMatrixRow = {
       abilityKey: "drow_ranger_trueshot",
+      sourceHeroId: 69,
       cells: {
         self: {},
         ally: {

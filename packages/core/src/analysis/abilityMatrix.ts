@@ -7,11 +7,15 @@
  * hunch, so it clears the rule-of-three bar in
  * `.claude/rules/code-quality.md` on its first use.
  *
- * **Rows are abilities, columns are heroes (D-01)** — the collapse
- * `summariseControlDurations`/`summariseMitigation` each perform (one
- * per-hero total, one count) is what this shape stops doing: a cell keeps
- * the ability, the caster AND the target instead of throwing two of them
- * away.
+ * **Rows are (ability, caster) pairs, columns are heroes (D-01, reshaped
+ * 07.1-06.2 Task 1)** — the collapse `summariseControlDurations`/
+ * `summariseMitigation` each perform (one per-hero total, one count) is what
+ * this shape stops doing: a cell keeps the ability, the caster AND the
+ * target instead of throwing two of them away. Originally one row per
+ * ability; the founder's own reading of the shipped screen (2026-09-05,
+ * criterion C-2) found the caster discarded one field short of the record —
+ * `sourceHeroId` on {@link AbilityMatrixRow} is that field, moved onto the
+ * row's own identity rather than left inside a cell.
  *
  * **D-04 — colour/grouping encodes the CASTER RELATION, never polarity.**
  * {@link casterRelation} reads only `bearerHeroId`/`sourceHeroId`/
@@ -45,13 +49,37 @@ export interface AbilityMatrixCell {
 }
 
 /**
- * One ability's row across all ten heroes, split into the three relation
- * blocks. `cells` is keyed `Record<CasterRelation, Record<string,
- * AbilityMatrixCell>>` and the inner key is `String(bearerHeroId)` —
- * DELIBERATELY a string, never a numeric object key: JSON has no numeric
- * object keys, so a numeric in-memory key would mean the in-memory shape and
- * the wire shape differ, and a test written against one would pass while the
- * browser reads the other.
+ * One (ability, caster) PAIR's row across all ten heroes, split into the
+ * three relation blocks (07.1-06.2 Task 1, criterion C-2 — the founder's own
+ * finding on 2026-09-05 that the shipped screen named who BORE an effect and
+ * a relation class, and never who APPLIED it). `cells` is keyed
+ * `Record<CasterRelation, Record<string, AbilityMatrixCell>>` and the inner
+ * key is `String(bearerHeroId)` — DELIBERATELY a string, never a numeric
+ * object key: JSON has no numeric object keys, so a numeric in-memory key
+ * would mean the in-memory shape and the wire shape differ, and a test
+ * written against one would pass while the browser reads the other.
+ *
+ * **The row's identity is the PAIR — the ability AND the hero who applied
+ * it.** `sourceHeroId` is REQUIRED, never optional: a row is only ever
+ * created for a `sourceHeroId` the roster names, because `AbilityMatrix.noSource`
+ * already counts every `add` whose caster is absent or off-roster before a
+ * row is ever built for it (see `effectMatrix.ts`). An optional field here
+ * would describe a row-building state the finder cannot produce, and would
+ * let a fixture omit the one fact C-2 is about while a test claiming to
+ * cover the screen stayed green.
+ *
+ * **Two alternatives were rejected, and why.** A per-caster breakdown nested
+ * INSIDE a cell (`AbilityMatrixCell` gaining a `bySource` map) would have
+ * kept one row per ability, but it puts the caster one level down inside a
+ * cell the reader must already have found — the opposite of what a reader
+ * scanning for «хто це зробив» needs. A fourth key on `cells` (alongside
+ * self/ally/enemy) would have conflated the CLASSIFICATION axis (D-04, which
+ * relation this cell belongs to) with the IDENTITY axis (which hero cast the
+ * whole row) — two different questions with two different cardinalities.
+ * Putting `sourceHeroId` on the ROW keeps `AbilityMatrixCell` and `cells`
+ * byte-identical, so `abilityRowBreakdown` and every cell lookup in the
+ * renderer are untouched, and it puts the caster where a reader needs it —
+ * on the line, beside the ability name.
  *
  * `totals` carries the SAME cell shape, summed across every hero in that
  * relation block — the number `AbilityMatrixTable`'s «усього» column reads
@@ -61,6 +89,8 @@ export interface AbilityMatrixCell {
 export interface AbilityMatrixRow {
   /** The datafeed key exactly as it came off the wire — never a display name (D-03 lands the name/icon lookup in 07.1-02). */
   abilityKey: string;
+  /** The hero who APPLIED this row's effect — the second half of the row's identity (07.1-06.2 Task 1, criterion C-2). Always a roster member; never the bearer's own id unless this is a genuine self-cast. */
+  sourceHeroId: number;
   /** From {@link disableKind} (`disableIntervals.ts`), when this ability's `add` carries a disable flag — `stun` / `root` / `silence` / `motion`. Absent for an ordinary buff. */
   disableKind?: string;
   cells: Record<CasterRelation, Record<string, AbilityMatrixCell>>;

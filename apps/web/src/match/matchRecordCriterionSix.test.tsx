@@ -205,6 +205,12 @@ const effectsMatrix: api.AbilityMatrix = emptyAbilityMatrix({
   rows: [
     {
       abilityKey: "drow_ranger_trueshot",
+      // A fixture literal, not the finder's own output — one row can only
+      // carry one caster after 07.1-06.2 Task 1, so this picks the viewer's
+      // own self-cast as the row's identity; the enemy cell below is still a
+      // valid FIXTURE for rendering purposes even though a real finder run
+      // would split it into a second row keyed on the killer's own hero id.
+      sourceHeroId: VIEWER_HERO_ID,
       cells: {
         self: { [String(VIEWER_HERO_ID)]: { count: 1, totalSeconds: 4 } },
         ally: {},

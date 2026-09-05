@@ -70,6 +70,8 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
           rows: [
             {
               abilityKey: "drow_ranger_trueshot",
+              // Hero 14 applies it to hero 31's ally block (07.1-06.2 Task 1).
+              sourceHeroId: 14,
               cells: {
                 self: {},
                 ally: { "31": { count: 1, totalSeconds: 5 } },

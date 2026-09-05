@@ -715,6 +715,8 @@ export interface AbilityMatrixCell {
 
 export interface AbilityMatrixRow {
   abilityKey: string;
+  /** The hero who APPLIED this row's effect (07.1-06.2 Task 1, criterion C-2) — the row's identity is the (ability, caster) pair, never the ability alone. */
+  sourceHeroId: number;
   disableKind?: string;
   cells: Record<CasterRelation, Record<string, AbilityMatrixCell>>;
   totals: Record<CasterRelation, AbilityMatrixCell>;

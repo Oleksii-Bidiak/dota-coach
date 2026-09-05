@@ -32,6 +32,10 @@ function matrixRow(
 ): api.AbilityMatrixRow {
   return {
     abilityKey: "drow_ranger_trueshot",
+    // Hero 14 (Pudge) applies it to hero 8's ally block — an arbitrary, but
+    // rostered, caster (07.1-06.2 Task 1: the row's identity is now the
+    // (ability, caster) pair).
+    sourceHeroId: 14,
     cells: {
       self: {},
       ally: { "8": { count: 1, totalSeconds: 5 } },

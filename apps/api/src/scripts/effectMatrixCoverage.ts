@@ -108,6 +108,16 @@ import { loadEnv, loadEnvFiles } from "../env";
  * already reports — asserted by this script's own verify command, never
  * trusted by inspection. Both are `null` whenever `figures` itself is
  * unmeasured, on `UNMEASURED_COMPOSITION`'s own terms.
+ *
+ * **`sourceDimension` (07.1-06.2 Task 1) sits BESIDE `figures` and
+ * `composition`, never inside either — the same rule, extended.** The reshape
+ * that names the caster (criterion C-2) turns `matrix.rows` from one row per
+ * ability into one row per (ability, caster) pair; `computeGrid` collapses
+ * back to abilities so `figures.grid` keeps measuring exactly what the
+ * ROADMAP baseline measured, and `sourceDimension` is the NEW field that
+ * states the payload cost of the reshape as counts a reader can check —
+ * never a percentage, never restated by hand. `null` on every non-`ok`
+ * status, matching `composition`'s own behaviour.
  */
 
 /** The exemplar match `07.1-06-PLAN.md`'s checkpoint is walked against. */
@@ -203,27 +213,42 @@ function compare<T extends object>(
  * is deliberately the Valve-shape reading (one cell per ability×hero,
  * regardless of which of the three relation blocks holds its data), matching
  * how the ROADMAP's own 443/1,050 figure counts a "cell".
+ *
+ * **Collapses by `abilityKey` before counting (07.1-06.2 Task 1).**
+ * `matrix.rows` is now one row per (ability, CASTER) pair (criterion C-2 —
+ * the record now names who applied an effect, not only who bore it), so two
+ * heroes applying the same ability are two rows. This figure must keep
+ * measuring ABILITIES, matching the ROADMAP's own baseline, which is why the
+ * collapse below is explicit: it unions the bearer keys across every row
+ * sharing an `abilityKey` (i.e. across every caster of that ability, across
+ * all three relation blocks) before counting distinct abilities as `rows`
+ * and distinct (ability, bearer) pairs as `cellsNonEmpty`. This is the exact
+ * reconstruction of what a SINGLE pre-reshape row would have reported for
+ * that ability — a bearer's cell existed there the moment ANY caster
+ * contributed to it, which is what the union recovers.
  */
 function computeGrid(matrix: AbilityMatrix): GridFigure {
-  const cellsTotal = matrix.rows.length * matrix.heroIds.length;
-  let cellsNonEmpty = 0;
+  const bearersByAbility = new Map<string, Set<string>>();
   for (const row of matrix.rows) {
-    for (const heroId of matrix.heroIds) {
-      const key = String(heroId);
-      if (
-        row.cells.self[key] !== undefined ||
-        row.cells.ally[key] !== undefined ||
-        row.cells.enemy[key] !== undefined
-      ) {
-        cellsNonEmpty += 1;
+    const bearers = bearersByAbility.get(row.abilityKey) ?? new Set<string>();
+    for (const block of [row.cells.self, row.cells.ally, row.cells.enemy]) {
+      for (const bearerKey of Object.keys(block)) {
+        bearers.add(bearerKey);
       }
     }
+    bearersByAbility.set(row.abilityKey, bearers);
   }
+
+  let cellsNonEmpty = 0;
+  for (const bearers of bearersByAbility.values()) {
+    cellsNonEmpty += bearers.size;
+  }
+  const rows = bearersByAbility.size;
   return {
-    rows: matrix.rows.length,
+    rows,
     heroColumns: matrix.heroIds.length,
     cellsNonEmpty,
-    cellsTotal,
+    cellsTotal: rows * matrix.heroIds.length,
   };
 }
 
@@ -232,6 +257,13 @@ function computeGrid(matrix: AbilityMatrix): GridFigure {
  * column — `AbilityMatrix` itself carries no top-level relation counter (only
  * the per-cell `count`), so this sums what the finder already classified
  * rather than reclassifying anything.
+ *
+ * **Invariant under 07.1-06.2 Task 1's row reshape — deliberately left
+ * alone.** Summing every row's per-cell `count` gives the same total whether
+ * those cells live in one row per ability or one row per (ability, caster)
+ * pair: splitting a row never drops or duplicates a cell, it only regroups
+ * which row a cell lives on. Do not "fix" this the way {@link computeGrid}
+ * needed fixing — this function's own output was never wrong.
  */
 function computeCasterRelation(matrix: AbilityMatrix): CasterRelationFigure {
   let self = 0;
@@ -326,6 +358,80 @@ function topCounts(values: readonly string[]): TopCountsResult {
     .slice(10)
     .reduce((total, entry) => total + entry.count, 0);
   return { top, otherCount, distinct: sorted.length };
+}
+
+/**
+ * `sourceDimension` (07.1-06.2 Task 1) — the payload consequence of naming
+ * the caster: how many (ability, caster) rows the reshape produced, how that
+ * compares to the ability×bearer rectangle {@link computeGrid} still
+ * measures, and how many abilities have more than one caster at all. Sits
+ * BESIDE `figures` and `composition`, following `composition`'s own
+ * precedent (07.1-06 module comment): `figures` stays the frozen
+ * criteria-versus-baseline comparison and gains no member here — this is a
+ * NEW field, not a moved one — and `composition` is specifically the shape
+ * of the two coverage HOLES, not the row shape of what DID classify.
+ *
+ * No division anywhere — plain integer counts and a top-ten-plus-remainder
+ * distribution, on the SAME shared {@link topCounts} helper the two
+ * compositions already use, fed one `abilityKey` string per ROW so each
+ * count IS that ability's own caster count.
+ */
+interface SourceDimensionFigure {
+  distinctAbilities: number;
+  abilitySourceRows: number;
+  abilityBearerPairs: number;
+  abilitySourceBearerCells: number;
+  abilitiesWithMultipleSources: number;
+  /** How many abilities have how many casters — top ten by caster count descending, the rest summed into `otherCount`. Sums to `abilitySourceRows`. */
+  sourceCountDistribution: {
+    top: readonly { abilityKey: string; sourceCount: number }[];
+    otherCount: number;
+  };
+}
+
+function computeSourceDimension(matrix: AbilityMatrix): SourceDimensionFigure {
+  // Reuses computeGrid's own ability-collapsed cellsNonEmpty as
+  // `abilityBearerPairs` — the two figures must agree by construction, never
+  // by two independent passes that could drift.
+  const grid = computeGrid(matrix);
+  // Fed one abilityKey PER ROW — one row is one caster after the reshape, so
+  // each name's count here IS that ability's own distinct-caster count.
+  const distribution = topCounts(matrix.rows.map((row) => row.abilityKey));
+
+  let abilitySourceBearerCells = 0;
+  const castersByAbility = new Map<string, Set<number>>();
+  for (const row of matrix.rows) {
+    // A given (bearer, caster) pair has exactly ONE structural relation
+    // (`casterRelation` is a pure function of hero ids/teams), so a bearer
+    // key never appears in more than one of a row's three blocks — summing
+    // the three block sizes double-counts nothing.
+    abilitySourceBearerCells +=
+      Object.keys(row.cells.self).length +
+      Object.keys(row.cells.ally).length +
+      Object.keys(row.cells.enemy).length;
+    const casters = castersByAbility.get(row.abilityKey) ?? new Set<number>();
+    casters.add(row.sourceHeroId);
+    castersByAbility.set(row.abilityKey, casters);
+  }
+  let abilitiesWithMultipleSources = 0;
+  for (const casters of castersByAbility.values()) {
+    if (casters.size > 1) abilitiesWithMultipleSources += 1;
+  }
+
+  return {
+    distinctAbilities: distribution.distinct,
+    abilitySourceRows: matrix.rows.length,
+    abilityBearerPairs: grid.cellsNonEmpty,
+    abilitySourceBearerCells,
+    abilitiesWithMultipleSources,
+    sourceCountDistribution: {
+      top: distribution.top.map(({ name, count }) => ({
+        abilityKey: name,
+        sourceCount: count,
+      })),
+      otherCount: distribution.otherCount,
+    },
+  };
 }
 
 /** The composition of the `unnamed` hole (`modifierAbility === undefined`) — Task 1's reason to exist: a distribution to check the reworded coverage sentence's class claim against, instead of a memory of one. */
@@ -526,6 +632,8 @@ interface CoverageArtifact {
     unnamed: UnnamedComposition | null;
     noSource: NoSourceComposition | null;
   };
+  /** Beside `figures` and `composition`, never inside either — see {@link SourceDimensionFigure}'s own doc comment. `null` on every non-`ok` status, matching `composition`'s own behaviour. */
+  sourceDimension: SourceDimensionFigure | null;
 }
 
 const UNMEASURED_FIGURES: CoverageArtifact["figures"] = {
@@ -603,6 +711,7 @@ async function main(): Promise<number> {
       isCurrentParser: null,
       figures: UNMEASURED_FIGURES,
       composition: UNMEASURED_COMPOSITION,
+      sourceDimension: null,
     });
     return 0;
   }
@@ -620,6 +729,7 @@ async function main(): Promise<number> {
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
         composition: UNMEASURED_COMPOSITION,
+        sourceDimension: null,
       });
       return 0;
     }
@@ -647,6 +757,7 @@ async function main(): Promise<number> {
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
         composition: UNMEASURED_COMPOSITION,
+        sourceDimension: null,
       });
       return 0;
     }
@@ -667,6 +778,7 @@ async function main(): Promise<number> {
         isCurrentParser: row.parserVersion === PARSER_VERSION,
         figures: UNMEASURED_FIGURES,
         composition: UNMEASURED_COMPOSITION,
+        sourceDimension: null,
       });
       return 0;
     }
@@ -718,6 +830,7 @@ async function main(): Promise<number> {
         unnamed: computeUnnamedComposition(modifiers, heroIds),
         noSource: computeNoSourceComposition(modifiers, heroIds),
       },
+      sourceDimension: computeSourceDimension(matrix),
     });
     return 0;
   } catch (error) {
@@ -733,6 +846,7 @@ async function main(): Promise<number> {
         isCurrentParser: null,
         figures: UNMEASURED_FIGURES,
         composition: UNMEASURED_COMPOSITION,
+        sourceDimension: null,
       });
       return 0;
     }
