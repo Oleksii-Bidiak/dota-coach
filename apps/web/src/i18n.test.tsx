@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LocaleProvider, useLocale, useUiStrings } from "./i18n";
+import { LocaleProvider, ui, useLocale, useUiStrings } from "./i18n";
 
 afterEach(() => {
   localStorage.removeItem("dotacoach.locale");
@@ -51,5 +51,17 @@ describe("LocaleProvider (SPEC-0007)", () => {
       </LocaleProvider>,
     );
     expect(screen.getByTestId("locale").textContent).toBe("en");
+  });
+});
+
+describe("abilityMatrixDurationValue (07.1-06.3 Task 3, founder ruling 2026-09-05 item 5)", () => {
+  it("prints exactly one decimal place even for a whole number of seconds, in both locales", () => {
+    expect(ui.uk.abilityMatrixDurationValue(548)).toBe("548.0 с");
+    expect(ui.en.abilityMatrixDurationValue(548)).toBe("548.0s");
+  });
+
+  it("rounds a fractional duration to exactly one decimal place, in both locales", () => {
+    expect(ui.uk.abilityMatrixDurationValue(1980.04)).toBe("1980.0 с");
+    expect(ui.en.abilityMatrixDurationValue(1980.04)).toBe("1980.0s");
   });
 });

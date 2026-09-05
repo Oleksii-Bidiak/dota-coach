@@ -282,7 +282,13 @@ export function EffectMatrixSectionBody({
                     enemy: relationHeadings.enemy,
                     lensEmpty: t.abilityMatrixLensEmpty,
                     heroName,
-                    seconds: t.effectsSecondsValue,
+                    // 07.1-06.3 Task 3 — the matrix's OWN one-decimal
+                    // formatter, never effectsSecondsValue: EffectsSection's
+                    // declared-vs-actual table and ScoreboardSection both
+                    // still read effectsSecondsValue unchanged; only the
+                    // matrix moved, on the founder's own scoping (ruling
+                    // 2026-09-05 item 5).
+                    seconds: t.abilityMatrixDurationValue,
                     count: t.abilityMatrixCountValue,
                     expandLabel: t.abilityMatrixExpandLabel,
                     breakdownLabel: t.abilityMatrixBreakdownLabel,

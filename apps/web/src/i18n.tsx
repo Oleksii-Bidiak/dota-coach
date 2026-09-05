@@ -585,6 +585,25 @@ export interface UiStrings {
   /** A cell/total's occurrence count in count mode. */
   abilityMatrixCountValue: (count: number) => string;
   /**
+   * The matrix's OWN duration formatter (07.1-06.3 Task 3, founder ruling
+   * 2026-09-05 item 5 — «варто округляти дроби, до десятої або хоча б до
+   * сотої», scoped in his own words to the matrix). Always prints exactly
+   * one decimal place, including a whole number of seconds — «548.0 с», not
+   * the bare «548 с» `effectsSecondsValue` below would print for the same
+   * value, which is what put two different formats in one column.
+   *
+   * **A SEPARATE formatter, deliberately, never a change to
+   * `effectsSecondsValue`.** That helper has THREE consumers: this matrix,
+   * `EffectsSection`'s declared-vs-actual table on the SAME screen, and
+   * `ScoreboardSection` on a different view — and the founder's ruling is
+   * scoped to the matrix alone. `EffectsSection.test.tsx` carries a named,
+   * shipped test asserting a whole second prints BARE («07.1-06.1 Task 5»).
+   * Changing the shared helper would silently reformat two surfaces nobody
+   * ruled on and falsify a test another plan shipped and named — do not
+   * "simplify" this duplication back into one shared helper.
+   */
+  abilityMatrixDurationValue: (seconds: number) => string;
+  /**
    * The in-place accordion (07.1-06.1 Task 4, founder ruling 2026-09-05 item
    * 3) — every ability row arrives collapsed and this is its disclosure
    * control's accessible name. Static regardless of open/closed state (the
@@ -1141,6 +1160,10 @@ const en: UiStrings = {
   abilityMatrixModeDuration: "Duration",
   abilityMatrixModeCount: "Count",
   abilityMatrixCountValue: (count) => `×${count}`,
+  // 07.1-06.3 Task 3 — always exactly one decimal place, unlike
+  // effectsSecondsValue's bare-integer branch. See the interface's own doc
+  // comment for why this is a SEPARATE formatter rather than a change to it.
+  abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)}s`,
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Expand ${abilityName}, cast by ${casterName}`,
   abilityMatrixBreakdownLabel: (heading) => `${heading} breakdown`,
@@ -1602,6 +1625,8 @@ const uk: UiStrings = {
   abilityMatrixModeCount: "Кількість",
   abilityMatrixCountValue: (count) =>
     `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
+  // 07.1-06.3 Task 3 — see the en block's own comment above this field.
+  abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)} с`,
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Розгорнути ${abilityName}, джерело ${casterName}`,
   abilityMatrixBreakdownLabel: (heading) => `Розподіл: ${heading}`,

@@ -148,9 +148,11 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     const table = within(allyBlock).getByRole("table");
     const cells = within(table).getAllByRole("cell");
     // ability, hero(8), hero(31), hero(14), total — the fixture's only ally
-    // cell is hero 8 at 5s, so the total for this row is also 5s.
+    // cell is hero 8 at 5s, so the total for this row is also 5s. The matrix
+    // reads its own duration formatter (07.1-06.3 Task 3), not
+    // effectsSecondsValue.
     expect(cells[cells.length - 1]).toHaveTextContent(
-      ui.uk.effectsSecondsValue(5),
+      ui.uk.abilityMatrixDurationValue(5),
     );
   });
 
@@ -285,7 +287,10 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     const durationCells = within(
       within(allyBlock).getByRole("table"),
     ).getAllByRole("cell");
-    expect(durationCells[1]).toHaveTextContent(ui.uk.effectsSecondsValue(5));
+    // The matrix's own formatter (07.1-06.3 Task 3), not effectsSecondsValue.
+    expect(durationCells[1]).toHaveTextContent(
+      ui.uk.abilityMatrixDurationValue(5),
+    );
 
     await user.click(
       within(group).getByRole("radio", {
@@ -297,7 +302,9 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
       within(allyBlock).getByRole("table"),
     ).getAllByRole("cell");
     expect(countCells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
-    expect(countCells[1]).not.toHaveTextContent(ui.uk.effectsSecondsValue(5));
+    expect(countCells[1]).not.toHaveTextContent(
+      ui.uk.abilityMatrixDurationValue(5),
+    );
   });
 
   it("keeps an absent cell as an em dash in both modes — absence never becomes a zero", async () => {
@@ -1586,5 +1593,62 @@ describe("EffectMatrixSection — the panel that cannot change goes last (07.1-0
     ]);
     expect(allyIndex).toBeLessThan(enemyIndex!);
     expect(enemyIndex).toBeLessThan(selfIndex!);
+  });
+});
+
+describe("EffectMatrixSection — one decimal everywhere, including whole numbers (07.1-06.3 Task 3, founder ruling 2026-09-05 item 5)", () => {
+  it("prints a whole-second duration in the matrix WITH a decimal point — the matrix-only formatter, never effectsSecondsValue's bare-integer branch", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const allyBlock = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const table = within(allyBlock).getByRole("table");
+    const cells = within(table).getAllByRole("cell");
+    // hero 8's ally cell (index 1) — the fixture's own 5-second total, a
+    // WHOLE number, is the case effectsSecondsValue would print bare.
+    expect(cells[1]).toHaveTextContent(ui.uk.abilityMatrixDurationValue(5));
+    expect(cells[1]).toHaveTextContent("5.0 с");
+    expect(cells[1]).not.toHaveTextContent(ui.uk.effectsSecondsValue(5));
+  });
+
+  it("prints the same one-decimal duration in English", async () => {
+    localStorage.setItem("dotacoach.locale", "en");
+    try {
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+      render();
+
+      const allyBlock = await screen.findByRole("region", {
+        name: ui.en.abilityMatrixAllyHeading,
+      });
+      const table = within(allyBlock).getByRole("table");
+      const cells = within(table).getAllByRole("cell");
+      expect(cells[1]).toHaveTextContent("5.0s");
+    } finally {
+      localStorage.removeItem("dotacoach.locale");
+    }
+  });
+
+  it("still prints a count as a bare whole number — ×1, never ×1.0 — the count formatter is untouched", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    await user.click(
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+    );
+
+    const allyBlock = screen.getByRole("region", {
+      name: ui.uk.abilityMatrixAllyHeading,
+    });
+    const table = within(allyBlock).getByRole("table");
+    const cells = within(table).getAllByRole("cell");
+    expect(cells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
+    expect(cells[1]).not.toHaveTextContent(/\.0/);
   });
 });
