@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.2 planned after the screen was looked at; waves 7-8 need re-planning
+stopped_at: 07.1-06.2 executed and verified on screen; waves 7-8 need RE-PLANNING
 last_updated: "2026-09-05T00:00:00.000Z"
 last_activity: 2026-09-05
-last_activity_desc: The screen was looked at; it found criterion C-2 unmet and produced the 07.1-06.2 redesign
+last_activity_desc: 07.1-06.2 executed - the caster is named on screen, C-2 met, rows 267 to 23
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
   total_plans: 94
-  completed_plans: 91
+  completed_plans: 92
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 7 of 10 — 07.1-06.1 EXECUTED 2026-09-05; 07.1-06.2 PLANNED
+Plan: 8 of 10 — 07.1-06.2 EXECUTED and SEEN ON SCREEN 2026-09-05
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
 
@@ -39,7 +39,31 @@ acceptance criteria are recorded there as UNMET rather than assumed — includin
 «is there anything on this screen you cannot interpret», which has no recorded
 answer and should be asked again when 06.1 lands.
 
-**THE SCREEN WAS LOOKED AT — 2026-09-05, and it found two things no test could.**
+**07.1-06.2 EXECUTED AND VERIFIED ON SCREEN — 2026-09-05.** Four commits, all
+gates green (1706 tests across six packages). Checked by rendering it, not by
+reading the summary: the hero selector stands on the left with portraits split
+by team and the viewer's own hero preselected; **«Джерело: Doom» prints under
+every ability name — criterion C-2 is MET on screen**; the direction toggle
+switches «Він діяв» / «На нього діяли» and the panels rename with it; the row
+count fell from 267 disclosures to 23; the doubled panel title is gone; the body
+does not scroll horizontally at 390 px (390 = 390).
+
+**The two figures that had to survive the reshape did**, byte-for-byte:
+`figures.grid.measured` 89/10/386/890 and `figures.casterRelation.measured`
+1203/857/1454/100/5463. **The payload cost is measured, not guessed:** 145
+source-rows against 89 distinct abilities (1.63x), and 26 of 89 abilities carry
+more than one caster — `item_arcane_boots` carries three, which is exactly the
+case that made the caster unknowable before.
+
+**Three things still visible on the screen**, recorded rather than smoothed over:
+nine columns of «—» in the self panel (the filter removed empty ROWS, not empty
+COLUMNS, and a hero acting on himself can only fill his own); three of the 23
+rows print a raw datafeed key (`kobold_tunneler_prospecting`,
+`mudgolem_cloak_aura`, `ogre_magi_frost_armor` — creep abilities Doom ate with
+Devour, correct data with no display name); and whole numbers print as «548 с»
+beside «1980.0 с».
+
+**Superseded, kept because it is what produced the redesign:**
 
 Rendered on match `8978267656` through a headless-Chrome CDP driver (zero new
 dependencies: Node 24 global `WebSocket` + the installed Chrome). Everything
