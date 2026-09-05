@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.2 executed and verified on screen; waves 7-8 need RE-PLANNING
+stopped_at: 07.1-06.3 executed and verified on screen; waves 7-8 need RE-PLANNING
 last_updated: "2026-09-05T00:00:00.000Z"
 last_activity: 2026-09-05
 last_activity_desc: 07.1-06.2 executed - the caster is named on screen, C-2 met, rows 267 to 23
@@ -11,8 +11,8 @@ state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
   completed_phases: 6
-  total_plans: 94
-  completed_plans: 92
+  total_plans: 95
+  completed_plans: 93
   percent: 29
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 8 of 10 — 07.1-06.2 EXECUTED and SEEN ON SCREEN 2026-09-05
+Plan: 9 of 11 — 07.1-06.3 EXECUTED and SEEN ON SCREEN 2026-09-05
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
 
@@ -38,6 +38,44 @@ it was closed out from the evidence rather than re-executed, and three of its ow
 acceptance criteria are recorded there as UNMET rather than assumed — including
 «is there anything on this screen you cannot interpret», which has no recorded
 answer and should be asked again when 06.1 lands.
+
+**07.1-06.3 EXECUTED AND VERIFIED ON SCREEN — 2026-09-05.** Three commits, all
+gates green (3379 tests across six packages). Checked by rendering it: the
+selected hero's column now carries `aria-current="true"` and a
+`--color-selected-fill` tint down its whole length, so with Lina picked her own
+numbers read straight down the column instead of being counted out among ten;
+the panel order is `["ally", "enemy", "self"]` so the first panel after a
+direction flip is one the flip changed; and every duration in the matrix prints
+one decimal.
+
+**The founder's report that produced this plan was right about the experience
+and wrong about the cause**, which is the most useful kind. He said the direction
+toggle did not change the table. It does — with Lina selected, «Наклали
+союзники» goes 3 → 6 rows and «Наклали вороги» 6 → 28, and the caster names
+change from `Lina` to `Doom`/`Lich` and `Shadow Fiend`/`Rubick`/`Drow Ranger`.
+He was looking at «На себе», the one panel a direction flip cannot change,
+because a self-cast has the same hero as caster and as bearer. It was first.
+
+**A trap this plan walked into and the checker caught before execution.** Task 3
+originally changed the shared `oneDecimal`. It has one caller,
+`effectsSecondsValue`, which has THREE consumers: the matrix,
+`EffectsSection`'s declared-vs-actual table on the same screen, and
+`ScoreboardSection` on another view — and `EffectsSection.test.tsx` carries a
+test named for `07.1-06.1` Task 5 asserting a whole second prints bare. The
+change would have reformatted two surfaces the founder never ruled on and
+falsified another plan's shipped contract. Shipped instead as a matrix-only
+`abilityMatrixDurationValue`; `EffectsSection.test.tsx` is byte-unchanged. This
+is the SECOND time in this phase a shared thing served more surfaces than a
+change assumed — `DataTable`'s expansion id was the first.
+
+**Still visible on the screen, recorded rather than smoothed over:** the mark
+reaches the GRID but not the expanded breakdown. `RelationBreakdown` has no
+concept of a selected hero, so opening `Presence of the Dark Lord` still lists
+`Zeus 48.6% · Doom 14.8% · Lina 14.0% · …` with Lina undistinguished — the
+founder's «numbers about everyone» complaint, closed in the grid and open one
+level down. Also unchanged: three of the rows print a raw datafeed key
+(`kobold_tunneler_prospecting` and friends — creep abilities Doom ate with
+Devour), which is the reference-layer gap held in `docs/BACKLOG.md` rows 15-16.
 
 **07.1-06.2 EXECUTED AND VERIFIED ON SCREEN — 2026-09-05.** Four commits, all
 gates green (1706 tests across six packages). Checked by rendering it, not by
