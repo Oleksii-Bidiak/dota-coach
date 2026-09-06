@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { RelationBreakdown } from "./RelationBreakdown";
@@ -95,5 +95,51 @@ describe("RelationBreakdown (07.1-06.5 Task 2 — relation per row)", () => {
     const trackFor = (li: Element) =>
       li.querySelector('[aria-hidden="true"]')!.className;
     expect(trackFor(items[0]!)).not.toBe(trackFor(items[1]!));
+  });
+});
+
+describe("RelationBreakdown — the phone's narrower row (07.1-06.6)", () => {
+  const ROWS = [
+    {
+      name: "Spectre",
+      relation: "enemy" as const,
+      shareLabel: "75.0%",
+      valueLabel: "18.0 с",
+      share: 0.75,
+    },
+    {
+      name: "Jakiro",
+      relation: "ally" as const,
+      shareLabel: "25.0%",
+      valueLabel: "6.0 с",
+      share: 0.25,
+    },
+  ];
+
+  it("keeps the percentage in the accessible name when it stops painting it", () => {
+    // 358px does not hold four fields, and the bar already IS the percentage.
+    // Dropping it from the ink must not drop it from what a reader hears.
+    render(<RelationBreakdown label="Розподіл" rows={ROWS} showShare={false} />);
+    const list = screen.getByRole("list", { name: "Розподіл" });
+    expect(within(list).getByText("75.0%")).toBeInTheDocument();
+    expect(within(list).getByText("18.0 с")).toBeInTheDocument();
+  });
+
+  it("paints the percentage by default — every caller from before this prop is unchanged", () => {
+    render(<RelationBreakdown label="Розподіл" rows={ROWS} />);
+    expect(screen.getByText("25.0%")).toBeInTheDocument();
+  });
+
+  it("renders a caller's leading node before the target's name", () => {
+    render(
+      <RelationBreakdown
+        label="Розподіл"
+        rows={ROWS.map((row) => ({
+          ...row,
+          leading: <span>{`портрет ${row.name}`}</span>,
+        }))}
+      />,
+    );
+    expect(screen.getByText("портрет Spectre")).toBeInTheDocument();
   });
 });

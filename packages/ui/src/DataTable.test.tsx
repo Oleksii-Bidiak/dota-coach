@@ -270,3 +270,62 @@ describe("DataTable — the selected column mark (07.1-06.3 Task 1)", () => {
     }
   });
 });
+
+describe("DataTable — a portrait heading and the row rule (07.1-06.6)", () => {
+  const PORTRAIT_COLUMNS: DataColumn<Row>[] = [
+    { key: "name", label: "Name", render: (row) => row.name },
+    {
+      key: "doom",
+      // A hero column headed by art rather than by «SHADOW FIEND» wrapped
+      // over two ragged lines — the column still has to say its own name.
+      label: <span aria-hidden="true">▣</span>,
+      labelText: "Doom",
+      render: (row) => String(row.value),
+    },
+  ];
+
+  function renderWithPortraitHeading(rule?: "grid" | "rows") {
+    return render(
+      <DataTable
+        label="Test table"
+        columns={PORTRAIT_COLUMNS}
+        rows={ROWS}
+        rowKey={(row) => row.id}
+        empty="Nothing here"
+        rule={rule}
+      />,
+    );
+  }
+
+  it("names a non-text column by its labelText, so the column is still a column to a screen reader", () => {
+    renderWithPortraitHeading();
+    expect(
+      screen.getByRole("columnheader", { name: "Doom" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves a text heading to speak for itself — no aria-label that could drift from what is painted", () => {
+    renderWithPortraitHeading();
+    const heading = screen.getByRole("columnheader", { name: "Name" });
+    expect(heading).not.toHaveAttribute("aria-label");
+  });
+
+  it("exposes exactly the same table to a reader under either rule — the change is ink, never structure", () => {
+    const grid = renderWithPortraitHeading("grid");
+    const gridShape = screen.getAllByRole("row").map((row) => row.textContent);
+    const gridHeadings = screen
+      .getAllByRole("columnheader")
+      .map((cell) => cell.getAttribute("aria-label") ?? cell.textContent);
+    grid.unmount();
+
+    renderWithPortraitHeading("rows");
+    expect(screen.getAllByRole("row").map((row) => row.textContent)).toEqual(
+      gridShape,
+    );
+    expect(
+      screen
+        .getAllByRole("columnheader")
+        .map((cell) => cell.getAttribute("aria-label") ?? cell.textContent),
+    ).toEqual(gridHeadings);
+  });
+});

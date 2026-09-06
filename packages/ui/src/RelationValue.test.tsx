@@ -82,3 +82,90 @@ describe("RelationValue (07.1-06.5 Task 2)", () => {
     expect(selfClass).not.toBe(enemyClass);
   });
 });
+
+describe("RelationValue — the unit and the share bar (07.1-06.6)", () => {
+  it("speaks the unit the cell stopped painting, so a bare number is never read out alone", () => {
+    // The matrix states «секунд» once, above the table, because sixty
+    // repetitions cost the hero column 14px each. A screen reader hears one
+    // cell at a time and has no heading in earshot, so the unit rejoins the
+    // accessible name.
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <RelationValue
+                relation="enemy"
+                valueLabel="41.0"
+                relationLabel="На ворогів"
+                unitLabel="секунд"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    expect(
+      screen.getByRole("cell", { name: "41.0 секунд, На ворогів" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("41.0")).toBeInTheDocument();
+    expect(screen.queryByText("41.0 секунд")).not.toBeInTheDocument();
+  });
+
+  it("adds nothing to the accessible name when a share bar is drawn — the bar is decoration, the number is the value", () => {
+    const withoutBar = render(
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <RelationValue
+                relation="self"
+                valueLabel="30.0"
+                relationLabel="На себе"
+                unitLabel="секунд"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    const plain = screen.getByRole("cell").textContent;
+    withoutBar.unmount();
+
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <RelationValue
+                relation="self"
+                valueLabel="30.0"
+                relationLabel="На себе"
+                unitLabel="секунд"
+                share={0.42}
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    expect(screen.getByRole("cell").textContent).toBe(plain);
+  });
+
+  it("clamps a share outside 0..1 rather than drawing a bar past its own cell", () => {
+    // A share arrives already divided; a caller that hands over 1.4 has a bug,
+    // and the honest failure is a full bar rather than one that overhangs the
+    // column and reopens the horizontal-overflow defect this phase just closed.
+    const { container } = render(
+      <RelationValue
+        relation="ally"
+        valueLabel="9"
+        relationLabel="На союзників"
+        share={1.4}
+      />,
+    );
+    const bar = container.querySelector("[aria-hidden='true']");
+    expect(bar).not.toBeNull();
+    expect((bar as HTMLElement).style.width).toBe("100%");
+  });
+});

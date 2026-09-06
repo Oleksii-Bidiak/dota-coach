@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { RELATION_BAR_BG, type CasterRelation } from "./casterRelationPalette";
 
 /** One target's row in the breakdown — every label is already formatted by the caller (ADR-0011: render every string at display time, never in `packages/ui`). */
@@ -17,12 +19,30 @@ export interface RelationBreakdownRow {
   valueLabel: string;
   /** The EXACT, unrounded share the bar's width is drawn from — never re-derived from `shareLabel`. */
   share: number;
+  /**
+   * Optional node before the name — the target's own portrait (07.1-06.6).
+   * Supplied by the caller for the same reason `HeroSelectRailEntry.portrait`
+   * is: this package must not gain an image or CDN dependency it would have
+   * to port twice.
+   */
+  leading?: ReactNode;
 }
 
 export interface RelationBreakdownProps {
   /** The list's own accessible name — e.g. the ability row this breakdown belongs to. */
   label: string;
   rows: readonly RelationBreakdownRow[];
+  /**
+   * Paint the rounded percentage beside the bar. Default `true` — every
+   * existing caller is byte-identical.
+   *
+   * `false` on a phone (07.1-06.6): four fields do not fit 358px, and the
+   * percentage is the one the bar already draws. `shareLabel` stays in the
+   * accessible name either way, so nothing is lost to a screen reader — a
+   * narrow screen is a viewport decision, and per `packages/ui/CLAUDE.md` it
+   * arrives here as a named parameter rather than a media query.
+   */
+  showShare?: boolean;
 }
 
 /**
@@ -48,11 +68,16 @@ export interface RelationBreakdownProps {
  * (`RelationValue` is the first), which is why the map is a module rather
  * than a constant folded into one component.
  */
-export function RelationBreakdown({ label, rows }: RelationBreakdownProps) {
+export function RelationBreakdown({
+  label,
+  rows,
+  showShare = true,
+}: RelationBreakdownProps) {
   return (
     <ul aria-label={label} className="flex flex-col gap-1.5">
       {rows.map((row) => (
         <li key={row.name} className="flex items-center gap-3">
+          {row.leading}
           <span className="w-28 shrink-0 truncate text-copy-xs text-body">
             {row.name}
           </span>
@@ -63,7 +88,13 @@ export function RelationBreakdown({ label, rows }: RelationBreakdownProps) {
               style={{ width: `${row.share * 100}%` }}
             />
           </span>
-          <span className="w-14 shrink-0 text-right font-mono text-copy-3xs tabular-nums text-hi">
+          <span
+            className={
+              showShare
+                ? "w-14 shrink-0 text-right font-mono text-copy-3xs tabular-nums text-hi"
+                : "sr-only"
+            }
+          >
             {row.shareLabel}
           </span>
           <span className="w-16 shrink-0 text-right font-mono text-copy-3xs tabular-nums text-dim">

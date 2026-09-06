@@ -88,3 +88,40 @@ describe("HeroSelectRail (07.1-06.2 Task 3)", () => {
     }
   });
 });
+
+describe("HeroSelectRail — the row orientation (07.1-06.6)", () => {
+  it("offers the same ten options, in the same two teams, whichever way it runs", () => {
+    // The founder's D form moves this selector from a 280px sidebar to a strip
+    // above the table — that is 280px handed back to the matrix, and it must
+    // cost nothing a reader can hear.
+    function shape(orientation: "column" | "row") {
+      const view = render(
+        <HeroSelectRail
+          name="hero-select"
+          label="Selected hero"
+          radiantHeading="Radiant"
+          direHeading="Dire"
+          entries={entries()}
+          selectedHeroId={3}
+          onSelect={vi.fn()}
+          orientation={orientation}
+        />,
+      );
+      const result = {
+        radiant: within(screen.getByRole("group", { name: "Radiant" }))
+          .getAllByRole("radio")
+          .map((radio) => radio.getAttribute("value")),
+        dire: within(screen.getByRole("group", { name: "Dire" }))
+          .getAllByRole("radio")
+          .map((radio) => radio.getAttribute("value")),
+        checked: screen
+          .getAllByRole("radio")
+          .filter((radio) => (radio as HTMLInputElement).checked)
+          .map((radio) => radio.getAttribute("value")),
+      };
+      view.unmount();
+      return result;
+    }
+    expect(shape("row")).toEqual(shape("column"));
+  });
+});

@@ -2,7 +2,18 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 
 export interface DataColumn<Row> {
   key: string;
-  label: string;
+  /**
+   * The column's heading. A `ReactNode` since 07.1-06.6 so a column can be
+   * headed by a hero's portrait instead of a name — measured 2026-09-06:
+   * «SHADOW FIEND» at `text-label-sm` needs 74px and still wraps to two
+   * ragged lines, while a 24px portrait needs 44 and every Dota player reads
+   * it faster. **A non-text heading MUST carry `labelText`**, or the column
+   * has no accessible name and the table stops being a table for anyone
+   * using a screen reader.
+   */
+  label: ReactNode;
+  /** Required when `label` is not plain text — the column's accessible name, announced in place of the node. */
+  labelText?: string;
   /** Figures line up under each other; prose does not. */
   mono?: boolean;
   align?: "left" | "right";
@@ -67,6 +78,20 @@ export interface DataTableProps<Row> {
    * `Switch` already hide their real inputs the same way.
    */
   hideCaption?: boolean;
+  /**
+   * How the table draws its structure (07.1-06.6, founder 2026-09-06:
+   * «хочеться якось гарніше»).
+   *
+   * `"grid"` — the shipped look, a hairline around every cell. Default, so
+   * every existing caller is byte-identical.
+   *
+   * `"rows"` — a hairline under the header and under each row, and nothing
+   * else. The reason is not taste: a matrix cell is right-aligned mono, so
+   * the vertical rules were drawing what the alignment already said, and in
+   * a twelve-column grid where half the cells are empty they were the
+   * loudest thing on the screen.
+   */
+  rule?: "grid" | "rows";
 }
 
 /**
@@ -127,11 +152,15 @@ export function DataTable<Row>({
   empty,
   expansion,
   hideCaption,
+  rule = "grid",
 }: DataTableProps<Row>) {
   const [openRowKeys, setOpenRowKeys] = useState<ReadonlySet<string>>(
     new Set(),
   );
   const instanceId = useId();
+  const isGrid = rule === "grid";
+  /** The hairline every cell of a `"rows"` table draws beneath itself. */
+  const cellRule = isGrid ? "" : "border-b border-hairline";
 
   function toggleRow(key: string): void {
     setOpenRowKeys((current) => {
@@ -146,7 +175,13 @@ export function DataTable<Row>({
   }
 
   return (
-    <table className="w-full border border-hairline border-separate border-spacing-px bg-hairline text-left">
+    <table
+      className={
+        isGrid
+          ? "w-full border border-hairline border-separate border-spacing-px bg-hairline text-left"
+          : "w-full border-collapse text-left"
+      }
+    >
       <caption
         className={
           hideCaption === true
@@ -163,10 +198,16 @@ export function DataTable<Row>({
               key={column.key}
               scope="col"
               aria-current={column.selected ? "true" : undefined}
+              // A portrait heading is announced by `labelText`; a text
+              // heading is announced by its own words and must NOT get an
+              // aria-label that could drift away from what is painted.
+              aria-label={
+                typeof column.label === "string" ? undefined : column.labelText
+              }
               className={`px-3.5 py-2.5 font-mono text-label-sm font-normal tracking-label-sm uppercase ${
                 column.selected
                   ? "bg-selected-fill text-selected border-b-2 border-selected"
-                  : "bg-panel text-dim"
+                  : `bg-panel text-dim ${cellRule}`
               } ${column.align === "right" ? "text-right" : "text-left"}`}
             >
               {column.label}
@@ -179,7 +220,7 @@ export function DataTable<Row>({
           <tr>
             <td
               colSpan={columns.length}
-              className="bg-panel px-3.5 py-4 text-copy-sm text-dim"
+              className={`bg-panel px-3.5 py-4 text-copy-sm text-dim ${cellRule}`}
             >
               {empty}
             </td>
@@ -199,7 +240,7 @@ export function DataTable<Row>({
                   {columns.map((column, columnIndex) => (
                     <td
                       key={column.key}
-                      className={`px-3.5 py-2.5 text-body ${
+                      className={`px-3.5 py-2.5 text-body ${cellRule} ${
                         column.selected ? "bg-selected-fill" : "bg-panel"
                       } ${
                         column.mono
@@ -227,7 +268,7 @@ export function DataTable<Row>({
                   <tr id={panelId}>
                     <td
                       colSpan={columns.length}
-                      className="bg-raised px-3.5 py-3"
+                      className={`bg-raised px-3.5 py-3 ${cellRule}`}
                     >
                       <div className="sticky left-0">
                         {expansion!.renderExpansion(row)}

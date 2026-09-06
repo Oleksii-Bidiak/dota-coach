@@ -17,6 +17,20 @@ export interface HeroSelectRailEntry {
   portrait?: ReactNode;
 }
 
+/**
+ * Which way the two team blocks run (07.1-06.6, founder ruling 2026-09-06:
+ * «беремо D на десктопі»). A NAMED PARAMETER rather than a responsive prefix
+ * — `packages/ui/CLAUDE.md`: a viewport-dependent decision is a parameter,
+ * never a media query, and the caller in `apps/web` is the only place allowed
+ * to know how wide the screen is.
+ *
+ * `"column"` is the shipped sidebar. `"row"` lays each team out horizontally
+ * so the whole selector sits ABOVE the table instead of beside it — which is
+ * what buys the table the 280px the sidebar used to take, and with it all ten
+ * hero columns at 1280 with no scrollbar.
+ */
+export type HeroSelectRailOrientation = "column" | "row";
+
 export interface HeroSelectRailProps {
   /** Ties every option to the same radio group, so arrow-key navigation moves between ALL ten, not just within one team. */
   name: string;
@@ -27,6 +41,8 @@ export interface HeroSelectRailProps {
   entries: readonly HeroSelectRailEntry[];
   selectedHeroId: number;
   onSelect: (heroId: number) => void;
+  /** Defaults to the shipped `"column"` sidebar, so every existing caller is byte-identical. */
+  orientation?: HeroSelectRailOrientation;
 }
 
 /**
@@ -61,11 +77,16 @@ export function HeroSelectRail({
   entries,
   selectedHeroId,
   onSelect,
+  orientation = "column",
 }: HeroSelectRailProps) {
   const radiant = entries.filter((entry) => entry.isRadiant);
   const dire = entries.filter((entry) => !entry.isRadiant);
   return (
-    <fieldset className="flex flex-col gap-4">
+    <fieldset
+      className={
+        orientation === "row" ? "flex flex-col gap-3" : "flex flex-col gap-4"
+      }
+    >
       <legend className="text-copy-sm text-body">{label}</legend>
       <HeroSelectRailTeam
         heading={radiantHeading}
@@ -73,6 +94,7 @@ export function HeroSelectRail({
         groupName={name}
         selectedHeroId={selectedHeroId}
         onSelect={onSelect}
+        orientation={orientation}
       />
       <HeroSelectRailTeam
         heading={direHeading}
@@ -80,6 +102,7 @@ export function HeroSelectRail({
         groupName={name}
         selectedHeroId={selectedHeroId}
         onSelect={onSelect}
+        orientation={orientation}
       />
     </fieldset>
   );
@@ -91,16 +114,31 @@ function HeroSelectRailTeam({
   groupName,
   selectedHeroId,
   onSelect,
+  orientation,
 }: {
   heading: string;
   entries: readonly HeroSelectRailEntry[];
   groupName: string;
   selectedHeroId: number;
   onSelect: (heroId: number) => void;
+  orientation: HeroSelectRailOrientation;
 }) {
+  const isRow = orientation === "row";
   return (
-    <div role="group" aria-label={heading} className="flex flex-col gap-1.5">
-      <p className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
+    <div
+      role="group"
+      aria-label={heading}
+      className={
+        isRow
+          ? "flex flex-wrap items-center gap-x-5 gap-y-2"
+          : "flex flex-col gap-1.5"
+      }
+    >
+      <p
+        className={`font-mono text-label-sm tracking-label-sm text-dim uppercase ${
+          isRow ? "w-14 flex-none" : ""
+        }`}
+      >
         {heading}
       </p>
       {entries.map((entry) => (
