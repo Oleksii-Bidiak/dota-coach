@@ -132,7 +132,7 @@ export function EffectsSectionBody({ data }: { data: MatchEffectsResponse }) {
         </Card>
       ) : (
         <Card>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <div className="min-w-[760px]">
               <DataTable
                 label={t.effectsHeading}

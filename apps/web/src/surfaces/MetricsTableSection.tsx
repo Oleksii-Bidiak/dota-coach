@@ -132,7 +132,7 @@ function FilteredTable({
         />
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-hairline text-left font-mono text-label uppercase tracking-chip text-dim">

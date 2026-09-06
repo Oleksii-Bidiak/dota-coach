@@ -64,7 +64,7 @@ export function MatchScoreboardView({
       <div
         role="tablist"
         aria-label={t.scoreboardViewTabsLabel}
-        className="flex flex-wrap gap-4 overflow-x-auto border-b border-hairline"
+        className="relative flex flex-wrap gap-4 overflow-x-auto border-b border-hairline"
       >
         <button
           type="button"

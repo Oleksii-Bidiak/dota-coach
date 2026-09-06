@@ -222,7 +222,7 @@ export function ItemisationTimelineSection({
       <p className="max-w-[66ch] text-copy-sm text-muted">
         {t.itemisationViewLead}
       </p>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <div
           role="group"
           aria-label={t.itemisationAxisLabel}

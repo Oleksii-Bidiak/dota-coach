@@ -95,7 +95,7 @@ function CurveChart({
 }) {
   const rows = toChartRows(series);
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <div className="min-w-[880px]">
         <ResponsiveContainer width="100%" height={260}>
           <LineChart

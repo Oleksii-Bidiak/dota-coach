@@ -318,7 +318,7 @@ export function ScoreboardSection({
   );
 
   const sideTable = (label: string, rows: readonly MatchRecordRow[]) => (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <div className="min-w-[880px]">
         <DataTable
           label={label}

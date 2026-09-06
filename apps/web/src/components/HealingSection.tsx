@@ -87,7 +87,7 @@ export function HealingSectionBody({ data }: { data: MatchHealingResponse }) {
     heroes.length === 0 ? null : (
       // D-25's floor: every wide table scrolls inside its own
       // overflow-x-auto container, never the page body.
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <div className="min-w-[720px]">
           <DataTable
             label={label}

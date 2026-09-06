@@ -80,7 +80,7 @@ export function CountersSection({
       </p>
       {/* D-25's floor: every wide table scrolls inside its own
           overflow-x-auto container, never the page body. */}
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <div className="min-w-[640px]">
           <DataTable
             label={t.valveScoresHeading}

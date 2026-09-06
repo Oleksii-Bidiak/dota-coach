@@ -348,7 +348,7 @@ export function AbilityMatrixTable({
           `overflow-x-auto`/`min-w-` pair below is this codebase's own
           existing idiom for a wide table (WR-01) — now sized for ONE table
           instead of three. */}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <div className="min-w-[960px]">
           <DataTable
             // 07.1-06.2 Task 4, defect one — the table's own name describes

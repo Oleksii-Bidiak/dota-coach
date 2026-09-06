@@ -216,7 +216,7 @@ export function DamageSectionBody({
   // coverage branch below already carries.
   const sideTable = (label: string, heroes: readonly DamageHero[]) =>
     heroes.length === 0 ? null : (
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <div className="min-w-[880px]">
           <DataTable
             label={label}
