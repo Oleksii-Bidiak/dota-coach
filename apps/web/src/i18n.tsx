@@ -576,19 +576,41 @@ export interface UiStrings {
    */
   abilityMatrixTableName: string;
   /**
-   * The legend line above the table (07.1-06.5 Task 3) — states what each of
-   * the two cell colours means, composed from the SAME three resolved
-   * heading strings (`abilityMatrixSelfHeading`/`AllyHeading`/`EnemyHeading`,
-   * or their bearer-direction twins) every cell's own qualifier and the
-   * (now-deleted) panel headings used — never a second, independently
-   * worded name for a relation. `self` and `ally` group together on one
-   * side (they share the friendly ink); `enemy` reads alone on the other.
+   * The relation, as two colour keys rather than a sentence (07.1-06.6).
+   * Self and ally share the friendly ink, so they read as ONE key; enemy
+   * reads alone, and needs no function of its own — the enemy heading is
+   * already a complete key on its own. Composed from the SAME three resolved
+   * heading strings every cell's own qualifier uses, never a second,
+   * independently worded name for a relation.
    */
-  abilityMatrixLegend: (
+  abilityMatrixFriendlyKey: (
     selfHeading: string,
     allyHeading: string,
-    enemyHeading: string,
   ) => string;
+  /**
+   * The sentence this phase is named for (07.1-06.6): WHO the table is about
+   * and in WHICH direction, said once above the grid. It replaces the caster
+   * repeated as text on every row — the caster is still named per row, as a
+   * portrait, because two rows can carry the same item from different heroes
+   * (founder, 2026-09-06: «предмети можуть бути однаковими у декількох
+   * персонажів … це база»).
+   */
+  abilityMatrixSubject: (heroName: string, directionLabel: string) => string;
+  /**
+   * The unit the CELLS stopped painting, said once beside the subject line
+   * (07.1-06.6). Sixty repetitions of «с» cost the hero column 14px each and
+   * told the reader nothing the heading had not.
+   */
+  abilityMatrixDurationCaption: string;
+  abilityMatrixCountCaption: string;
+  /**
+   * The same unit for ONE cell, spoken rather than painted — a screen reader
+   * hears a cell with no heading in earshot, so the bare number rejoins its
+   * unit in the accessible name. A function of the value because Ukrainian
+   * counts have three plural forms and a decimal takes a fourth.
+   */
+  abilityMatrixDurationUnit: (seconds: number) => string;
+  abilityMatrixCountUnit: (count: number) => string;
   /**
    * The datafeed key, as a tooltip alongside the resolved display name (or
    * as the sole visible text when no name is verified) — 07.1-02, D-03: a
@@ -1190,19 +1212,28 @@ const en: UiStrings = {
     `No rows for ${heroName} in this direction (${directionLabel}).`,
   abilityMatrixNoRoster: "No roster was returned for this match.",
   abilityMatrixTableName: "Ability × hero grid",
-  // Groups self/ally (the shared friendly ink) against enemy (the other) —
-  // composed from the SAME three heading strings the cell qualifier uses.
-  abilityMatrixLegend: (selfHeading, allyHeading, enemyHeading) =>
-    `Green: ${selfHeading} / ${allyHeading}. Red: ${enemyHeading}.`,
+  // Groups self/ally (the shared friendly ink) into one key — composed from
+  // the SAME heading strings the cell qualifier uses.
+  abilityMatrixFriendlyKey: (selfHeading, allyHeading) =>
+    `${selfHeading} / ${allyHeading}`,
+  abilityMatrixSubject: (heroName, directionLabel) =>
+    `${heroName} · ${directionLabel}`,
+  abilityMatrixDurationCaption: "duration, seconds",
+  abilityMatrixCountCaption: "occurrences",
+  abilityMatrixDurationUnit: () => "seconds",
+  abilityMatrixCountUnit: (count) => (count === 1 ? "time" : "times"),
   abilityMatrixRawKeyTitle: (key) => `Datafeed key: ${key}`,
   abilityMatrixModeLabel: "Show",
   abilityMatrixModeDuration: "Duration",
   abilityMatrixModeCount: "Count",
-  abilityMatrixCountValue: (count) => `×${count}`,
+  // 07.1-06.6 — the cell paints the bare figure; its unit is stated once
+  // above the table and rejoins the cell's ACCESSIBLE name via
+  // abilityMatrixCountUnit / abilityMatrixDurationUnit.
+  abilityMatrixCountValue: (count) => String(count),
   // 07.1-06.3 Task 3 — always exactly one decimal place, unlike
   // effectsSecondsValue's bare-integer branch. See the interface's own doc
   // comment for why this is a SEPARATE formatter rather than a change to it.
-  abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)}s`,
+  abilityMatrixDurationValue: (seconds) => seconds.toFixed(1),
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Expand ${abilityName}, cast by ${casterName}`,
   // 07.1-06.5 Task 3 — names the ROW (ability + caster), never a panel.
@@ -1663,16 +1694,26 @@ const uk: UiStrings = {
     `Немає записів для ${heroName} у цьому напрямку (${directionLabel}).`,
   abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
   abilityMatrixTableName: "Сітка здібність × герой",
-  abilityMatrixLegend: (selfHeading, allyHeading, enemyHeading) =>
-    `Зелений: ${selfHeading} / ${allyHeading}. Червоний: ${enemyHeading}.`,
+  abilityMatrixFriendlyKey: (selfHeading, allyHeading) =>
+    `${selfHeading} / ${allyHeading}`,
+  abilityMatrixSubject: (heroName, directionLabel) =>
+    `${heroName} · ${directionLabel}`,
+  abilityMatrixDurationCaption: "тривалість, секунди",
+  abilityMatrixCountCaption: "скільки разів",
+  // A decimal always takes the genitive singular in Ukrainian — «41,0
+  // секунди», never «41,0 секунд» — and abilityMatrixDurationValue below
+  // always prints one decimal place, so this needs no plural table at all.
+  abilityMatrixDurationUnit: () => "секунди",
+  abilityMatrixCountUnit: (count) => ukPlural(count, "раз", "рази", "разів"),
   abilityMatrixRawKeyTitle: (key) => `Ключ датафіда: ${key}`,
   abilityMatrixModeLabel: "Показати",
   abilityMatrixModeDuration: "Тривалість",
   abilityMatrixModeCount: "Кількість",
-  abilityMatrixCountValue: (count) =>
-    `${count} ${ukPlural(count, "раз", "рази", "разів")}`,
+  // 07.1-06.6 — див. коментар у блоці en: клітинка друкує лише число,
+  // одиниця живе в accessible name і один раз над таблицею.
+  abilityMatrixCountValue: (count) => String(count),
   // 07.1-06.3 Task 3 — see the en block's own comment above this field.
-  abilityMatrixDurationValue: (seconds) => `${seconds.toFixed(1)} с`,
+  abilityMatrixDurationValue: (seconds) => seconds.toFixed(1),
   abilityMatrixExpandLabel: (abilityName, casterName) =>
     `Розгорнути ${abilityName}, джерело ${casterName}`,
   // 07.1-06.5 Task 3 — називає РЯДОК (здібність + джерело), більше не панель.

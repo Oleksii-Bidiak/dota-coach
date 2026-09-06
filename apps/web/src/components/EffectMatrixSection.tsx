@@ -1,17 +1,27 @@
 import { heroName, type AbilityMatrixLensDirection } from "@dotacoach/core";
-import { Card, HeroSelectRail, Radio, SectionHeading } from "@dotacoach/ui";
+import {
+  Card,
+  HeroSelectRail,
+  Radio,
+  RelationValue,
+  SectionHeading,
+} from "@dotacoach/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import {
   fetchMatchEffects,
+  type CasterRelation,
   type EffectsRosterEntry,
   type MatchEffectsResponse,
 } from "../api";
 import { useUiStrings } from "../i18n";
 import { useMatchWindow } from "../match/MatchWindowContext";
+import { useReportLayout } from "../useReportLayout";
+import { AbilityMatrixCards } from "./AbilityMatrixCards";
 import {
   AbilityMatrixTable,
+  type AbilityMatrixLabels,
   type AbilityMatrixMode,
 } from "./AbilityMatrixTable";
 import { EffectsUnverifiedLabel } from "./EffectsSection";
@@ -92,6 +102,35 @@ export function EffectMatrixSection({
       data={query.data}
       wholeMatch={committedWindow === undefined}
     />
+  );
+}
+
+/**
+ * One key of the colour legend (07.1-06.6) — a swatch in the relation's own
+ * ink beside the relation's own words, replacing the sentence «Зелений: … /
+ * … Червоний: …».
+ *
+ * The swatch goes through `RelationValue`, not through a class of this
+ * file's own: `packages/ui` owns which ink a relation speaks in, and a
+ * caller that could pick its own hex is how two greens end up different
+ * greens. The visible text is the relation's heading; the value slot carries
+ * a block glyph that is the swatch itself, so the key and the cells it
+ * explains are painted by one component.
+ */
+function RelationKey({
+  relation,
+  text,
+}: {
+  relation: CasterRelation;
+  text: string;
+}) {
+  return (
+    <span className="flex items-center gap-2 text-copy-xs text-dim">
+      <span aria-hidden="true" className="text-copy-2xs">
+        <RelationValue relation={relation} valueLabel="■" relationLabel="" />
+      </span>
+      {text}
+    </span>
   );
 }
 
@@ -186,6 +225,46 @@ export function EffectMatrixSectionBody({
         };
 
   const heroId = selectedHeroId ?? data.roster[0]?.heroId;
+  // The ONE viewport read in this workspace (`useReportLayout.ts`) — the
+  // table and the cards are two shapes of one lens, and which one a reader
+  // gets is the only thing the screen width decides.
+  const layout = useReportLayout();
+
+  // Built once and handed to whichever shape renders — the phone and the
+  // desktop must never disagree about a label, a formatter or a unit.
+  const matrixLabels: AbilityMatrixLabels = {
+    ability: t.abilityMatrixAbilityColumnLabel,
+    total: t.abilityMatrixTotalColumnLabel,
+    self: relationHeadings.self,
+    ally: relationHeadings.ally,
+    enemy: relationHeadings.enemy,
+    // 07.1-06.5 Task 3 — the direction is resolved HERE (this section
+    // already knows it), so the matrix only ever needs to know which hero
+    // was empty.
+    lensEmpty: (selectedHeroName) =>
+      t.abilityMatrixLensEmpty(
+        selectedHeroName,
+        direction === "as-caster"
+          ? t.abilityMatrixDirectionAsCaster
+          : t.abilityMatrixDirectionAsBearer,
+      ),
+    heroName,
+    // 07.1-06.3 Task 3 — the matrix's OWN one-decimal formatter, never
+    // effectsSecondsValue: EffectsSection's declared-vs-actual table and
+    // ScoreboardSection both still read effectsSecondsValue unchanged; only
+    // the matrix moved, on the founder's own scoping (ruling 2026-09-05
+    // item 5). Since 07.1-06.6 it prints the figure alone — the unit is
+    // stated once, above, and spoken per cell through the two *Unit labels.
+    seconds: t.abilityMatrixDurationValue,
+    count: t.abilityMatrixCountValue,
+    durationUnit: t.abilityMatrixDurationUnit,
+    countUnit: t.abilityMatrixCountUnit,
+    expandLabel: t.abilityMatrixExpandLabel,
+    breakdownLabel: t.abilityMatrixBreakdownLabel,
+    sharePercent: t.abilityMatrixSharePercentValue,
+    casterLabel: t.abilityMatrixCasterLabel,
+    tableName: t.abilityMatrixTableName,
+  };
 
   return (
     <section aria-label={t.abilityMatrixHeading} className="mt-6">
@@ -206,27 +285,31 @@ export function EffectMatrixSectionBody({
         </>
       ) : (
         <>
-          <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div className="lg:w-[280px] lg:flex-none">
-              <HeroSelectRail
-                name={HERO_SELECT_GROUP_NAME}
-                label={t.abilityMatrixHeroSelectLabel}
-                radiantHeading={t.abilityMatrixRadiantHeading}
-                direHeading={t.abilityMatrixDireHeading}
-                entries={data.roster.map((entry) => ({
-                  heroId: entry.heroId,
-                  name: heroName(entry.heroId),
-                  isRadiant: entry.isRadiant,
-                  portrait: <HeroPortrait heroId={entry.heroId} />,
-                }))}
-                selectedHeroId={heroId}
-                onSelect={setSelectedHeroId}
-              />
-            </div>
+          {/* 07.1-06.6 (founder ruling 2026-09-06) — the selector runs ABOVE
+              the table instead of beside it. Measured the same day: the
+              280px sidebar cost more than four hero columns, and handing it
+              back is what lets all ten fit 1016px at 1280 with no scrollbar
+              at all. */}
+          <div className="mt-3 flex flex-col gap-4">
+            <HeroSelectRail
+              name={HERO_SELECT_GROUP_NAME}
+              label={t.abilityMatrixHeroSelectLabel}
+              radiantHeading={t.abilityMatrixRadiantHeading}
+              direHeading={t.abilityMatrixDireHeading}
+              orientation="row"
+              entries={data.roster.map((entry) => ({
+                heroId: entry.heroId,
+                name: heroName(entry.heroId),
+                isRadiant: entry.isRadiant,
+                portrait: <HeroPortrait heroId={entry.heroId} />,
+              }))}
+              selectedHeroId={heroId}
+              onSelect={setSelectedHeroId}
+            />
             {/* min-w-0 so the horizontal rail this side owns (the table's
                 own overflow-x-auto, inside AbilityMatrixTable) scrolls
                 instead of pushing the whole layout wide. */}
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0">
               {/* D-02/direction: one row of controls governs every block
                   below — never a per-block toggle, which would be several
                   places to read a different answer from. */}
@@ -270,46 +353,57 @@ export function EffectMatrixSectionBody({
                   />
                 </fieldset>
               </div>
-              <div className="mt-3">
-                <AbilityMatrixTable
-                  rows={data.matrix.rows}
-                  heroIds={data.matrix.heroIds}
-                  mode={mode}
-                  lens={{ heroId, direction }}
-                  labels={{
-                    ability: t.abilityMatrixAbilityColumnLabel,
-                    total: t.abilityMatrixTotalColumnLabel,
-                    self: relationHeadings.self,
-                    ally: relationHeadings.ally,
-                    enemy: relationHeadings.enemy,
-                    // 07.1-06.5 Task 3 — the direction is resolved HERE
-                    // (this section already knows it), so
-                    // AbilityMatrixTable only ever needs to know which
-                    // hero was empty.
-                    lensEmpty: (selectedHeroName) =>
-                      t.abilityMatrixLensEmpty(
-                        selectedHeroName,
-                        direction === "as-caster"
-                          ? t.abilityMatrixDirectionAsCaster
-                          : t.abilityMatrixDirectionAsBearer,
-                      ),
-                    heroName,
-                    // 07.1-06.3 Task 3 — the matrix's OWN one-decimal
-                    // formatter, never effectsSecondsValue: EffectsSection's
-                    // declared-vs-actual table and ScoreboardSection both
-                    // still read effectsSecondsValue unchanged; only the
-                    // matrix moved, on the founder's own scoping (ruling
-                    // 2026-09-05 item 5).
-                    seconds: t.abilityMatrixDurationValue,
-                    count: t.abilityMatrixCountValue,
-                    expandLabel: t.abilityMatrixExpandLabel,
-                    breakdownLabel: t.abilityMatrixBreakdownLabel,
-                    sharePercent: t.abilityMatrixSharePercentValue,
-                    casterLabel: t.abilityMatrixCasterLabel,
-                    tableName: t.abilityMatrixTableName,
-                    legend: t.abilityMatrixLegend,
-                  }}
+              {/* 07.1-06.6 — the sentence this phase is named for: WHO the
+                  grid is about, in WHICH direction, and in WHAT unit. It
+                  carries the unit the cells stopped painting and the caster
+                  the rows stopped spelling out, and it is the reason both
+                  could leave the grid without anything being lost. */}
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <p className="text-lead text-hi">
+                  {t.abilityMatrixSubject(
+                    heroName(heroId),
+                    direction === "as-caster"
+                      ? t.abilityMatrixDirectionAsCaster
+                      : t.abilityMatrixDirectionAsBearer,
+                  )}
+                </p>
+                <p className="font-mono text-label tracking-label text-dim uppercase">
+                  {mode === "duration"
+                    ? t.abilityMatrixDurationCaption
+                    : t.abilityMatrixCountCaption}
+                </p>
+              </div>
+              {/* The relation, as two colour keys rather than a sentence —
+                  composed from the SAME three heading strings every cell's
+                  own accessible name reads. One vocabulary, never two. */}
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+                <RelationKey
+                  relation="self"
+                  text={t.abilityMatrixFriendlyKey(
+                    relationHeadings.self,
+                    relationHeadings.ally,
+                  )}
                 />
+                <RelationKey relation="enemy" text={relationHeadings.enemy} />
+              </div>
+              <div className="mt-3">
+                {layout === "phone" ? (
+                  <AbilityMatrixCards
+                    rows={data.matrix.rows}
+                    heroIds={data.matrix.heroIds}
+                    mode={mode}
+                    lens={{ heroId, direction }}
+                    labels={matrixLabels}
+                  />
+                ) : (
+                  <AbilityMatrixTable
+                    rows={data.matrix.rows}
+                    heroIds={data.matrix.heroIds}
+                    mode={mode}
+                    lens={{ heroId, direction }}
+                    labels={matrixLabels}
+                  />
+                )}
               </div>
               <MatrixCoverageLines data={data} wholeMatch={wholeMatch} />
             </div>

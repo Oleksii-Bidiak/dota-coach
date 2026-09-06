@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { AbilityMatrixRow } from "./abilityMatrix";
-import { abilityRowBreakdown } from "./abilityRowBreakdown";
+import {
+  abilityMatrixCellShare,
+  abilityRowBreakdown,
+} from "./abilityRowBreakdown";
 
 /** Three heroes with distinct, non-round values, all in the `ally` block — hero 31 highest, hero 8 lowest, hero 14 in between. Row total equals the ally block's own total since the other two blocks are empty. */
 function rowWithAllyValues(): AbilityMatrixRow {
@@ -215,5 +218,49 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
     };
 
     expect(abilityRowBreakdown(row, [8, 31, 14], "count")).toEqual([]);
+  });
+});
+
+describe("abilityMatrixCellShare (07.1-06.6)", () => {
+  it("agrees with the breakdown entry for the same hero, rather than dividing a second time", () => {
+    // The bar under a cell and the bar in that row's expanded list are one
+    // claim about one number. This is the assertion that keeps them one.
+    const row = rowWithAllyValues();
+    const heroIds = [8, 31, 14];
+    for (const mode of ["count", "duration"] as const) {
+      for (const entry of abilityRowBreakdown(row, heroIds, mode)) {
+        expect(abilityMatrixCellShare(row, heroIds, entry.heroId, mode)).toBe(
+          entry.share,
+        );
+      }
+    }
+  });
+
+  it("answers undefined for a hero with no cell — the same answer the blank cell gives", () => {
+    expect(
+      abilityMatrixCellShare(rowWithAllyValues(), [8, 31, 14, 69], 69, "count"),
+    ).toBeUndefined();
+  });
+
+  it("answers undefined, never NaN, for a cell with no closed span in duration mode", () => {
+    // A row whose cells carry counts but no closed spans has no duration to
+    // divide. The bar must be ABSENT there, exactly as the cell is blank —
+    // never a zero-width bar, which would claim the hero took part.
+    const row: AbilityMatrixRow = {
+      abilityKey: "doom_bringer_devour",
+      sourceHeroId: 69,
+      cells: {
+        self: { "69": { count: 2, totalSeconds: undefined } },
+        ally: {},
+        enemy: {},
+      },
+      totals: {
+        self: { count: 2, totalSeconds: undefined },
+        ally: { count: 0, totalSeconds: undefined },
+        enemy: { count: 0, totalSeconds: undefined },
+      },
+    };
+    expect(abilityMatrixCellShare(row, [69], 69, "duration")).toBeUndefined();
+    expect(abilityMatrixCellShare(row, [69], 69, "count")).toBe(1);
   });
 });

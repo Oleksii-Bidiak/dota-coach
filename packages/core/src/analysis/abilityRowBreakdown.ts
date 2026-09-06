@@ -95,3 +95,28 @@ export function abilityRowBreakdown(
   entries.sort((a, b) => b.value - a.value || a.heroId - b.heroId);
   return entries;
 }
+
+/**
+ * One cell's share of its own row (07.1-06.6) — what `RelationValue`'s share
+ * bar is drawn from.
+ *
+ * Deliberately a lookup into {@link abilityRowBreakdown} rather than a second
+ * division: the bar under a cell and the bar in that row's expanded
+ * breakdown are the same claim about the same number, and two independent
+ * divisions are two places for that claim to drift. The renderer stays a
+ * renderer — `.claude/rules/analysis-quality.md`: the computation lives here.
+ *
+ * `undefined` when the hero has no cell in this row at all, which is the same
+ * answer the table's own blank cell gives; `0` when the row's total is zero
+ * or entirely unmeasured, on the guarded-divisor discipline above.
+ */
+export function abilityMatrixCellShare(
+  row: AbilityMatrixRow,
+  heroIds: readonly number[],
+  heroId: number,
+  mode: AbilityRowBreakdownMode,
+): number | undefined {
+  return abilityRowBreakdown(row, heroIds, mode).find(
+    (entry) => entry.heroId === heroId,
+  )?.share;
+}

@@ -356,7 +356,7 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     );
   });
 
-  it("keeps an absent cell as an em dash in both modes — absence never becomes a zero", async () => {
+  it("leaves an absent cell EMPTY in both modes — absence never becomes a zero, and since 07.1-06.6 never an em dash either", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
@@ -364,19 +364,22 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
 
     await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
     const table = screen.getByRole("table");
-    // hero 31's ally cell (index 2): no `add` ever landed here.
+    // hero 31's ally cell (index 2): no add ever landed here. 386 of this
+    // grid's 890 cells carry a value, so the other 504 dashes were the
+    // loudest thing on the screen while saying nothing an empty cell does not.
     const durationCells = within(table).getAllByRole("cell");
-    expect(durationCells[2]).toHaveTextContent("—");
+    expect(durationCells[2]).toHaveTextContent("");
+    expect(durationCells[2]?.textContent).toBe("");
 
     await user.click(
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     );
 
     const countCells = within(table).getAllByRole("cell");
-    expect(countCells[2]).toHaveTextContent("—");
+    expect(countCells[2]?.textContent).toBe("");
   });
 
-  it("shows an em dash in duration mode and the real count in count mode for a cell whose adds never paired", async () => {
+  it("shows nothing in duration mode and the real count in count mode for a cell whose adds never paired", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
@@ -395,7 +398,8 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     const table = screen.getByRole("table");
     // hero 31's self cell (index 2): count 2, no closed span.
     const durationCells = within(table).getAllByRole("cell");
-    expect(durationCells[2]).toHaveTextContent("—");
+    expect(durationCells[2]).toHaveTextContent("");
+    expect(durationCells[2]?.textContent).toBe("");
 
     await user.click(
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
@@ -945,8 +949,10 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
 
     await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
 
-    const allyCellName = `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixAllyHeading}`;
-    const enemyCellName = `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixEnemyHeading}`;
+    // 07.1-06.6 — the figure is bare in ink; the unit rejoins the ACCESSIBLE
+    // name, so a screen reader never hears a number with no unit.
+    const allyCellName = `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixDurationUnit(5)}, ${ui.uk.abilityMatrixAllyHeading}`;
+    const enemyCellName = `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixDurationUnit(9)}, ${ui.uk.abilityMatrixEnemyHeading}`;
     expect(
       screen.getByRole("cell", { name: allyCellName }),
     ).toBeInTheDocument();
@@ -988,17 +994,17 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
     // cell renders alongside it in the SAME row, still distinguishable.
     expect(
       screen.getByRole("cell", {
-        name: `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixBearerAllyHeading}`,
+        name: `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixDurationUnit(5)}, ${ui.uk.abilityMatrixBearerAllyHeading}`,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("cell", {
-        name: `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixBearerEnemyHeading}`,
+        name: `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixDurationUnit(9)}, ${ui.uk.abilityMatrixBearerEnemyHeading}`,
       }),
     ).toBeInTheDocument();
   });
 
-  it("prints a legend line as visible text, composed from the same headings the cells read, and it changes when the direction is flipped", async () => {
+  it("prints the two colour keys as visible text, composed from the same headings the cells read, and they change when the direction is flipped", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
@@ -1007,12 +1013,14 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const forwardLegend = ui.uk.abilityMatrixLegend(
+    const forwardKey = ui.uk.abilityMatrixFriendlyKey(
       ui.uk.abilityMatrixSelfHeading,
       ui.uk.abilityMatrixAllyHeading,
-      ui.uk.abilityMatrixEnemyHeading,
     );
-    expect(within(region).getByText(forwardLegend)).toBeInTheDocument();
+    expect(within(region).getByText(forwardKey)).toBeInTheDocument();
+    expect(
+      within(region).getByText(ui.uk.abilityMatrixEnemyHeading),
+    ).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("radio", {
@@ -1020,16 +1028,18 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
       }),
     );
 
-    const reverseLegend = ui.uk.abilityMatrixLegend(
+    const reverseKey = ui.uk.abilityMatrixFriendlyKey(
       ui.uk.abilityMatrixBearerSelfHeading,
       ui.uk.abilityMatrixBearerAllyHeading,
-      ui.uk.abilityMatrixBearerEnemyHeading,
     );
-    expect(within(region).getByText(reverseLegend)).toBeInTheDocument();
-    expect(reverseLegend).not.toBe(forwardLegend);
+    expect(within(region).getByText(reverseKey)).toBeInTheDocument();
+    expect(
+      within(region).getByText(ui.uk.abilityMatrixBearerEnemyHeading),
+    ).toBeInTheDocument();
+    expect(reverseKey).not.toBe(forwardKey);
   });
 
-  it("gives the table its own accessible name via the hidden caption (hideCaption) — a DIFFERENT string from the visible legend, so nothing duplicates now that there is no panel heading (07.1-06.2 Task 4 defect one, retired now that only one table exists)", async () => {
+  it("gives the table its own accessible name via the hidden caption (hideCaption) — a DIFFERENT string from the visible colour keys, so nothing duplicates now that there is no panel heading (07.1-06.2 Task 4 defect one)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -1037,20 +1047,15 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    // The table's OWN accessible name — found exactly once, via role/name.
     expect(
       within(region).getByRole("table", { name: ui.uk.abilityMatrixTableName }),
     ).toBeInTheDocument();
-    // The legend is the visible relation text near the table, and it is a
-    // DIFFERENT string from the table's own name — the two can no longer
-    // collide the way a panel heading and a table caption once did.
-    const legend = ui.uk.abilityMatrixLegend(
+    const friendlyKey = ui.uk.abilityMatrixFriendlyKey(
       ui.uk.abilityMatrixSelfHeading,
       ui.uk.abilityMatrixAllyHeading,
-      ui.uk.abilityMatrixEnemyHeading,
     );
-    expect(within(region).getByText(legend)).toBeInTheDocument();
-    expect(legend).not.toBe(ui.uk.abilityMatrixTableName);
+    expect(within(region).getByText(friendlyKey)).toBeInTheDocument();
+    expect(friendlyKey).not.toBe(ui.uk.abilityMatrixTableName);
   });
 });
 
@@ -1461,12 +1466,20 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     });
 
     // The COMPOSED caster label ("Джерело: Pudge"), never the bare hero
-    // name — bare "Pudge" alone is now ambiguous (07.1-06.5 Task 3 also
-    // prints it as the selected column's header AND the rail's own radio
-    // label), so this asserts the one string that can only come from the
-    // ability row's own caster line.
+    // name — bare "Pudge" alone is ambiguous (it is also the selected
+    // column's header AND the rail's own radio label), so this asserts the
+    // one string that can only come from the ability row's own source.
+    //
+    // Since 07.1-06.6 that string is the ACCESSIBLE NAME of the caster's
+    // portrait rather than a second line of text (founder 2026-09-06:
+    // «Джерело прибирай», and in the same breath «все одно треба буде якось
+    // показувати, хто є джерелом, це база»). Criterion C-2 is therefore
+    // still asserted here, on the row, in both directions — only the ink
+    // changed, so the query moves from getByText to getByRole/img.
     expect(
-      within(region).getByText(ui.uk.abilityMatrixCasterLabel(heroName(14))),
+      within(region).getByRole("img", {
+        name: ui.uk.abilityMatrixCasterLabel(heroName(14)),
+      }),
     ).toBeInTheDocument();
   });
 
@@ -1726,7 +1739,13 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
       });
       const table = within(region).getByRole("table");
       const cells = within(table).getAllByRole("cell");
-      expect(cells[1]).toHaveTextContent("5.0s");
+      // 07.1-06.6 — the cell paints the figure alone and speaks the unit.
+      // That the unit is not PAINTED is pinned where it belongs, on the
+      // component that decides it (RelationValue.test.tsx); here the claim is
+      // that English still gets one decimal and still gets its unit spoken.
+      expect(cells[1]).toHaveAccessibleName(
+        `${ui.en.abilityMatrixDurationValue(5)} ${ui.en.abilityMatrixDurationUnit(5)}, ${ui.en.abilityMatrixAllyHeading}`,
+      );
     } finally {
       localStorage.removeItem("dotacoach.locale");
     }

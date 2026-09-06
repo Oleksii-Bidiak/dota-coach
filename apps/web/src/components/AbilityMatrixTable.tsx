@@ -1,5 +1,6 @@
 import {
   abilityMatrixCellAt,
+  abilityMatrixCellShare,
   abilityMatrixRowTotal,
   abilityRowBreakdown,
   displayNameForKey,
@@ -19,6 +20,7 @@ import type {
   CasterRelation,
 } from "../api";
 import { AbilityLabel } from "./AbilityIcon";
+import { HeroPortrait } from "./HeroPortrait";
 import { optionalNumeric } from "./dataTableHelpers";
 
 /**
@@ -45,17 +47,26 @@ import { optionalNumeric } from "./dataTableHelpers";
  * **The relation is stated in words three times, only the third is
  * colour:** the row already names its caster (criterion C-2) and the column
  * names the bearer; every hero cell's accessible name ends with the
- * relation's own heading (`RelationValue`'s `relationLabel`); and one
- * visible legend line above the table composes the same three heading
+ * relation's own heading (`RelationValue`'s `relationLabel`); and two colour
+ * keys above the table (`EffectMatrixSection.tsx`) compose the same heading
  * strings into what each colour means. One vocabulary — the six
  * `self`/`ally`/`enemy` heading strings (both directions) — never a second.
  *
  * **The ability column carries an icon and its display name (D-03, wired
  * 07.1-02)** via `AbilityLabel` — falling back to the raw datafeed key when
  * no name is verified, with the raw key always reachable via a tooltip.
- * Since 07.1-06.2 Task 3 it also carries the CASTER's resolved name on its
- * own line beneath — criterion C-2: the row's identity is the (ability,
- * caster) pair, and the caster is named on every row, in BOTH directions.
+ * Since 07.1-06.6 it is preceded by the CASTER's own portrait rather than
+ * his name on a second line — criterion C-2 unchanged (the row's identity is
+ * the (ability, caster) pair, named on every row in BOTH directions), only
+ * its ink. See `AbilityRowLabel` for why the source cannot leave the row.
+ *
+ * **Twelve columns, no vertical rules, no em dashes, no repeated unit
+ * (07.1-06.6, founder 2026-09-06: «хочеться якось гарніше»).** Each is a
+ * measurement rather than a taste: a portrait heading is 44px against 74 for
+ * a wrapped name; 386 of 890 cells carry a value, so the other 504 dashes
+ * were the loudest thing on screen; the unit printed sixty times cost the
+ * hero column 14px each. Every one of them moved into the accessible name
+ * instead of disappearing.
  *
  * **The `lens` prop (07.1-06.2 Task 2/3, founder ruling 2026-09-05) decides
  * WHICH already-built rows the table shows** — `selectAbilityMatrixRows`
@@ -117,6 +128,9 @@ export interface AbilityMatrixLabels {
   heroName: (heroId: number) => string;
   seconds: (value: number) => string;
   count: (value: number) => string;
+  /** The unit the cell stopped painting, spoken per cell (07.1-06.6) — see `RelationValue`'s own `unitLabel`. */
+  durationUnit: (value: number) => string;
+  countUnit: (value: number) => string;
   /** 07.1-06.1 Task 4 — the row disclosure's accessible name, given the ability's resolved display name (or raw key) and, since 07.1-06.2 Task 3, the caster's resolved name — two rows can now share an ability and two disclosures with one accessible name are two controls a screen reader cannot tell apart. */
   expandLabel: (abilityName: string, casterName: string) => string;
   /**
@@ -128,7 +142,7 @@ export interface AbilityMatrixLabels {
   breakdownLabel: (abilityName: string, casterName: string) => string;
   /** A breakdown entry's share, already rounded to one decimal place with a percent sign. */
   sharePercent: (share: number) => string;
-  /** The caster's resolved name, printed under the ability name on every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
+  /** The caster, as the accessible name of his portrait at the head of every row (07.1-06.6) — the words survive the move from text to art. */
   casterLabel: (casterName: string) => string;
   /**
    * The table's OWN accessible name (07.1-06.2 Task 4, defect one — the
@@ -137,17 +151,6 @@ export interface AbilityMatrixLabels {
    * per panel.
    */
   tableName: string;
-  /**
-   * The legend line above the table (07.1-06.5 Task 3) — states what each of
-   * the two cell colours means, built from the SAME three heading strings
-   * every cell's own qualifier reads. `self`/`ally` group on one side (the
-   * shared friendly ink); `enemy` reads alone on the other.
-   */
-  legend: (
-    selfHeading: string,
-    allyHeading: string,
-    enemyHeading: string,
-  ) => string;
 }
 
 export interface AbilityMatrixTableProps {
@@ -193,6 +196,44 @@ function rowKeyFor(row: AbilityMatrixRow): string {
 }
 
 /**
+ * A row's identity, on ONE line: the caster's portrait, a hairline, the
+ * ability's own icon and name — who | what.
+ *
+ * **The caster stays in the row and stops being text (07.1-06.6, founder
+ * 2026-09-06).** He asked for «Джерело: Doom» to go, and in the same breath
+ * said why it cannot go entirely: «здібностей багато, предмети можуть бути
+ * однаковими у декількох персонажів, то ж все одно треба буде якось
+ * показувати, хто є джерелом, це база». Both are true, and a portrait
+ * satisfies both — in the as-bearer direction two rows can name the same
+ * item («Blade Mail» cast by him, «Blade Mail» cast by an enemy) and the
+ * portrait is the only thing telling them apart, while in the as-caster
+ * direction the lens fixes the caster and the repetition costs 20px instead
+ * of a second line on every row.
+ *
+ * Criterion C-2 is therefore intact rather than waived: the source is still
+ * named on every row, in both directions, and `casterLabel` keeps its own
+ * words in the portrait's accessible name.
+ */
+function AbilityRowLabel({
+  row,
+  labels,
+}: {
+  row: AbilityMatrixRow;
+  labels: AbilityMatrixLabels;
+}) {
+  const casterLabel = labels.casterLabel(labels.heroName(row.sourceHeroId));
+  return (
+    <span className="flex items-center gap-2">
+      <span title={casterLabel} aria-label={casterLabel} role="img">
+        <HeroPortrait heroId={row.sourceHeroId} />
+      </span>
+      <span aria-hidden="true" className="h-5 w-px flex-none bg-hairline" />
+      <AbilityLabel abilityKey={row.abilityKey} />
+    </span>
+  );
+}
+
+/**
  * The twelve columns of the merged table: the ability, then the ten hero
  * columns, then the total (07.1-06.5 Task 3). A hero column can no longer go
  * through `optionalNumeric` alone — each cell needs its own RELATION as well
@@ -211,9 +252,17 @@ function columnsFor(
   selectedHeroId: number,
 ): DataColumn<AbilityMatrixRow>[] {
   const format = mode === "duration" ? labels.seconds : labels.count;
+  const unit = mode === "duration" ? labels.durationUnit : labels.countUnit;
   const heroColumns: DataColumn<AbilityMatrixRow>[] = heroIds.map((heroId) => ({
     key: String(heroId),
-    label: labels.heroName(heroId),
+    // 07.1-06.6 (founder 2026-09-06: «портрети ок») — the column is headed by
+    // the hero's own art. Measured the same day: «SHADOW FIEND» at
+    // `text-label-sm` wants 74px and still wraps to two ragged lines, a 24px
+    // portrait wants 44, and the selector strip directly above the table
+    // pairs every portrait with its name, so the mapping is taught on screen.
+    // `labelText` keeps the column named for anyone who cannot see it.
+    label: <HeroPortrait heroId={heroId} />,
+    labelText: labels.heroName(heroId),
     mono: true,
     align: "right",
     // 07.1-06.3 Task 1 — the selected hero's own column, findable at a
@@ -223,15 +272,21 @@ function columnsFor(
     selected: heroId === selectedHeroId,
     render: (row) => {
       const lookup = abilityMatrixCellAt(row, heroId);
-      if (lookup === undefined) return "—";
+      if (lookup === undefined) return null;
       const value = cellValueFor(lookup.cell, mode);
-      if (value === undefined) return "—";
+      // 07.1-06.6 — absence paints NOTHING. Half the cells of this grid carry
+      // no value (386 non-empty of 890, measured on 8978267656), and six
+      // dozen em dashes were the loudest thing on the screen while saying
+      // nothing the empty cell does not.
+      if (value === undefined) return null;
       const { relation } = lookup;
       return (
         <RelationValue
           relation={relation}
           valueLabel={format(value)}
           relationLabel={headingForRelation(labels, relation)}
+          unitLabel={unit(value)}
+          share={abilityMatrixCellShare(row, heroIds, heroId, mode)}
         />
       );
     },
@@ -240,16 +295,7 @@ function columnsFor(
     {
       key: "ability",
       label: labels.ability,
-      render: (row) => (
-        <div className="flex flex-col gap-0.5">
-          <AbilityLabel abilityKey={row.abilityKey} />
-          {/* The caster, on every row, in BOTH directions (07.1-06.2 Task
-              3, criterion C-2) — never inferred from the ability name. */}
-          <span className="text-copy-2xs text-dim">
-            {labels.casterLabel(labels.heroName(row.sourceHeroId))}
-          </span>
-        </div>
-      ),
+      render: (row) => <AbilityRowLabel row={row} labels={labels} />,
     },
     ...heroColumns,
     optionalNumeric<AbilityMatrixRow>(
@@ -333,36 +379,31 @@ export function AbilityMatrixTable({
     mode,
   });
   return (
-    <div>
-      {/* The relation stated in words, composed from the SAME three
-          heading strings every cell's own accessible name reads — one
-          vocabulary, never two. */}
-      <p className="mb-2 font-mono text-copy-3xs text-dim">
-        {labels.legend(labels.self, labels.ally, labels.enemy)}
-      </p>
-      {/* 07.1-06.5 (founder ruling 2026-09-05, after being shown the
-          409-pair measurement): ONE 960px table replaces three ~960px
-          panels that together wanted ~2880px in a ~1000px viewport — the
-          horizontal-overflow defect (broken window 26) closes by the
-          overflow ceasing to exist, rather than by being contained. The
-          `overflow-x-auto`/`min-w-` pair below is this codebase's own
-          existing idiom for a wide table (WR-01) — now sized for ONE table
-          instead of three. */}
-      <div className="relative overflow-x-auto">
-        <div className="min-w-[960px]">
-          <DataTable
-            // 07.1-06.2 Task 4, defect one — the table's own name describes
-            // the GRID; the caption stays present for assistive technology
-            // but is not painted.
-            label={labels.tableName}
-            hideCaption
-            columns={columnsFor(heroIds, labels, mode, lens.heroId)}
-            rows={tableRows}
-            rowKey={rowKeyFor}
-            empty={labels.lensEmpty(labels.heroName(lens.heroId))}
-            expansion={expansionFor(heroIds, labels, mode)}
-          />
-        </div>
+    // 07.1-06.6 — the hero selector moved ABOVE this table
+    // (`EffectMatrixSection.tsx`), which hands the grid the 280px the
+    // sidebar was taking; with portrait headings instead of wrapped names
+    // all twelve columns fit 1016px at 1280. The `overflow-x-auto`/`min-w-`
+    // pair stays as the floor for the widths between the phone boundary and
+    // a full desktop, and it is `relative` because a scroller that is not a
+    // containing block lets its own `sr-only` labels escape into the page —
+    // measured 2026-09-06, `scrollerContainment.test.ts`.
+    <div className="relative overflow-x-auto">
+      <div className="min-w-[800px]">
+        <DataTable
+          // 07.1-06.2 Task 4, defect one — the table's own name describes
+          // the GRID; the caption stays present for assistive technology
+          // but is not painted.
+          label={labels.tableName}
+          hideCaption
+          // 07.1-06.6 — no vertical rules. The figures are right-aligned
+          // mono, so the grid was drawing what the alignment already said.
+          rule="rows"
+          columns={columnsFor(heroIds, labels, mode, lens.heroId)}
+          rows={tableRows}
+          rowKey={rowKeyFor}
+          empty={labels.lensEmpty(labels.heroName(lens.heroId))}
+          expansion={expansionFor(heroIds, labels, mode)}
+        />
       </div>
     </div>
   );
