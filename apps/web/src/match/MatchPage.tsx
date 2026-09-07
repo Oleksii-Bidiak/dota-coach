@@ -2,7 +2,7 @@ import type { ShellNavItem } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAccount } from "../account";
-import { fetchTeamLayer } from "../api";
+import { fetchMatchEffects } from "../api";
 import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
@@ -51,23 +51,38 @@ export function MatchPage({
   const t = useUiStrings();
   const { steamAccountId, storyForReport } = useAccount();
 
-  // The match's own bounds (D-07) — the SAME query key `MatchTeamHeader`
-  // already fetches (`["team-layer", steamAccountId, matchId]`), so this
-  // dedupes rather than adding a second network call. `durationSeconds`
-  // falls back to `0` before the query resolves or when there is no team
-  // layer at all — the slider's own bounds start degenerate, then widen the
-  // moment real data arrives, per `MatchWindowProvider`'s own "not touched
-  // yet" rule.
-  const layer = useQuery({
-    queryKey: ["team-layer", steamAccountId, matchId],
-    queryFn: () => fetchTeamLayer(steamAccountId as number, matchId),
+  /*
+   * The slider's extent comes from the DATA, not from a typed-in zero
+   * (founder, 2026-09-06: «0:00 — це гонг, а гра починається раніше»).
+   *
+   * What was here before — `{ fromSeconds: 0, toSeconds: durationSeconds }` —
+   * was wrong at both ends against this match's own banked stream. Measured
+   * on 8978267656: `modifiers` runs from −89.9 s (the pre-horn strategy
+   * window, where the starting items are bought) to 2993.6, while the slider
+   * offered 0 to ~2847. The floor amputated ninety seconds of real data, and
+   * because an UNTOUCHED slider sends no window at all, merely nudging the
+   * handles and putting them back narrowed the answer.
+   *
+   * `bounds` is the server's own `defaultMatchWindow` over the very stream
+   * this view renders, so «the whole match» is now one definition computed
+   * once — `WINDOWED_VIEW_IDS` is `["effects"]`, so this is the right and
+   * only source. The query key is byte-identical to the untouched key
+   * `EffectMatrixSection` uses, so TanStack dedupes it and this costs no
+   * second request.
+   */
+  const effects = useQuery({
+    queryKey: ["effects", steamAccountId, matchId] as const,
+    queryFn: () => fetchMatchEffects(steamAccountId as number, matchId),
     enabled: steamAccountId !== null,
     retry: false,
     staleTime: Infinity,
   });
-  const matchBounds: MatchWindowBounds = {
+  // Degenerate until the stream answers — `MatchWindowProvider` already
+  // widens the untouched window the moment real bounds arrive, the same way
+  // it did while `durationSeconds` was still loading.
+  const matchBounds: MatchWindowBounds = effects.data?.bounds ?? {
     fromSeconds: 0,
-    toSeconds: layer.data?.teamLayer?.durationSeconds ?? 0,
+    toSeconds: 0,
   };
 
   const views: ShellNavItem[] = [

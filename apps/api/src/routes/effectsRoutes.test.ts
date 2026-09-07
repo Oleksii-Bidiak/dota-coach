@@ -704,3 +704,73 @@ describe("GET /api/players/:id/matches/:matchId/effects — the window (07.1-04,
     expect(unauthenticated.statusCode).toBe(401);
   });
 });
+
+describe("GET /api/players/:id/matches/:matchId/effects — the stream's own bounds (07.1-06.6, founder 2026-09-06)", () => {
+  /**
+   * A pre-horn modifier and a late one. The founder's correction: «0:00 — це
+   * гонг, а гра починається раніше». Measured on 8978267656 the same day, the
+   * `modifiers` stream runs from −89.9 s (the pre-horn strategy window, where
+   * the starting items are bought) to 2993.6 — so a floor of 0 amputates
+   * ninety seconds of real, banked data.
+   */
+  function makeAppWithPreHornModifier() {
+    return makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        modifiers: [
+          radiantStunAdd({
+            modifierAbility: "lion_impale",
+            timeSeconds: -89.9,
+          }),
+          radiantStunRemove({ timeSeconds: -85.9 }),
+          direRootAdd({
+            modifierAbility: "bane_fiends_grip",
+            timeSeconds: 1500,
+          }),
+          direRootRemove({ timeSeconds: 1504, modifierElapsedDuration: 4 }),
+        ],
+      },
+    });
+  }
+
+  it("reports the earliest and latest event the stream actually holds — a NEGATIVE floor when the match has pre-horn events", async () => {
+    const { app, ready } = makeAppWithPreHornModifier();
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.bounds).toEqual({ fromSeconds: -89.9, toSeconds: 1504 });
+  });
+
+  it("hands back exactly the window an UNTOUCHED request already uses, so touching the slider and putting it back cannot change the answer", async () => {
+    // This is the defect the founder's remark exposed: the client typed in
+    // its own `{0, durationSeconds}`, so a windowless request and a
+    // full-range windowed request were reading different spans of the same
+    // stream. Asking for the reported bounds explicitly must now be
+    // indistinguishable from asking for nothing.
+    const { app, ready } = makeAppWithPreHornModifier();
+    await ready;
+
+    const unwindowed = (await getEffects(app)).json();
+    const atReportedBounds = (
+      await app.inject({
+        method: "GET",
+        url: `/api/players/${STEAM_ID}/matches/${MATCH_ID}/effects?from=${unwindowed.bounds.fromSeconds}&to=${unwindowed.bounds.toSeconds}`,
+        headers: await authHeaders(),
+      })
+    ).json();
+
+    expect(atReportedBounds.matrix).toEqual(unwindowed.matrix);
+  });
+
+  it("omits the bounds entirely when there is no stream to read them from — never a zero pair that would read as a real, empty match", async () => {
+    const { app, ready } = makeApp({ cachedMatch: true, derived: undefined });
+    await ready;
+
+    const body = (await getEffects(app)).json();
+
+    expect(body.coverage).not.toBe("ok");
+    expect(body.bounds).toBeUndefined();
+  });
+});

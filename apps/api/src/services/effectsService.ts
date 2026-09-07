@@ -5,6 +5,7 @@ import {
   summariseEffectMatrix,
   type AbilityMatrix,
   type ControlDurationEntry,
+  type MatchWindow,
 } from "@dotacoach/core";
 import { mapStratzMatch } from "@dotacoach/dota-client";
 
@@ -105,6 +106,31 @@ export interface MatchEffectsResult {
   entries: ControlDurationEntry[];
   matrix: AbilityMatrix;
   roster: EffectsRosterEntry[];
+  /**
+   * The stream's OWN bounds — `defaultMatchWindow` over the same
+   * `modifiers` this response is built from, which is precisely what an
+   * untouched (windowless) request already means server-side.
+   *
+   * **It is returned because the client was inventing its own** (founder,
+   * 2026-09-06: «0:00 — це гонг, а гра починається раніше»).
+   * `MatchPage.tsx` fed the slider `{ fromSeconds: 0, toSeconds:
+   * durationSeconds }` — one typed-in constant and one vendor number — and
+   * both ends were wrong against this match's banked data. Measured on
+   * 8978267656: `modifiers` runs from **−89.9 s** (the pre-horn strategy
+   * window; `item_purchases` agrees at −89.87, which is the starting-items
+   * buy) to 2993.6, while the slider offered 0 to ~2847.
+   *
+   * That made merely TOUCHING the slider narrow the data: untouched, the
+   * server read the whole stream; nudged and returned, the client sent
+   * 0…durationSeconds and the same screen answered with different numbers.
+   * One definition of «the whole match», computed once, in one place, ends
+   * that — and it is derived from the events, never typed in, which is what
+   * `defaultMatchWindow`'s own doc comment already demanded.
+   *
+   * Absent when there is no stream to read bounds from — the same «nothing
+   * to measure» the empty-coverage cases already report.
+   */
+  bounds?: MatchWindow;
 }
 
 export async function buildMatchEffects(
@@ -155,16 +181,17 @@ export async function buildMatchEffects(
   }));
   const heroIds = roster.map((entry) => entry.heroId);
   const summary = summariseControlDurations(parsed.modifiers, heroIds);
+  // Computed ONCE, and now also returned: the client's slider must span the
+  // same seconds an untouched request already covers, or touching it changes
+  // the answer. See `MatchEffectsResult.bounds`.
+  const bounds = defaultMatchWindow(parsed.modifiers);
   const resolvedWindow =
     window === undefined
       ? undefined
-      : (() => {
-          const matchBounds = defaultMatchWindow(parsed.modifiers);
-          return {
-            fromSeconds: window.fromSeconds ?? matchBounds.fromSeconds,
-            toSeconds: window.toSeconds ?? matchBounds.toSeconds,
-          };
-        })();
+      : {
+          fromSeconds: window.fromSeconds ?? bounds.fromSeconds,
+          toSeconds: window.toSeconds ?? bounds.toSeconds,
+        };
   const matrix = summariseEffectMatrix(
     parsed.modifiers,
     heroIds,
@@ -178,5 +205,6 @@ export async function buildMatchEffects(
     entries: [...summary.entries],
     matrix,
     roster,
+    bounds,
   };
 }

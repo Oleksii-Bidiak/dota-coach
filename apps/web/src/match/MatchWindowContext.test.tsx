@@ -7,6 +7,7 @@ import {
   MatchWindowProvider,
   WINDOWED_VIEW_IDS,
   useMatchWindow,
+  type MatchWindowBounds,
 } from "./MatchWindowContext";
 import { MatchWindowSlider } from "./MatchWindowSlider";
 
@@ -205,5 +206,43 @@ describe("MatchWindowProvider — the window survives a view change", () => {
         name: "committed-window-readout",
       }),
     ).toHaveTextContent("20-100");
+  });
+});
+
+describe("the slider's extent comes from the stream, not from a typed-in zero (07.1-06.6)", () => {
+  /**
+   * Founder, 2026-09-06: «0:00 — не є правильно, 0:00 — це гонг, а гра
+   * починається раніше». Measured the same day on 8978267656: the
+   * `modifiers` stream runs from −89.9 s, so a floor of 0 amputated the
+   * whole pre-horn period — the strategy window where the starting items
+   * are bought.
+   *
+   * This pins the PROVIDER's half of the contract: whatever bounds arrive,
+   * the untouched window equals them exactly. `MatchPage` supplies them from
+   * the effects response's own `bounds`; the api side is pinned in
+   * `effectsRoutes.test.ts`.
+   */
+  it("carries a negative floor through untouched, rather than clamping it to zero", () => {
+    const bounds = { fromSeconds: -89.9, toSeconds: 2993.6 };
+    const seen: MatchWindowBounds[] = [];
+
+    function Probe() {
+      const { liveWindow, committedWindow, matchBounds } = useMatchWindow();
+      seen.push(liveWindow);
+      // Untouched: no committed window at all, so the request carries none
+      // and the server reads the whole stream.
+      expect(committedWindow).toBeUndefined();
+      expect(matchBounds).toEqual(bounds);
+      return null;
+    }
+
+    render(
+      <MatchWindowProvider matchBounds={bounds}>
+        <Probe />
+      </MatchWindowProvider>,
+    );
+
+    expect(seen[0]).toEqual(bounds);
+    expect(seen[0]?.fromSeconds).toBeLessThan(0);
   });
 });

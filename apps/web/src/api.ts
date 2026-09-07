@@ -752,6 +752,13 @@ export interface MatchEffectsResponse {
   entries: EffectsEntry[];
   matrix: AbilityMatrix;
   roster: EffectsRosterEntry[];
+  /**
+   * The modifier stream OWN bounds, mirroring MatchEffectsResult.bounds
+   * field for field. The window slider spans exactly these seconds, so the
+   * range a reader can pick is the range an untouched request already
+   * covers. Absent when there is no stream to read bounds from.
+   */
+  bounds?: { fromSeconds: number; toSeconds: number };
 }
 
 /**
