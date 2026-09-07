@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.4 half shipped; horizontal overflow OPEN as window 26; waves 7-8 need RE-PLANNING
-last_updated: "2026-09-05T00:00:00.000Z"
-last_activity: 2026-09-05
-last_activity_desc: 07.1-06.2 executed - the caster is named on screen, C-2 met, rows 267 to 23
+stopped_at: 07.1-06.7 planned but NOT written; lesson layer ruled into the phase 2026-09-07; waves 7-8 still need RE-PLANNING
+last_updated: "2026-09-07T00:00:00.000Z"
+last_activity: 2026-09-07
+last_activity_desc: criteria C-9..C-11 added by founder ruling - the screen opens with a lesson, not a grid
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
@@ -28,9 +28,37 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 10 of 12 — 07.1-06.4 HALF SHIPPED 2026-09-05 (Task 2 landed, Task 1 reverted)
+Plan: 12 of 14 — 07.1-06.6 SHIPPED 2026-09-06 with no plan file; 07.1-06.7 is the next to write
 Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
 and 8 are BLOCKED until an inserted plan ships the changes below.
+
+**2026-09-07 — THE PHASE GAINED THREE CRITERIA AND A WAVE.** The founder was
+shown four artboards drawn on `8978267656`'s live numbers, picked a MIX of two
+(«Варіант B не дає деталізації, Варіант C не дає висновків»), and ruled the
+lesson layer into THIS phase: «dota plus - це післяматчева статистика, а у нас
+сервіс ai-коучинг». `C-9` … `C-11` added to `.planning/ROADMAP.md`, `D-11` …
+`D-16` to `07.1-CONTEXT.md`'s addendum, Wave 6.11 opened for `07.1-06.7-PLAN.md`.
+Canvas: <https://claude.ai/code/artifact/1b3fe3ad-f310-40ed-b13d-8224d3473b09>
+
+Two bookkeeping holes were closed in the same edit, because the amendment is
+not true without them: Wave 6.9's plan (`07.1-06.5`) was executed and never
+ticked, and the `07.1-06.6` work — the D+C form, broken window 26, the time
+window's real bounds — **shipped with no plan file and no SUMMARY** and had no
+row in the ROADMAP at all. It is now recorded as Wave 6.10, marked NO PLAN FILE
+rather than back-dated.
+
+**The measurement that moved the phase.** Ranking players by TOTAL effect
+seconds ranks aura uptime: Doom reads 6th of 10 (311s). By `disableKind` —
+Valve's own stun/silence/motion flags, already on `AbilityMatrixRow` and
+reaching no screen — he is **1st in control applied (174.9s ×70) and 1st in
+control received (139.3s ×96)**. Wave 6.9's own justifying measurement («409
+pairs, 0 in more than one relation block») was TAUTOLOGICAL: the relation is a
+function of the pair. See the CONTEXT addendum for both, with their commands.
+
+**Open, and it is the founder's to answer:** whether the exemplar coaching card
+is correct as Dota — Doom's ult spent 41.0s on Shadow Fiend (3rd on Dire by
+damage to heroes, 41 547) while Drow Ranger (1st, 63 224) took 4.9s once. Asked
+2026-09-07 without a hint, deliberately. No code has been written against it.
 
 **07.1-06 CLOSED OUT 2026-09-05.** Its SUMMARY was missing while three of its
 commits were already on develop, which tripped execute-phase's safe-resume gate;
