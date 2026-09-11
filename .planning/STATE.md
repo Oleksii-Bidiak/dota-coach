@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 current_phase: 09
 current_phase_name: Реконструкція стану + економічна книга (Віха «Судження», 2026-09-03; SPLIT 2026-09-11)
-status: complete
+status: planned
 stopped_at: Phase 9 context gathered — Phase 9 SPLIT by founder ruling into Phase 9 (state substrate + gold ledger, facts) and Phase 9.1 (economy planner, the counterfactual). ROADMAP amended in the same commit; Phase 1.6 Order and Depends-on re-pointed to 9.1
 last_updated: "2026-09-11T18:32:42.070Z"
 last_activity: 2026-09-11
-last_activity_desc: Phase 07.1 closed — «Шкода» and «Лікування» took the form «Ефекти» earned, the rule of three was discharged into MatrixPanels, and both new streams were MEASURED before a form was imposed on them
+last_activity_desc: Phase 9 discussed and planned in one sitting — the founder SPLIT it into Phase 9 (facts) and Phase 9.1 (the counterfactual planner); 5 plans across 4 waves, Wave 1 a measurement rather than a build
 state_head: 3e1db4e9d370676b32fa6353105cab4be004e8fa
 progress:
   total_phases: 22
@@ -23,16 +23,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-20)
 
 **Core value:** A player who reads a report learns the mechanism behind a mistake and a concrete way to fix it — never just a stat, and never a guess dressed as advice («урок або мовчання», SPEC-0003).
-**Current focus:** Phase 07.1 — Запис називає кого і чим (INSERTED 2026-09-04)
+**Current focus:** Phase 09 — Реконструкція стану + економічна книга (planned 2026-09-11, not yet executed)
 
 ## Current Position
 
 Phase: 09 (Реконструкція стану + економічна книга (Віха «Судження», 2026-09-03; SPLIT 2026-09-11)) — READY TO EXECUTE
-Plan: 13 of 13 — 07.1-07 «Шкода» and 07.1-08 «Лікування» both SHIPPED 2026-09-11
-Status: The phase's own Scope ruling (2026-09-04) committed three matrices on
-one page and all three ship. The blocking checkpoint that gated the last two
-waves was answered on the live screen: «загальна стилістика передалась.
-приймаю як робочий варіант. будемо добрацьовувати уже по потребі.»
+Plan: 0 of 5 — planned 2026-09-11, nothing executed
+Status: Ready to execute. Wave 1 is 09-01, a MEASUREMENT and explicitly not a
+build: it prints the per-key change cost on match 8978267656, re-checks the
+m_vecDataTeam slot seating on that same match, and prints the .dem count. Its
+result cuts the key list the later waves bank, so no build task may pre-commit
+that list. Wave 1 also carries the phase's one blocking-human checkpoint, on
+D-03 — the banking decision is rated one-way because a key not banked while
+the replay lived cannot be banked later.
+
+**The previous phase's record (07.1) continues below and is history, not
+current position.**
 
 **What the last two waves added that was not planned, because it was measured
 first.** Both plans opened with a Task 1 that measures the stream before a
