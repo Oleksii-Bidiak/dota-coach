@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: complete
-stopped_at: Phase 07.1 COMPLETE 2026-09-11 — all 13 plans executed. Three matrices ship on one form («Ефекти», «Шкода», «Лікування»). Open and named: three browser checks (no sideways scroll at 1600/1280/390, the pinned band holding, «Автоатака» reading as a row) — carried to docs/BACKLOG.md and REASSIGNED to the implementer 2026-09-11 by founder ruling. They are not his and they gate nothing
-last_updated: "2026-09-11T00:00:00.000Z"
+stopped_at: Phase 9 context gathered — Phase 9 SPLIT by founder ruling into Phase 9 (state substrate + gold ledger, facts) and Phase 9.1 (economy planner, the counterfactual). ROADMAP amended in the same commit; Phase 1.6 Order and Depends-on re-pointed to 9.1
+last_updated: "2026-09-11T17:17:05.473Z"
 last_activity: 2026-09-11
 last_activity_desc: Phase 07.1 closed — «Шкода» and «Лікування» took the form «Ефекти» earned, the rule of three was discharged into MatrixPanels, and both new streams were MEASURED before a form was imposed on them
-state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
+state_head: 3cccef69fefa13823f2a0b0b4fdc99487a510aa6
 progress:
-  total_phases: 21
-  completed_phases: 7
-  total_plans: 96
-  completed_plans: 96
-  percent: 33
+  total_phases: 22
+  completed_phases: 6
+  total_plans: 98
+  completed_plans: 95
+  percent: 27
 ---
 
 # Project State
@@ -44,6 +44,7 @@ form is imposed on it, and both measurements changed what got built:
   than one relation block, where the effects matrix measured 0. Self-damage
   (Armlet 10,569 entries on one match) stays IN the matrix, so BOTH halves
   reconcile per hero rather than the one the plan named.
+
 - «Лікування»: 33–39 rows. The enemy block counted **0 of ~24,000 entries**,
   so this screen has TWO panels and says why with the count. Every
   no-inflictor heal carrying a healer also carries `healFromRegen` — 12,301
@@ -58,11 +59,13 @@ form is imposed on it, and both measurements changed what got built:
    (`apps/web/scripts/detail-form-width/measure.mjs`'s own module comment) —
    so they move to `docs/BACKLOG.md` rather than into a fourth plan, and they
    are settled by whoever is next in the file rather than asked about.
+
 2. **Two computations parked in `packages/core` with their tests**, by the
    founder's own rulings: `abilityMatrixStandings` («приховай», 2026-09-10)
    and `abilityMatrixRelationSplit` («я просто не бачу цінності поки»,
    2026-09-11). Neither reaches a screen; both hold a measurement that is the
    reason its screen was ever offered.
+
 3. **Criterion 9 was re-written three times** and its current reading is the
    grid alone. That is a settled reading, not an open question — recorded
    here because three rewrites in two days is the shape of something still
@@ -77,20 +80,24 @@ artboard had proposed — which is the whole return on drawing first:
 1. **Team header → B.** Result, score and duration on one line; the lineup as
    one row of portraits, names kept as accessible names. The ROOM keeps the
    comfortable block (`TeamLayerHeader` took a `density` parameter).
+
 2. **One pinned band → B.** Detail tabs + lens + window in ONE sticky box.
    This is the change with reach: the lens and the unit left
    `EffectMatrixSection` for `MatchLensContext` — a page-scoped provider on
    `MatchWindowContext`'s own precedent — and `AppShell` gained a `subViews`
    row and a `pinned` slot inside its own sticky wrapper.
+
 3. **Tabs → a structure the canvas had not drawn.** «Табло|Звіт|Хронологія —
    це шапка матчу, Ефекти|Шкода|Лікування будуть всередині нового пункту
    шапки Подробиці». Four top entries, three inside «Подробиці». **No route
    changed** — the grouping is a fact about the NAV, every matrix kept its
    address, `MATCH_VIEW_IDS` untouched, every bookmark still resolves.
+
 4. **The split table → off the screen entirely**, not one of the two variants:
    «вся таблиця йде з екрана. код не видаляти, а просто прибрати ui. я просто
    не бачу цінності поки. можливо, як коучрейт суттєво підніметься, тоді буде
    видно». C-9 re-written a THIRD time.
+
 5. **An unnamed ability row → C.** `humaniseAbilityKey` prints the key's own
    words and the raw key stays visible beneath. It consults no table, because
    the variant that named the hero and the ability was drawn and deleted
@@ -334,6 +341,7 @@ Four changes, in his words, with what each means:
 1. **Reword the coverage lines.** Not «we cannot name this» but what it
    actually is. Measured 2026-09-05 on `8978267656`, both by throwaway probe
    over the shipped `summariseEffectMatrix` scope:
+
    - `unnamed` 996 — **99.0% is map furniture**, not unreadable hero abilities:
      `modifier_tower_aura_bonus` 597, `modifier_fountain_aura_buff` 144,
      `modifier_path_movespeed` 120, `modifier_fountain_invulnerability` 109;
@@ -348,12 +356,14 @@ Four changes, in his words, with what each means:
      13 distinct modifier names total; 745/996 (74.8%) carry
      `auraModifier === true`; source units are 602 building/fort, 144 fountain,
      250 hero. **Zero neutral creeps.**
+
    - `noSource` 100 — **100% neutrals**: 82 neutral creeps, 8 Roshan,
      8 miniboss (Tormentor), 2 enraged-wildkin tornado. All 100 have
      `sourceHeroId` absent entirely (none off-roster). Abilities are named
      (`berserker_troll_break` 33, `ancient_rock_golem_weakening_aura` 16,
      `gnoll_assassin_envenomed_weapon` 7, `ghost_frost_attack` 7,
      `giant_wolf_intimidate` 6, `roshan_*`, `miniboss_*`).
+
    - `illusion` 853 is therefore **the only genuine hole** — `bearerHeroId`
      does not distinguish an illusion from the hero.
      These numbers belong in a generated artifact, not in prose: the probes were
@@ -899,9 +909,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-04T21:09:23.865Z
-Stopped at: Completed 07.1-05-PLAN.md
-Resume file: None
+Last session: 2026-09-11T17:17:04.272Z
+Stopped at: Phase 9 context gathered — Phase 9 SPLIT by founder ruling into Phase 9 (state substrate + gold ledger, facts) and Phase 9.1 (economy planner, the counterfactual). ROADMAP amended in the same commit; Phase 1.6 Order and Depends-on re-pointed to 9.1
+Resume file: .planning/phases/09-rekonstruktsiya-stanu-ekonomichna-kniga-viha-sudzhennya-2026/09-CONTEXT.md
 
 `.planning/.continue-here.md` is now SUPERSEDED for scope by that CONTEXT.md, but
 its **Critical Anti-Patterns table is still live** — above all the `blocking` row:
