@@ -35,6 +35,15 @@ import matrixRowSource from "./matrixRow.ts?raw";
 // to the repo root, then into the component — verified by this test
 // actually passing, not by inspection.
 import abilityMatrixTableSource from "../../../../apps/web/src/components/AbilityMatrixTable.tsx?raw";
+// 07.1-07 Task 5 — the renderer half gains the two surfaces «Шкода» put in
+// front of a reader. `AbilityMatrixCards` is the PHONE shape of the same
+// matrix and has been unfenced since it was written; `DamageMatrixSection`
+// is a second production surface reading the same relation colours. Both are
+// clean today, which is exactly when a fence is worth extending — this file's
+// own lesson is that a refusal scoped to one file's text does not protect a
+// second file.
+import abilityMatrixCardsSource from "../../../../apps/web/src/components/AbilityMatrixCards.tsx?raw";
+import damageMatrixSectionSource from "../../../../apps/web/src/components/DamageMatrixSection.tsx?raw";
 
 /**
  * D-05's structural fence (07.1-03, ROADMAP criterion 3): polarity
@@ -120,6 +129,19 @@ function stripComments(source: string): string {
     .join("\n");
 }
 
+/**
+ * Strips the identifiers that NAME the refusal itself — `abilityMatrixPolarityRefusal`,
+ * `damageMatrixPolarityRefusal`. A screen that prints «не стверджується, чи
+ * ефект допоміг» has to reach for a label, and that label has the word
+ * `Polarity` in it; failing a renderer for saying out loud what it refuses to
+ * claim is the same mistake `stripComments` above already exists to avoid,
+ * one layer down. What stays checked is every OTHER use of the six
+ * spellings — a field, a variable, a tone.
+ */
+function stripRefusalLabels(source: string): string {
+  return source.replace(/[A-Za-z]{0,40}PolarityRefusal/g, "");
+}
+
 /** Every spelling a future author would reach for to name a direction verdict. */
 const DIRECTION_VERDICT_SPELLINGS = [
   "polarity",
@@ -166,7 +188,30 @@ describe("the polarity fence — packages/core (D-05, ROADMAP criterion 3)", () 
   }
 });
 
-describe("the polarity fence — the renderer (AbilityMatrixTable.tsx)", () => {
+describe("the polarity fence — the renderers", () => {
+  const renderers: Record<string, string> = {
+    "AbilityMatrixCards.tsx": stripRefusalLabels(
+      stripComments(abilityMatrixCardsSource),
+    ),
+    "DamageMatrixSection.tsx": stripRefusalLabels(
+      stripComments(damageMatrixSectionSource),
+    ),
+  };
+  for (const [name, source] of Object.entries(renderers)) {
+    it.each(DIRECTION_VERDICT_SPELLINGS)(
+      `${name} declares no field naming a direction verdict (rejects "%s")`,
+      (spelling) => {
+        expect(source).not.toContain(spelling);
+      },
+    );
+    it.each(TONE_LAYER_IMPORTS)(
+      `${name} imports nothing from the tone layer (rejects "%s")`,
+      (spelling) => {
+        expect(source).not.toContain(spelling);
+      },
+    );
+  }
+
   const code = stripComments(abilityMatrixTableSource);
 
   it.each(DIRECTION_VERDICT_SPELLINGS)(

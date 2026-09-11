@@ -79,6 +79,12 @@ export function DamageMatrixSection({
   const { heroId: lensHeroId, mode } = useMatchLens();
   const layout = useReportLayout();
 
+  // Falls back to the MATRIX's roster rather than `data.heroes`, which is
+  // the list every other hero fact in this file comes from. Deliberate: the
+  // fallback has to name a hero that HAS a column, and `matrix.heroIds` IS
+  // the column order. The two lists agree by construction (`damageService`
+  // builds both from one `match.players` map) and this only runs before the
+  // page's lens has a hero at all.
   const heroId = lensHeroId ?? data.matrix.heroIds[0];
 
   // The trio of relation headings ONE panel's cells speak in. The as-caster

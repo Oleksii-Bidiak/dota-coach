@@ -167,6 +167,29 @@ describe("DamageMatrixSection (Phase 7.1, 07.1-07)", () => {
     expect(within(section).queryByText(PLAIN_ATTACK)).toBeNull();
   });
 
+  it("claims no datafeed key for a row whose key is OURS", () => {
+    // The row-label tooltip exists so a reader can check a row against his
+    // own replay with the exact key Valve's log used. `PLAIN_ATTACK` has no
+    // such spelling — it is our constant — so printing «Ключ датафіда:
+    // PLAIN_ATTACK» would send him looking for a field no replay contains.
+    //
+    // The assertion above cannot see this: Testing Library reads text nodes,
+    // never `title`. This one reads the attribute.
+    render(
+      response({
+        matrix: emptyDamageMatrix({
+          heroIds: HERO_IDS,
+          rows: [plainAttackRow()],
+          population: 12,
+        }),
+      }),
+    );
+
+    for (const label of within(region()).getAllByText(ui.uk.damagePlainAttack)) {
+      expect(label.closest("[title]")).toBeNull();
+    }
+  });
+
   it("lets ONE row appear in more than one panel — the case this stream has and the other does not", () => {
     render();
 

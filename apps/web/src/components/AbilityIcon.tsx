@@ -67,6 +67,14 @@ export function AbilityIcon({ abilityKey }: { abilityKey: string }) {
  * at the reader. The override is passed by the section that knows the
  * vocabulary — never guessed here, and never a second table of names
  * (`humaniseAbilityKey` consults none, on purpose).
+ *
+ * **An overridden row carries NO raw-key tooltip, and that is the point of
+ * the override rather than a detail of it.** The tooltip exists so a founder
+ * checking a row against his own replay has the exact key Valve's log used;
+ * printing «Ключ датафіда: PLAIN_ATTACK» would send him looking for a field
+ * no replay contains, which is this repository's oldest failure mode — a
+ * name asserted because a name was expected — wearing a tooltip. A key we
+ * invented has no datafeed spelling to show.
  */
 export function AbilityLabel({
   abilityKey,
@@ -77,22 +85,18 @@ export function AbilityLabel({
 }) {
   const t = useUiStrings();
   const name = override ?? displayNameForKey(abilityKey);
+  const rawKeyTitle =
+    override === undefined ? t.abilityMatrixRawKeyTitle(abilityKey) : undefined;
   if (name !== undefined) {
     return (
-      <span
-        className="flex items-center gap-2"
-        title={t.abilityMatrixRawKeyTitle(abilityKey)}
-      >
+      <span className="flex items-center gap-2" title={rawKeyTitle}>
         <AbilityIcon abilityKey={abilityKey} />
         <span>{name}</span>
       </span>
     );
   }
   return (
-    <span
-      className="flex items-center gap-2"
-      title={t.abilityMatrixRawKeyTitle(abilityKey)}
-    >
+    <span className="flex items-center gap-2" title={rawKeyTitle}>
       <AbilityIcon abilityKey={abilityKey} />
       <span className="flex min-w-0 flex-col">
         <span className="text-muted">{humaniseAbilityKey(abilityKey)}</span>
