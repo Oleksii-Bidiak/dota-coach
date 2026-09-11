@@ -69,14 +69,30 @@ counterfactual into this phase's finders.
   founder did not state it. **Verify before planning:**
   `pnpm replay:inventory` or a direct listing of `data/replays`.
 
-- **D-06: Cadence is DELTAS — value plus the tick it changed on.** Precedent:
-  `itemStateDelta` is already this shape. Gold-by-source rises in steps;
-  `m_iMoveSpeed` and the damage fields change on an item or a level. A
-  per-second row for each set would add ~24 000 rows per match on top of what
-  `positionSample` and `resourceSample` already carry, to restate a value that
-  did not move. Any second is recoverable from deltas without loss, which is
-  what D-08 formalises. — **Reversibility:** costly — a consumer written
-  against per-second rows reads differently from one written against deltas.
+- **D-06: Cadence is DELTAS — value plus the tick it changed on.** Gold-by-source
+  rises in steps; `m_iMoveSpeed` and the damage fields change on an item or a
+  level. A per-second row for each set would add ~24 000 rows per match on top of
+  what `positionSample` and `resourceSample` already carry, to restate a value
+  that did not move. Any second is recoverable from deltas without loss, which is
+  what D-09 formalises. — **Reversibility:** costly — a consumer written against
+  per-second rows reads differently from one written against deltas.
+
+  **PRECEDENT CORRECTED 2026-09-11, after research.** This decision originally
+  cited `itemStateDelta`, and that citation was WRONG. `itemStateDelta` is
+  emitted every second for every occupied slot from the same flush loop as
+  `itemState` (`services/replay-parser/internal/parse/positions.go`, the
+  `emitItemState` call sites) — "Delta" there names the STATIC/VOLATILE split
+  against `itemStateDescriptor`, which the `ref` field joins, not a temporal
+  delta. Verified in this session by reading the emit site and the contract:
+  `itemStateDescriptor` is keyed `ref, heroId, kind, slot, className, level,
+manaCost, cooldownLength, playerOwnerId` — a description, written once.
+
+  The real precedent is **`goldLostStep`**, and it is a better one than the
+  wrong citation was: `{slot, heroId, timeSeconds, clockSeconds, from, to}` —
+  it fires WHEN THE VALUE CHANGES and carries both sides of the step. It is
+  already produced off `m_vecDataTeam`, the very array criterion 2 extends,
+  by `services/replay-parser/internal/parse/goldlost.go`. The decision is
+  unchanged; the shape to copy is `goldLostStep`, not `itemStateDelta`.
 
 ### The pin that blocks the substrate
 
@@ -325,5 +341,68 @@ counterfactual into this phase's finders.
 
 ---
 
+## Addendum 2026-09-11 — what research changed, before any plan was written
+
+`09-RESEARCH.md` raised four open questions. Two were factual and are closed
+here; two are engineering choices recorded so the planner does not stall on
+them. Nothing in D-01 … D-09 was re-opened.
+
+### Closed: D-06's precedent was wrong, and the right one is stronger
+
+See D-06's own CORRECTED block above. `itemStateDelta` is per-second;
+`goldLostStep` is the genuine value-plus-tick shape, and it already runs off
+`m_vecDataTeam` — the same array criterion 2 extends. Verified in this session
+at the emit site and in `contract.json`, not taken on the agent's word.
+
+### Closed: what criterion 2 reconciles against
+
+Sharpened in `.planning/ROADMAP.md` in the same sitting. Two checks, because
+they are two different quantities:
+
+- the gold sources sum to `m_iTotalEarnedGold` **on the same array** — an exact
+  identity;
+- `m_iLastHitCount` / `m_iDenyCount` match «Табло»'s own `lastHits` / `denies`
+  (`packages/core/src/analysis/matchRecord.ts` lines 40-41, 167-168, read this
+  session) — the same quantity from two independent reads.
+
+«Табло» carries `networth` (CURRENT net worth) and `goldPerMinute`, and neither
+is total-earned gold. A check of earnings against net worth would compare two
+different things and call the difference a defect.
+
+### D-10: the point-lookup helper RELOCATES into `packages/core`
+
+`lastRowAtOrBefore` (`apps/api/src/corpus/disableCrowd.ts`) already does the
+exact lookup the state function needs and is already used for `itemStates` in
+`episodeFacts.ts`. D-08 puts the state function in `packages/core`, and `core`
+may not import from an app — so a second implementation would be the third
+copy of one lookup. The first task checks `disableCrowd.ts`'s other callers and
+whether anything asserts the helper's current location BEFORE moving it; if
+that check finds an `apps/api`-only dependency, reimplementation is the
+fallback and the plan says so. — **Reversibility:** reversible — a moved pure
+function with its call sites updated in the same commit.
+
+### D-11: the slot seating is re-checked on the exemplar match
+
+`goldlost.go`'s own comments call the Radiant-0-4 / Dire-5-9 seating of
+`m_vecDataTeam` a HYPOTHESIS, validated by `pnpm probe:gold-lost`'s
+pairing-rate-under-both-orderings check — and that validation ran on
+`8916184747` and the aggregate corpus, not on `8978267656`. Criterion 3's
+sentence is produced for `8978267656`, so the measurement task re-runs the
+seating check on THAT match. A ledger seated on the wrong team would produce a
+sentence that is wrong about which player earned what, and it would look
+entirely plausible.
+
+### Correction to the research, recorded so it is not inherited
+
+`09-RESEARCH.md` reports that `goldLostStep`'s «no consumer» comment is STALE —
+four production modules already read it (`matchRecordService.ts`,
+`matchRecordLedger.ts`, `episodeFacts.ts`, `tradeOutcomeCoverage.ts`). The plan
+must NOT add a fresh no-consumer pin for the gold ledger on the belief that
+this is house style. D-07 rewrites the one pin that exists; it does not
+multiply it.
+
+---
+
 _Phase: 9-Реконструкція стану + економічна книга_
 _Context gathered: 2026-09-11_
+_Addendum after research: 2026-09-11_

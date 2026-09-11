@@ -1169,8 +1169,19 @@ stop being one phase. The planner is **Phase 9.1**.
    `m_iTotalEarnedGold` / `m_iTotalEarnedXP`, reliable/unreliable,
    `m_iGoldSpentOn*`, `m_iLastHitCount` / `m_iDenyCount`. Measured 2026-09-11:
    the parser already reaches this exact array for ONE key
-   (`m_iGoldLostToDeath`, SPEC-0067) and reads none of the rest. The sources sum
-   to the total per player, and the total reconciles against Phase 7's «Табло».
+   (`m_iGoldLostToDeath`, SPEC-0067) and reads none of the rest.
+
+   **The reconciliation, named precisely (sharpened 2026-09-11 after research).**
+   Two checks, because they are two different quantities:
+   - the gold sources sum to `m_iTotalEarnedGold` **on the same array** — an
+     identity, exact, no cross-source needed;
+   - `m_iLastHitCount` / `m_iDenyCount` match «Табло»'s own `lastHits` /
+     `denies` (`packages/core/src/analysis/matchRecord.ts`) — the same quantity
+     from two independent reads, which is what makes it a real check.
+
+   «Табло» carries `networth` (CURRENT net worth) and `goldPerMinute`, and
+   neither is total-earned gold. Checking a sum of earnings against net worth
+   would be comparing two different things and calling the gap a defect.
 
 3. **The sentence, on match `8978267656`**: «між 12:00 і 18:00 Doom узяв X
    золота: з лісу A, з лінії B, за вбивства C; Drow за те саме вікно — Y, з них
