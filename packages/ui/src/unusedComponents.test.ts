@@ -115,8 +115,17 @@ describe("the transcribed components", () => {
 
   it("covers every component in the package", () => {
     // A component that is in neither list is a component nobody decided about.
+    // A story is not a component and never earns a mark: `*.stories.tsx` is
+    // excluded for the same reason `*.test.tsx` always was — it renders the
+    // component, it is not one. (Added with the Storybook the design-system
+    // sync renders from, 2026-09-10.)
     const shipped = readdirSync(SRC)
-      .filter((name) => name.endsWith(".tsx") && !name.endsWith(".test.tsx"))
+      .filter(
+        (name) =>
+          name.endsWith(".tsx") &&
+          !name.endsWith(".test.tsx") &&
+          !name.endsWith(".stories.tsx"),
+      )
       .map((name) => name.replace(/\.tsx$/, ""));
     expect([...shipped].sort()).toEqual([...UNUSED, ...IN_USE].sort());
   });

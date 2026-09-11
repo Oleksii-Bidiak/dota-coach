@@ -56,3 +56,19 @@ data/inventory/
 
 # GSD session lock — holds a live PID, never shared
 .planning/milestone.lock
+
+# Storybook's build output (packages/ui). Regenerable with
+# `pnpm --filter @dotacoach/ui build-storybook`, and the design-system sync
+# rebuilds it from source on every run rather than reading a stale copy.
+storybook-static/
+
+# design-sync (claude.ai/design). Committed: config.json, NOTES.md,
+# conventions.md, previews/, overrides/ — the fixes a future sync reuses.
+# Ignored: the reference storybook build, the converter's staged scripts and
+# its isolated deps, the regenerated bundle, and all verification scratch.
+.design-sync/sb-reference/
+.design-sync/learnings/
+.design-sync/.cache/
+.design-sync/node_modules
+.ds-sync/
+ds-bundle/

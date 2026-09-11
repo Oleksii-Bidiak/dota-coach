@@ -1,0 +1,67 @@
+{
+  "projectId": "312224c6-e8fb-48e1-b726-4ef0f92660e1",
+  "shape": "storybook",
+  "pkg": "@dotacoach/ui",
+  "globalName": "DotaCoachUI",
+  "storybookConfigDir": "packages/ui/.storybook",
+  "storybookStatic": ".design-sync/sb-reference",
+  "buildCmd": "pnpm --filter @dotacoach/ui build",
+  "entry": "packages/ui/dist/index.js",
+  "extraFonts": [
+    "../../apps/web/public/fonts/inter-latin-wght-normal.woff2",
+    "../../apps/web/public/fonts/inter-cyrillic-wght-normal.woff2",
+    "../../apps/web/public/fonts/jetbrains-mono-latin-wght-normal.woff2",
+    "../../apps/web/public/fonts/jetbrains-mono-cyrillic-wght-normal.woff2",
+    "../../apps/web/public/fonts/playfair-display-latin-wght-normal.woff2",
+    "../../apps/web/public/fonts/playfair-display-cyrillic-wght-normal.woff2",
+    "../../apps/web/public/fonts/playfair-display-latin-wght-italic.woff2",
+    "../../apps/web/public/fonts/playfair-display-cyrillic-wght-italic.woff2"
+  ],
+  "overrides": {
+    "Avatar": {
+      "cardMode": "column"
+    },
+    "ProgressBar": {
+      "cardMode": "column"
+    },
+    "DataTable": {
+      "cardMode": "column"
+    },
+    "QuizQuestionCard": {
+      "cardMode": "column"
+    },
+    "Input": {
+      "cardMode": "column"
+    },
+    "Select": {
+      "cardMode": "column"
+    },
+    "Textarea": {
+      "cardMode": "column"
+    },
+    "Tabs": {
+      "cardMode": "column"
+    },
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md",
+  "dtsPropsFor": {
+    "ThemeToggle": "  value: \"dark\" | \"light\";\n  onChange: (theme: \"dark\" | \"light\") => void;\n  /** All copy comes from the caller — this package holds no dictionary. */\n  labels: { group: string; dark: string; light: string; };",
+    "RelationBreakdown": "  /** The list's own accessible name — e.g. the ability row this breakdown belongs to. */\n  label: string;\n  rows: readonly { name: string; relation: \"self\" | \"ally\" | \"enemy\"; shareLabel: string; valueLabel: string; share: number; leading?: ReactNode; }[];\n  /** Paint the rounded percentage beside the bar. Default `true` — every existing caller is byte-identical. `false` on a phon */\n  showShare?: boolean;",
+    "StatStrip": "  /** One measured fact per cell, already resolved by the caller (SPEC-0083: a fact absent from a report renders no cell for i */\n  cells: readonly { label: string; value: ReactNode; secondary?: ReactNode; tone?: \"positive\" | \"negative\" | \"attention\" | \"neutral\"; className?: string; }[];\n  /** SPEC-0083 § Mobile contract: 2 columns on `phone`, 4 on `wide`. Replaces the former Tailwind `sm` breakpoint variant of  */\n  layout: \"phone\" | \"wide\";",
+    "HeroSelectRail": "  /** Ties every option to the same radio group, so arrow-key navigation moves between ALL ten, not just within one team. */\n  name: string;\n  /** The rail's own accessible label — rendered as the enclosing `fieldset`'s `legend`. */\n  label: string;\n  radiantHeading: string;\n  direHeading: string;\n  entries: readonly { heroId: number; name: string; isRadiant: boolean; portrait?: ReactNode; }[];\n  selectedHeroId: number;\n  onSelect: (heroId: number) => void;\n  /** Defaults to the shipped `\"column\"` sidebar, so every existing caller is byte-identical. */\n  orientation?: \"column\" | \"row\";",
+    "QuizQuestionCard": "  /** Distinguishes this question's radio group from every other on the page. */\n  name: string;\n  stem: string;\n  choices: readonly { id: string; label: string; }[];\n  correctChoiceId: string;\n  /** The latest answer, or absent while the question is unanswered. */\n  selectedChoiceId?: string;\n  explanation: string;\n  /** All copy comes from the caller — this package holds no dictionary. */\n  labels: { correct: string; incorrect: string; explanation: string; };\n  onSelect: (choiceId: string) => void;",
+    "ReconstructionMap": "  /** Accessible name of the whole map, already localized. */\n  label: string;\n  dots: { id: number | string; label: string; side: \"self\" | \"ally\" | \"enemy\"; x: number; y: number; faded?: boolean; dead?: boolean; }[];\n  /** Decorative silhouette — the same shapes the analysis reasons about. */\n  regions?: { region: string; points: { x: number; y: number; }[]; }[];",
+    "Select": "  /** The field's name, and its accessible name. */\n  label: string;\n  options: readonly { value: string; label: string; }[];\n  value: string;\n  onChange: (value: string) => void;\n  hint?: string;\n  disabled?: boolean;",
+    "Breadcrumbs": "  /** The nav landmark's accessible name — this package holds no dictionary. */\n  label: string;\n  items: readonly { label: string; href?: string; }[];",
+    "Pagination": "  page: number;\n  total: number;\n  onChange: (page: number) => void;\n  /** All copy comes from the caller — this package holds no dictionary. */\n  labels: { nav: string; previous: string; next: string; page: (page: number) => string; };",
+    "Tabs": "  /** The tablist's accessible name — what these tabs choose between. */\n  label: string;\n  items: readonly { value: string; label: string; badge?: ReactNode; }[];\n  value: string;\n  onChange: (value: string) => void;",
+    "AppShell": "  /** The product mark. A prop rather than a constant because the name is deferred (ADR-0018), and a prop rather than a dictio */\n  wordmark: string;\n  /** This page's own name. Rendered as the document's only `h1`. */\n  screenName: string;\n  /** Right-aligned mono line — an account, or a match and its clock, role and bracket. Most surfaces have none. */\n  context?: string;\n  chips?: { label: string; tone: \"positive\" | \"negative\" | \"attention\" | \"neutral\"; }[];\n  /** The app's top-level surfaces. */\n  surfaces: { id: string; label: string; href: string; }[];\n  /** Absent on a page that is not a surface — then nothing is marked current, which is the truth rather than an arbitrary hig */\n  currentSurfaceId?: string;\n  /** Accessible name of the surface nav. A prop: this package holds no dictionary. */\n  surfacesLabel: string;\n  /** Chrome the shell must not know about — the locale toggle, a link, later a theme toggle. */\n  actions?: React.ReactNode;\n  children: React.ReactNode;\n  views?: { id: string; label: string; href: string; }[];\n  currentViewId?: string;\n  viewsLabel?: string;",
+    "ChronologyAxis": "  /** The accessible name of the whole axis. */\n  label: string;\n  moments: readonly { key: string; seconds: number; clock: string; endClock?: string; tone: \"positive\" | \"negative\" | \"attention\" | \"neutral\"; level: \"headline\" | \"supporting\"; title: ReactNode; detail?: ReactNode; side?: \"ours\" | \"theirs\"; leading?: ReactNode; }[];\n  /** Both present = selectable (listbox semantics, the four canonical selection changes); both absent = a static axis (the ro */\n  selectedKey?: string;\n  onSelect?: (key: string) => void;\n  /** Team-mirrored geometry: `theirs` rows align right. */\n  mirrored?: boolean;\n  /** A silence longer than this draws the unlabelled gap stub. */\n  gapAfterSeconds?: number;",
+    "InsightCard": "  /** The finding's own conclusion — never a synthetic score. */\n  title: string;\n  /** The fact the conclusion rests on, already formatted. */\n  evidence: string;\n  /** Severity, expressed as this package's own tone union. */\n  tone: \"positive\" | \"negative\" | \"attention\" | \"neutral\";\n  /** The phase badge (e.g. \"laning\" / \"macro\") — a domain string, already resolved by the caller. */\n  phase?: string;\n  /** A metric comparison, already formatted as one line (e.g. \"9 vs 5 deaths проти середнього по брекету\"). */\n  metricLine?: string;\n  /** Thin-report sizing (SPEC-0061): a smaller, denser title register. */\n  compact?: boolean;\n  /** Present ⇒ a coaching card, showing both `labels.why`/`labels.action` headings. Absent ⇒ an observation card, showing `la */\n  lesson?: { why: string; action: string; };\n  labels: { severity: string; why: string; action: string; noMechanism: string; };",
+    "VerdictBand": "  /** The region's accessible name AND the printed section heading (SPEC-0083: one label serves both). */\n  label: string;\n  /** The rank-state line (SPEC-0054), already resolved copy — the one place a report's calibration state always shows. */\n  matchHeaderText: string;\n  /** The insight-derived headline; absent when the report has no insights (SPEC-0083's own edge case — never `undefined` text */\n  headlineText?: string;\n  narrative: string;\n  cells: readonly { label: string; value: ReactNode; secondary?: ReactNode; tone?: \"positive\" | \"negative\" | \"attention\" | \"neutral\"; className?: string; }[];\n  /** SPEC-0083 § Mobile contract: which of the two named layouts to draw. Required rather than optional — an optional prop wi */\n  layout: \"phone\" | \"wide\";"
+  }
+}
