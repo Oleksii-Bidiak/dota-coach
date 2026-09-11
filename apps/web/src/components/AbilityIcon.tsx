@@ -60,9 +60,23 @@ export function AbilityIcon({ abilityKey }: { abilityKey: string }) {
  * the raw key reachable via `title`, because a founder checking a row
  * against his own replay needs the exact key Valve's log used.
  */
-export function AbilityLabel({ abilityKey }: { abilityKey: string }) {
+/**
+ * @param name an override for keys Valve has no name for because they are
+ * NOT Valve's. `PLAIN_ATTACK` is ours (`damageSummary.ts`), so no snapshot
+ * can answer for it and `humaniseAbilityKey` would print our constant back
+ * at the reader. The override is passed by the section that knows the
+ * vocabulary — never guessed here, and never a second table of names
+ * (`humaniseAbilityKey` consults none, on purpose).
+ */
+export function AbilityLabel({
+  abilityKey,
+  name: override,
+}: {
+  abilityKey: string;
+  name?: string;
+}) {
   const t = useUiStrings();
-  const name = displayNameForKey(abilityKey);
+  const name = override ?? displayNameForKey(abilityKey);
   if (name !== undefined) {
     return (
       <span

@@ -67,10 +67,15 @@ export function MatchPage({
    * because an UNTOUCHED slider sends no window at all, merely nudging the
    * handles and putting them back narrowed the answer.
    *
-   * `bounds` is the server's own `defaultMatchWindow` over the very stream
-   * this view renders, so «the whole match» is now one definition computed
-   * once — `WINDOWED_VIEW_IDS` is `["effects"]`, so this is the right and
-   * only source. The query key is byte-identical to the untouched key
+   * `bounds` is the server's own `defaultMatchWindow`, computed once and
+   * shared by every windowed view. Since 07.1-07 that is more than one view
+   * — «Шкода» is windowed too — and the bounds still come from the EFFECTS
+   * response on purpose: the slider lives in a band that spans all three
+   * detail tabs, so a reader who narrows it on one tab and switches must
+   * find the handle where he left it. Per-view bounds would move it under
+   * him. The two streams span the same match either way.
+   *
+   * The query key is byte-identical to the untouched key
    * `EffectMatrixSection` uses, so TanStack dedupes it and this costs no
    * second request.
    */
@@ -210,7 +215,7 @@ function MatchPageShell({
       currentSubViewId={isDetailView ? viewId : undefined}
       pinned={
         isDetailView && steamAccountId !== null ? (
-          <MatchDetailControls roster={roster} />
+          <MatchDetailControls roster={roster} view={viewId} />
         ) : undefined
       }
     >

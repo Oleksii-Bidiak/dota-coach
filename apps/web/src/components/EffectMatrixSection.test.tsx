@@ -242,7 +242,7 @@ function DetailHarness() {
   const roster = data?.roster ?? [];
   return (
     <MatchLensProvider defaultHeroId={defaultLensHeroId(roster)}>
-      <MatchDetailControls roster={roster} />
+      <MatchDetailControls roster={roster} view="effects" />
       <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
     </MatchLensProvider>
   );

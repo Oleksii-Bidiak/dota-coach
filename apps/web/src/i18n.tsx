@@ -730,6 +730,55 @@ export interface UiStrings {
     wholeMatch?: boolean,
   ) => string;
   /**
+   * «Шкода»'s own words (07.1-07 Task 5). Only what SOUNDS different on this
+   * stream is declared here: the relation headings in the as-caster
+   * direction (`abilityMatrixSelfHeading` and its two siblings — «На себе»,
+   * «На союзників», «На ворогів»), the ability and total column labels, the
+   * breakdown columns and the expand labels are REUSED verbatim, because a
+   * relation means the same thing on both screens and a second set of words
+   * for it is how two panels come to disagree about what «союзник» is.
+   */
+  damageMatrixHeading: string;
+  damageMatrixNoStream: string;
+  damageMatrixPanelEnemies: string;
+  damageMatrixPanelFriendly: string;
+  damageMatrixPanelReceived: string;
+  /** The as-bearer trio — «наклали» becomes «завдали», the one direction whose verb changes. */
+  damageMatrixBearerSelfHeading: string;
+  damageMatrixBearerAllyHeading: string;
+  damageMatrixBearerEnemyHeading: string;
+  damageMatrixMagnitudeColumn: string;
+  damageMatrixCountColumn: string;
+  damageMatrixMagnitudeCaption: string;
+  damageMatrixCountCaption: string;
+  damageMatrixMagnitudeUnit: (value: number) => string;
+  damageMatrixCountUnit: (count: number) => string;
+  damageMatrixMagnitudeValue: (value: number) => string;
+  /** The band's own toggle, on this view — «Шкода»/«Влучання» rather than «Тривалість»/«Скільки разів». */
+  damageMatrixModeMagnitude: string;
+  damageMatrixModeCount: string;
+  damageMatrixNoSourceCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  damageMatrixNoTargetCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  damageMatrixIllusionCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  /**
+   * The same refusal «Ефекти» prints, WITHOUT a measurement beside it — and
+   * the difference is the point. There the refusal is backed by
+   * `typedFlag`, because a typed direction flag exists on that stream and
+   * was measured. Here nothing was measured because nothing needed to be:
+   * damage has no polarity field to weigh, and the refusal is a statement
+   * about what the colour encodes, not a finding.
+   */
+  damageMatrixPolarityRefusal: string;
+  /**
    * D-05's polarity refusal (07.1-03, criterion 3) — a statement, not a
    * silence: this table does not say whether an effect helped or hurt, with
    * the `typedFlag` `CoveragePair` measurement that makes the refusal
@@ -1265,6 +1314,31 @@ const en: UiStrings = {
     `Bearer is an illusion, not the hero: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
   abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
     `Neutral creeps, Roshan and the Tormentor — not heroes: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry no hero source in this match${wholeMatch === false ? " (windowed)" : ""}. A unit under a player's control landing here would be a real hole — on this match none did. Composition: pnpm effect-matrix:coverage.`,
+  damageMatrixHeading: "Damage: who, to whom, with what",
+  damageMatrixNoStream: "No damage stream was banked for this match.",
+  damageMatrixPanelEnemies: "Dealt to enemies",
+  damageMatrixPanelFriendly: "Dealt to himself and allies",
+  damageMatrixPanelReceived: "Dealt to him",
+  damageMatrixBearerSelfHeading: "To himself",
+  damageMatrixBearerAllyHeading: "From allies",
+  damageMatrixBearerEnemyHeading: "From enemies",
+  damageMatrixMagnitudeColumn: "Damage",
+  damageMatrixCountColumn: "Hits",
+  damageMatrixMagnitudeCaption: "damage",
+  damageMatrixCountCaption: "hits",
+  damageMatrixMagnitudeUnit: () => "damage",
+  damageMatrixCountUnit: (count) => (count === 1 ? "hit" : "hits"),
+  damageMatrixMagnitudeValue: (value) => Math.round(value).toLocaleString(),
+  damageMatrixModeMagnitude: "Damage",
+  damageMatrixModeCount: "Hits",
+  damageMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `Lane creeps, towers and neutrals — Valve credits these to nobody: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries name no hero source${wholeMatch === false ? " (windowed)" : ""}. The same damage is in the «unattributed» line of the table below.`,
+  damageMatrixNoTargetCoverageLine: (pair, wholeMatch) =>
+    `Target is not a hero — creeps, buildings, wards: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}. A hero × hero grid has no column for them; the per-hero table below still counts them.`,
+  damageMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `Target is an illusion, not the hero it copies: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+  damageMatrixPolarityRefusal:
+    "Not claimed: whether a number was good. Colour says WHO, relative to the selected hero — damage to an enemy is not painted as a win and damage to an ally is not painted as a mistake.",
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Not claimed: whether an effect helped or hurt. Only ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry an unambiguous typed flag${wholeMatch === false ? " (windowed)" : ""} — team relation is a strong heuristic, not a referee. A per-ability table is deferred; see docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Time window",
@@ -1750,6 +1824,32 @@ const uk: UiStrings = {
     `Носій — ілюзія, а не герой: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
   abilityMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
     `Нейтрали, Рошан і Тормент — не герої: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без героя-джерела в цьому матчі${wholeMatch === false ? " (у вікні)" : ""}. Юніт під контролем гравця тут був би справжньою прогалиною — у цьому матчі таких немає. Склад: pnpm effect-matrix:coverage.`,
+  damageMatrixHeading: "Шкода: хто кому і чим",
+  damageMatrixNoStream: "Для цього матчу потік шкоди не забанковано.",
+  damageMatrixPanelEnemies: "Завдав ворогам",
+  damageMatrixPanelFriendly: "Завдав собі і своїм",
+  damageMatrixPanelReceived: "Йому завдали",
+  damageMatrixBearerSelfHeading: "Сам собі",
+  damageMatrixBearerAllyHeading: "Завдали союзники",
+  damageMatrixBearerEnemyHeading: "Завдали вороги",
+  damageMatrixMagnitudeColumn: "Шкоди",
+  damageMatrixCountColumn: "Влучань",
+  damageMatrixMagnitudeCaption: "шкода",
+  damageMatrixCountCaption: "скільки влучань",
+  damageMatrixMagnitudeUnit: () => "шкоди",
+  damageMatrixCountUnit: (count) =>
+    ukPlural(count, "влучання", "влучання", "влучань"),
+  damageMatrixMagnitudeValue: (value) => Math.round(value).toLocaleString(),
+  damageMatrixModeMagnitude: "Шкода",
+  damageMatrixModeCount: "Влучання",
+  damageMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `Крипи, вежі й нейтрали — Valve не записує їх нікому: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів без героя-джерела${wholeMatch === false ? " (у вікні)" : ""}. Ця сама шкода — у рядку «без атрибуції» в таблиці нижче.`,
+  damageMatrixNoTargetCoverageLine: (pair, wholeMatch) =>
+    `Ціль — не герой: крипи, будівлі, варди: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}. У сітці герой × герой для них немає стовпця; таблиця по героях нижче їх рахує.`,
+  damageMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `Ціль — ілюзія, а не герой, якого вона копіює: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+  damageMatrixPolarityRefusal:
+    "Не стверджується: чи число було добрим. Колір каже ХТО відносно обраного героя — шкода ворогові не фарбується як перемога, а шкода союзнику не фарбується як помилка.",
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Не стверджується: чи ефект допоміг, чи зашкодив. Лише ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів мають однозначний тип-прапор напрямку${wholeMatch === false ? " (у вікні)" : ""} — приналежність до команди є сильною евристикою, але не суддею. Таблиця по кожній здібності відкладена; див. docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Часове вікно",

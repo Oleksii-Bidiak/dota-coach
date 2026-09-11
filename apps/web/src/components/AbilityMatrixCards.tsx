@@ -125,7 +125,13 @@ function AbilityCard({
   const entries = abilityRowBreakdown(row, heroIds, mode).filter((entry) =>
     panel.relations.includes(entry.relation),
   );
-  const abilityName = displayNameForKey(row.abilityKey) ?? row.abilityKey;
+  // Same resolution order as the desktop row (`AbilityMatrixTable`'s own
+  // `abilityNameFor`): the caller's override first, for a key that is ours
+  // rather than Valve's, then the snapshot, then the raw key.
+  const abilityName =
+    labels.abilityName?.(row.abilityKey) ??
+    displayNameForKey(row.abilityKey) ??
+    row.abilityKey;
   const casterName = labels.heroName(row.sourceHeroId);
   const casterLabel = labels.casterLabel(casterName);
   // The SAME number the desktop's «усього» column reads — one exported
@@ -145,7 +151,10 @@ function AbilityCard({
         </span>
         <span aria-hidden="true" className="h-5 w-px flex-none bg-hairline" />
         <span className="min-w-0 flex-1 text-copy-sm text-hi">
-          <AbilityLabel abilityKey={row.abilityKey} />
+          <AbilityLabel
+            abilityKey={row.abilityKey}
+            name={labels.abilityName?.(row.abilityKey)}
+          />
         </span>
         {total !== undefined && (
           <span className="flex-none font-mono text-copy-2xs tabular-nums text-hi">

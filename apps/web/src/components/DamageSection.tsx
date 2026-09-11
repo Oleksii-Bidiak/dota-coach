@@ -7,8 +7,7 @@ import {
   type DataColumn,
 } from "@dotacoach/ui";
 
-import { HeroPortrait } from "./HeroPortrait";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import {
   fetchMatchDamage,
@@ -16,6 +15,8 @@ import {
   type MatchDamageResponse,
 } from "../api";
 import { useUiStrings, type UiStrings } from "../i18n";
+import { useMatchWindow } from "../match/MatchWindowContext";
+import { HeroPortrait } from "./HeroPortrait";
 
 /**
  * The match damage view (SPEC-0046): all ten players, over the stream our own
@@ -169,6 +170,39 @@ function heroColumns(
   ];
 }
 
+/**
+ * ONE query for the whole «Шкода» view (07.1-07 Task 5).
+ *
+ * Both things on that screen — this table and `DamageMatrixSection` above it
+ * — read the same response, so they share a hook rather than each writing a
+ * key. Two keys that must be identical are two places for a window to go
+ * missing from one of them, and the visible result would be a matrix and a
+ * total describing different stretches of the same game with nothing on
+ * screen saying so.
+ *
+ * The committed window — and only the committed window — is appended after
+ * the shipped members, on `EffectMatrixSection`'s own precedent. Untouched,
+ * the key is byte-identical to the shipped one. `keepPreviousData` shows the
+ * previous window's numbers while the next ones load, never a blank table.
+ */
+export function useMatchDamageQuery(steamAccountId: number, matchId: number) {
+  const { committedWindow } = useMatchWindow();
+  return useQuery({
+    queryKey:
+      committedWindow === undefined
+        ? (["damage", steamAccountId, matchId] as const)
+        : ([
+            "damage",
+            steamAccountId,
+            matchId,
+            committedWindow.fromSeconds,
+            committedWindow.toSeconds,
+          ] as const),
+    queryFn: () => fetchMatchDamage(steamAccountId, matchId, committedWindow),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function DamageSection({
   steamAccountId,
   matchId,
@@ -176,10 +210,7 @@ export function DamageSection({
   steamAccountId: number;
   matchId: number;
 }) {
-  const query = useQuery({
-    queryKey: ["damage", steamAccountId, matchId],
-    queryFn: () => fetchMatchDamage(steamAccountId, matchId),
-  });
+  const query = useMatchDamageQuery(steamAccountId, matchId);
 
   if (query.isPending || query.isError) return null;
   return (

@@ -173,6 +173,18 @@ export interface AbilityMatrixLabels {
   sharePercent: (share: number) => string;
   /** The caster, as the accessible name of his portrait at the head of every row (07.1-06.6) — the words survive the move from text to art. */
   casterLabel: (casterName: string) => string;
+  /**
+   * A display name for a key no snapshot can answer for, because the key is
+   * OURS rather than Valve's — `PLAIN_ATTACK` on the damage stream (07.1-07
+   * Task 5). `undefined` for every other key, which is every key on
+   * «Ефекти», so that screen passes nothing and is unchanged.
+   *
+   * It is on the SHARED labels rather than on a damage-only copy of this
+   * component for the reason the plan names: a prop that is new here is a
+   * prop the effects view will also want the day its «без назви здібності»
+   * rows get a word.
+   */
+  abilityName?: (abilityKey: string) => string | undefined;
 }
 
 /**
@@ -245,8 +257,13 @@ function headingForRelation(
 }
 
 /** The ability's resolved display name, falling back to the raw datafeed key — `AbilityLabel`'s own `displayNameForKey(...) ?? abilityKey` fallback, restated here for the disclosure's accessible name and the caster line. */
-function abilityNameFor(abilityKey: string): string {
-  return displayNameForKey(abilityKey) ?? abilityKey;
+function abilityNameFor(
+  abilityKey: string,
+  labels: AbilityMatrixLabels,
+): string {
+  return (
+    labels.abilityName?.(abilityKey) ?? displayNameForKey(abilityKey) ?? abilityKey
+  );
 }
 
 /** A row's identity is the (ability, caster) pair (07.1-06.2 Task 1) — the row key and the disclosure target must agree, or two same-ability rows from different casters collide (React drops a row; `aria-controls` points at the wrong content). */
@@ -287,7 +304,12 @@ function AbilityRowLabel({
     // 07.1-06.7 — the lens already fixed the caster, so the row stops
     // repeating him. C-2 is not waived: in THIS direction he is named once,
     // above, by the control that selected him.
-    return <AbilityLabel abilityKey={row.abilityKey} />;
+    return (
+      <AbilityLabel
+        abilityKey={row.abilityKey}
+        name={labels.abilityName?.(row.abilityKey)}
+      />
+    );
   }
   return (
     <span className="flex items-center gap-2">
@@ -295,7 +317,10 @@ function AbilityRowLabel({
         <HeroPortrait heroId={row.sourceHeroId} />
       </span>
       <span aria-hidden="true" className="h-5 w-px flex-none bg-hairline" />
-      <AbilityLabel abilityKey={row.abilityKey} />
+      <AbilityLabel
+        abilityKey={row.abilityKey}
+        name={labels.abilityName?.(row.abilityKey)}
+      />
     </span>
   );
 }
@@ -470,7 +495,7 @@ function expansionFor(
   return {
     expandLabel: (row) =>
       labels.expandLabel(
-        abilityNameFor(row.abilityKey),
+        abilityNameFor(row.abilityKey, labels),
         labels.heroName(row.sourceHeroId),
       ),
     canExpand: (row) =>
@@ -493,7 +518,7 @@ function expansionFor(
         <div className="w-[min(100vw-2rem,40rem)]">
           <RelationBreakdown
             label={labels.breakdownLabel(
-              abilityNameFor(row.abilityKey),
+              abilityNameFor(row.abilityKey, labels),
               labels.heroName(row.sourceHeroId),
             )}
             layout="wide"

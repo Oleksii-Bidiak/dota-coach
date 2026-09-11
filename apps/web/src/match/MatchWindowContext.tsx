@@ -41,7 +41,7 @@ import type { MatchViewId } from "../routing";
  * here is therefore half of adopting the window; rendering the slider in the
  * new view's own band is the other half.
  */
-export const WINDOWED_VIEW_IDS: readonly MatchViewId[] = ["effects"];
+export const WINDOWED_VIEW_IDS: readonly MatchViewId[] = ["effects", "damage"];
 
 export interface MatchWindowBounds {
   fromSeconds: number;

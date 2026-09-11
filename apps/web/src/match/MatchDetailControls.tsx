@@ -3,9 +3,11 @@ import { heroName } from "@dotacoach/core";
 import { HeroSelectRail, Radio } from "@dotacoach/ui";
 
 import type { EffectsRosterEntry } from "../api";
+import type { MatchViewId } from "../routing";
 import { HeroPortrait } from "../components/HeroPortrait";
 import { useUiStrings } from "../i18n";
 import { useMatchLens } from "./MatchLensContext";
+import { WINDOWED_VIEW_IDS } from "./MatchWindowContext";
 import { MatchWindowSlider } from "./MatchWindowSlider";
 
 const HERO_SELECT_GROUP_NAME = "match-lens-hero-select";
@@ -34,10 +36,27 @@ const MODE_GROUP_NAME = "match-lens-mode";
  */
 export function MatchDetailControls({
   roster,
+  view,
 }: {
   roster: readonly EffectsRosterEntry[];
+  /**
+   * Which detail view is underneath the band (07.1-07 Task 5). It changes the
+   * mode toggle's WORDS and nothing else: «Тривалість/Скільки разів» over a
+   * stream measured in seconds, «Шкода/Влучання» over one measured in damage.
+   *
+   * The STATE stays single — one control still governs every panel on every
+   * view, which is what D-02 asks for. What would break that rule is a second
+   * toggle; a toggle that names its own unit honestly is the rule kept, since
+   * a band reading «Секунди» above a table of damage is the one thing a
+   * reader is guaranteed to notice.
+   */
+  view: MatchViewId;
 }) {
   const t = useUiStrings();
+  const magnitudeLabel =
+    view === "damage" ? t.damageMatrixModeMagnitude : t.abilityMatrixModeDuration;
+  const countLabel =
+    view === "damage" ? t.damageMatrixModeCount : t.abilityMatrixModeCount;
   const { heroId, setHeroId, mode, setMode } = useMatchLens();
   if (roster.length === 0 || heroId === undefined) return null;
   return (
@@ -58,9 +77,19 @@ export function MatchDetailControls({
         selectedHeroId={heroId}
         onSelect={setHeroId}
       />
-      <div className="min-w-[240px] flex-1">
-        <MatchWindowSlider />
-      </div>
+      {/* The slider renders only for a view that ANSWERS for the window.
+          `WINDOWED_VIEW_IDS` had stopped gating anything when 07.1-06.7 moved
+          the slider out of `MatchPage` and into this band — since then it was
+          read by its own test and by nothing else, and «Лікування» has been
+          drawing a handle that changes no number on the page. That is the
+          exact failure the constant's own doc comment names: a control that
+          does nothing teaches a reader that the product ignores its own
+          inputs. The gate is back, and `view` is what makes it possible. */}
+      {WINDOWED_VIEW_IDS.includes(view) && (
+        <div className="min-w-[240px] flex-1">
+          <MatchWindowSlider />
+        </div>
+      )}
       {/* D-02: one control governs every panel on every detail view — never a
           per-view or per-panel toggle, which would be several places to read
           a different answer from. */}
@@ -69,14 +98,14 @@ export function MatchDetailControls({
         <Radio
           name={MODE_GROUP_NAME}
           value="magnitude"
-          label={t.abilityMatrixModeDuration}
+          label={magnitudeLabel}
           checked={mode === "magnitude"}
           onChange={() => setMode("magnitude")}
         />
         <Radio
           name={MODE_GROUP_NAME}
           value="count"
-          label={t.abilityMatrixModeCount}
+          label={countLabel}
           checked={mode === "count"}
           onChange={() => setMode("count")}
         />

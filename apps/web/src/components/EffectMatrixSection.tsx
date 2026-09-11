@@ -141,7 +141,13 @@ function RelationKey({
  * The words are still the panel's OWN heading strings, the same ones each
  * cell's accessible name reads. One vocabulary, never two.
  */
-function PanelRelationKeys({
+/**
+ * Exported since 07.1-07 Task 5 so «Шкода» draws the SAME legend rather than
+ * a second one. It is the words-before-colour rule made reusable: the keys
+ * are built from the panel's own relation headings, so a legend can never
+ * name a relation differently from the cells under it.
+ */
+export function PanelRelationKeys({
   relations,
   headings,
   friendlyKey,
