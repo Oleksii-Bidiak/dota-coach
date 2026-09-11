@@ -80,6 +80,7 @@ export { SectionHeading, type SectionHeadingProps } from "./SectionHeading";
 export { Select, type SelectOption, type SelectProps } from "./Select";
 export { StatCell, type StatCellProps, type StatCellTone } from "./StatCell";
 export { StatStrip, type StatStripProps } from "./StatStrip";
+export { StickyBand, type StickyBandProps } from "./StickyBand";
 export { Switch, type SwitchProps } from "./Switch";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";
 export {

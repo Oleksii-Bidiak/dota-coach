@@ -119,7 +119,9 @@ describe("RelationBreakdown — the phone's narrower row (07.1-06.6)", () => {
   it("keeps the percentage in the accessible name when it stops painting it", () => {
     // 358px does not hold four fields, and the bar already IS the percentage.
     // Dropping it from the ink must not drop it from what a reader hears.
-    render(<RelationBreakdown label="Розподіл" rows={ROWS} showShare={false} />);
+    render(
+      <RelationBreakdown label="Розподіл" rows={ROWS} showShare={false} />,
+    );
     const list = screen.getByRole("list", { name: "Розподіл" });
     expect(within(list).getByText("75.0%")).toBeInTheDocument();
     expect(within(list).getByText("18.0 с")).toBeInTheDocument();
@@ -141,5 +143,107 @@ describe("RelationBreakdown — the phone's narrower row (07.1-06.6)", () => {
       />,
     );
     expect(screen.getByText("портрет Spectre")).toBeInTheDocument();
+  });
+});
+
+describe("RelationBreakdown — the wide layout (07.1-06.7)", () => {
+  const ROWS = [
+    {
+      name: "Shadow Fiend",
+      relation: "enemy" as const,
+      valueLabel: "41.0",
+      countLabel: "4",
+      shareLabel: "53%",
+      share: 1,
+    },
+    {
+      name: "Lion",
+      relation: "enemy" as const,
+      valueLabel: "2.2",
+      countLabel: "1",
+      shareLabel: "3%",
+      share: 0.05,
+    },
+  ];
+  const LABELS = {
+    target: "Ціль",
+    value: "Секунд",
+    count: "Разів",
+    share: "Частка",
+  };
+
+  it("renders a real table a screen reader can navigate", () => {
+    render(
+      <RelationBreakdown
+        label="Doom · розклад по цілях"
+        rows={ROWS}
+        layout="wide"
+        columnLabels={LABELS}
+      />,
+    );
+
+    const table = screen.getByRole("table", {
+      name: "Doom · розклад по цілях",
+    });
+    expect(
+      within(table).getByRole("columnheader", { name: "Секунд" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("columnheader", { name: "Разів" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("cell", { name: "Shadow Fiend" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("cell", { name: "41.0" }),
+    ).toBeInTheDocument();
+  });
+
+  it("omits the count column when no row carries one, rather than printing blanks", () => {
+    render(
+      <RelationBreakdown
+        label="Розклад"
+        rows={ROWS.map((row) => ({
+          name: row.name,
+          relation: row.relation,
+          shareLabel: row.shareLabel,
+          valueLabel: row.valueLabel,
+          share: row.share,
+        }))}
+        layout="wide"
+        columnLabels={{ target: "Ціль", value: "Секунд", share: "Частка" }}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("columnheader", { name: "Разів" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Частка" }),
+    ).toBeInTheDocument();
+  });
+
+  it("drops the share column when the caller says so", () => {
+    render(
+      <RelationBreakdown
+        label="Розклад"
+        rows={ROWS}
+        layout="wide"
+        showShare={false}
+        columnLabels={LABELS}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("columnheader", { name: "Частка" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "53%" })).not.toBeInTheDocument();
+  });
+
+  it("defaults to the phone bars, so every caller before this prop is unchanged", () => {
+    render(<RelationBreakdown label="Розклад" rows={ROWS} />);
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Розклад" })).toBeInTheDocument();
   });
 });

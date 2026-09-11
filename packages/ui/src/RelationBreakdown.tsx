@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import { RELATION_BAR_BG, type CasterRelation } from "./casterRelationPalette";
+import {
+  RELATION_BAR_BG,
+  RELATION_TEXT,
+  type CasterRelation,
+} from "./casterRelationPalette";
+import type { ReportLayout } from "./reportLayout";
 
 /** One target's row in the breakdown — every label is already formatted by the caller (ADR-0011: render every string at display time, never in `packages/ui`). */
 export interface RelationBreakdownRow {
@@ -26,12 +31,49 @@ export interface RelationBreakdownRow {
    * to port twice.
    */
   leading?: ReactNode;
+  /**
+   * How many applications this target took, already formatted (07.1-06.7).
+   * Optional because the value and the count come off `abilityRowBreakdown`
+   * in two different modes: a caller that wants both calls it twice and zips
+   * by hero. Absent on every row ⇒ the wide layout renders no «разів» column
+   * at all, rather than a column of blanks.
+   */
+  countLabel?: string;
 }
 
 export interface RelationBreakdownProps {
   /** The list's own accessible name — e.g. the ability row this breakdown belongs to. */
   label: string;
   rows: readonly RelationBreakdownRow[];
+  /**
+   * Which shape the breakdown takes (07.1-06.7, founder 2026-09-10: «зараз
+   * треба тільки факти і статистика, оформи гарне табличне рішення»).
+   *
+   * `"phone"` — the bars this component has always drawn, and the DEFAULT, so
+   * every existing caller is byte-identical.
+   *
+   * `"wide"` — a real table: target, value, optionally casts, share. Four
+   * aligned figures read better than four bars when there is room for them,
+   * and there is no room on a 358px content box, which is why this is a
+   * layout parameter and not a preference.
+   *
+   * A viewport decision arrives here as a NAMED PARAMETER and never as a
+   * media query (`packages/ui/CLAUDE.md`) — `StatStrip` and `VerdictBand`
+   * already take `ReportLayout` for the same reason.
+   */
+  layout?: ReportLayout;
+  /**
+   * Column headings for the wide layout. Required there and ignored on the
+   * phone, because this package holds no dictionary — every word a reader
+   * sees is a prop (ADR-0011). `count` may be omitted when no row carries a
+   * `countLabel`; `share` is unused when `showShare` is false.
+   */
+  columnLabels?: {
+    target: string;
+    value: string;
+    count?: string;
+    share?: string;
+  };
   /**
    * Paint the rounded percentage beside the bar. Default `true` — every
    * existing caller is byte-identical.
@@ -72,7 +114,79 @@ export function RelationBreakdown({
   label,
   rows,
   showShare = true,
+  layout = "phone",
+  columnLabels,
 }: RelationBreakdownProps) {
+  if (layout === "wide") {
+    const showCount = rows.some((row) => row.countLabel !== undefined);
+    return (
+      <table
+        aria-label={label}
+        className="w-full border border-hairline border-separate border-spacing-px bg-hairline text-left"
+      >
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              className="bg-void px-3 py-2 font-mono text-label-sm font-normal tracking-label-sm text-dim uppercase"
+            >
+              {columnLabels?.target ?? label}
+            </th>
+            <th
+              scope="col"
+              className="bg-void px-3 py-2 text-right font-mono text-label-sm font-normal tracking-label-sm text-dim uppercase"
+            >
+              {columnLabels?.value ?? ""}
+            </th>
+            {showCount && (
+              <th
+                scope="col"
+                className="bg-void px-3 py-2 text-right font-mono text-label-sm font-normal tracking-label-sm text-dim uppercase"
+              >
+                {columnLabels?.count ?? ""}
+              </th>
+            )}
+            {showShare && (
+              <th
+                scope="col"
+                className="bg-void px-3 py-2 text-right font-mono text-label-sm font-normal tracking-label-sm text-dim uppercase"
+              >
+                {columnLabels?.share ?? ""}
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name}>
+              <td className="bg-panel px-3 py-2 text-copy-sm text-body">
+                <span className="flex items-center gap-2">
+                  {row.leading}
+                  {row.name}
+                </span>
+              </td>
+              <td
+                className={`bg-panel px-3 py-2 text-right font-mono text-copy-2xs tabular-nums ${RELATION_TEXT[row.relation]}`}
+              >
+                {row.valueLabel}
+              </td>
+              {showCount && (
+                <td className="bg-panel px-3 py-2 text-right font-mono text-copy-2xs tabular-nums text-dim">
+                  {row.countLabel}
+                </td>
+              )}
+              {showShare && (
+                <td className="bg-panel px-3 py-2 text-right font-mono text-copy-2xs tabular-nums text-hi">
+                  {row.shareLabel}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
   return (
     <ul aria-label={label} className="flex flex-col gap-1.5">
       {rows.map((row) => (

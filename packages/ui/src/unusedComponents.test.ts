@@ -50,6 +50,12 @@ const UNUSED = [
 /** In use by a real screen — the mark would be a lie on these. */
 const IN_USE = [
   "AppShell",
+  // 07.1-06.7 (Wave 6.11) — the pinned lens+window band. Born USED:
+  // `EffectMatrixSection` wraps the match controls in it in the landing
+  // commit, so the transcribed component's «no screen uses this yet» mark
+  // never applies. (The view TABS are not in it — they live in `AppShell`,
+  // and two sticky rows at one offset overlap.)
+  "StickyBand",
   "Button",
   "Card",
   // The chronology axis (SPEC-0075) — born used: the match «Хронологія» and
