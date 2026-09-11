@@ -4,7 +4,7 @@ import {
   SectionHeading,
   type DataColumn,
 } from "@dotacoach/ui";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import {
   fetchMatchHealing,
@@ -12,6 +12,7 @@ import {
   type MatchHealingResponse,
 } from "../api";
 import { useUiStrings, type UiStrings } from "../i18n";
+import { useMatchWindow } from "../match/MatchWindowContext";
 
 /**
  * The match healing section (Phase 7, 07-08) — who healed whom, over
@@ -65,14 +66,38 @@ export function HealingSection({
   steamAccountId: number;
   matchId: number;
 }) {
-  const query = useQuery({
-    queryKey: ["healing", steamAccountId, matchId],
-    queryFn: () => fetchMatchHealing(steamAccountId, matchId),
-    staleTime: Infinity,
-  });
+  const query = useMatchHealingQuery(steamAccountId, matchId);
 
   if (query.isPending || query.isError) return null;
   return <HealingSectionBody data={query.data} />;
+}
+
+/**
+ * ONE query for the whole «Лікування» view (07.1-08), on
+ * `useMatchDamageQuery`'s own precedent: this table and
+ * `HealingMatrixSection` above it read the same response, so they share a
+ * hook rather than each writing a key. Two keys that must agree is two
+ * places for the window to go missing from one of them, and the visible
+ * result would be a matrix and a total describing different stretches of the
+ * same game with nothing on screen saying so.
+ */
+export function useMatchHealingQuery(steamAccountId: number, matchId: number) {
+  const { committedWindow } = useMatchWindow();
+  return useQuery({
+    queryKey:
+      committedWindow === undefined
+        ? (["healing", steamAccountId, matchId] as const)
+        : ([
+            "healing",
+            steamAccountId,
+            matchId,
+            committedWindow.fromSeconds,
+            committedWindow.toSeconds,
+          ] as const),
+    queryFn: () => fetchMatchHealing(steamAccountId, matchId, committedWindow),
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+  });
 }
 
 /** The presentational half, split off on `DamageSectionBody`'s own precedent. */

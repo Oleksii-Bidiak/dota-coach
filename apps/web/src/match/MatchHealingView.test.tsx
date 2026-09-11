@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../api";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchHealingView } from "./MatchHealingView";
+import { emptyHealMatrix } from "../test/healingFixtures";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -17,6 +18,7 @@ beforeEach(() => {
     heroes: [],
     unattributed: [],
     events: 0,
+    matrix: emptyHealMatrix(),
   });
 });
 
@@ -41,11 +43,12 @@ describe("MatchHealingView (Phase 7, 07-08)", () => {
           healingReceived: 1200,
           healingGiven: 4300,
           receivedFromRegen: 200,
-          receivedFromLifesteal: 0,
+          receivedFromLifesteal: 0,          givenToIllusions: 0,
         },
       ],
       unattributed: [],
       events: 500,
+      matrix: emptyHealMatrix(),
     });
 
     renderWithProviders(

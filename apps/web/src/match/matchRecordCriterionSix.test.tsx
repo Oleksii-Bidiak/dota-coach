@@ -13,10 +13,13 @@ import {
 } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchDamageView } from "./MatchDamageView";
+import { ui } from "../i18n";
 import { MatchEffectsView } from "./MatchEffectsView";
+import { MatchHealingView } from "./MatchHealingView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTimelineView } from "./MatchTimelineView";
 import { emptyDamageMatrix } from "../test/damageFixtures";
+import { emptyHealMatrix } from "../test/healingFixtures";
 
 /**
  * Criterion 6's coverage checklist (Phase 7, 07-09; ROADMAP `### Phase 7`
@@ -176,9 +179,37 @@ const matchRecord: api.MatchRecordResponse = {
   itemisation,
 };
 
+/** One row per matrix, so the panels render rather than the no-roster card. */
+function oneMatrixRow(
+  abilityKey: string,
+  block: "enemy" | "ally",
+): api.AbilityMatrixRow {
+  const target = block === "enemy" ? DIRE_IDS[0]! : RADIANT_IDS[1]!;
+  const empty = { count: 0, magnitude: 0 };
+  const cell = { count: 1, magnitude: 100 };
+  return {
+    abilityKey,
+    sourceHeroId: RADIANT_IDS[0]!,
+    cells: {
+      self: {},
+      ally: block === "ally" ? { [String(target)]: cell } : {},
+      enemy: block === "enemy" ? { [String(target)]: cell } : {},
+    },
+    totals: {
+      self: empty,
+      ally: block === "ally" ? cell : empty,
+      enemy: block === "enemy" ? cell : empty,
+    },
+  };
+}
+
 const damage: api.MatchDamageResponse = {
   coverage: "ok",
-  matrix: emptyDamageMatrix(),
+  matrix: emptyDamageMatrix({
+    heroIds: ALL_HERO_IDS,
+    rows: [oneMatrixRow("juggernaut_blade_dance", "enemy")],
+    population: 1,
+  }),
   heroes: ALL_HERO_IDS.map((id) => ({
     heroId: id,
     heroName: heroName(id),
@@ -273,9 +304,23 @@ beforeEach(() => {
   vi.mocked(api.fetchMatchDamage).mockResolvedValue(damage);
   vi.mocked(api.fetchMatchHealing).mockResolvedValue({
     coverage: "ok",
-    heroes: [],
+    heroes: ALL_HERO_IDS.map((heroId) => ({
+      heroId,
+      heroName: heroName(heroId),
+      isRadiant: RADIANT_IDS.includes(heroId),
+      healingReceived: 0,
+      healingGiven: 0,
+      receivedFromRegen: 0,
+      receivedFromLifesteal: 0,
+      givenToIllusions: 0,
+    })),
     unattributed: [],
-    events: 0,
+    events: 1,
+    matrix: emptyHealMatrix({
+      heroIds: ALL_HERO_IDS,
+      rows: [oneMatrixRow("item_mekansm", "ally")],
+      population: 1,
+    }),
   });
   vi.mocked(api.fetchMatchEffects).mockResolvedValue(
     matchEffectsResponse({ matrix: effectsMatrix, roster: effectsRoster }),
@@ -298,6 +343,12 @@ function renderDamage() {
 function renderEffects() {
   return renderWithProviders(
     <MatchEffectsView steamAccountId={STEAM_ID} matchId={MATCH_ID} />,
+  );
+}
+
+function renderHealing() {
+  return renderWithProviders(
+    <MatchHealingView steamAccountId={STEAM_ID} matchId={MATCH_ID} />,
   );
 }
 
@@ -548,6 +599,57 @@ describe("Phase 7.1, 07.1-01 — the ability x hero matrix renders on the founde
     expect(within(section).getAllByText(abilityName!).length).toBeGreaterThan(
       0,
     );
+  });
+});
+
+describe("Phase 7.1 — all THREE matrices render on the founder's own match", () => {
+  /**
+   * The phase-level check 07.1-08 closes on. «Ефекти» was the exemplar,
+   * «Шкода» proved the form transfers, «Лікування» is the third instance —
+   * and the phase's own Scope ruling (2026-09-04) commits all three on one
+   * page. One of them rendering is not the claim; three of them is.
+   *
+   * Addressed by ACCESSIBLE NAME in every case, which is also what proves a
+   * reader can tell the three apart.
+   */
+  it("FINDABLE: «Шкода» carries its own matrix, named", async () => {
+    renderDamage();
+
+    const section = await screen.findByRole("region", {
+      name: ui.uk.damageMatrixHeading,
+    });
+    // By ROLE and accessible name: the panel heading is also its table's
+    // caption, so this asserts in one move that the panel is there AND that
+    // a screen reader can tell the three panels apart.
+    expect(
+      within(section).getByRole("table", {
+        name: ui.uk.damageMatrixPanelEnemies,
+      }),
+    ).toBeDefined();
+  });
+
+  it("FINDABLE: «Лікування» carries its own matrix, named", async () => {
+    renderHealing();
+
+    const section = await screen.findByRole("region", {
+      name: ui.uk.healMatrixHeading,
+    });
+    expect(
+      within(section).getByRole("table", {
+        name: ui.uk.healMatrixPanelFriendly,
+      }),
+    ).toBeDefined();
+  });
+
+  it("«Лікування» says why it has two panels where the others have three", async () => {
+    // The one place the three screens differ, stated rather than left as an
+    // absence: 0 enemy heals of ~24,000 entries over five matches.
+    renderHealing();
+
+    const section = await screen.findByRole("region", {
+      name: ui.uk.healMatrixHeading,
+    });
+    expect(within(section).getByText(ui.uk.healMatrixNoEnemyNote)).toBeDefined();
   });
 });
 

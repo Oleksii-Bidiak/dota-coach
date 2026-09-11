@@ -8,14 +8,11 @@ import { Card, SectionHeading } from "@dotacoach/ui";
 import type { MatchDamageResponse } from "../api";
 import { useUiStrings } from "../i18n";
 import { useMatchLens } from "../match/MatchLensContext";
-import { useReportLayout } from "../useReportLayout";
-import { AbilityMatrixCards } from "./AbilityMatrixCards";
 import {
-  AbilityMatrixTable,
   type AbilityMatrixLabels,
   type AbilityMatrixPanel,
 } from "./AbilityMatrixTable";
-import { PanelRelationKeys } from "./EffectMatrixSection";
+import { MatrixPanels } from "./MatrixPanels";
 
 /**
  * «Хто кому і чим» over the damage stream (Phase 7.1, 07.1-07 Task 5) —
@@ -77,7 +74,6 @@ export function DamageMatrixSection({
   // own, so a reader who picked Doom on «Ефекти» has not changed his mind by
   // switching tabs.
   const { heroId: lensHeroId, mode } = useMatchLens();
-  const layout = useReportLayout();
 
   // Falls back to the MATRIX's roster rather than `data.heroes`, which is
   // the list every other hero fact in this file comes from. Deliberate: the
@@ -217,41 +213,16 @@ export function DamageMatrixSection({
                   : t.damageMatrixCountCaption}
               </p>
             </div>
-            <div className="mt-3 flex flex-col gap-6">
-              {matrixPanels.map((panel) => (
-                <div key={panel.heading}>
-                  <p className="font-mono text-label tracking-label text-dim uppercase">
-                    {panel.heading}
-                  </p>
-                  <PanelRelationKeys
-                    relations={panel.relations}
-                    headings={headingsFor(panel.direction)}
-                    friendlyKey={t.abilityMatrixFriendlyKey}
-                  />
-                  <div className="mt-2">
-                    {layout === "phone" ? (
-                      <AbilityMatrixCards
-                        rows={data.matrix.rows}
-                        heroIds={data.matrix.heroIds}
-                        mode={mode}
-                        lens={{ heroId, direction: panel.direction }}
-                        labels={labelsFor(panel)}
-                        panel={panel}
-                      />
-                    ) : (
-                      <AbilityMatrixTable
-                        rows={data.matrix.rows}
-                        heroIds={data.matrix.heroIds}
-                        mode={mode}
-                        lens={{ heroId, direction: panel.direction }}
-                        labels={labelsFor(panel)}
-                        panel={panel}
-                      />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <MatrixPanels
+              panels={matrixPanels}
+              rows={data.matrix.rows}
+              heroIds={data.matrix.heroIds}
+              lensHeroId={heroId}
+              mode={mode}
+              labelsFor={labelsFor}
+              headingsFor={headingsFor}
+              friendlyKey={t.abilityMatrixFriendlyKey}
+            />
             <DamageCoverageLines data={data} wholeMatch={wholeMatch} />
           </div>
         </div>

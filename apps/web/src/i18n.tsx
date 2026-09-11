@@ -779,6 +779,51 @@ export interface UiStrings {
    */
   damageMatrixPolarityRefusal: string;
   /**
+   * «Лікування»'s own words (07.1-08). Like «Шкода», only what SOUNDS
+   * different is declared: the as-caster relation headings, the ability and
+   * total columns, the breakdown columns and the expand labels are REUSED,
+   * because a relation means the same thing on all three screens.
+   */
+  healMatrixHeading: string;
+  healMatrixNoStream: string;
+  /** TWO panels, not three — the enemy block counted 0 of ~24,000 heal entries over five matches (2026-09-11). */
+  healMatrixPanelFriendly: string;
+  healMatrixPanelReceived: string;
+  /** The as-bearer trio — «наклали» becomes «зцілили». */
+  healMatrixBearerSelfHeading: string;
+  healMatrixBearerAllyHeading: string;
+  healMatrixBearerEnemyHeading: string;
+  healMatrixMagnitudeColumn: string;
+  healMatrixCountColumn: string;
+  healMatrixMagnitudeCaption: string;
+  healMatrixCountCaption: string;
+  healMatrixMagnitudeUnit: (value: number) => string;
+  healMatrixCountUnit: (count: number) => string;
+  healMatrixMagnitudeValue: (value: number) => string;
+  healMatrixModeMagnitude: string;
+  healMatrixModeCount: string;
+  /**
+   * The no-inflictor row, named for what it measurably IS. Every
+   * no-inflictor heal carrying a healer also carries `healFromRegen` —
+   * 12,301 of 12,301 across five matches — so this is a rate, not a guess.
+   */
+  healMatrixRegen: string;
+  /** Why there is no «зцілив ворогів» panel — stated rather than left as an absence a reader has to notice. */
+  healMatrixNoEnemyNote: string;
+  healMatrixNoSourceCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  healMatrixNoTargetCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  healMatrixIllusionCoverageLine: (
+    pair: CoveragePair,
+    wholeMatch?: boolean,
+  ) => string;
+  healMatrixPolarityRefusal: string;
+  /**
    * D-05's polarity refusal (07.1-03, criterion 3) — a statement, not a
    * silence: this table does not say whether an effect helped or hurt, with
    * the `typedFlag` `CoveragePair` measurement that makes the refusal
@@ -1339,6 +1384,33 @@ const en: UiStrings = {
     `Target is an illusion, not the hero it copies: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
   damageMatrixPolarityRefusal:
     "Not claimed: whether a number was good. Colour says WHO, relative to the selected hero — damage to an enemy is not painted as a win and damage to an ally is not painted as a mistake.",
+  healMatrixHeading: "Healing: who, whom, with what",
+  healMatrixNoStream: "No heal stream was banked for this match.",
+  healMatrixPanelFriendly: "Healed himself and allies",
+  healMatrixPanelReceived: "Healed him",
+  healMatrixBearerSelfHeading: "Himself",
+  healMatrixBearerAllyHeading: "From allies",
+  healMatrixBearerEnemyHeading: "From enemies",
+  healMatrixMagnitudeColumn: "Healing",
+  healMatrixCountColumn: "Ticks",
+  healMatrixMagnitudeCaption: "healing",
+  healMatrixCountCaption: "ticks",
+  healMatrixMagnitudeUnit: () => "healing",
+  healMatrixCountUnit: (count) => (count === 1 ? "tick" : "ticks"),
+  healMatrixMagnitudeValue: (value) => Math.round(value).toLocaleString(),
+  healMatrixModeMagnitude: "Healing",
+  healMatrixModeCount: "Ticks",
+  healMatrixRegen: "Regeneration",
+  healMatrixNoEnemyNote:
+    "There is no «healed enemies» panel: healing an enemy hero is not something Dota does. Measured 2026-09-11 — 0 of ~24,000 heal entries across five matches.",
+  healMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `The fountain, a shrine, backdoor protection — the wire names no healer: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}. Normal on this stream, unlike on damage.`,
+  healMatrixNoTargetCoverageLine: (pair, wholeMatch) =>
+    `Healed unit is not a hero — a summon, a building: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}.`,
+  healMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `An illusion on one end or the other: ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries${wholeMatch === false ? " (windowed)" : ""}. An illusion carries the hero id of the hero it copies, so crediting either end would report a heal that never reached him.`,
+  healMatrixPolarityRefusal:
+    "Not claimed: whether a number was good. Colour says WHO, relative to the selected hero.",
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Not claimed: whether an effect helped or hurt. Only ${pair.banked.toLocaleString()} of ${pair.population.toLocaleString()} entries carry an unambiguous typed flag${wholeMatch === false ? " (windowed)" : ""} — team relation is a strong heuristic, not a referee. A per-ability table is deferred; see docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Time window",
@@ -1850,6 +1922,33 @@ const uk: UiStrings = {
     `Ціль — ілюзія, а не герой, якого вона копіює: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
   damageMatrixPolarityRefusal:
     "Не стверджується: чи число було добрим. Колір каже ХТО відносно обраного героя — шкода ворогові не фарбується як перемога, а шкода союзнику не фарбується як помилка.",
+  healMatrixHeading: "Лікування: хто кого і чим",
+  healMatrixNoStream: "Для цього матчу потік лікування не забанковано.",
+  healMatrixPanelFriendly: "Лікував себе і своїх",
+  healMatrixPanelReceived: "Його лікували",
+  healMatrixBearerSelfHeading: "Сам себе",
+  healMatrixBearerAllyHeading: "Лікували союзники",
+  healMatrixBearerEnemyHeading: "Лікували вороги",
+  healMatrixMagnitudeColumn: "Лікування",
+  healMatrixCountColumn: "Тіків",
+  healMatrixMagnitudeCaption: "лікування",
+  healMatrixCountCaption: "скільки тіків",
+  healMatrixMagnitudeUnit: () => "лікування",
+  healMatrixCountUnit: (count) => ukPlural(count, "тік", "тіки", "тіків"),
+  healMatrixMagnitudeValue: (value) => Math.round(value).toLocaleString(),
+  healMatrixModeMagnitude: "Лікування",
+  healMatrixModeCount: "Тіки",
+  healMatrixRegen: "Відновлення",
+  healMatrixNoEnemyNote:
+    "Панелі «лікував ворогів» немає: лікувати ворожого героя в Dota нічим. Виміряно 2026-09-11 — 0 із ~24 000 записів лікування на п'яти матчах.",
+  healMatrixNoSourceCoverageLine: (pair, wholeMatch) =>
+    `Фонтан, святилище, захист від бекдору — провід не називає, хто лікував: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}. На цьому потоці це норма, на відміну від шкоди.`,
+  healMatrixNoTargetCoverageLine: (pair, wholeMatch) =>
+    `Вилікуваний — не герой: саммон, будівля: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}.`,
+  healMatrixIllusionCoverageLine: (pair, wholeMatch) =>
+    `Ілюзія з того чи іншого боку: ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів${wholeMatch === false ? " (у вікні)" : ""}. Ілюзія несе id героя, якого копіює, тож зарахувати будь-який бік означало б повідомити про лікування, яке до нього не дійшло.`,
+  healMatrixPolarityRefusal:
+    "Не стверджується: чи число було добрим. Колір каже ХТО відносно обраного героя.",
   abilityMatrixPolarityRefusal: (pair, wholeMatch) =>
     `Не стверджується: чи ефект допоміг, чи зашкодив. Лише ${pair.banked.toLocaleString()} із ${pair.population.toLocaleString()} записів мають однозначний тип-прапор напрямку${wholeMatch === false ? " (у вікні)" : ""} — приналежність до команди є сильною евристикою, але не суддею. Таблиця по кожній здібності відкладена; див. docs/BACKLOG.md.`,
   matchWindowGroupLabel: "Часове вікно",

@@ -5,8 +5,11 @@ import type { EffectsRosterEntry } from "../api";
 import { LocaleProvider, ui } from "../i18n";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchDetailControls } from "./MatchDetailControls";
-import { MatchLensProvider } from "./MatchLensContext";
-import { MatchWindowProvider } from "./MatchWindowContext";
+import { LENS_VIEW_IDS, MatchLensProvider } from "./MatchLensContext";
+import {
+  MatchWindowProvider,
+  WINDOWED_VIEW_IDS,
+} from "./MatchWindowContext";
 import type { MatchViewId } from "../routing";
 
 /**
@@ -52,6 +55,17 @@ describe("MatchDetailControls — the pinned band (07.1-06.7, 07.1-07)", () => {
       ).toBeDefined();
     });
 
+    it("speaks in healing on «Лікування»", () => {
+      render("healing");
+
+      expect(
+        screen.getByRole("radio", { name: ui.uk.healMatrixModeMagnitude }),
+      ).toBeDefined();
+      expect(
+        screen.getByRole("radio", { name: ui.uk.healMatrixModeCount }),
+      ).toBeDefined();
+    });
+
     it("speaks in damage on «Шкода»", () => {
       // A band reading «Секунди» above a table of damage is the one thing a
       // reader is guaranteed to notice. The STATE stays single — one control
@@ -72,29 +86,32 @@ describe("MatchDetailControls — the pinned band (07.1-06.7, 07.1-07)", () => {
   });
 
   describe("the window handle appears only where it answers for something", () => {
-    it.each(["effects", "damage"] as const)(
-      "is offered on %s, which is windowed",
+    // Driven by the two CONSTANTS rather than by a hand-written list, so a
+    // detail view added later is covered without anyone remembering to add
+    // it here. It is not tautological: the constants say what SHOULD happen
+    // and this exercises the component to find out what does.
+    //
+    // Today all three detail views are windowed, so all three assert
+    // presence. The absence branch is what 07.1-07 fixed — `WINDOWED_VIEW_IDS`
+    // had stopped gating anything when 07.1-06.7 moved the slider into this
+    // band, and «Лікування» drew a handle that changed no number on the page
+    // until 07.1-08 gave it one. The branch survives here for the next view
+    // that arrives unwindowed.
+    it.each([...LENS_VIEW_IDS])(
+      "offers the handle on %s exactly when that view answers for a window",
       (view) => {
         render(view);
-        expect(
-          screen.getByRole("group", { name: ui.uk.matchWindowGroupLabel }),
-        ).toBeDefined();
+
+        const handle = screen.queryByRole("group", {
+          name: ui.uk.matchWindowGroupLabel,
+        });
+        if (WINDOWED_VIEW_IDS.includes(view)) {
+          expect(handle).not.toBeNull();
+        } else {
+          expect(handle).toBeNull();
+        }
       },
     );
-
-    it("is withheld on «Лікування», which answers for no window", () => {
-      // Pins the defect fixed in 07.1-07 Task 5. `WINDOWED_VIEW_IDS` stopped
-      // gating anything when 07.1-06.7 moved the slider into this band, and
-      // «Лікування» drew a working handle that changed no number on the
-      // page — the exact failure that constant's own doc comment names. When
-      // 07.1-08 makes healing windowed, this expectation MOVES to the list
-      // above rather than being deleted.
-      render("healing");
-
-      expect(
-        screen.queryByRole("group", { name: ui.uk.matchWindowGroupLabel }),
-      ).toBeNull();
-    });
   });
 
   it("renders nothing at all when the response carried no roster", () => {

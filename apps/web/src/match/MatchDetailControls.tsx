@@ -53,10 +53,20 @@ export function MatchDetailControls({
   view: MatchViewId;
 }) {
   const t = useUiStrings();
+  // One control, three vocabularies. The STATE is single — D-02's whole
+  // point — and only the WORDS follow the view underneath the band.
   const magnitudeLabel =
-    view === "damage" ? t.damageMatrixModeMagnitude : t.abilityMatrixModeDuration;
+    view === "damage"
+      ? t.damageMatrixModeMagnitude
+      : view === "healing"
+        ? t.healMatrixModeMagnitude
+        : t.abilityMatrixModeDuration;
   const countLabel =
-    view === "damage" ? t.damageMatrixModeCount : t.abilityMatrixModeCount;
+    view === "damage"
+      ? t.damageMatrixModeCount
+      : view === "healing"
+        ? t.healMatrixModeCount
+        : t.abilityMatrixModeCount;
   const { heroId, setHeroId, mode, setMode } = useMatchLens();
   if (roster.length === 0 || heroId === undefined) return null;
   return (

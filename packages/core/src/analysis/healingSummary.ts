@@ -33,6 +33,33 @@ export interface HeroHealingSummary {
   receivedFromRegen: number;
   /** The `healingReceived` share the wire flagged `healFromLifesteal` — kept apart, not folded into the total silently. */
   receivedFromLifesteal: number;
+  /**
+   * The `healingGiven` share with an ILLUSION on EITHER end, on
+   * `HeroDamageSummary.dealtToIllusions`'s precedent (07.1-08).
+   *
+   * It exists so that one number on the screen can be checked against
+   * another: `summariseHealMatrix` excludes an illusion on either end,
+   * because an illusion's hero id is the id of the hero it COPIES and
+   * crediting it would report a heal that never reached him. Without this
+   * field the matrix was short of `healingGiven` by an amount nothing named
+   * — measured 2026-09-11 at 329 to 6,239 per match across five matches, and
+   * exactly 0 on the one match with no illusion heals at all, which is what
+   * identified it.
+   *
+   * **Either end, not just the target**, so that subtracting it from
+   * `healingGiven` leaves EXACTLY what the matrix holds, with no residue for
+   * a reader to wonder about. Measured 2026-09-11 over eight matches: an
+   * illusion healer is almost always healing ITSELF — `isAttackerIllusion`
+   * is a subset of `isTargetIllusion` in eight cases of eight (80/80,
+   * 131/131, 51/51, 12/12) — so the two conditions pick out nearly the same
+   * entries. «Nearly» is the reason this takes both: one match carried 2
+   * entries where they disagreed, and 2 unexplained is the same defect as
+   * 2,000 unexplained, only harder to notice.
+   *
+   * It is a SHARE of `healingGiven`, not a sibling of it: subtract to get
+   * what reached a real hero.
+   */
+  givenToIllusions: number;
 }
 
 /** A heal whose target names no hero — a summon, a building — credited to nobody's row. */
@@ -57,6 +84,7 @@ function emptyHero(heroId: number): HeroHealingSummary {
     healingGiven: 0,
     receivedFromRegen: 0,
     receivedFromLifesteal: 0,
+    givenToIllusions: 0,
   };
 }
 
@@ -106,6 +134,11 @@ export function summariseMatchHealing(
         heroes.get(heal.attackerHeroId) ?? emptyHero(heal.attackerHeroId);
       heroes.set(heal.attackerHeroId, source);
       source.healingGiven += heal.value;
+      // Kept as a SHARE rather than removed from the total: the shipped
+      // column is what it has always been, and the matrix beside it now has
+      // a named quantity to differ by instead of an unexplained residue.
+      if (heal.isTargetIllusion === true || heal.isAttackerIllusion === true)
+        source.givenToIllusions += heal.value;
     }
   }
 

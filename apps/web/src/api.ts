@@ -681,6 +681,12 @@ export interface HealingHero {
   healingGiven: number;
   receivedFromRegen: number;
   receivedFromLifesteal: number;
+  /**
+   * The `healingGiven` share with an illusion on either end (07.1-08) — a
+   * SHARE, not a sibling. Subtract it to get what the matrix beside this
+   * table holds, with no residue.
+   */
+  givenToIllusions: number;
 }
 
 /** A heal whose target names no hero — a summon, a building — credited to nobody's row. */
@@ -695,15 +701,42 @@ export interface MatchHealingResponse {
   heroes: HealingHero[];
   unattributed: UnattributedHealing[];
   events: number;
+  /**
+   * «Хто кого і чим лікував» (07.1-08). Mirrors `HealMatrix`
+   * (`@dotacoach/core`) field for field — rows and cells are the SAME
+   * `MatrixRow`/`MatrixCell` all three matrices carry. The holes are this
+   * stream's own: a healer the wire does not name is NORMAL here, which is
+   * not true of damage.
+   */
+  matrix: HealMatrix;
+}
+
+export interface HealMatrix {
+  rows: AbilityMatrixRow[];
+  heroIds: number[];
+  population: number;
+  /** The fountain, a shrine, backdoor protection — the wire names no healer. */
+  noSource: CoveragePair;
+  /** The healed unit is not a hero of this match — a summon, a building. */
+  noTargetHero: CoveragePair;
+  /** An illusion on either end, never folded into the hero it copies. */
+  illusion: CoveragePair;
 }
 
 export async function fetchMatchHealing(
   steamAccountId: number,
   matchId: number,
+  window?: { fromSeconds: number; toSeconds: number },
 ): Promise<MatchHealingResponse> {
+  // The untouched-slider rule, the same one the other two fetchers keep: no
+  // window means the byte-identical unwindowed request.
+  const query =
+    window === undefined
+      ? ""
+      : `?from=${window.fromSeconds}&to=${window.toSeconds}`;
   return authedRequest<MatchHealingResponse>(
     steamAccountId,
-    `/api/players/${steamAccountId}/matches/${matchId}/healing`,
+    `/api/players/${steamAccountId}/matches/${matchId}/healing${query}`,
   );
 }
 

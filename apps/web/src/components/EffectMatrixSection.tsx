@@ -10,13 +10,11 @@ import {
 import { useUiStrings } from "../i18n";
 import { useMatchLens } from "../match/MatchLensContext";
 import { useMatchWindow } from "../match/MatchWindowContext";
-import { useReportLayout } from "../useReportLayout";
-import { AbilityMatrixCards } from "./AbilityMatrixCards";
 import {
-  AbilityMatrixTable,
   type AbilityMatrixLabels,
   type AbilityMatrixPanel,
 } from "./AbilityMatrixTable";
+import { MatrixPanels } from "./MatrixPanels";
 import { EffectsUnverifiedLabel } from "./EffectsSection";
 
 /**
@@ -325,11 +323,6 @@ export function EffectMatrixSectionBody({
       direction: "as-bearer",
     },
   ];
-  // The ONE viewport read in this workspace (`useReportLayout.ts`) — the
-  // table and the cards are two shapes of one lens, and which one a reader
-  // gets is the only thing the screen width decides.
-  const layout = useReportLayout();
-
   // Built per panel and handed to whichever shape renders — the phone and
   // the desktop must never disagree about a label, a formatter or a unit,
   // and two panels must never disagree about which words a relation speaks
@@ -424,41 +417,16 @@ export function EffectMatrixSectionBody({
                   a 491px slot, overlapping by 421px, measured 2026-09-10 with
                   `apps/web/scripts/detail-form-width/measure.mjs`. Stacked
                   they want 866, 733 and 596 of 1000. */}
-              <div className="mt-3 flex flex-col gap-6">
-                {matrixPanels.map((panel) => (
-                  <div key={panel.heading}>
-                    <p className="font-mono text-label tracking-label text-dim uppercase">
-                      {panel.heading}
-                    </p>
-                    <PanelRelationKeys
-                      relations={panel.relations}
-                      headings={headingsFor(panel.direction)}
-                      friendlyKey={t.abilityMatrixFriendlyKey}
-                    />
-                    <div className="mt-2">
-                      {layout === "phone" ? (
-                        <AbilityMatrixCards
-                          rows={data.matrix.rows}
-                          heroIds={data.matrix.heroIds}
-                          mode={mode}
-                          lens={{ heroId, direction: panel.direction }}
-                          labels={labelsFor(panel)}
-                          panel={panel}
-                        />
-                      ) : (
-                        <AbilityMatrixTable
-                          rows={data.matrix.rows}
-                          heroIds={data.matrix.heroIds}
-                          mode={mode}
-                          lens={{ heroId, direction: panel.direction }}
-                          labels={labelsFor(panel)}
-                          panel={panel}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <MatrixPanels
+                panels={matrixPanels}
+                rows={data.matrix.rows}
+                heroIds={data.matrix.heroIds}
+                lensHeroId={heroId}
+                mode={mode}
+                labelsFor={labelsFor}
+                headingsFor={headingsFor}
+                friendlyKey={t.abilityMatrixFriendlyKey}
+              />
               <MatrixCoverageLines data={data} wholeMatch={wholeMatch} />
             </div>
           </div>

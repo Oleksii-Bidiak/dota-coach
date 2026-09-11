@@ -11,6 +11,7 @@ import {
 } from "./test/effectsFixtures";
 import { renderWithProviders } from "./test/renderWithProviders";
 import { emptyDamageMatrix } from "./test/damageFixtures";
+import { emptyHealMatrix } from "./test/healingFixtures";
 
 // Same boundary the other App test mocks: these are App's contract, and
 // mocking `fetch` instead would drag URL shapes into assertions about routing.
@@ -423,6 +424,7 @@ describe("the match page (SPEC-0060)", () => {
       heroes: [],
       unattributed: [],
       events: 0,
+      matrix: emptyHealMatrix(),
     });
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({ coverage: "no-parse" }),
@@ -730,11 +732,12 @@ it("keeps every detail view at the address it always had — the grouping is nav
             healingReceived: 1200,
             healingGiven: 4300,
             receivedFromRegen: 200,
-            receivedFromLifesteal: 0,
+            receivedFromLifesteal: 0,            givenToIllusions: 0,
           },
         ],
         unattributed: [],
         events: 500,
+        matrix: emptyHealMatrix(),
       });
       vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
 
@@ -786,6 +789,7 @@ it("keeps every detail view at the address it always had — the grouping is nav
       heroes: [],
       unattributed: [],
       events: 0,
+      matrix: emptyHealMatrix(),
     });
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(matchEffectsResponse());
 

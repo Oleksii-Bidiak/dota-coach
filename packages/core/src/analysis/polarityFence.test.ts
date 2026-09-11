@@ -44,6 +44,11 @@ import abilityMatrixTableSource from "../../../../apps/web/src/components/Abilit
 // second file.
 import abilityMatrixCardsSource from "../../../../apps/web/src/components/AbilityMatrixCards.tsx?raw";
 import damageMatrixSectionSource from "../../../../apps/web/src/components/DamageMatrixSection.tsx?raw";
+// 07.1-08 — the third section, and the extraction all three now render
+// through. `MatrixPanels` is where the relation reaches `packages/ui`, so it
+// is the one file whose regression would show on every screen at once.
+import healingMatrixSectionSource from "../../../../apps/web/src/components/HealingMatrixSection.tsx?raw";
+import matrixPanelsSource from "../../../../apps/web/src/components/MatrixPanels.tsx?raw";
 
 /**
  * D-05's structural fence (07.1-03, ROADMAP criterion 3): polarity
@@ -196,6 +201,10 @@ describe("the polarity fence — the renderers", () => {
     "DamageMatrixSection.tsx": stripRefusalLabels(
       stripComments(damageMatrixSectionSource),
     ),
+    "HealingMatrixSection.tsx": stripRefusalLabels(
+      stripComments(healingMatrixSectionSource),
+    ),
+    "MatrixPanels.tsx": stripRefusalLabels(stripComments(matrixPanelsSource)),
   };
   for (const [name, source] of Object.entries(renderers)) {
     it.each(DIRECTION_VERDICT_SPELLINGS)(

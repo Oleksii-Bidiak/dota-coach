@@ -6,6 +6,7 @@ import { LocaleProvider, ui } from "../i18n";
 import { matchEffectsResponse } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { ScoreboardSection } from "./ScoreboardSection";
+import { emptyHealMatrix } from "../test/healingFixtures";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -43,7 +44,7 @@ function healingHero(over: Partial<api.HealingHero> = {}): api.HealingHero {
     healingReceived: 0,
     healingGiven: 0,
     receivedFromRegen: 0,
-    receivedFromLifesteal: 0,
+    receivedFromLifesteal: 0,    givenToIllusions: 0,
     ...over,
   };
 }
@@ -73,6 +74,7 @@ beforeEach(() => {
     heroes: [],
     unattributed: [],
     events: 0,
+    matrix: emptyHealMatrix(),
   });
   vi.mocked(api.fetchMatchEffects).mockResolvedValue(matchEffectsResponse());
 });
@@ -300,6 +302,7 @@ describe("ScoreboardSection (Phase 7, 07-09 — D-20's three summary columns)", 
       ],
       unattributed: [],
       events: 1,
+      matrix: emptyHealMatrix(),
     });
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({

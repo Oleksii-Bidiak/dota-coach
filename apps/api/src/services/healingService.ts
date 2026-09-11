@@ -1,6 +1,10 @@
 import {
+  defaultMatchWindow,
   heroName,
+  summariseHealMatrix,
   summariseMatchHealing,
+  timeInWindow,
+  type HealMatrix,
   type HeroHealingSummary,
   type UnattributedHealing,
 } from "@dotacoach/core";
@@ -42,17 +46,36 @@ export interface MatchHealingResult {
   /** Healing whose target names no hero — a summon, a building. */
   unattributed: UnattributedHealing[];
   events: number;
+  /**
+   * «Хто кого і чим лікував» (07.1-08) — BESIDE `heroes`, never instead of
+   * it. The per-hero rows are the shipped columns; the matrix adds the two
+   * facts a column structurally cannot carry, which is WHICH ability did it
+   * and whose hand it was. That is the direct answer to the founder reading
+   * «Дано хілу» as «дровка не хілить».
+   */
+  matrix: HealMatrix;
 }
 
+/**
+ * @param window optional (07.1-08). Absent is the whole match and is
+ * byte-identical to this service before the window existed, plus the new
+ * `matrix` field. A HALF-given window fills its missing side from the heal
+ * stream's own `defaultMatchWindow`, exactly as `effectsService` and
+ * `damageService` do.
+ */
 export async function buildMatchHealing(
   deps: { cache: VendorCache; replays?: DerivedReplayReader },
   matchId: number,
+  window?: { fromSeconds?: number; toSeconds?: number },
 ): Promise<MatchHealingResult> {
   const none = (coverage: HealingCoverage): MatchHealingResult => ({
     coverage,
     heroes: [],
     unattributed: [],
     events: 0,
+    // The finder's own empty answer, never a hand-built literal: the three
+    // hole pairs carry `stream` names this file would otherwise restate.
+    matrix: summariseHealMatrix([], []),
   });
 
   const rawMatch = await deps.cache.getMatch(matchId);
@@ -71,10 +94,27 @@ export async function buildMatchHealing(
   const parsed = readParsedReplay(raw, match);
   if (parsed?.heals === undefined) return none("no-healing-stream");
 
-  const summary = summariseMatchHealing(
-    parsed.heals,
-    match.players.map((player) => player.heroId),
-  );
+  const heroIds = match.players.map((player) => player.heroId);
+  // The window is applied ONCE and both finders read the result —
+  // `damageService.ts`'s own arrangement. Two places deciding which entries
+  // exist is how a matrix comes to disagree with the totals printed above it.
+  const bounds = defaultMatchWindow(parsed.heals);
+  const resolvedWindow =
+    window === undefined
+      ? undefined
+      : {
+          fromSeconds: window.fromSeconds ?? bounds.fromSeconds,
+          toSeconds: window.toSeconds ?? bounds.toSeconds,
+        };
+  const inWindow =
+    resolvedWindow === undefined
+      ? parsed.heals
+      : parsed.heals.filter((heal) =>
+          timeInWindow(heal.timeSeconds, resolvedWindow),
+        );
+
+  const summary = summariseMatchHealing(inWindow, heroIds);
+  const matrix = summariseHealMatrix(inWindow, heroIds);
   const byHeroId = new Map(
     match.players.map((player) => [player.heroId, player]),
   );
@@ -95,5 +135,6 @@ export async function buildMatchHealing(
     }),
     unattributed: [...summary.unattributed],
     events: summary.events,
+    matrix,
   };
 }

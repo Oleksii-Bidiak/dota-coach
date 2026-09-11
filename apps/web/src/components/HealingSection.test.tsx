@@ -5,6 +5,7 @@ import * as api from "../api";
 import { LocaleProvider } from "../i18n";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { HealingSection } from "./HealingSection";
+import { emptyHealMatrix } from "../test/healingFixtures";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -22,7 +23,7 @@ function hero(over: Partial<api.HealingHero> = {}): api.HealingHero {
     healingReceived: 1200,
     healingGiven: 4300,
     receivedFromRegen: 200,
-    receivedFromLifesteal: 0,
+    receivedFromLifesteal: 0,    givenToIllusions: 0,
     ...over,
   };
 }
@@ -45,6 +46,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
       ],
       unattributed: [],
       events: 500,
+      matrix: emptyHealMatrix(),
     });
 
     render();
@@ -62,6 +64,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
       heroes: [hero({ receivedFromRegen: 340, receivedFromLifesteal: 220 })],
       unattributed: [],
       events: 500,
+      matrix: emptyHealMatrix(),
     });
 
     render();
@@ -89,6 +92,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
         { unit: "npc_dota_hero_target_dummy", value: 900, events: 3 },
       ],
       events: 500,
+      matrix: emptyHealMatrix(),
     });
 
     render();
@@ -106,6 +110,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
       heroes: [],
       unattributed: [],
       events: 0,
+      matrix: emptyHealMatrix(),
     });
 
     render();
@@ -128,7 +133,13 @@ describe("HealingSection (Phase 7, 07-08)", () => {
     render();
 
     expect(screen.queryByRole("region", { name: /Лікування/ })).toBeNull();
-    resolve({ coverage: "ok", heroes: [hero()], unattributed: [], events: 1 });
+    resolve({
+      coverage: "ok",
+      heroes: [hero()],
+      unattributed: [],
+      events: 1,
+      matrix: emptyHealMatrix(),
+    });
     await waitFor(() =>
       expect(screen.getByRole("region", { name: /Лікування/ })).toBeDefined(),
     );

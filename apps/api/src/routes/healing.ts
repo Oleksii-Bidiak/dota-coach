@@ -4,6 +4,10 @@ import { z } from "zod";
 import { assertOwnAccount } from "../auth/requireSession";
 import type { ReportDeps } from "../services/deps";
 import { buildMatchHealing } from "../services/healingService";
+import {
+  matchWindowFrom,
+  matchWindowQuerySchema,
+} from "./matchWindowQuery";
 import { parseOr400 } from "./validation";
 
 const paramsSchema = z.object({
@@ -33,12 +37,17 @@ export function registerHealingRoutes(
     async (request, reply) => {
       const params = parseOr400(paramsSchema, request.params, reply);
       if (params === undefined) return reply;
+      // Parsed BEFORE the account assertion, on `effects.ts`'s own order — a
+      // malformed request is refused before any work happens, session or not.
+      const query = parseOr400(matchWindowQuerySchema, request.query, reply);
+      if (query === undefined) return reply;
       if (!assertOwnAccount(request, reply, params.steamAccountId))
         return reply;
 
       return buildMatchHealing(
         { cache: deps.cache, replays: deps.replays },
         params.matchId,
+        matchWindowFrom(query),
       );
     },
   );

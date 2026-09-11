@@ -104,10 +104,11 @@ function makeApp(seed: { cachedMatch?: boolean; derived?: unknown } = {}) {
 const getHealing = async (
   app: ReturnType<typeof buildApp>,
   steamAccountId: number = STEAM_ID,
+  query = "",
 ) =>
   app.inject({
     method: "GET",
-    url: `/api/players/${steamAccountId}/matches/${MATCH_ID}/healing`,
+    url: `/api/players/${steamAccountId}/matches/${MATCH_ID}/healing${query}`,
     headers: await authHeaders(steamAccountId),
   });
 
@@ -193,6 +194,103 @@ describe("GET /api/players/:id/matches/:matchId/healing", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().coverage).toBe("ok");
     expect(requestedKeys).toEqual([["heals"]]);
+  });
+
+  it("carries the matrix beside the per-hero rows, keyed by inflictor and healer", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        heals: [
+          healEvent({ inflictor: "dazzle_shadow_wave" }),
+          // No inflictor: regeneration, which is a ROW and not a hole —
+          // measured at 100% of the no-inflictor heals that carry a healer.
+          healEvent({ value: 7 }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getHealing(app)).json();
+
+    expect(body.coverage).toBe("ok");
+    expect(body.matrix.population).toBe(2);
+    const keys = body.matrix.rows.map(
+      (row: { abilityKey: string; sourceHeroId: number }) => [
+        row.abilityKey,
+        row.sourceHeroId,
+      ],
+    );
+    expect(keys).toEqual([
+      ["dazzle_shadow_wave", 11],
+      ["PLAIN_HEAL", 11],
+    ]);
+    // The inner cell key is a STRING on the wire.
+    expect(body.matrix.rows[0].cells.ally["8"]).toEqual({
+      count: 1,
+      magnitude: 150,
+    });
+  });
+
+  it("narrows the matrix and the per-hero totals together", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        heals: [
+          healEvent({ timeSeconds: 100, value: 10 }),
+          healEvent({ timeSeconds: 900, value: 200 }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getHealing(app, STEAM_ID, "?from=0&to=200")).json();
+
+    // One set of events feeds both halves, so the matrix can never disagree
+    // with the totals printed above it.
+    expect(body.events).toBe(1);
+    expect(body.matrix.population).toBe(1);
+    expect(body.matrix.rows[0].totals.ally).toEqual({
+      count: 1,
+      magnitude: 10,
+    });
+  });
+
+  it("is the whole match when neither bound is given", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        heals: [
+          healEvent({ timeSeconds: 100, value: 10 }),
+          healEvent({ timeSeconds: 900, value: 200 }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getHealing(app)).json();
+
+    expect(body.events).toBe(2);
+    expect(body.matrix.rows[0].totals.ally.magnitude).toBe(210);
+  });
+
+  it("refuses a malformed window before it reaches the stream", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: { positions: [], heals: [healEvent()] },
+    });
+    await ready;
+
+    // The SAME schema the other two routes enforce — one pinned band, one
+    // slider, so one definition of what it may send.
+    expect(
+      (await getHealing(app, STEAM_ID, "?from=500&to=100")).statusCode,
+    ).toBe(400);
+    expect((await getHealing(app, STEAM_ID, "?from=99999999")).statusCode).toBe(
+      400,
+    );
   });
 
   it("refuses another player's account", async () => {

@@ -112,4 +112,31 @@ describe("summariseMatchHealing", () => {
     ]);
     expect(summary.heroes.every((h) => h.healingReceived === 0)).toBe(true);
   });
+
+  it("names the illusion share of what a hero gave, on either end", () => {
+    // 07.1-08. The heal matrix excludes an illusion on either end, because
+    // an illusion carries the hero id of the hero it COPIES. Without this
+    // field the matrix was short of `healingGiven` by an amount nothing
+    // named — 329 to 6,239 per match across five matches, and exactly 0 on
+    // the one with no illusion heals at all, which is what identified it.
+    // BOTH ends, so the subtraction leaves no residue: measured over eight
+    // matches, an illusion healer is almost always healing itself, and
+    // «almost» is the whole reason this takes two conditions.
+    const summary = summariseMatchHealing(
+      [
+        heal({ value: 100 }),
+        heal({ value: 30, isTargetIllusion: true }),
+        heal({ value: 10, isAttackerIllusion: true }),
+      ],
+      [5, 8],
+    );
+
+    const healer = summary.heroes.find((one) => one.heroId === 5);
+    expect(healer?.healingGiven).toBe(140);
+    expect(healer?.givenToIllusions).toBe(40);
+    // What the matrix holds is the difference, with nothing left over.
+    expect((healer?.healingGiven ?? 0) - (healer?.givenToIllusions ?? 0)).toBe(
+      100,
+    );
+  });
 });
