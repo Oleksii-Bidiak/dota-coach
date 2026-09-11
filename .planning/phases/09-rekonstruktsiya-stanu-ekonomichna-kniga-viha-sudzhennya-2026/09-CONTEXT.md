@@ -371,15 +371,30 @@ different things and call the difference a defect.
 
 ### D-10: the point-lookup helper RELOCATES into `packages/core`
 
-`lastRowAtOrBefore` (`apps/api/src/corpus/disableCrowd.ts`) already does the
-exact lookup the state function needs and is already used for `itemStates` in
-`episodeFacts.ts`. D-08 puts the state function in `packages/core`, and `core`
-may not import from an app — so a second implementation would be the third
-copy of one lookup. The first task checks `disableCrowd.ts`'s other callers and
-whether anything asserts the helper's current location BEFORE moving it; if
-that check finds an `apps/api`-only dependency, reimplementation is the
-fallback and the plan says so. — **Reversibility:** reversible — a moved pure
-function with its call sites updated in the same commit.
+**Two partial implementations already exist, and Phase 9 is the third use — so
+the rule of three is satisfied, not anticipated.** Grepped 2026-09-11:
+
+- `lastRowAtOrBefore<T extends { timeSeconds: number }>` —
+  `apps/api/src/corpus/disableCrowd.ts:74`, generic, binary-searched, with an
+  optional `maxAgeSeconds`; called from `disableCrowd.ts:109` and twice in
+  `apps/api/src/corpus/episodeFacts.ts` (lines 491, 539);
+- `lastKnownAt(positions, timeSeconds)` —
+  `packages/core/src/analysis/positions.ts:32`, already IN core but
+  position-TYPED (returns `{x, y}`) and a linear backward scan, not the
+  generic row lookup.
+
+The research reported only the first and framed this as relocate-vs-
+reimplement. It is neither: the generic helper moves into `packages/core`, and
+`lastKnownAt` becomes a thin caller of it rather than a fourth scan. D-08 puts
+the state function in core and core may not import from an app, so leaving the
+generic one in `apps/api` guarantees a third copy.
+
+The first task checks `disableCrowd.ts`'s other callers and whether any test
+asserts the helper's location BEFORE the move; if that check finds an
+`apps/api`-only dependency, the plan says so and reimplements instead.
+`.claude/rules/code-quality.md` is what licenses the extraction — the third
+real duplication is here, not predicted. — **Reversibility:** reversible — a
+moved pure function with its call sites updated in the same commit.
 
 ### D-11: the slot seating is re-checked on the exemplar match
 

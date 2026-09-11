@@ -1194,6 +1194,27 @@ stop being one phase. The planner is **Phase 9.1**.
 **Verify:** `pnpm --filter @dotacoach/core test src/analysis/` plus the
 availability line the substrate reports per match.
 
+**Plans:** 5 plans, planned 2026-09-11. The success criteria ARE the requirement
+set here — there are no numbered IDs in `.planning/REQUIREMENTS.md` for this
+phase — so each plan cites `C-1` … `C-4` directly, on Phase 7.1's precedent.
+
+**Wave 1** _(the MEASUREMENT, and it is deliberately not the tracer. D-04 was agreed with the founder before planning began: the measurement cuts the scope, not a guess — the move that changed what got built on both the damage stream and the heal stream in the week before this phase. A tracer that pre-committed a key set would be the guess it exists to replace.)_
+
+- [ ] 09-01-PLAN.md — a Go census mode over `m_vecDataTeam` that banks nothing, and one command that measures three things off ONE parse of `8978267656`: the change-row cost and wire kind per candidate key (D-04), the seating re-checked on THIS match under both orderings (D-11), and the per-hero availability of `positionSample` / `resourceSample` / `itemState` that gives C-1's coverage line a denominator. Plus the `.dem` count on disk (D-05). Ends at a `blocking-human` decision checkpoint on the one-way key list (D-03) (C-1, C-2, C-3)
+
+**Wave 2** _(blocked on Wave 1's checkpoint being ANSWERED, not merely on the measurement running — the key list the founder cuts is what plan 09-02 banks. The two plans here share no file and run in parallel.)_
+
+- [ ] 09-02-PLAN.md — **TRACER-FIRST.** `m_iTotalEarnedGold` alone travels every layer — Go entity read, `contract.json` entry, jsonb column plus migration, `DERIVED_STREAMS`, `COLUMN_BY_KEY`, zod boundary, `ParsedReplay` — and is verified end to end before the approved key set widens it. A ledger step fires on ANY change rather than only a rise, because reliable/unreliable/net worth fall when a player spends and `goldLostStep`'s positive-only rule is correct only for a monotone counter. Also corrects `goldLostStep`'s contract comment, which still claims a pin file that does not exist forbids consuming a stream four production modules read (C-2, C-4, D-03, D-06)
+- [ ] 09-03-PLAN.md — the substrate: `playerStateAtSecond` in `packages/core`, pure and materialised nowhere (D-08), with D-09's three-cause ladder written before the code — `dead`, `carried`, and `unavailable` WITH its reason, never a zero it did not read. The point-lookup helper relocates into core with BOTH staleness readings named, because `lastKnownAt` is unbounded and `freshSampleAt` is not (D-10). And **D-07**: the pin becomes a condition plus a fallback, keeps both scan dimensions, gains a behavioural half that fails on a blind read, and stops citing the pooled figure the project's own rules disown (C-1, C-4, D-07, D-08, D-09, D-10)
+
+**Wave 3** _(blocked on Wave 2 — collides with 09-02 on `contract.json`, `schema.ts`, `streamManifest.ts`, `derivedPayload.ts`, `readDerivedPlayback.ts` and `PARSER_VERSION`)_
+
+- [ ] 09-04-PLAN.md — the other half of the one parser pass: `heroPropertyStep`, keyed by HERO off the hero entity rather than by player slot off the team array, banked with a question per field and NO consumer for Phase 9.1 to earn. Then the one BLOCKING schema push for both migrations — types come from `schema.ts`, so build and tests pass green against a database with neither column — and then the single `pnpm replay:reparse-local` pass at zero vendor calls. D-03's reason is the clock rather than the scope: ADR-0013 gives a `.dem` under 57 days (C-2, C-4, D-03, D-05)
+
+**Wave 4** _(blocked on Waves 2 and 3)_
+
+- [ ] 09-05-PLAN.md — the sentence this phase is NAMED by (D-02): «між 12:00 і 18:00 Doom узяв X золота: з лісу A, з лінії B, за вбивства C; Drow за те саме вікно — Y», on `8978267656`, for all ten players, under Phase 7.1's own window control. Criterion 2's two checks land here and they are two different quantities — the sources sum to `m_iTotalEarnedGold` on the same array, and `m_iLastHitCount` / `m_iDenyCount` pair against «Табло»'s own readings; `networth` is deliberately NOT compared, because it is not total earned gold. A service and route make it reachable at zero vendor calls and one column per select. **No UI** (C-2, C-3, C-4, D-01, D-02, D-08)
+
 ### Phase 9.1: Планувальник економіки (SPLIT out of Phase 9, 2026-09-11)
 
 **Goal**: The product can say what was AVAILABLE to take and what it would have
