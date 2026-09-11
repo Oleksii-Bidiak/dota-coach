@@ -23,7 +23,7 @@ import { MatchWindowSlider } from "./MatchWindowSlider";
  * used to paint it, and now a windowed view renders `MatchWindowSlider`
  * itself, inside its own pinned band, so the handles stay beside the lens
  * they are read with. `EffectMatrixSection` is the only view that does so,
- * and `WINDOWED_VIEW_IDS` is `["effects", "damage"]` since 07.1-07. The promise is unchanged
+ * and `WINDOWED_VIEW_IDS` is whatever that constant says — all three detail views since 07.1-08. This sentence has now been wrong twice by enumerating it, so it stops. The promise is unchanged
  * and so is this harness; only who paints it moved, which is why the
  * harness keeps the conditional rather than pretending a copy of
  * `MatchPage`'s markup still exists to copy.

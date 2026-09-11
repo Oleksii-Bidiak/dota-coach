@@ -628,61 +628,59 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
     // class fails THIS test instead of only being noticed on a phone.
     expect(nav.className).toContain("flex-wrap");
   });
-it("marks «Подробиці» in the top row and the open matrix in the second (founder ruling 2026-09-11)", async () => {
-  signedIn();
-  vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
-  window.location.hash = "#/match/8879735392/effects";
-  renderWithProviders(<App />);
+  it("marks «Подробиці» in the top row and the open matrix in the second (founder ruling 2026-09-11)", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
+    window.location.hash = "#/match/8879735392/effects";
+    renderWithProviders(<App />);
 
-  const top = await screen.findByRole("navigation", {
-    name: "Ракурси матчу",
+    const top = await screen.findByRole("navigation", {
+      name: "Ракурси матчу",
+    });
+    const sub = screen.getByRole("navigation", { name: "Подробиці матчу" });
+    // The reader IS inside «Подробиці» and IS on «Ефекти». Both marks are
+    // true at once — that is what a second level means, and marking only one
+    // of them would make the row a list of unrelated destinations again.
+    expect(
+      within(top).getByRole("link", { name: "Подробиці" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(sub)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Ефекти", "Шкода", "Лікування"]);
+    expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
-  const sub = screen.getByRole("navigation", { name: "Подробиці матчу" });
-  // The reader IS inside «Подробиці» and IS on «Ефекти». Both marks are
-  // true at once — that is what a second level means, and marking only one
-  // of them would make the row a list of unrelated destinations again.
-  expect(within(top).getByRole("link", { name: "Подробиці" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  expect(
-    within(sub)
-      .getAllByRole("link")
-      .map((link) => link.textContent),
-  ).toEqual(["Ефекти", "Шкода", "Лікування"]);
-  expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-});
 
-it("keeps every detail view at the address it always had — the grouping is nav, not routing", async () => {
-  signedIn();
-  vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
-  window.location.hash = "#/match/8879735392/effects";
-  renderWithProviders(<App />);
+  it("keeps every detail view at the address it always had — the grouping is nav, not routing", async () => {
+    signedIn();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
+    window.location.hash = "#/match/8879735392/effects";
+    renderWithProviders(<App />);
 
-  const sub = await screen.findByRole("navigation", {
-    name: "Подробиці матчу",
+    const sub = await screen.findByRole("navigation", {
+      name: "Подробиці матчу",
+    });
+    // No route changed on 2026-09-11: «Подробиці» is a grouping in the NAV,
+    // so every bookmark that pointed at a matrix still resolves and
+    // `MATCH_VIEW_IDS` is untouched.
+    expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
+      "href",
+      "#/match/8879735392/effects",
+    );
+    expect(within(sub).getByRole("link", { name: "Шкода" })).toHaveAttribute(
+      "href",
+      "#/match/8879735392/damage",
+    );
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "Ракурси матчу" }),
+      ).getByRole("link", { name: "Подробиці" }),
+    ).toHaveAttribute("href", "#/match/8879735392/effects");
   });
-  // No route changed on 2026-09-11: «Подробиці» is a grouping in the NAV,
-  // so every bookmark that pointed at a matrix still resolves and
-  // `MATCH_VIEW_IDS` is untouched.
-  expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
-    "href",
-    "#/match/8879735392/effects",
-  );
-  expect(within(sub).getByRole("link", { name: "Шкода" })).toHaveAttribute(
-    "href",
-    "#/match/8879735392/damage",
-  );
-  expect(
-    within(screen.getByRole("navigation", { name: "Ракурси матчу" })).getByRole(
-      "link",
-      { name: "Подробиці" },
-    ),
-  ).toHaveAttribute("href", "#/match/8879735392/effects");
-});
 
   it("introduces no NEW horizontal-scroll ancestor between the page body and any wide table (1.5 D-25)", async () => {
     signedIn();
@@ -732,7 +730,8 @@ it("keeps every detail view at the address it always had — the grouping is nav
             healingReceived: 1200,
             healingGiven: 4300,
             receivedFromRegen: 200,
-            receivedFromLifesteal: 0,            givenToIllusions: 0,
+            receivedFromLifesteal: 0,
+            givenToIllusions: 0,
           },
         ],
         unattributed: [],

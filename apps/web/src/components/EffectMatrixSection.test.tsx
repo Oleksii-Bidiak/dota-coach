@@ -198,6 +198,24 @@ function rowSplitAcrossBlocks(): api.AbilityMatrixRow {
   });
 }
 
+/** Cast by Lich (31, Dire) onto Pudge (14, the viewer) — the enemy ink of the as-bearer panel. */
+function enemyCastRow(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_from_31",
+    sourceHeroId: 31,
+    cells: {
+      self: {},
+      ally: {},
+      enemy: { "14": { count: 1, magnitude: 4 } },
+    },
+    totals: {
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 1, magnitude: 4 },
+    },
+  };
+}
+
 function response(
   over: Partial<api.MatchEffectsResponse> = {},
 ): api.MatchEffectsResponse {
@@ -1256,7 +1274,16 @@ describe("EffectMatrixSection — three panels replace the merged table (07.1-06
   });
 
   it("draws colour keys ONLY on the panel that mixes both inks, in that panel's own words", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          rows: [matrixRow(), enemyCastRow()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
 
     render();
 
@@ -1267,6 +1294,13 @@ describe("EffectMatrixSection — three panels replace the merged table (07.1-06
     // one list, so the two keys explain something. `self` is not in that
     // panel's scope, so its key is the ALLY heading alone rather than the
     // «self / ally» pair the merged table printed.
+    //
+    // The fixture below has to CARRY both inks for that sentence to be true.
+    // It did not until 07.1-08: the default response is ally-only, so this
+    // test was asserting an enemy key over a panel with no enemy cell in it,
+    // and it passed because the legend used to name a relation whether or
+    // not anything was under it. `relationsPresent` in `MatrixPanels.tsx`
+    // ended that, and this fixture now builds the case the comment claims.
     expect(
       within(region).getByText(ui.uk.abilityMatrixBearerAllyHeading),
     ).toBeInTheDocument();

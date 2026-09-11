@@ -125,6 +125,24 @@ describe("HealingMatrixSection (Phase 7.1, 07.1-08)", () => {
     ).toBeDefined();
   });
 
+  it("draws no «Лікували вороги» key — the legend names only inks that exist", () => {
+    // The as-bearer panel is scoped ["ally", "enemy"] like every other
+    // as-bearer panel, and the enemy half of it can never fire on this
+    // stream. Painting a key for it would teach a reader that the category
+    // exists — the exact furniture this screen drops a whole panel to avoid,
+    // surviving as a leftover leg of the panel that stayed.
+    //
+    // The panel keeps its full SCOPE on purpose: narrowing it would silently
+    // drop a row the day a patch invents enemy healing. Only the legend
+    // narrows, and only to what is on the page.
+    render();
+
+    const section = region();
+    expect(
+      within(section).queryByText(ui.uk.healMatrixBearerEnemyHeading),
+    ).toBeNull();
+  });
+
   it("reads the no-inflictor row as «Відновлення», never as our constant", () => {
     // Named on a measured 100%: every no-inflictor heal carrying a healer
     // also carries `healFromRegen`, 12,301 of 12,301 across five matches.

@@ -1,12 +1,8 @@
 import { heroName, type AbilityMatrixLensDirection } from "@dotacoach/core";
-import { Card, RelationValue, SectionHeading } from "@dotacoach/ui";
+import { Card, SectionHeading } from "@dotacoach/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import {
-  fetchMatchEffects,
-  type CasterRelation,
-  type MatchEffectsResponse,
-} from "../api";
+import { fetchMatchEffects, type MatchEffectsResponse } from "../api";
 import { useUiStrings } from "../i18n";
 import { useMatchLens } from "../match/MatchLensContext";
 import { useMatchWindow } from "../match/MatchWindowContext";
@@ -91,83 +87,6 @@ export function EffectMatrixSection({
       data={query.data}
       wholeMatch={committedWindow === undefined}
     />
-  );
-}
-
-/**
- * One key of the colour legend (07.1-06.6) — a swatch in the relation's own
- * ink beside the relation's own words, replacing the sentence «Зелений: … /
- * … Червоний: …».
- *
- * The swatch goes through `RelationValue`, not through a class of this
- * file's own: `packages/ui` owns which ink a relation speaks in, and a
- * caller that could pick its own hex is how two greens end up different
- * greens. The visible text is the relation's heading; the value slot carries
- * a block glyph that is the swatch itself, so the key and the cells it
- * explains are painted by one component.
- */
-function RelationKey({
-  relation,
-  text,
-}: {
-  relation: CasterRelation;
-  text: string;
-}) {
-  return (
-    <span className="flex items-center gap-2 text-copy-xs text-dim">
-      <span aria-hidden="true" className="text-copy-2xs">
-        <RelationValue relation={relation} valueLabel="■" relationLabel="" />
-      </span>
-      {text}
-    </span>
-  );
-}
-
-/**
- * One panel's colour keys — and only when the panel actually MIXES the two
- * inks (07.1-06.7).
- *
- * Until the panels split there was one legend per screen, because one merged
- * table held every relation at once. Now «наклав на ворогів» is red
- * throughout and «наклав на себе і своїх» is green throughout: a swatch
- * under either of those headings restates the heading a line above it, which
- * is a second vocabulary for a fact the reader already has. «На нього
- * наклали» is the one panel where the caster varies, so it is the one panel
- * where the colour carries information — and it is the only one that draws a
- * key.
- *
- * The words are still the panel's OWN heading strings, the same ones each
- * cell's accessible name reads. One vocabulary, never two.
- *
- * **Exported since 07.1-07 Task 5** so «Шкода» draws the SAME legend rather
- * than a second one — the paragraph above made reusable. The keys are built
- * from whatever headings the caller passes, so a legend can never name a
- * relation differently from the cells under it, on either screen.
- */
-export function PanelRelationKeys({
-  relations,
-  headings,
-  friendlyKey,
-}: {
-  relations: readonly CasterRelation[];
-  headings: { self: string; ally: string; enemy: string };
-  friendlyKey: (selfHeading: string, allyHeading: string) => string;
-}) {
-  const hasSelf = relations.includes("self");
-  const hasAlly = relations.includes("ally");
-  const hasEnemy = relations.includes("enemy");
-  if (!(hasSelf || hasAlly) || !hasEnemy) return null;
-  const friendlyText =
-    hasSelf && hasAlly
-      ? friendlyKey(headings.self, headings.ally)
-      : hasSelf
-        ? headings.self
-        : headings.ally;
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
-      <RelationKey relation="ally" text={friendlyText} />
-      <RelationKey relation="enemy" text={headings.enemy} />
-    </div>
   );
 }
 

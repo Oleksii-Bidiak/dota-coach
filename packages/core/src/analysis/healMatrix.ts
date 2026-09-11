@@ -234,6 +234,16 @@ export function createHealMatrixTally(): HealMatrixTally {
  * Asserted per hero in this module's test; measured as the whole of the gap
  * on five real matches before the field existed (delta 0 on the one match of
  * the five with no illusion heals at all).
+ *
+ * **One edge the two do not share, inherited rather than introduced.** This
+ * finder checks `roster.has(...)` on both ends and buckets an off-roster hero
+ * id into `noSource`/`noTargetHero`; `summariseMatchHealing` has no roster
+ * check and will open a row for any hero id the stream names. They can only
+ * disagree if a heal names a hero outside the `heroIds` both are called with,
+ * which no real match produces — the reconcile measured delta 0 on the one
+ * match of five with no illusion heals, which would have shown it. Recorded
+ * rather than defended against: an extra branch guarding an invariant the
+ * producer already holds is a second place to keep true.
  */
 export function summariseHealMatrix(
   heals: readonly DerivedHealEvent[],

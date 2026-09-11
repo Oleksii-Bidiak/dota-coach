@@ -23,7 +23,8 @@ function hero(over: Partial<api.HealingHero> = {}): api.HealingHero {
     healingReceived: 1200,
     healingGiven: 4300,
     receivedFromRegen: 200,
-    receivedFromLifesteal: 0,    givenToIllusions: 0,
+    receivedFromLifesteal: 0,
+    givenToIllusions: 0,
     ...over,
   };
 }
