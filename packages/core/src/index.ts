@@ -47,6 +47,7 @@ export * from "./analysis/damageSummary";
 export * from "./analysis/disableIntervals";
 export * from "./analysis/controlDurations";
 export * from "./analysis/mitigationSummary";
+export * from "./analysis/matrixRow";
 export * from "./analysis/abilityMatrix";
 export * from "./analysis/abilityRowBreakdown";
 export * from "./analysis/abilityMatrixLens";

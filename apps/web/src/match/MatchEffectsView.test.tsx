@@ -78,13 +78,13 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
               sourceHeroId: 14,
               cells: {
                 self: {},
-                ally: { "31": { count: 1, totalSeconds: 5 } },
+                ally: { "31": { count: 1, magnitude: 5 } },
                 enemy: {},
               },
               totals: {
-                self: { count: 0, totalSeconds: undefined },
-                ally: { count: 1, totalSeconds: 5 },
-                enemy: { count: 0, totalSeconds: undefined },
+                self: { count: 0, magnitude: undefined },
+                ally: { count: 1, magnitude: 5 },
+                enemy: { count: 0, magnitude: undefined },
               },
             },
           ],

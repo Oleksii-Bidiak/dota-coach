@@ -35,8 +35,8 @@ import { EffectsUnverifiedLabel } from "./EffectsSection";
  * with no network mock.
  *
  * **D-02's duration/count toggle lives here, as local state, never in the
- * query key.** Both readings are already on `data.matrix` — `AbilityMatrixCell`
- * carries `count` AND `totalSeconds` — so flipping the toggle is pure
+ * query key.** Both readings are already on `data.matrix` — `MatrixCell`
+ * carries `count` AND `magnitude` — so flipping the toggle is pure
  * presentation: it re-renders `AbilityMatrixTable` with the same `rows`, never
  * refetches and never invalidates anything.
  *
@@ -348,13 +348,13 @@ export function EffectMatrixSectionBody({
     // the matrix moved, on the founder's own scoping (ruling 2026-09-05
     // item 5). Since 07.1-06.6 it prints the figure alone — the unit is
     // stated once, above, and spoken per cell through the two *Unit labels.
-    seconds: t.abilityMatrixDurationValue,
+    magnitude: t.abilityMatrixDurationValue,
     count: t.abilityMatrixCountValue,
-    durationUnit: t.abilityMatrixDurationUnit,
+    magnitudeUnit: t.abilityMatrixDurationUnit,
     countUnit: t.abilityMatrixCountUnit,
     expandLabel: t.abilityMatrixExpandLabel,
     breakdownLabel: t.abilityMatrixBreakdownLabel,
-    secondsColumn: t.abilityMatrixSecondsColumn,
+    magnitudeColumn: t.abilityMatrixSecondsColumn,
     countColumn: t.abilityMatrixCountColumn,
     breakdownTargetColumn: t.abilityMatrixBreakdownTargetColumn,
     shareColumn: t.abilityMatrixShareColumn,
@@ -403,7 +403,7 @@ export function EffectMatrixSectionBody({
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <p className="text-lead text-hi">{heroName(heroId)}</p>
                 <p className="font-mono text-label tracking-label text-dim uppercase">
-                  {mode === "duration"
+                  {mode === "magnitude"
                     ? t.abilityMatrixDurationCaption
                     : t.abilityMatrixCountCaption}
                 </p>

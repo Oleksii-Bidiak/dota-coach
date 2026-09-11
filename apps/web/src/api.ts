@@ -702,15 +702,16 @@ export interface EffectsEntry {
 
 /**
  * The ability × hero matrix (Phase 7.1, `07.1-CONTEXT.md` D-01/D-04/D-05/D-06).
- * Mirrors `AbilityMatrix`/`AbilityMatrixRow`/`AbilityMatrixCell`
- * (`@dotacoach/core`) field for field — see `abilityMatrix.ts`'s own doc
- * comment for what each field means and why the inner cell key is a STRING.
+ * Mirrors `AbilityMatrix`/`AbilityMatrixRow`/`MatrixCell` (`@dotacoach/core`)
+ * field for field — see `matrixRow.ts` for the cell and the row identity both
+ * streams share (and why the inner cell key is a STRING), and
+ * `abilityMatrix.ts` for what this stream adds on top.
  */
 export type CasterRelation = "self" | "ally" | "enemy";
 
-export interface AbilityMatrixCell {
+export interface MatrixCell {
   count: number;
-  totalSeconds?: number;
+  magnitude?: number;
 }
 
 export interface AbilityMatrixRow {
@@ -718,8 +719,8 @@ export interface AbilityMatrixRow {
   /** The hero who APPLIED this row's effect (07.1-06.2 Task 1, criterion C-2) — the row's identity is the (ability, caster) pair, never the ability alone. */
   sourceHeroId: number;
   disableKind?: string;
-  cells: Record<CasterRelation, Record<string, AbilityMatrixCell>>;
-  totals: Record<CasterRelation, AbilityMatrixCell>;
+  cells: Record<CasterRelation, Record<string, MatrixCell>>;
+  totals: Record<CasterRelation, MatrixCell>;
 }
 
 export interface AbilityMatrix {

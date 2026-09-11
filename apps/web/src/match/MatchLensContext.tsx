@@ -6,12 +6,17 @@ import {
   type ReactNode,
 } from "react";
 
+import type { MatrixMode } from "@dotacoach/core";
+
 import type { EffectsRosterEntry } from "../api";
 import type { MatchViewId } from "../routing";
 
 /**
  * The page-wide LENS on a match — which hero every detail view is read
- * through, and in which unit (founder ruling 2026-09-11).
+ * through, and which of a cell's two numbers it reads (founder ruling
+ * 2026-09-11). The two numbers are a magnitude and a tally on every stream;
+ * what the magnitude MEANS is the view's own word — seconds on «Ефекти»,
+ * damage on «Шкода».
  *
  * **Why it left the section it was born in.** The lens lived as local state
  * inside `EffectMatrixSection`, beside the section's own rail. The founder's
@@ -58,8 +63,13 @@ export function defaultLensHeroId(
   return (roster.find((entry) => entry.isViewer) ?? roster[0])?.heroId;
 }
 
-/** D-02's toggle, restated here because the lens now owns it: seconds, or how many times. */
-export type MatchLensMode = "duration" | "count";
+/**
+ * D-02's toggle. The lens OWNS it — the reader picks a unit once for the
+ * whole page — but it no longer DECLARES it: `packages/core`'s `matrixRow.ts`
+ * is its one home since 07.1-07 Task 2, because the same union is what the
+ * finder functions take and what every panel reads a cell through.
+ */
+export type { MatrixMode };
 
 interface MatchLensContextValue {
   /**
@@ -69,14 +79,14 @@ interface MatchLensContextValue {
    */
   heroId: number | undefined;
   setHeroId: (heroId: number) => void;
-  mode: MatchLensMode;
-  setMode: (mode: MatchLensMode) => void;
+  mode: MatrixMode;
+  setMode: (mode: MatrixMode) => void;
 }
 
 const MatchLensContext = createContext<MatchLensContextValue>({
   heroId: undefined,
   setHeroId: () => undefined,
-  mode: "duration",
+  mode: "magnitude",
   setMode: () => undefined,
 });
 
@@ -97,7 +107,7 @@ export function MatchLensProvider({
   const [chosenHeroId, setChosenHeroId] = useState<number | undefined>(
     undefined,
   );
-  const [mode, setMode] = useState<MatchLensMode>("duration");
+  const [mode, setMode] = useState<MatrixMode>("magnitude");
   const heroId = chosenHeroId ?? defaultHeroId;
   const value = useMemo(
     () => ({ heroId, setHeroId: setChosenHeroId, mode, setMode }),

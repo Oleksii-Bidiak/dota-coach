@@ -2,6 +2,7 @@ import {
   abilityMatrixScopedTotal,
   abilityRowBreakdown,
   displayNameForKey,
+  matrixCellValue,
   selectAbilityMatrixRows,
 } from "@dotacoach/core";
 import { RelationBreakdown } from "@dotacoach/ui";
@@ -10,7 +11,7 @@ import type { AbilityMatrixRow } from "../api";
 import { AbilityLabel } from "./AbilityIcon";
 import {
   type AbilityMatrixLabels,
-  type AbilityMatrixMode,
+  type MatrixMode,
   type AbilityMatrixPanel,
   type AbilityMatrixTableLens,
 } from "./AbilityMatrixTable";
@@ -67,7 +68,7 @@ export function AbilityMatrixCards({
   rows: readonly AbilityMatrixRow[];
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
-  mode: AbilityMatrixMode;
+  mode: MatrixMode;
   lens: AbilityMatrixTableLens;
   /** The panel this card list belongs to (07.1-06.7) — the same scope the table takes, so the two shapes can never show different rows. */
   panel: AbilityMatrixPanel;
@@ -111,11 +112,11 @@ function AbilityCard({
   row: AbilityMatrixRow;
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
-  mode: AbilityMatrixMode;
+  mode: MatrixMode;
   panel: AbilityMatrixPanel;
 }) {
-  const format = mode === "duration" ? labels.seconds : labels.count;
-  const unit = mode === "duration" ? labels.durationUnit : labels.countUnit;
+  const format = mode === "magnitude" ? labels.magnitude : labels.count;
+  const unit = mode === "magnitude" ? labels.magnitudeUnit : labels.countUnit;
   // SCOPED to this panel's blocks, exactly as the desktop's disclosure is
   // (07.1-06.7). A card in «наклав на ворогів» that listed an ally target
   // would be answering a question its own heading did not ask — and the two
@@ -132,7 +133,7 @@ function AbilityCard({
   // `abilityMatrixRowTotal`, which sums all three blocks and would print a
   // whole row's worth inside a panel holding one part of it.
   const totalCell = abilityMatrixScopedTotal(row, panel.relations);
-  const total = mode === "duration" ? totalCell.totalSeconds : totalCell.count;
+  const total = matrixCellValue(totalCell, mode);
   return (
     // A hairline BETWEEN abilities rather than a box around each: ten boxed
     // cards on a 390px screen is nine borders more than the eye needs to see

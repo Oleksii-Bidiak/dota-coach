@@ -43,13 +43,13 @@ function matrixRow(
     sourceHeroId: 14,
     cells: {
       self: {},
-      ally: { "8": { count: 1, totalSeconds: 5 } },
+      ally: { "8": { count: 1, magnitude: 5 } },
       enemy: {},
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 0, magnitude: undefined },
     },
     ...over,
   };
@@ -85,13 +85,13 @@ function rowCastBy14(): api.AbilityMatrixRow {
     sourceHeroId: 14,
     cells: {
       self: {},
-      ally: { "8": { count: 1, totalSeconds: 5 } },
+      ally: { "8": { count: 1, magnitude: 5 } },
       enemy: {},
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 0, magnitude: undefined },
     },
   };
 }
@@ -103,13 +103,13 @@ function rowCastBy8(): api.AbilityMatrixRow {
     sourceHeroId: 8,
     cells: {
       self: {},
-      ally: { "14": { count: 1, totalSeconds: 3 } },
+      ally: { "14": { count: 1, magnitude: 3 } },
       enemy: {},
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 3 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 3 },
+      enemy: { count: 0, magnitude: undefined },
     },
   };
 }
@@ -135,13 +135,13 @@ function rowAcrossTenHeroes(): api.AbilityMatrixRow {
     sourceHeroId: 1,
     cells: {
       self: {},
-      ally: { "2": { count: 1, totalSeconds: 5 } },
-      enemy: { "6": { count: 1, totalSeconds: 9 } },
+      ally: { "2": { count: 1, magnitude: 5 } },
+      enemy: { "6": { count: 1, magnitude: 9 } },
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 1, totalSeconds: 9 },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 1, magnitude: 9 },
     },
   };
 }
@@ -153,13 +153,13 @@ function allyCastOn14(): api.AbilityMatrixRow {
     sourceHeroId: 8,
     cells: {
       self: {},
-      ally: { "14": { count: 1, totalSeconds: 5 } },
+      ally: { "14": { count: 1, magnitude: 5 } },
       enemy: {},
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 0, magnitude: undefined },
     },
   };
 }
@@ -172,12 +172,12 @@ function enemyCastOn14(): api.AbilityMatrixRow {
     cells: {
       self: {},
       ally: {},
-      enemy: { "14": { count: 1, totalSeconds: 9 } },
+      enemy: { "14": { count: 1, magnitude: 9 } },
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count: 1, totalSeconds: 9 },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 1, magnitude: 9 },
     },
   };
 }
@@ -187,13 +187,13 @@ function rowSplitAcrossBlocks(): api.AbilityMatrixRow {
   return matrixRow({
     cells: {
       self: {},
-      ally: { "8": { count: 1, totalSeconds: 5 } },
-      enemy: { "31": { count: 1, totalSeconds: 9 } },
+      ally: { "8": { count: 1, magnitude: 5 } },
+      enemy: { "31": { count: 1, magnitude: 9 } },
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 1, totalSeconds: 9 },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 1, magnitude: 9 },
     },
   });
 }
@@ -506,14 +506,14 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
   function rowWithUnpairedSelfCell(): api.AbilityMatrixRow {
     return matrixRow({
       cells: {
-        self: { "14": { count: 2, totalSeconds: undefined } },
-        ally: { "8": { count: 1, totalSeconds: 5 } },
+        self: { "14": { count: 2, magnitude: undefined } },
+        ally: { "8": { count: 1, magnitude: 5 } },
         enemy: {},
       },
       totals: {
-        self: { count: 2, totalSeconds: undefined },
-        ally: { count: 1, totalSeconds: 5 },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 2, magnitude: undefined },
+        ally: { count: 1, magnitude: 5 },
+        enemy: { count: 0, magnitude: undefined },
       },
     });
   }
@@ -533,7 +533,7 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     });
     // Since 07.1-06.7 a panel carries only its OWN side's columns: the
     // friendly panel is ability, hero(8), hero(14), total. Hero 8's ally
-    // cell (index 1) is matrixRow()'s default: count 1, totalSeconds 5.
+    // cell (index 1) is matrixRow()'s default: count 1, magnitude 5.
     const durationCells = within(table).getAllByRole("cell");
     // The matrix's own formatter (07.1-06.3 Task 3), not effectsSecondsValue.
     expect(durationCells[1]).toHaveTextContent(
@@ -1051,7 +1051,7 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     const breakdown = within(region).getByRole("table", {
       name: breakdownLabel,
     });
-    // hero 8's ally cell (count 1, totalSeconds 5) is the fixture's only entry.
+    // hero 8's ally cell (count 1, magnitude 5) is the fixture's only entry.
     expect(within(breakdown).getByText(heroName(8))).toBeInTheDocument();
 
     await user.click(disclosure);
@@ -1324,24 +1324,24 @@ describe("EffectMatrixSection — every fraction rounded in the breakdown (07.1-
    * Hero 8 and hero 31 share the ally block 1:2 on BOTH readings — a share
    * that does NOT round to a whole percentage (33.3% / 66.7%), so the
    * rounding is provably one decimal place rather than a coincidence.
-   * Both `count` and `totalSeconds` carry the same ratio so the fixture
+   * Both `count` and `magnitude` carry the same ratio so the fixture
    * renders identically regardless of the section's default mode
-   * ("duration" — `EffectMatrixSectionBody`'s own initial state).
+   * ("magnitude" — `EffectMatrixSectionBody`'s own initial state).
    */
   function rowWithUnevenAllySplit(): api.AbilityMatrixRow {
     return matrixRow({
       cells: {
         self: {},
         ally: {
-          "8": { count: 1, totalSeconds: 1 },
-          "31": { count: 2, totalSeconds: 2 },
+          "8": { count: 1, magnitude: 1 },
+          "31": { count: 2, magnitude: 2 },
         },
         enemy: {},
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 3, totalSeconds: 3 },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 3, magnitude: 3 },
+        enemy: { count: 0, magnitude: undefined },
       },
     });
   }
@@ -1773,13 +1773,13 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
         sourceHeroId: 14,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       },
       {
@@ -1787,13 +1787,13 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
         sourceHeroId: 31,
         cells: {
           self: {},
-          ally: { "8": { count: 2, totalSeconds: 6 } },
+          ally: { "8": { count: 2, magnitude: 6 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 2, totalSeconds: 6 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 2, magnitude: 6 },
+          enemy: { count: 0, magnitude: undefined },
         },
       },
     ];
@@ -1842,13 +1842,13 @@ describe("EffectMatrixSection — the disclosure that opens onto nothing (07.1-0
       sourceHeroId: 14,
       cells: {
         self: {},
-        ally: { "8": { count: 3, totalSeconds: undefined } },
+        ally: { "8": { count: 3, magnitude: undefined } },
         enemy: {},
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 3, totalSeconds: undefined },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 3, magnitude: undefined },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
   }
@@ -1867,7 +1867,7 @@ describe("EffectMatrixSection — the disclosure that opens onto nothing (07.1-0
 
     render();
 
-    // EffectMatrixSectionBody's own default mode is "duration" — no toggle needed.
+    // EffectMatrixSectionBody's own default mode is "magnitude" — no toggle needed.
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });

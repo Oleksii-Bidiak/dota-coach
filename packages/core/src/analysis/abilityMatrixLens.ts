@@ -1,6 +1,7 @@
 import { abilityMatrixCellAt, abilityMatrixRowTotal } from "./abilityMatrix";
+import { matrixCellValue, type MatrixMode } from "./matrixRow";
 import type {
-  AbilityMatrixCell,
+  MatrixCell,
   AbilityMatrixRow,
   CasterRelation,
 } from "./abilityMatrix";
@@ -43,11 +44,11 @@ import type {
  */
 
 /**
- * D-02's duration/count toggle, restated locally — `packages/core` does not
- * import `apps/web`'s own `AbilityMatrixMode`, the same discipline
- * `abilityRowBreakdown.ts` already keeps for the identical reason.
+ * D-02's toggle. Restated here until 07.1-07 Task 2 gave the union a home
+ * inside `packages/core` itself (`matrixRow.ts`); re-exported rather than
+ * dropped, because this name is on the module's published surface.
  */
-export type AbilityMatrixLensMode = "duration" | "count";
+export type { MatrixMode };
 
 /**
  * The two readings the founder's redesign offers, 2026-09-05: the selected
@@ -62,7 +63,7 @@ export type AbilityMatrixLensDirection = "as-caster" | "as-bearer";
 export interface AbilityMatrixLens {
   heroId: number;
   direction: AbilityMatrixLensDirection;
-  mode: AbilityMatrixLensMode;
+  mode: MatrixMode;
   /**
    * Which relation blocks this view is asking for (07.1-06.7, Wave 6.11).
    * Absent ⇒ all three, which is byte-identical to every caller before this
@@ -109,36 +110,17 @@ const ALL_RELATIONS: readonly CasterRelation[] = ["self", "ally", "enemy"];
 export function abilityMatrixScopedTotal(
   row: AbilityMatrixRow,
   relations: readonly CasterRelation[],
-): AbilityMatrixCell {
+): MatrixCell {
   let count = 0;
-  let totalSeconds: number | undefined;
+  let magnitude: number | undefined;
   for (const relation of relations) {
     const block = row.totals[relation];
     count += block.count;
-    if (block.totalSeconds !== undefined) {
-      totalSeconds = (totalSeconds ?? 0) + block.totalSeconds;
+    if (block.magnitude !== undefined) {
+      magnitude = (magnitude ?? 0) + block.magnitude;
     }
   }
-  return { count, totalSeconds };
-}
-
-/**
- * Reads the field `mode` selects off a cell — `abilityRowBreakdown.ts`'s own
- * `valueFor`, RESTATED here rather than exported from that module, so
- * `abilityRowBreakdown.ts`'s public surface stays exactly what it is today
- * (`AbilityRowBreakdownMode`, `AbilityRowBreakdownEntry`,
- * `abilityRowBreakdown`) rather than growing an export whose only consumer
- * would be this file. Presence-tested with `=== undefined`, never
- * truthiness — `optionalNumeric` and `abilityRowBreakdown` both use this
- * same test, and a cell with a count but no closed span must read as
- * ABSENT, not zero.
- */
-function valueFor(
-  cell: AbilityMatrixCell | undefined,
-  mode: AbilityMatrixLensMode,
-): number | undefined {
-  if (cell === undefined) return undefined;
-  return mode === "duration" ? cell.totalSeconds : cell.count;
+  return { count, magnitude };
 }
 
 /** Ties break by ability key ascending, then by caster hero id ascending — in BOTH directions, so the same input always yields the same order regardless of which hero or direction is selected. */
@@ -202,7 +184,7 @@ export function selectAbilityMatrixRows(
       .filter((row) => wholeTable || abilityMatrixScopedTotal(row, relations).count > 0)
       .map((row) => ({
         row,
-        value: valueFor(
+        value: matrixCellValue(
           wholeTable ? abilityMatrixRowTotal(row) : abilityMatrixScopedTotal(row, relations),
           lens.mode,
         ),
@@ -220,7 +202,7 @@ export function selectAbilityMatrixRows(
     const lookup = abilityMatrixCellAt(row, lens.heroId);
     if (lookup === undefined) continue;
     if (!wholeTable && !relations.includes(lookup.relation)) continue;
-    matched.push({ row, value: valueFor(lookup.cell, lens.mode) });
+    matched.push({ row, value: matrixCellValue(lookup.cell, lens.mode) });
   }
   matched.sort(compareByOrderingValue);
   return matched.map((entry) => entry.row);

@@ -17,16 +17,16 @@ function rowWithAllyValues(): AbilityMatrixRow {
     cells: {
       self: {},
       ally: {
-        "8": { count: 2, totalSeconds: 3 },
-        "31": { count: 7, totalSeconds: 12 },
-        "14": { count: 5, totalSeconds: 8 },
+        "8": { count: 2, magnitude: 3 },
+        "31": { count: 7, magnitude: 12 },
+        "14": { count: 5, magnitude: 8 },
       },
       enemy: {},
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 14, totalSeconds: 23 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 14, magnitude: 23 },
+      enemy: { count: 0, magnitude: undefined },
     },
   };
 }
@@ -60,11 +60,11 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
     });
   });
 
-  it("reads duration mode off totalSeconds instead of count, against the row's own whole-row duration total", () => {
+  it("reads duration mode off magnitude instead of count, against the row's own whole-row duration total", () => {
     const entries = abilityRowBreakdown(
       rowWithAllyValues(),
       [8, 31, 14],
-      "duration",
+      "magnitude",
     );
 
     expect(entries.map((e) => e.heroId)).toEqual([31, 14, 8]);
@@ -94,13 +94,13 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
       sourceHeroId: 69,
       cells: {
         self: {},
-        ally: { "8": { count: 2, totalSeconds: 3 } },
-        enemy: { "31": { count: 7, totalSeconds: 12 } },
+        ally: { "8": { count: 2, magnitude: 3 } },
+        enemy: { "31": { count: 7, magnitude: 12 } },
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 2, totalSeconds: 3 },
-        enemy: { count: 7, totalSeconds: 12 },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 2, magnitude: 3 },
+        enemy: { count: 7, magnitude: 12 },
       },
     };
 
@@ -124,15 +124,15 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
       cells: {
         self: {},
         ally: {
-          "31": { count: 4, totalSeconds: undefined },
-          "8": { count: 4, totalSeconds: undefined },
+          "31": { count: 4, magnitude: undefined },
+          "8": { count: 4, magnitude: undefined },
         },
         enemy: {},
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 8, totalSeconds: undefined },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 8, magnitude: undefined },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
 
@@ -158,19 +158,19 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
       cells: {
         self: {},
         ally: {
-          "8": { count: 3, totalSeconds: undefined },
-          "31": { count: 2, totalSeconds: 5 },
+          "8": { count: 3, magnitude: undefined },
+          "31": { count: 2, magnitude: 5 },
         },
         enemy: {},
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 5, totalSeconds: 5 },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 5, magnitude: 5 },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
 
-    const durationEntries = abilityRowBreakdown(row, [8, 31], "duration");
+    const durationEntries = abilityRowBreakdown(row, [8, 31], "magnitude");
     expect(durationEntries.map((e) => e.heroId)).toEqual([31]);
 
     const countEntries = abilityRowBreakdown(row, [8, 31], "count");
@@ -184,14 +184,14 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
       cells: {
         self: {},
         ally: {
-          "8": { count: 0, totalSeconds: undefined },
+          "8": { count: 0, magnitude: undefined },
         },
         enemy: {},
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 0, totalSeconds: undefined },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 0, magnitude: undefined },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
 
@@ -211,9 +211,9 @@ describe("abilityRowBreakdown (07.1-06.5 Task 1 — no relation parameter, relat
       sourceHeroId: 69,
       cells: { self: {}, ally: {}, enemy: {} },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 0, totalSeconds: undefined },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 0, magnitude: undefined },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
 
@@ -227,7 +227,7 @@ describe("abilityMatrixCellShare (07.1-06.6)", () => {
     // claim about one number. This is the assertion that keeps them one.
     const row = rowWithAllyValues();
     const heroIds = [8, 31, 14];
-    for (const mode of ["count", "duration"] as const) {
+    for (const mode of ["count", "magnitude"] as const) {
       for (const entry of abilityRowBreakdown(row, heroIds, mode)) {
         expect(abilityMatrixCellShare(row, heroIds, entry.heroId, mode)).toBe(
           entry.share,
@@ -250,17 +250,17 @@ describe("abilityMatrixCellShare (07.1-06.6)", () => {
       abilityKey: "doom_bringer_devour",
       sourceHeroId: 69,
       cells: {
-        self: { "69": { count: 2, totalSeconds: undefined } },
+        self: { "69": { count: 2, magnitude: undefined } },
         ally: {},
         enemy: {},
       },
       totals: {
-        self: { count: 2, totalSeconds: undefined },
-        ally: { count: 0, totalSeconds: undefined },
-        enemy: { count: 0, totalSeconds: undefined },
+        self: { count: 2, magnitude: undefined },
+        ally: { count: 0, magnitude: undefined },
+        enemy: { count: 0, magnitude: undefined },
       },
     };
-    expect(abilityMatrixCellShare(row, [69], 69, "duration")).toBeUndefined();
+    expect(abilityMatrixCellShare(row, [69], 69, "magnitude")).toBeUndefined();
     expect(abilityMatrixCellShare(row, [69], 69, "count")).toBe(1);
   });
 });

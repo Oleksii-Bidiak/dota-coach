@@ -2,7 +2,7 @@ import type { DerivedModifierEvent } from "../domain/replayDerived";
 import {
   casterRelation,
   type AbilityMatrix,
-  type AbilityMatrixCell,
+  type MatrixCell,
   type AbilityMatrixRow,
   type CasterRelation,
 } from "./abilityMatrix";
@@ -95,7 +95,7 @@ interface RowBuild {
   abilityKey: string;
   sourceHeroId: number;
   disableKind?: string;
-  cells: Record<CasterRelation, Map<string, AbilityMatrixCell>>;
+  cells: Record<CasterRelation, Map<string, MatrixCell>>;
 }
 
 function newRowBuild(abilityKey: string, sourceHeroId: number): RowBuild {
@@ -110,37 +110,37 @@ function cellFor(
   row: RowBuild,
   relation: CasterRelation,
   bearerKey: string,
-): AbilityMatrixCell {
+): MatrixCell {
   const existing = row.cells[relation].get(bearerKey);
   if (existing !== undefined) return existing;
-  const created: AbilityMatrixCell = { count: 0, totalSeconds: undefined };
+  const created: MatrixCell = { count: 0, magnitude: undefined };
   row.cells[relation].set(bearerKey, created);
   return created;
 }
 
 /** Sums every hero's cell in one relation block into the block's `totals` entry. */
 function totalCell(
-  cells: ReadonlyMap<string, AbilityMatrixCell>,
-): AbilityMatrixCell {
+  cells: ReadonlyMap<string, MatrixCell>,
+): MatrixCell {
   let count = 0;
-  let totalSeconds: number | undefined;
+  let magnitude: number | undefined;
   for (const cell of cells.values()) {
     count += cell.count;
-    if (cell.totalSeconds !== undefined) {
-      totalSeconds = (totalSeconds ?? 0) + cell.totalSeconds;
+    if (cell.magnitude !== undefined) {
+      magnitude = (magnitude ?? 0) + cell.magnitude;
     }
   }
-  return { count, totalSeconds };
+  return { count, magnitude };
 }
 
 /** The seconds a row is ordered by — undefined totals count as 0, never thrown away. */
 function orderingSeconds(
-  totals: Record<CasterRelation, AbilityMatrixCell>,
+  totals: Record<CasterRelation, MatrixCell>,
 ): number {
   return (
-    (totals.self.totalSeconds ?? 0) +
-    (totals.ally.totalSeconds ?? 0) +
-    (totals.enemy.totalSeconds ?? 0)
+    (totals.self.magnitude ?? 0) +
+    (totals.ally.magnitude ?? 0) +
+    (totals.enemy.magnitude ?? 0)
   );
 }
 
@@ -362,8 +362,8 @@ export function summariseEffectMatrix(
     if (cell === undefined) continue;
 
     if (window === undefined) {
-      cell.totalSeconds =
-        (cell.totalSeconds ?? 0) + (toSeconds - opened.fromSeconds);
+      cell.magnitude =
+        (cell.magnitude ?? 0) + (toSeconds - opened.fromSeconds);
     } else {
       // `opened.fromSeconds` already passed the window-membership gate
       // above, so this only ever clips the TAIL (the remove landed after
@@ -374,19 +374,19 @@ export function summariseEffectMatrix(
         window,
       );
       if (overlapSeconds > 0) {
-        cell.totalSeconds = (cell.totalSeconds ?? 0) + overlapSeconds;
+        cell.magnitude = (cell.magnitude ?? 0) + overlapSeconds;
       }
     }
   }
 
   // Open-ended spans (behaviour 5): never closed by a `remove`, so nothing
-  // in the loop above ever touches their `totalSeconds`. When a window is
+  // in the loop above ever touches their `magnitude`. When a window is
   // present, a span still pending here was DEFINITELY active at least
   // through the window's own end — nothing ever closed it — so it earns a
   // windowed duration too, clipped the same way, never guessed past the
-  // window. `count` was already bumped at `add` time; only `totalSeconds`
+  // window. `count` was already bumped at `add` time; only `magnitude`
   // is missing. Absent a window, behaviour is unchanged: an open-ended
-  // span's `totalSeconds` stays `undefined` forever, exactly as before
+  // span's `magnitude` stays `undefined` forever, exactly as before
   // 07.1-04.
   if (window !== undefined) {
     for (const queue of pending.values()) {
@@ -402,19 +402,19 @@ export function summariseEffectMatrix(
           window,
         );
         if (overlapSeconds > 0) {
-          cell.totalSeconds = (cell.totalSeconds ?? 0) + overlapSeconds;
+          cell.magnitude = (cell.magnitude ?? 0) + overlapSeconds;
         }
       }
     }
   }
 
   const builtRows: AbilityMatrixRow[] = Array.from(rows.values()).map((row) => {
-    const cells: Record<CasterRelation, Record<string, AbilityMatrixCell>> = {
+    const cells: Record<CasterRelation, Record<string, MatrixCell>> = {
       self: Object.fromEntries(row.cells.self),
       ally: Object.fromEntries(row.cells.ally),
       enemy: Object.fromEntries(row.cells.enemy),
     };
-    const totals: Record<CasterRelation, AbilityMatrixCell> = {
+    const totals: Record<CasterRelation, MatrixCell> = {
       self: totalCell(row.cells.self),
       ally: totalCell(row.cells.ally),
       enemy: totalCell(row.cells.enemy),

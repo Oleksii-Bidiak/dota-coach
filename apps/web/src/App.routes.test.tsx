@@ -571,13 +571,13 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
             sourceHeroId: 14,
             cells: {
               self: {},
-              ally: { "8": { count: 1, totalSeconds: 5 } },
-              enemy: { "31": { count: 1, totalSeconds: 9 } },
+              ally: { "8": { count: 1, magnitude: 5 } },
+              enemy: { "31": { count: 1, magnitude: 9 } },
             },
             totals: {
-              self: { count: 0, totalSeconds: undefined },
-              ally: { count: 1, totalSeconds: 5 },
-              enemy: { count: 1, totalSeconds: 9 },
+              self: { count: 0, magnitude: undefined },
+              ally: { count: 1, magnitude: 5 },
+              enemy: { count: 1, magnitude: 9 },
             },
           },
         ],

@@ -68,10 +68,10 @@ export function MatchDetailControls({
         <legend className="sr-only">{t.abilityMatrixModeLabel}</legend>
         <Radio
           name={MODE_GROUP_NAME}
-          value="duration"
+          value="magnitude"
           label={t.abilityMatrixModeDuration}
-          checked={mode === "duration"}
-          onChange={() => setMode("duration")}
+          checked={mode === "magnitude"}
+          onChange={() => setMode("magnitude")}
         />
         <Radio
           name={MODE_GROUP_NAME}

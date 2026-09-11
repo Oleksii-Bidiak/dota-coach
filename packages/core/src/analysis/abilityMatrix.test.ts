@@ -33,9 +33,9 @@ function row(over: Partial<AbilityMatrixRow>): AbilityMatrixRow {
     sourceHeroId: 69,
     cells: { self: {}, ally: {}, enemy: {} },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 0, magnitude: undefined },
     },
     ...over,
   };
@@ -46,17 +46,17 @@ describe("abilityMatrixCellAt (07.1-06.5 Task 1)", () => {
     const r = row({
       cells: {
         self: {},
-        ally: { "8": { count: 2, totalSeconds: 10 } },
-        enemy: { "31": { count: 1, totalSeconds: 3 } },
+        ally: { "8": { count: 2, magnitude: 10 } },
+        enemy: { "31": { count: 1, magnitude: 3 } },
       },
     });
 
     expect(abilityMatrixCellAt(r, 8)).toEqual({
-      cell: { count: 2, totalSeconds: 10 },
+      cell: { count: 2, magnitude: 10 },
       relation: "ally",
     });
     expect(abilityMatrixCellAt(r, 31)).toEqual({
-      cell: { count: 1, totalSeconds: 3 },
+      cell: { count: 1, magnitude: 3 },
       relation: "enemy",
     });
     expect(abilityMatrixCellAt(r, 99)).toBeUndefined();
@@ -66,18 +66,18 @@ describe("abilityMatrixCellAt (07.1-06.5 Task 1)", () => {
     const pathological = row({
       cells: {
         self: {},
-        ally: { "8": { count: 1, totalSeconds: 1 } },
-        enemy: { "8": { count: 9, totalSeconds: 99 } },
+        ally: { "8": { count: 1, magnitude: 1 } },
+        enemy: { "8": { count: 9, magnitude: 99 } },
       },
     });
 
     expect(abilityMatrixCellAt(pathological, 8)).toEqual({
-      cell: { count: 1, totalSeconds: 1 },
+      cell: { count: 1, magnitude: 1 },
       relation: "ally",
     });
     // Determinism: the same input yields the same answer on a second call.
     expect(abilityMatrixCellAt(pathological, 8)).toEqual({
-      cell: { count: 1, totalSeconds: 1 },
+      cell: { count: 1, magnitude: 1 },
       relation: "ally",
     });
   });
@@ -87,27 +87,27 @@ describe("abilityMatrixRowTotal (07.1-06.5 Task 1)", () => {
   it("returns an absent seconds total when all three blocks lack one, and sums count regardless", () => {
     const r = row({
       totals: {
-        self: { count: 1, totalSeconds: undefined },
-        ally: { count: 2, totalSeconds: undefined },
-        enemy: { count: 3, totalSeconds: undefined },
+        self: { count: 1, magnitude: undefined },
+        ally: { count: 2, magnitude: undefined },
+        enemy: { count: 3, magnitude: undefined },
       },
     });
 
     expect(abilityMatrixRowTotal(r)).toEqual({
       count: 6,
-      totalSeconds: undefined,
+      magnitude: undefined,
     });
   });
 
   it("sums the seconds that ARE present when at least one block has one, and sums count regardless", () => {
     const r = row({
       totals: {
-        self: { count: 1, totalSeconds: 5 },
-        ally: { count: 2, totalSeconds: undefined },
-        enemy: { count: 3, totalSeconds: 7 },
+        self: { count: 1, magnitude: 5 },
+        ally: { count: 2, magnitude: undefined },
+        enemy: { count: 3, magnitude: 7 },
       },
     });
 
-    expect(abilityMatrixRowTotal(r)).toEqual({ count: 6, totalSeconds: 12 });
+    expect(abilityMatrixRowTotal(r)).toEqual({ count: 6, magnitude: 12 });
   });
 });

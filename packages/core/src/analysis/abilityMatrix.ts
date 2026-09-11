@@ -31,29 +31,32 @@
  */
 
 import type { CoveragePair } from "./coveragePair";
-
-/** Who applied the effect, relative to who bears it — D-04's structural axis. */
-export type CasterRelation = "self" | "ally" | "enemy";
+import type { CasterRelation, MatrixCell, MatrixRow } from "./matrixRow";
 
 /**
- * One (ability, hero, relation) cell. `count` is how many `add` entries
- * landed here; `totalSeconds` is the summed length of every span that
- * closed (a `remove` with a paired `add`) — OPTIONAL and absent when no span
- * ever closed. Absence is never a zero (`1.5 D-15`'s convention, carried
- * forward): a cell with a count but no closed span must render `—` for its
- * duration, not `0`.
+ * `CasterRelation` and `MatrixCell` moved to `matrixRow.ts` in 07.1-07 Task 2
+ * — «Шкода» renders the same form over the damage stream, and a cell field
+ * named `totalSeconds` would have been a lie there. They are re-exported
+ * here because this module was their home for the whole of 07.1-01…06.7 and
+ * every reader of that history looks for them at this path; `index.ts`
+ * exports `matrixRow.ts` as well, so both spellings resolve to one type.
+ *
+ * What did NOT move is {@link casterRelation}, the classifier — it stays the
+ * one function allowed to decide what «ally» means, on any stream.
+ *
+ * On the modifier stream a cell's `magnitude` is the summed length of every
+ * span that CLOSED (a `remove` with a paired `add`), absent when no span ever
+ * closed — which is the case the shared type's «absence is never a zero»
+ * rule exists for.
  */
-export interface AbilityMatrixCell {
-  count: number;
-  totalSeconds?: number;
-}
+export type { CasterRelation, MatrixCell };
 
 /**
  * One (ability, caster) PAIR's row across all ten heroes, split into the
  * three relation blocks (07.1-06.2 Task 1, criterion C-2 — the founder's own
  * finding on 2026-09-05 that the shipped screen named who BORE an effect and
  * a relation class, and never who APPLIED it). `cells` is keyed
- * `Record<CasterRelation, Record<string, AbilityMatrixCell>>` and the inner
+ * `Record<CasterRelation, Record<string, MatrixCell>>` and the inner
  * key is `String(bearerHeroId)` — DELIBERATELY a string, never a numeric
  * object key: JSON has no numeric object keys, so a numeric in-memory key
  * would mean the in-memory shape and the wire shape differ, and a test
@@ -69,14 +72,14 @@ export interface AbilityMatrixCell {
  * cover the screen stayed green.
  *
  * **Two alternatives were rejected, and why.** A per-caster breakdown nested
- * INSIDE a cell (`AbilityMatrixCell` gaining a `bySource` map) would have
+ * INSIDE a cell (`MatrixCell` gaining a `bySource` map) would have
  * kept one row per ability, but it puts the caster one level down inside a
  * cell the reader must already have found — the opposite of what a reader
  * scanning for «хто це зробив» needs. A fourth key on `cells` (alongside
  * self/ally/enemy) would have conflated the CLASSIFICATION axis (D-04, which
  * relation this cell belongs to) with the IDENTITY axis (which hero cast the
  * whole row) — two different questions with two different cardinalities.
- * Putting `sourceHeroId` on the ROW keeps `AbilityMatrixCell` and `cells`
+ * Putting `sourceHeroId` on the ROW keeps `MatrixCell` and `cells`
  * byte-identical, so `abilityRowBreakdown` and every cell lookup in the
  * renderer are untouched, and it puts the caster where a reader needs it —
  * on the line, beside the ability name.
@@ -86,15 +89,19 @@ export interface AbilityMatrixCell {
  * directly, never recomputed client-side (`.claude/rules/analysis-quality.md`:
  * the renderer computes nothing).
  */
-export interface AbilityMatrixRow {
-  /** The datafeed key exactly as it came off the wire — never a display name (D-03 lands the name/icon lookup in 07.1-02). */
-  abilityKey: string;
-  /** The hero who APPLIED this row's effect — the second half of the row's identity (07.1-06.2 Task 1, criterion C-2). Always a roster member; never the bearer's own id unless this is a genuine self-cast. */
-  sourceHeroId: number;
-  /** From {@link disableKind} (`disableIntervals.ts`), when this ability's `add` carries a disable flag — `stun` / `root` / `silence` / `motion`. Absent for an ordinary buff. */
+export interface AbilityMatrixRow extends MatrixRow {
+  /**
+   * From {@link disableKind} (`disableIntervals.ts`), when this ability's
+   * `add` carries a disable flag — `stun` / `root` / `silence` / `motion`.
+   * Absent for an ordinary buff.
+   *
+   * **The one member this stream adds, and the reason `MatrixRow` is a base
+   * rather than an alias** (07.1-07 Task 2). A damage row has no disable
+   * kind and never will; giving the shared row a field one stream can never
+   * populate would make every damage fixture describe a state its finder
+   * cannot produce.
+   */
   disableKind?: string;
-  cells: Record<CasterRelation, Record<string, AbilityMatrixCell>>;
-  totals: Record<CasterRelation, AbilityMatrixCell>;
 }
 
 /**
@@ -151,7 +158,7 @@ export function casterRelation(
 
 /** {@link abilityMatrixCellAt}'s result — the cell together with the block it was found in, so a caller never has to re-derive the relation from a lookup that already knows it. */
 export interface AbilityMatrixCellLookup {
-  readonly cell: AbilityMatrixCell;
+  readonly cell: MatrixCell;
   readonly relation: CasterRelation;
 }
 
@@ -201,7 +208,7 @@ export function abilityMatrixCellAt(
  * totals.enemy` because the three blocks partition the row's cells (see
  * {@link abilityMatrixCellAt}'s own measurement).
  *
- * `count` sums unconditionally — it is never optional. `totalSeconds` is the
+ * `count` sums unconditionally — it is never optional. `magnitude` is the
  * part to get right: optional in, optional out, **never coerced through
  * zero**. This is a DISPLAY total, not an ordering key — contrast
  * `effectMatrix.ts`'s own `orderingSeconds`, which deliberately treats an
@@ -211,18 +218,16 @@ export function abilityMatrixCellAt(
  * block with a count and no closed span contributes to the count and not to
  * the seconds.
  */
-export function abilityMatrixRowTotal(
-  row: AbilityMatrixRow,
-): AbilityMatrixCell {
+export function abilityMatrixRowTotal(row: AbilityMatrixRow): MatrixCell {
   const blocks: readonly CasterRelation[] = ["self", "ally", "enemy"];
   let count = 0;
-  let totalSeconds: number | undefined;
+  let magnitude: number | undefined;
   for (const relation of blocks) {
     const block = row.totals[relation];
     count += block.count;
-    if (block.totalSeconds !== undefined) {
-      totalSeconds = (totalSeconds ?? 0) + block.totalSeconds;
+    if (block.magnitude !== undefined) {
+      magnitude = (magnitude ?? 0) + block.magnitude;
     }
   }
-  return { count, totalSeconds };
+  return { count, magnitude };
 }

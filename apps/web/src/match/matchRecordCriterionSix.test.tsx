@@ -212,14 +212,14 @@ const effectsMatrix: api.AbilityMatrix = emptyAbilityMatrix({
       // would split it into a second row keyed on the killer's own hero id.
       sourceHeroId: VIEWER_HERO_ID,
       cells: {
-        self: { [String(VIEWER_HERO_ID)]: { count: 1, totalSeconds: 4 } },
+        self: { [String(VIEWER_HERO_ID)]: { count: 1, magnitude: 4 } },
         ally: {},
-        enemy: { [String(VIEWER_HERO_ID)]: { count: 1, totalSeconds: 2 } },
+        enemy: { [String(VIEWER_HERO_ID)]: { count: 1, magnitude: 2 } },
       },
       totals: {
-        self: { count: 1, totalSeconds: 4 },
-        ally: { count: 0, totalSeconds: undefined },
-        enemy: { count: 1, totalSeconds: 2 },
+        self: { count: 1, magnitude: 4 },
+        ally: { count: 0, magnitude: undefined },
+        enemy: { count: 1, magnitude: 2 },
       },
     },
   ],

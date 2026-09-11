@@ -32,13 +32,13 @@ const LABELS: AbilityMatrixLabels = {
   enemy: ui.uk.abilityMatrixEnemyHeading,
   lensEmpty: (name) => ui.uk.abilityMatrixLensEmpty(name, PANEL_HEADING),
   heroName,
-  seconds: ui.uk.abilityMatrixDurationValue,
+  magnitude: ui.uk.abilityMatrixDurationValue,
   count: ui.uk.abilityMatrixCountValue,
-  durationUnit: ui.uk.abilityMatrixDurationUnit,
+  magnitudeUnit: ui.uk.abilityMatrixDurationUnit,
   countUnit: ui.uk.abilityMatrixCountUnit,
   expandLabel: ui.uk.abilityMatrixExpandLabel,
   breakdownLabel: ui.uk.abilityMatrixBreakdownLabel,
-  secondsColumn: ui.uk.abilityMatrixSecondsColumn,
+  magnitudeColumn: ui.uk.abilityMatrixSecondsColumn,
   countColumn: ui.uk.abilityMatrixCountColumn,
   breakdownTargetColumn: ui.uk.abilityMatrixBreakdownTargetColumn,
   shareColumn: ui.uk.abilityMatrixShareColumn,
@@ -49,11 +49,11 @@ const LABELS: AbilityMatrixLabels = {
 function row(
   abilityKey: string,
   sourceHeroId: number,
-  enemy: Record<string, { count: number; totalSeconds?: number }>,
+  enemy: Record<string, { count: number; magnitude?: number }>,
 ): AbilityMatrixRow {
   const count = Object.values(enemy).reduce((sum, c) => sum + c.count, 0);
-  const totalSeconds = Object.values(enemy).reduce(
-    (sum, c) => sum + (c.totalSeconds ?? 0),
+  const magnitude = Object.values(enemy).reduce(
+    (sum, c) => sum + (c.magnitude ?? 0),
     0,
   );
   return {
@@ -61,9 +61,9 @@ function row(
     sourceHeroId,
     cells: { self: {}, ally: {}, enemy },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count, totalSeconds },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count, magnitude },
     },
   };
 }
@@ -87,7 +87,7 @@ function renderCards(
       rows={rows}
       heroIds={HERO_IDS}
       labels={LABELS}
-      mode="duration"
+      mode="magnitude"
       lens={{ heroId, direction }}
       panel={WHOLE_MATRIX}
     />,
@@ -113,8 +113,8 @@ describe("AbilityMatrixCards — the phone's shape (07.1-06.6, founder ruling 20
     // under two of the ten hero columns). The cards are the same rows in the
     // same order — a different shape, never a different dataset.
     renderCards([
-      row("doom_bringer_doom", 14, { "8": { count: 1, totalSeconds: 4 } }),
-      row("item_blade_mail", 14, { "31": { count: 1, totalSeconds: 12 } }),
+      row("doom_bringer_doom", 14, { "8": { count: 1, magnitude: 4 } }),
+      row("item_blade_mail", 14, { "31": { count: 1, magnitude: 12 } }),
     ]);
 
     // Blade Mail (12s) outranks Doom (4s), exactly as the lens orders them.
@@ -133,8 +133,8 @@ describe("AbilityMatrixCards — the phone's shape (07.1-06.6, founder ruling 20
     // collision. Hero 8 is the bearer of both.
     renderCards(
       [
-        row("item_blade_mail", 14, { "8": { count: 1, totalSeconds: 12 } }),
-        row("item_blade_mail", 31, { "8": { count: 1, totalSeconds: 6 } }),
+        row("item_blade_mail", 14, { "8": { count: 1, magnitude: 12 } }),
+        row("item_blade_mail", 31, { "8": { count: 1, magnitude: 6 } }),
       ],
       8,
       "as-bearer",
@@ -163,8 +163,8 @@ describe("AbilityMatrixCards — the phone's shape (07.1-06.6, founder ruling 20
   it("keeps the percentage audible while not painting it — 358px does not hold four fields, but a reader loses nothing", () => {
     renderCards([
       row("doom_bringer_doom", 14, {
-        "8": { count: 1, totalSeconds: 12 },
-        "31": { count: 1, totalSeconds: 4 },
+        "8": { count: 1, magnitude: 12 },
+        "31": { count: 1, magnitude: 4 },
       }),
     ]);
 
@@ -198,13 +198,13 @@ describe("AbilityMatrixCards — a card is inside a panel, and a panel is a SCOP
     sourceHeroId: 14,
     cells: {
       self: {},
-      ally: { "8": { count: 1, totalSeconds: 5 } },
-      enemy: { "31": { count: 1, totalSeconds: 9 } },
+      ally: { "8": { count: 1, magnitude: 5 } },
+      enemy: { "31": { count: 1, magnitude: 9 } },
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 1, totalSeconds: 5 },
-      enemy: { count: 1, totalSeconds: 9 },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 1, magnitude: 5 },
+      enemy: { count: 1, magnitude: 9 },
     },
   };
 
@@ -214,7 +214,7 @@ describe("AbilityMatrixCards — a card is inside a panel, and a panel is a SCOP
         rows={[SPLIT_ROW]}
         heroIds={HERO_IDS}
         labels={LABELS}
-        mode="duration"
+        mode="magnitude"
         lens={{ heroId: 14, direction: "as-caster" }}
         panel={{
           heading: PANEL_HEADING,

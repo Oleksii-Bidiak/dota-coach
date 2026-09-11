@@ -18,6 +18,14 @@ import abilityRowBreakdownSource from "./abilityRowBreakdown.ts?raw";
 // polarity field, and decides only which rows to render, never a direction
 // verdict.
 import abilityMatrixLensSource from "./abilityMatrixLens.ts?raw";
+// 07.1-07 Task 2 — the fence GAINS a fifth core module, and this one is not
+// an extension of the fence so much as a REPAIR of it: `CasterRelation` and
+// the cell type MOVED out of the fenced `abilityMatrix.ts` into this new
+// shared module, so a polarity field added to the cell both streams read
+// would have slipped past a fence that never opened the file it now lives
+// in. That is `unverifiedFence.test.ts`'s own lesson arriving a second
+// time, which is why it is repaired in the commit that caused it.
+import matrixRowSource from "./matrixRow.ts?raw";
 // The renderer's own text — `unverifiedFence.test.ts` taught this repo that
 // a fence scoped to ONE file's text does not protect a second file
 // (07.1-RESEARCH.md § Traps, item 2): a polarity field or a valenced tone
@@ -138,6 +146,7 @@ describe("the polarity fence — packages/core (D-05, ROADMAP criterion 3)", () 
     "abilityMatrix.ts": stripComments(abilityMatrixSource),
     "abilityRowBreakdown.ts": stripComments(abilityRowBreakdownSource),
     "abilityMatrixLens.ts": stripComments(abilityMatrixLensSource),
+    "matrixRow.ts": stripComments(matrixRowSource),
   };
 
   for (const [name, code] of Object.entries(modules)) {

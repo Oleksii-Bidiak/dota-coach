@@ -89,7 +89,7 @@ export interface AbilityMatrixRelationSplit {
 /**
  * Seconds, for ordering.
  *
- * `totalSeconds` is optional on a cell: a block with a count but no closed
+ * `magnitude` is optional on a cell: a block with a count but no closed
  * span has none, and `abilityMatrixRowTotal` keeps that absence so a display
  * can print an em dash instead of a fake `0.0 с`. A RANKING cannot carry an
  * absence — it needs a comparable number — so an unclosed span contributes
@@ -148,7 +148,7 @@ export function abilityMatrixStandings(
       if (applied.has(row.sourceHeroId)) {
         applied.set(
           row.sourceHeroId,
-          (applied.get(row.sourceHeroId) ?? 0) + seconds(block.totalSeconds),
+          (applied.get(row.sourceHeroId) ?? 0) + seconds(block.magnitude),
         );
         appliedCasts.set(
           row.sourceHeroId,
@@ -163,7 +163,7 @@ export function abilityMatrixStandings(
         if (!received.has(bearerId)) continue;
         received.set(
           bearerId,
-          (received.get(bearerId) ?? 0) + seconds(cell.totalSeconds),
+          (received.get(bearerId) ?? 0) + seconds(cell.magnitude),
         );
         receivedCasts.set(
           bearerId,
@@ -211,13 +211,13 @@ export function abilityMatrixRelationSplit(
 
     if (row.sourceHeroId === heroId) {
       for (const relation of ALL) {
-        parts[relation] += seconds(row.totals[relation].totalSeconds);
+        parts[relation] += seconds(row.totals[relation].magnitude);
       }
     }
 
     for (const relation of OTHERS) {
       const cell = row.cells[relation][String(heroId)];
-      if (cell !== undefined) received += seconds(cell.totalSeconds);
+      if (cell !== undefined) received += seconds(cell.magnitude);
     }
   }
 
@@ -231,7 +231,7 @@ export function abilityMatrixRelationSplit(
 /**
  * A row's own total under one reading — the number a panel's «усього» column
  * prints. Delegates to {@link abilityMatrixRowTotal} so display semantics
- * (an absent `totalSeconds` stays absent) are decided in exactly one place.
+ * (an absent `magnitude` stays absent) are decided in exactly one place.
  */
 export function abilityMatrixRowTotalUnder(
   row: AbilityMatrixRow,
@@ -239,5 +239,5 @@ export function abilityMatrixRowTotalUnder(
 ) {
   return countsUnder(row, reading)
     ? abilityMatrixRowTotal(row)
-    : { count: 0, totalSeconds: undefined };
+    : { count: 0, magnitude: undefined };
 }

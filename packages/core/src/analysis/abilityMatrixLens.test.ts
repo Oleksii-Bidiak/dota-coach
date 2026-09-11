@@ -16,9 +16,9 @@ function row(
   return {
     cells: { self: {}, ally: {}, enemy: {} },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 0, magnitude: undefined },
     },
     ...over,
   };
@@ -30,7 +30,7 @@ function lens(
     direction: AbilityMatrixLens["direction"];
   },
 ): AbilityMatrixLens {
-  return { mode: "duration", ...over };
+  return { mode: "magnitude", ...over };
 }
 
 describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Task 1 shipped", () => {
@@ -41,13 +41,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 2, totalSeconds: 10 } },
+          ally: { "8": { count: 2, magnitude: 10 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 2, totalSeconds: 10 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 2, magnitude: 10 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -58,12 +58,12 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         cells: {
           self: {},
           ally: {},
-          enemy: { "9": { count: 1, totalSeconds: 3 } },
+          enemy: { "9": { count: 1, magnitude: 3 } },
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 0, totalSeconds: undefined },
-          enemy: { count: 1, totalSeconds: 3 },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 0, magnitude: undefined },
+          enemy: { count: 1, magnitude: 3 },
         },
       }),
       row({
@@ -72,13 +72,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 12,
         cells: {
           self: {},
-          ally: { "8": { count: 5, totalSeconds: 2 } },
+          ally: { "8": { count: 5, magnitude: 2 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 5, totalSeconds: 2 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 5, magnitude: 2 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
@@ -98,13 +98,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 2, totalSeconds: 10 } },
+          ally: { "8": { count: 2, magnitude: 10 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 2, totalSeconds: 10 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 2, magnitude: 10 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -115,12 +115,12 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         cells: {
           self: {},
           ally: {},
-          enemy: { "8": { count: 1, totalSeconds: 4 } },
+          enemy: { "8": { count: 1, magnitude: 4 } },
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 0, totalSeconds: undefined },
-          enemy: { count: 1, totalSeconds: 4 },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 0, magnitude: undefined },
+          enemy: { count: 1, magnitude: 4 },
         },
       }),
       row({
@@ -129,13 +129,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 13,
         cells: {
           self: {},
-          ally: { "9": { count: 1, totalSeconds: 4 } },
+          ally: { "9": { count: 1, magnitude: 4 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 4 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 4 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
@@ -157,13 +157,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 2 } },
+          ally: { "8": { count: 1, magnitude: 2 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 2 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 2 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -173,13 +173,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "9": { count: 1, totalSeconds: 5 } },
-          enemy: { "31": { count: 1, totalSeconds: 9 } },
+          ally: { "9": { count: 1, magnitude: 5 } },
+          enemy: { "31": { count: 1, magnitude: 9 } },
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 1, totalSeconds: 9 },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 1, magnitude: 9 },
         },
       }),
     ];
@@ -199,13 +199,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 2 } },
+          ally: { "8": { count: 1, magnitude: 2 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 2 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 2 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -215,12 +215,12 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         cells: {
           self: {},
           ally: {},
-          enemy: { "8": { count: 1, totalSeconds: 20 } },
+          enemy: { "8": { count: 1, magnitude: 20 } },
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 0, totalSeconds: undefined },
-          enemy: { count: 1, totalSeconds: 20 },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 0, magnitude: undefined },
+          enemy: { count: 1, magnitude: 20 },
         },
       }),
     ];
@@ -243,13 +243,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 10 } },
+          ally: { "8": { count: 1, magnitude: 10 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 10 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 10 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -257,20 +257,20 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "9": { count: 5, totalSeconds: 1 } },
+          ally: { "9": { count: 5, magnitude: 1 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 5, totalSeconds: 1 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 5, magnitude: 1 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
 
     const byDuration = selectAbilityMatrixRows(
       rows,
-      lens({ heroId: 11, direction: "as-caster", mode: "duration" }),
+      lens({ heroId: 11, direction: "as-caster", mode: "magnitude" }),
     );
     const byCount = selectAbilityMatrixRows(
       rows,
@@ -294,13 +294,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 3, totalSeconds: undefined } },
+          ally: { "8": { count: 3, magnitude: undefined } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 3, totalSeconds: undefined },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 3, magnitude: undefined },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -308,20 +308,20 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "9": { count: 1, totalSeconds: 1 } },
+          ally: { "9": { count: 1, magnitude: 1 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 1 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 1 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
 
     const result = selectAbilityMatrixRows(
       rows,
-      lens({ heroId: 11, direction: "as-caster", mode: "duration" }),
+      lens({ heroId: 11, direction: "as-caster", mode: "magnitude" }),
     );
 
     // A duration of 1 second is small — the absent row must still sort
@@ -339,13 +339,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 30,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -353,20 +353,20 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 99,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
 
     const result = selectAbilityMatrixRows(
       rows,
-      lens({ heroId: 8, direction: "as-bearer", mode: "duration" }),
+      lens({ heroId: 8, direction: "as-bearer", mode: "magnitude" }),
     );
 
     expect(result.map((r) => r.abilityKey)).toEqual(["a_ability", "z_ability"]);
@@ -379,13 +379,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 30,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -393,20 +393,20 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 10,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
 
     const result = selectAbilityMatrixRows(
       rows,
-      lens({ heroId: 8, direction: "as-bearer", mode: "duration" }),
+      lens({ heroId: 8, direction: "as-bearer", mode: "magnitude" }),
     );
 
     expect(result.map((r) => r.sourceHeroId)).toEqual([10, 30]);
@@ -419,13 +419,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
@@ -458,13 +458,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 11,
         cells: {
           self: {},
-          ally: { "8": { count: 1, totalSeconds: 5 } },
+          ally: { "8": { count: 1, magnitude: 5 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 5 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 5 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
       row({
@@ -473,13 +473,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
         sourceHeroId: 12,
         cells: {
           self: {},
-          ally: { "11": { count: 1, totalSeconds: 4 } },
+          ally: { "11": { count: 1, magnitude: 4 } },
           enemy: {},
         },
         totals: {
-          self: { count: 0, totalSeconds: undefined },
-          ally: { count: 1, totalSeconds: 4 },
-          enemy: { count: 0, totalSeconds: undefined },
+          self: { count: 0, magnitude: undefined },
+          ally: { count: 1, magnitude: 4 },
+          enemy: { count: 0, magnitude: undefined },
         },
       }),
     ];
@@ -506,13 +506,13 @@ describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Tas
       sourceHeroId: 11,
       cells: {
         self: {},
-        ally: { "8": { count: 1, totalSeconds: 5 } },
-        enemy: { "31": { count: 1, totalSeconds: 9 } },
+        ally: { "8": { count: 1, magnitude: 5 } },
+        enemy: { "31": { count: 1, magnitude: 9 } },
       },
       totals: {
-        self: { count: 0, totalSeconds: undefined },
-        ally: { count: 1, totalSeconds: 5 },
-        enemy: { count: 1, totalSeconds: 9 },
+        self: { count: 0, magnitude: undefined },
+        ally: { count: 1, magnitude: 5 },
+        enemy: { count: 1, magnitude: 9 },
       },
     });
     const rows: AbilityMatrixRow[] = [splitRow];
@@ -544,14 +544,14 @@ describe("selectAbilityMatrixRows — the relation scope (07.1-06.7, Wave 6.11)"
     abilityKey: "doom_bringer_devour",
     sourceHeroId: 69,
     cells: {
-      self: { "69": { count: 1, totalSeconds: 1980 } },
+      self: { "69": { count: 1, magnitude: 1980 } },
       ally: {},
       enemy: {},
     },
     totals: {
-      self: { count: 1, totalSeconds: 1980 },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 1, magnitude: 1980 },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 0, magnitude: undefined },
     },
   });
   const infernal = row({
@@ -560,26 +560,26 @@ describe("selectAbilityMatrixRows — the relation scope (07.1-06.7, Wave 6.11)"
     cells: {
       self: {},
       ally: {},
-      enemy: { "11": { count: 2, totalSeconds: 90.3 } },
+      enemy: { "11": { count: 2, magnitude: 90.3 } },
     },
     totals: {
-      self: { count: 0, totalSeconds: undefined },
-      ally: { count: 0, totalSeconds: undefined },
-      enemy: { count: 2, totalSeconds: 90.3 },
+      self: { count: 0, magnitude: undefined },
+      ally: { count: 0, magnitude: undefined },
+      enemy: { count: 2, magnitude: 90.3 },
     },
   });
   const drum = row({
     abilityKey: "item_ancient_janggo",
     sourceHeroId: 69,
     cells: {
-      self: { "69": { count: 1, totalSeconds: 1525.4 } },
-      ally: { "25": { count: 1, totalSeconds: 472.5 } },
+      self: { "69": { count: 1, magnitude: 1525.4 } },
+      ally: { "25": { count: 1, magnitude: 472.5 } },
       enemy: {},
     },
     totals: {
-      self: { count: 1, totalSeconds: 1525.4 },
-      ally: { count: 1, totalSeconds: 472.5 },
-      enemy: { count: 0, totalSeconds: undefined },
+      self: { count: 1, magnitude: 1525.4 },
+      ally: { count: 1, magnitude: 472.5 },
+      enemy: { count: 0, magnitude: undefined },
     },
   });
   const rows = [devour, infernal, drum];

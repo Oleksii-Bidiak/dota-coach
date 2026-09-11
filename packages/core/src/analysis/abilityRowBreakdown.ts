@@ -1,9 +1,6 @@
 import { abilityMatrixCellAt, abilityMatrixRowTotal } from "./abilityMatrix";
-import type {
-  AbilityMatrixCell,
-  AbilityMatrixRow,
-  CasterRelation,
-} from "./abilityMatrix";
+import { matrixCellValue, type MatrixMode } from "./matrixRow";
+import type { AbilityMatrixRow, CasterRelation } from "./abilityMatrix";
 
 /**
  * The per-target breakdown one accordion row expands into (07.1-06.1 Task 4,
@@ -31,27 +28,25 @@ import type {
  * out, no `node:*`, no DOM, no network.
  */
 
-/** D-02's toggle, restated locally — `packages/core` does not import `apps/web`'s own `AbilityMatrixMode`. */
-export type AbilityRowBreakdownMode = "duration" | "count";
+/**
+ * D-02's toggle. It was RESTATED here — «`packages/core` does not import
+ * `apps/web`'s own `AbilityMatrixMode`», which was true and is still true —
+ * until 07.1-07 Task 2 gave the union a home inside `packages/core` itself
+ * (`matrixRow.ts`). Re-exported rather than dropped: this name is on the
+ * module's published surface and every 07.1-06.x caller imports it from
+ * here.
+ */
+export type { MatrixMode };
 
 /** One target's share of the row's WHOLE-ROW total — never a percentage string, that is Task 5's job at display time. */
 export interface AbilityRowBreakdownEntry {
   readonly heroId: number;
   /** The relation this target's cell was found in — read back via `abilityMatrixCellAt`, never re-derived. A merged row's targets can carry different relations from each other. */
   readonly relation: CasterRelation;
-  /** The raw duration (seconds) or count, on `mode`'s own terms. */
+  /** The raw magnitude or count, on `mode`'s own terms and in this stream's own unit. */
   readonly value: number;
   /** This entry's EXACT, unrounded share of the row's own whole-row total — `0` when that total is `0`, never a non-number. */
   readonly share: number;
-}
-
-/** Reads the field `mode` selects off a cell — `AbilityMatrixTable.tsx`'s own `cellValueFor`, restated here since this module must not import from `apps/web`. Absence is never a zero: a cell with no closed span in duration mode reads as no value, exactly like the table's own dash. */
-function valueFor(
-  cell: AbilityMatrixCell | undefined,
-  mode: AbilityRowBreakdownMode,
-): number | undefined {
-  if (cell === undefined) return undefined;
-  return mode === "duration" ? cell.totalSeconds : cell.count;
 }
 
 /**
@@ -72,16 +67,16 @@ function valueFor(
 export function abilityRowBreakdown(
   row: AbilityMatrixRow,
   heroIds: readonly number[],
-  mode: AbilityRowBreakdownMode,
+  mode: MatrixMode,
 ): readonly AbilityRowBreakdownEntry[] {
-  const total = valueFor(abilityMatrixRowTotal(row), mode) ?? 0;
+  const total = matrixCellValue(abilityMatrixRowTotal(row), mode) ?? 0;
   const divisor = total > 0 ? total : 1;
 
   const entries: AbilityRowBreakdownEntry[] = [];
   for (const heroId of heroIds) {
     const lookup = abilityMatrixCellAt(row, heroId);
     if (lookup === undefined) continue;
-    const value = valueFor(lookup.cell, mode);
+    const value = matrixCellValue(lookup.cell, mode);
     if (value === undefined) continue;
     entries.push({
       heroId,
@@ -114,7 +109,7 @@ export function abilityMatrixCellShare(
   row: AbilityMatrixRow,
   heroIds: readonly number[],
   heroId: number,
-  mode: AbilityRowBreakdownMode,
+  mode: MatrixMode,
 ): number | undefined {
   return abilityRowBreakdown(row, heroIds, mode).find(
     (entry) => entry.heroId === heroId,

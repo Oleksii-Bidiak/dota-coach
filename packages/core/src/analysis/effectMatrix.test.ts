@@ -103,17 +103,17 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
     }
 
     const selfRow = matrix.rows.find((row) => row.sourceHeroId === 10)!;
-    expect(selfRow.cells.self["10"]).toEqual({ count: 1, totalSeconds: 2 });
+    expect(selfRow.cells.self["10"]).toEqual({ count: 1, magnitude: 2 });
     expect(selfRow.cells.ally).toEqual({});
     expect(selfRow.cells.enemy).toEqual({});
 
     const allyRow = matrix.rows.find((row) => row.sourceHeroId === 11)!;
-    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, totalSeconds: 3 });
+    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, magnitude: 3 });
     expect(allyRow.cells.self).toEqual({});
     expect(allyRow.cells.enemy).toEqual({});
 
     const enemyRow = matrix.rows.find((row) => row.sourceHeroId === 12)!;
-    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, totalSeconds: 5 });
+    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, magnitude: 5 });
     expect(enemyRow.cells.self).toEqual({});
     expect(enemyRow.cells.ally).toEqual({});
   });
@@ -132,7 +132,7 @@ describe("summariseEffectMatrix (Phase 7.1, D-01/D-04/D-05/D-06)", () => {
 
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBeUndefined();
+    expect(cell.magnitude).toBeUndefined();
   });
 
   it("counts an illusion-borne add and puts it in NO cell, while the real hero's own add still appears", () => {
@@ -506,7 +506,7 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
     expect(explicitlyUndefined).toEqual(noArgAtAll);
     expect(noArgAtAll.rows[0]!.cells.self["10"]).toEqual({
       count: 1,
-      totalSeconds: 2,
+      magnitude: 2,
     });
     expect(noArgAtAll.population).toBe(1);
   });
@@ -534,7 +534,7 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
 
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBe(5);
+    expect(cell.magnitude).toBe(5);
   });
 
   it("count and duration agree about membership: a span entirely clipped away by the window contributes to neither", () => {
@@ -585,7 +585,7 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
 
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBe(2); // [8, 10] only
+    expect(cell.magnitude).toBe(2); // [8, 10] only
   });
 
   it("a boundary touch — the add lands exactly on the window's own end — yields zero seconds, never a negative one (the shared-instant convention)", () => {
@@ -612,9 +612,9 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     // The add itself is inside (inclusive), so it still counts — but the
     // span's overlap with the window is exactly zero, and a zero overlap
-    // never bumps `totalSeconds` above its initial `undefined`.
+    // never bumps `magnitude` above its initial `undefined`.
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBeUndefined();
+    expect(cell.magnitude).toBeUndefined();
   });
 
   it("an open-ended span (no remove anywhere) still earns a windowed duration, clipped to the window's own end — never guessed past it", () => {
@@ -634,7 +634,7 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
 
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBe(10); // [20, 30]
+    expect(cell.magnitude).toBe(10); // [20, 30]
   });
 
   it("an open-ended span outside the window is never opened at all — absent a window, its duration stays undefined forever, as before 07.1-04", () => {
@@ -652,7 +652,7 @@ describe("summariseEffectMatrix — the optional window (07.1-04, D-07, criterio
 
     const cell = matrix.rows[0]!.cells.ally["10"]!;
     expect(cell.count).toBe(1);
-    expect(cell.totalSeconds).toBeUndefined();
+    expect(cell.magnitude).toBeUndefined();
   });
 
   it("a window whose start is after its end excludes every add — no row, zero population", () => {
@@ -846,9 +846,9 @@ describe("summariseEffectMatrix — the row reshape (07.1-06.2 Task 1, criterion
 
     expect(matrix.rows).toHaveLength(2);
     const allyRow = matrix.rows.find((row) => row.sourceHeroId === 11)!;
-    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, totalSeconds: 10 });
+    expect(allyRow.cells.ally["10"]).toEqual({ count: 1, magnitude: 10 });
     const enemyRow = matrix.rows.find((row) => row.sourceHeroId === 12)!;
-    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, totalSeconds: 15 });
+    expect(enemyRow.cells.enemy["10"]).toEqual({ count: 1, magnitude: 15 });
   });
 
   it("the population and three-hole counters are unaffected by the row reshape — the same add entries land in the same four buckets, only grouped differently across rows", () => {

@@ -4,8 +4,10 @@ import {
   abilityMatrixScopedTotal,
   abilityRowBreakdown,
   displayNameForKey,
+  matrixCellValue,
   selectAbilityMatrixRows,
   type AbilityMatrixLensDirection,
+  type MatrixMode,
 } from "@dotacoach/core";
 import {
   DataTable,
@@ -14,11 +16,7 @@ import {
   type DataColumn,
   type DataTableExpansion,
 } from "@dotacoach/ui";
-import type {
-  AbilityMatrixCell,
-  AbilityMatrixRow,
-  CasterRelation,
-} from "../api";
+import type { AbilityMatrixRow, CasterRelation } from "../api";
 import { AbilityLabel } from "./AbilityIcon";
 import { HeroPortrait } from "./HeroPortrait";
 import { optionalNumeric } from "./dataTableHelpers";
@@ -93,8 +91,9 @@ import { optionalNumeric } from "./dataTableHelpers";
  * reader's own hero is marked, in the one panel that holds his side.
  *
  * **The `mode` prop (D-02) switches every cell — and the total column —
- * between the seconds total and the occurrence count for the SAME
- * `AbilityMatrixCell`.** Both numbers are already on the response this
+ * between the magnitude and the tally for the SAME `MatrixCell`** — seconds
+ * against casts on «Ефекти», damage against hits on «Шкода» (07.1-07 Task
+ * 2). Both numbers are already on the response this
  * component receives; the mode never triggers a fetch and this component
  * still computes nothing beyond picking which already-present field a
  * column reads. The toggle CONTROL itself lives one level up, in
@@ -106,8 +105,14 @@ import { optionalNumeric } from "./dataTableHelpers";
  * computes nothing).
  */
 
-/** D-02's toggle: which of `AbilityMatrixCell`'s two already-present fields a column reads. */
-export type AbilityMatrixMode = "duration" | "count";
+/**
+ * D-02's toggle: which of `MatrixCell`'s two already-present fields a column
+ * reads. Declared in `packages/core`'s `matrixRow.ts` since 07.1-07 Task 2 —
+ * the same union that `abilityRowBreakdown` and `selectAbilityMatrixRows`
+ * already take, so it can no longer drift from the functions it is passed to.
+ * Re-exported here because every 07.1-06.x caller imports it from this file.
+ */
+export type { MatrixMode };
 
 /** The selected hero and the reading direction (07.1-06.2 Task 2/3) — the mode is a sibling prop, not part of this shape, since it also governs cell formatting independent of the lens. */
 export interface AbilityMatrixTableLens {
@@ -132,21 +137,28 @@ export interface AbilityMatrixLabels {
    */
   lensEmpty: (heroName: string) => string;
   heroName: (heroId: number) => string;
-  seconds: (value: number) => string;
+  /**
+   * The cell's magnitude, formatted in THIS stream's own unit — seconds on
+   * «Ефекти», damage on «Шкода» (07.1-07 Task 2). The unit left the type and
+   * stayed here, in the labels the caller passes, which is where it always
+   * belonged: `MatrixCell.magnitude` is a number and the words for it are a
+   * display fact.
+   */
+  magnitude: (value: number) => string;
   count: (value: number) => string;
   /**
    * The list shape's two column headings (07.1-06.7). «На нього наклали» has
-   * no hero columns, so it shows seconds AND casts side by side rather than
-   * letting `mode` pick one — a row there is one caster's whole contribution
-   * and the two numbers answer different questions about it.
+   * no hero columns, so it shows the magnitude AND the tally side by side
+   * rather than letting `mode` pick one — a row there is one caster's whole
+   * contribution and the two numbers answer different questions about it.
    */
-  secondsColumn: string;
+  magnitudeColumn: string;
   countColumn: string;
   /** The disclosure table's own two remaining headings (07.1-06.7). */
   breakdownTargetColumn: string;
   shareColumn: string;
   /** The unit the cell stopped painting, spoken per cell (07.1-06.6) — see `RelationValue`'s own `unitLabel`. */
-  durationUnit: (value: number) => string;
+  magnitudeUnit: (value: number) => string;
   countUnit: (value: number) => string;
   /** 07.1-06.1 Task 4 — the row disclosure's accessible name, given the ability's resolved display name (or raw key) and, since 07.1-06.2 Task 3, the caster's resolved name — two rows can now share an ability and two disclosures with one accessible name are two controls a screen reader cannot tell apart. */
   expandLabel: (abilityName: string, casterName: string) => string;
@@ -212,7 +224,7 @@ export interface AbilityMatrixTableProps {
   rows: readonly AbilityMatrixRow[];
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
-  mode: AbilityMatrixMode;
+  mode: MatrixMode;
   lens: AbilityMatrixTableLens;
   panel: AbilityMatrixPanel;
 }
@@ -230,15 +242,6 @@ function headingForRelation(
     case "enemy":
       return labels.enemy;
   }
-}
-
-/** Reads the field `mode` selects off an already-computed cell — never recomputed, always presence-tested (`=== undefined`, never truthiness). */
-function cellValueFor(
-  cell: AbilityMatrixCell | undefined,
-  mode: AbilityMatrixMode,
-): number | undefined {
-  if (cell === undefined) return undefined;
-  return mode === "duration" ? cell.totalSeconds : cell.count;
 }
 
 /** The ability's resolved display name, falling back to the raw datafeed key — `AbilityLabel`'s own `displayNameForKey(...) ?? abilityKey` fallback, restated here for the disclosure's accessible name and the caster line. */
@@ -300,7 +303,7 @@ function AbilityRowLabel({
 /**
  * One panel's columns (07.1-06.7): either the ability, this side's hero
  * columns and the panel's own total, or — when the panel names no hero
- * columns — the ability, the seconds and the casts.
+ * columns — the ability, its magnitude and its tally.
  *
  * A hero column can no longer go through `optionalNumeric` alone: each cell
  * needs its own RELATION as well as its value, so this reads the cell
@@ -314,20 +317,20 @@ function AbilityRowLabel({
 function columnsFor(
   heroIds: readonly number[],
   labels: AbilityMatrixLabels,
-  mode: AbilityMatrixMode,
+  mode: MatrixMode,
   selectedHeroId: number,
   panel: AbilityMatrixPanel,
 ): DataColumn<AbilityMatrixRow>[] {
-  const format = mode === "duration" ? labels.seconds : labels.count;
+  const format = mode === "magnitude" ? labels.magnitude : labels.count;
 
-  const unit = mode === "duration" ? labels.durationUnit : labels.countUnit;
+  const unit = mode === "magnitude" ? labels.magnitudeUnit : labels.countUnit;
 
   // The LIST shape (07.1-06.7): «на нього наклали» has no hero columns,
-  // because the bearer is the lens and the caster is what changes. Seconds
-  // and casts both show — a row here is one caster's whole contribution, and
-  // the two numbers answer different questions about it.
+  // because the bearer is the lens and the caster is what changes. The
+  // magnitude and the tally both show — a row here is one caster's whole
+  // contribution, and the two numbers answer different questions about it.
   //
-  // The seconds column still speaks in the caster's RELATION, through the
+  // The magnitude column still speaks in the caster's RELATION, through the
   // same `RelationValue` a hero cell uses: this is the one panel where a
   // reader is looking at a mixed list — an ally's aura and an enemy's stun
   // land in it side by side — so the colour is the only thing separating
@@ -347,20 +350,20 @@ function columnsFor(
         ),
       },
       {
-        key: "seconds",
-        label: labels.secondsColumn,
+        key: "magnitude",
+        label: labels.magnitudeColumn,
         mono: true,
         align: "right",
         render: (row) => {
           const lookup = abilityMatrixCellAt(row, selectedHeroId);
-          const seconds = lookup?.cell.totalSeconds;
-          if (lookup === undefined || seconds === undefined) return null;
+          const magnitude = lookup?.cell.magnitude;
+          if (lookup === undefined || magnitude === undefined) return null;
           return (
             <RelationValue
               relation={lookup.relation}
-              valueLabel={labels.seconds(seconds)}
+              valueLabel={labels.magnitude(magnitude)}
               relationLabel={headingForRelation(labels, lookup.relation)}
-              unitLabel={labels.durationUnit(seconds)}
+              unitLabel={labels.magnitudeUnit(magnitude)}
             />
           );
         },
@@ -398,7 +401,7 @@ function columnsFor(
       render: (row) => {
         const lookup = abilityMatrixCellAt(row, heroId);
         if (lookup === undefined) return null;
-        const value = cellValueFor(lookup.cell, mode);
+        const value = matrixCellValue(lookup.cell, mode);
         // 07.1-06.6 — absence paints NOTHING. Half the cells of this grid carry
         // no value (386 non-empty of 890, measured on 8978267656), and six
         // dozen em dashes were the loudest thing on the screen while saying
@@ -434,7 +437,7 @@ function columnsFor(
       "total",
       labels.total,
       (row) =>
-        cellValueFor(abilityMatrixScopedTotal(row, panel.relations), mode),
+        matrixCellValue(abilityMatrixScopedTotal(row, panel.relations), mode),
       format,
     ),
   ];
@@ -456,10 +459,10 @@ function columnsFor(
 function expansionFor(
   heroIds: readonly number[],
   labels: AbilityMatrixLabels,
-  mode: AbilityMatrixMode,
+  mode: MatrixMode,
   panel: AbilityMatrixPanel,
 ): DataTableExpansion<AbilityMatrixRow> {
-  const format = mode === "duration" ? labels.seconds : labels.count;
+  const format = mode === "magnitude" ? labels.magnitude : labels.count;
   // 07.1-06.7 — the breakdown is scoped to the panel it opened inside, or a
   // row in the enemy panel would list the allies it also touched.
   const inPanel = (entry: { relation: CasterRelation }) =>
@@ -497,8 +500,10 @@ function expansionFor(
             columnLabels={{
               target: labels.breakdownTargetColumn,
               value:
-                mode === "duration" ? labels.secondsColumn : labels.countColumn,
-              count: mode === "duration" ? labels.countColumn : undefined,
+                mode === "magnitude"
+                  ? labels.magnitudeColumn
+                  : labels.countColumn,
+              count: mode === "magnitude" ? labels.countColumn : undefined,
               share: labels.shareColumn,
             }}
             rows={entries.map((entry) => ({
@@ -507,7 +512,7 @@ function expansionFor(
               shareLabel: labels.sharePercent(entry.share),
               valueLabel: format(entry.value),
               countLabel:
-                mode === "duration"
+                mode === "magnitude"
                   ? labels.count(casts.get(entry.heroId) ?? 0)
                   : undefined,
               share: entry.share,

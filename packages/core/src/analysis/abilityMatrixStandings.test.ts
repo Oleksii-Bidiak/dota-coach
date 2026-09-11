@@ -22,21 +22,21 @@ function row(
 ): AbilityMatrixRow {
   const cells = { self: {}, ally: {}, enemy: {} } as AbilityMatrixRow["cells"];
   const totals = {
-    self: { count: 0, totalSeconds: undefined },
-    ally: { count: 0, totalSeconds: undefined },
-    enemy: { count: 0, totalSeconds: undefined },
+    self: { count: 0, magnitude: undefined },
+    ally: { count: 0, magnitude: undefined },
+    enemy: { count: 0, magnitude: undefined },
   } as AbilityMatrixRow["totals"];
 
   for (const [relation, bearers] of Object.entries(blocks)) {
     const key = relation as "self" | "ally" | "enemy";
     let count = 0;
-    let totalSeconds: number | undefined;
+    let magnitude: number | undefined;
     for (const [bearerId, [casts, secs]] of Object.entries(bearers ?? {})) {
-      cells[key][bearerId] = { count: casts, totalSeconds: secs };
+      cells[key][bearerId] = { count: casts, magnitude: secs };
       count += casts;
-      totalSeconds = (totalSeconds ?? 0) + secs;
+      magnitude = (magnitude ?? 0) + secs;
     }
-    totals[key] = { count, totalSeconds };
+    totals[key] = { count, magnitude };
   }
 
   return { abilityKey, sourceHeroId, disableKind, cells, totals };
@@ -132,7 +132,7 @@ describe("abilityMatrixStandings", () => {
       ally: {},
       enemy: {},
     } as AbilityMatrixRow["cells"];
-    cells.enemy["11"] = { count: 3, totalSeconds: undefined };
+    cells.enemy["11"] = { count: 3, magnitude: undefined };
     const unclosed: AbilityMatrixRow = {
       abilityKey: "dust",
       sourceHeroId: 69,
@@ -140,7 +140,7 @@ describe("abilityMatrixStandings", () => {
       totals: {
         self: { count: 0 },
         ally: { count: 0 },
-        enemy: { count: 3, totalSeconds: undefined },
+        enemy: { count: 3, magnitude: undefined },
       },
     };
 
