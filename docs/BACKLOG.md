@@ -1970,6 +1970,38 @@ on drawing first.
       neither key is in any table we hold, and «it is probably a devoured
       creep» is an inference, not a measurement.
 
+**QUEUED 2026-09-11, after Phase 7.1 closed — three checks that are the
+founder's eye and nothing else's.** They were written into `07.1-06.7`, then
+carried into `07.1-07` Task 6, and have not been reported back across three
+sittings. They land here rather than in a fourth plan for a reason that is not
+impatience: **no test in this repository can answer them.** `apps/web` runs
+jsdom, which implements no CSS layout — `scrollWidth`/`clientWidth`/
+`offsetWidth` are hardcoded `0` regardless of styles
+(`apps/web/scripts/detail-form-width/measure.mjs`'s own module comment). A plan
+that keeps re-listing them is a plan that keeps promising an answer it has no
+instrument for.
+
+- [ ] **P1 · No sideways scroll at 1600, 1280 and 390** on the three detail
+      views. The page body must not scroll horizontally; a wide table scrolls
+      inside its own `overflow-x-auto`. The measurement that made the panels
+      STACK rather than sit side by side is re-runnable —
+      `node apps/web/scripts/detail-form-width/measure.mjs` — but it reads a
+      hand-built harness, not the app, and it was written for «Ефекти»'s rows.
+      «Шкода» (57–76 rows) and «Лікування» (33–39) are both SMALLER than the
+      145 it was calibrated on, so the expectation is that they fit with room
+      to spare. Expectation, not measurement: that is what this item is for.
+- [ ] **P1 · The pinned band holds while a longer table scrolls.** One
+      `position: sticky` box carries the detail tabs, the lens and the window
+      (founder ruling 2026-09-11). Two sticky rows at one offset land on top
+      of each other, which is why it is one box — and why it is worth one look
+      per screen rather than none.
+- [ ] **P2 · «Автоатака» and «Відновлення» read as rows, not as gaps.** Both
+      are OUR constants (`PLAIN_ATTACK`, `PLAIN_HEAL`) and both are the
+      biggest single line on most heroes: 34–57% of damage entries and
+      2,179–2,962 heal entries per match. Their labels and their
+      no-datafeed-key behaviour are tested; how they READ next to named
+      abilities is not testable and is the question.
+
 ## P1 — deploy-coupled (nothing here is runnable before the deploy)
 
 Everything else that lived here shipped on 2026-07-28. The

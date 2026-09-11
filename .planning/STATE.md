@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
-status: executing
-stopped_at: 07.1-07-PLAN.md WRITTEN 2026-09-11 and not executed. «Шкода» inherits the form «Ефекти» earned; its Task 1 measures the damage stream before building, and its Task 6 is a blocking-human checkpoint asking whether the second instance reads as the same screen. 07.1-08 «Лікування» is planned only after that answers
+status: complete
+stopped_at: Phase 07.1 COMPLETE 2026-09-11 — all 13 plans executed. Three matrices ship on one form («Ефекти», «Шкода», «Лікування»). Open, and named rather than closed: the three browser checks (no sideways scroll at 1600/1280/390, the pinned band holding, and the founder's own eye on «Автоатака») have not been reported back for three sittings, and are carried to docs/BACKLOG.md rather than into a fourth plan that cannot answer them — no test in this repo can, because jsdom implements no CSS layout
 last_updated: "2026-09-11T00:00:00.000Z"
 last_activity: 2026-09-11
-last_activity_desc: first canvas sitting shipped (five layout rulings, the match shell gained «Подробиці» and one pinned band), «Хіл» renamed «Лікування», and 07.1-07 «Шкода» planned
+last_activity_desc: Phase 07.1 closed — «Шкода» and «Лікування» took the form «Ефекти» earned, the rule of three was discharged into MatrixPanels, and both new streams were MEASURED before a form was imposed on them
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 96
-  completed_plans: 94
-  percent: 29
+  completed_plans: 96
+  percent: 33
 ---
 
 # Project State
@@ -27,11 +27,45 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
-Plan: 13 of 14 — 07.1-06.7 SHIPPED 2026-09-10 with its checkpoint answered; 07.1-07 «Шкода» PLANNED 2026-09-11, not executed
-Status: Wave 7 is PLANNED and ready to execute. `07.1-08` («Лікування») stays
-unplanned on purpose — it is written after 07.1-07 Task 6 answers whether the
-second instance of the form reads as the same screen.
+Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — **COMPLETE 2026-09-11**
+Plan: 13 of 13 — 07.1-07 «Шкода» and 07.1-08 «Лікування» both SHIPPED 2026-09-11
+Status: The phase's own Scope ruling (2026-09-04) committed three matrices on
+one page and all three ship. The blocking checkpoint that gated the last two
+waves was answered on the live screen: «загальна стилістика передалась.
+приймаю як робочий варіант. будемо добрацьовувати уже по потребі.»
+
+**What the last two waves added that was not planned, because it was measured
+first.** Both plans opened with a Task 1 that measures the stream before a
+form is imposed on it, and both measurements changed what got built:
+
+- «Шкода»: 57–76 rows against «Ефекти»'s 145, and a DENSER grid. The plain
+  attack is 34–57% of entries — not «~1 in 3» as the plan estimated — and
+  collapses to exactly 10 rows, one per hero. 4–8 rows per match span more
+  than one relation block, where the effects matrix measured 0. Self-damage
+  (Armlet 10,569 entries on one match) stays IN the matrix, so BOTH halves
+  reconcile per hero rather than the one the plan named.
+- «Лікування»: 33–39 rows. The enemy block counted **0 of ~24,000 entries**,
+  so this screen has TWO panels and says why with the count. Every
+  no-inflictor heal carrying a healer also carries `healFromRegen` — 12,301
+  of 12,301 — so `PLAIN_HEAL` is named «Відновлення» on a rate.
+
+**What is OPEN and is not closed by this phase being complete:**
+
+1. **The three browser checks.** No sideways scroll at 1600 / 1280 / 390, the
+   pinned band holding while a long table scrolls, and «Автоатака» reading as
+   a row rather than a gap. Carried for three sittings without an answer. No
+   test in this repository can settle them — jsdom implements no CSS layout
+   (`apps/web/scripts/detail-form-width/measure.mjs`'s own module comment) —
+   so they move to `docs/BACKLOG.md` rather than into a fourth plan.
+2. **Two computations parked in `packages/core` with their tests**, by the
+   founder's own rulings: `abilityMatrixStandings` («приховай», 2026-09-10)
+   and `abilityMatrixRelationSplit` («я просто не бачу цінності поки»,
+   2026-09-11). Neither reaches a screen; both hold a measurement that is the
+   reason its screen was ever offered.
+3. **Criterion 9 was re-written three times** and its current reading is the
+   grid alone. That is a settled reading, not an open question — recorded
+   here because three rewrites in two days is the shape of something still
+   being found.
 
 **2026-09-11 — THE FIRST CANVAS SITTING, AND THE SHELL CHANGED SHAPE.** Five
 layout questions were DRAWN on the canvas before anything was built (page
