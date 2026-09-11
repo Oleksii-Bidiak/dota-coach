@@ -33,7 +33,7 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the control-duration table and the criterion-5 label once the query succeeds", async () => {
+  it("no longer renders the declared-vs-actual section at all (founder, 2026-09-10)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({
         entries: [
@@ -54,16 +54,20 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
       <MatchEffectsView steamAccountId={1088267496} matchId={8879735392} />,
     );
 
-    const section = await screen.findByRole("region", {
-      name: "Ефекти: тривалості контролю, заявлено проти фактичного",
-    });
-    expect(within(section).getByText("Pudge")).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Подробиці про ефекти" });
+    // «Ефекти: тривалості контролю, заявлено проти фактичного» — «я раніше
+    // просив прибрати це». The entries are still in the response and
+    // `EffectsSection` is still a component; it is simply not mounted on
+    // this view any more, so reviving it is one line and nothing else that
+    // reads `entries` breaks.
     expect(
-      within(section).getByText("Суддя тривалості контролю"),
-    ).toBeInTheDocument();
+      screen.queryByRole("region", {
+        name: "Ефекти: тривалості контролю, заявлено проти фактичного",
+      }),
+    ).not.toBeInTheDocument();
   });
 
-  it("renders the ability x hero matrix section ABOVE the declared-vs-actual section, each addressed by its own accessible name (07.1-01)", async () => {
+  it("renders the ability x hero matrix section, addressed by its own accessible name (07.1-01)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       matchEffectsResponse({
         matrix: emptyAbilityMatrix({
@@ -100,16 +104,14 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
       <MatchEffectsView steamAccountId={1088267496} matchId={8879735392} />,
     );
 
-    // The exemplar was ADDED above the shipped table, never swapped for it —
-    // both landmarks must be reachable, each by its own name.
+    // 07.1-01 added the exemplar ABOVE the shipped declared-vs-actual table
+    // and this test asserted both landmarks plus their document order. The
+    // second landmark is gone (founder, 2026-09-10), so what survives is the
+    // half that was always the point: the matrix is a named landmark of its
+    // own and it renders the row by its HUMAN name.
     const matrixSection = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const declaredSection = screen.getByRole("region", {
-      name: "Ефекти: тривалості контролю, заявлено проти фактичного",
-    });
-    expect(matrixSection).toBeInTheDocument();
-    expect(declaredSection).toBeInTheDocument();
     // Addressed by its human name (07.1-02, D-03) — never the raw key,
     // never a hardcoded name string (07.1-RESEARCH.md Trap 8).
     const abilityName = displayNameForKey("drow_ranger_trueshot");
@@ -117,10 +119,5 @@ describe("MatchEffectsView (Phase 7, 07-08)", () => {
     expect(
       within(matrixSection).getAllByText(abilityName!).length,
     ).toBeGreaterThan(0);
-    // Document order: the matrix section precedes the declared/actual one.
-    expect(
-      matrixSection.compareDocumentPosition(declaredSection) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
   });
 });

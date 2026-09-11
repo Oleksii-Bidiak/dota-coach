@@ -62,37 +62,45 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("MatchTeamHeader (SPEC-0075 Phase 2 + SPEC-0077 fights)", () => {
-  it("renders the FULL chronology with fights folded in, signed for the owner's side", async () => {
+describe("MatchTeamHeader (SPEC-0075 Phase 2)", () => {
+  it("renders the four lines of context — result, kill score, duration, both lineups", async () => {
     vi.mocked(api.fetchTeamLayer).mockResolvedValue(teamLayerResponse());
     renderHeader();
 
-    // The founder's walkthrough word (2026-08-20): the room's chronology,
-    // identical, on his own match page — not a fights-only strip.
-    const chronology = await screen.findByRole("group", {
-      name: "Смерті героїв, усі десятеро",
-    });
-    // Viewer-first counts, viewer-signed swing — the door said radiant.
+    const team = await screen.findByRole("region", { name: "Командний шар" });
+    expect(within(team).getByText("Перемога Radiant")).toBeInTheDocument();
     expect(
-      within(chronology).getByText("1×1 смертей · свінг ≈+800"),
+      within(team).getByText(/Рахунок за вбивствами 20 : 15/),
     ).toBeInTheDocument();
-    // Member deaths in the fight's detail.
     expect(
-      within(chronology).getByText(/Lich.*від Juggernaut/),
+      within(within(team).getByRole("list", { name: "Radiant" })).getByText(
+        "Juggernaut",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(within(team).getByRole("list", { name: "Dire" })).getByText(
+        "Lich",
+      ),
     ).toBeInTheDocument();
   });
 
-  it("with zero fights the chronology still lists the plain deaths", async () => {
-    const response = teamLayerResponse();
-    response.teamLayer!.fights = [];
-    vi.mocked(api.fetchTeamLayer).mockResolvedValue(response);
+  it("does NOT render the death chronology — it sat above every view and cost a scroll on each", async () => {
+    vi.mocked(api.fetchTeamLayer).mockResolvedValue(teamLayerResponse());
     renderHeader();
 
-    const chronology = await screen.findByRole("group", {
-      name: "Смерті героїв, усі десятеро",
-    });
-    expect(within(chronology).getByText("Lich")).toBeInTheDocument();
-    expect(within(chronology).getByText("Juggernaut")).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Командний шар" });
+    // Founder, on the live screen, 2026-09-10: «розгортка по вбивствах також
+    // має бути прихованим, зараз тільки заважає, треба постійно скролити».
+    // This header rides above EVERY view of a match, so its axis pushed
+    // whichever view a reader actually opened below the fold.
+    //
+    // The chronology itself is NOT deleted — SPEC-0077's «повна хронологія і
+    // там» still holds in the room, where a reader goes for it on purpose.
+    // `RoomPage.test.tsx` is where that promise is asserted; this assertion
+    // is only about the one home it was taken out of.
+    expect(
+      screen.queryByRole("group", { name: "Смерті героїв, усі десятеро" }),
+    ).not.toBeInTheDocument();
   });
 
   it("stays quiet while loading and on error — context never blocks the report", async () => {

@@ -1,20 +1,23 @@
 import { EffectMatrixSection } from "../components/EffectMatrixSection";
-import { EffectsSection } from "../components/EffectsSection";
 import { useUiStrings } from "../i18n";
 
 /**
- * The match effects view (Phase 7, 07-08; Phase 7.1, 07.1-01). On
- * `MatchDamageView.tsx`'s shape: a labelled section, a lead paragraph, the
- * data sections below it.
+ * The match effects view (Phase 7, 07-08; Phase 7.1, 07.1-01).
  *
- * **The ability × hero matrix (07.1-01) is ADDED above the shipped
- * declared-vs-actual table, never swapped for it** — `EffectsSection` still
- * carries `1.5 D-12`'s declared-versus-actual comparison, which no criterion
- * of Phase 7.1 asks to remove.
+ * **`EffectsSection` — «Ефекти: тривалості контролю, заявлено проти
+ * фактичного» — is GONE from this view (founder, 2026-09-10: «я раніше
+ * просив прибрати це»).** It carried `1.5 D-12`'s declared-versus-actual
+ * comparison, and this file's own comment used to defend keeping it on the
+ * grounds that «no criterion of Phase 7.1 asks to remove it» — which was
+ * true and beside the point: the founder had asked, and a criterion is not
+ * the only thing that can settle what a screen shows. The section itself is
+ * not deleted; it is simply no longer mounted here, so nothing that reads it
+ * elsewhere breaks and reviving it is one line.
  *
- * Criterion 5's visible verdict label ships inside both sections — each
- * reads the SAME `unverified` flag off the one shared `/effects` response,
- * see their own doc comments.
+ * That leaves ONE section on this view — the ability × hero matrix — which
+ * is also why the window slider now lives inside it (07.1-06.7): the window
+ * only ever filtered `matrix`, never `entries`, so a page-wide slider above
+ * both was implying a scope it did not have.
  */
 export function MatchEffectsView({
   steamAccountId,
@@ -30,7 +33,6 @@ export function MatchEffectsView({
         {t.effectsViewLead}
       </p>
       <EffectMatrixSection steamAccountId={steamAccountId} matchId={matchId} />
-      <EffectsSection steamAccountId={steamAccountId} matchId={matchId} />
     </section>
   );
 }
