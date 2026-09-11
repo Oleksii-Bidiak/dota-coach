@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>07.1-06.7 — вимір форми деталі</title>
+    <style>
+      /* Real faces, real files — apps/web/public/fonts, copied verbatim. */
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 100 800;
+        src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2")
+          format("woff2");
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 100 800;
+        src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2")
+          format("woff2");
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      /* Resolved token values — packages/ui/src/theme.css */
+      :root {
+        --font-sans: "Inter", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        --text-copy-sm: 15px;
+        --text-copy-2xs: 13px;
+        --text-label-sm: 10px;
+        --tracking-label-sm: 0.14em;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: #0e0f11;
+        color: #e6e4df;
+      }
+
+      /* DataTable, rule="grid" (D-15): border + border-separate + spacing-px */
+      table.dc {
+        border: 1px solid #2a2c30;
+        border-collapse: separate;
+        border-spacing: 1px;
+        background: #2a2c30;
+        text-align: left;
+      }
+      table.dc.rows {
+        border: 0;
+        border-collapse: collapse;
+        background: transparent;
+      }
+      table.dc th {
+        padding: 10px 14px; /* py-2.5 px-3.5 */
+        font-family: var(--font-mono);
+        font-size: var(--text-label-sm);
+        line-height: 1.2;
+        font-weight: 400;
+        letter-spacing: var(--tracking-label-sm);
+        text-transform: uppercase;
+        background: #16181b;
+        color: #8b8d92;
+        text-align: left;
+      }
+      table.dc th.num {
+        text-align: right;
+      }
+      table.dc td {
+        padding: 10px 14px;
+        background: #16181b;
+        font-family: var(--font-sans);
+        font-size: var(--text-copy-sm);
+        line-height: 1.6;
+      }
+      table.dc td.num {
+        font-family: var(--font-mono);
+        font-size: var(--text-copy-2xs);
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      /* HeroPortrait — h-7 w-12 */
+      .hp {
+        display: inline-block;
+        height: 28px;
+        width: 48px;
+        flex: none;
+        border-radius: 2px;
+        background: #3b3f45;
+        vertical-align: middle;
+      }
+      /* AbilityIcon — h-6 w-6 flex-none */
+      .ai {
+        display: inline-block;
+        height: 24px;
+        width: 24px;
+        flex: none;
+        border-radius: 2px;
+        background: #4a4030;
+      }
+      /* AbilityRowLabel: flex items-center gap-2 + h-5 w-px divider */
+      .rowlabel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .divider {
+        height: 20px;
+        width: 1px;
+        flex: none;
+        background: #2a2c30;
+      }
+      .abilitylabel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      /* DataTable disclosure button — mr-1.5 inline-block w-3 font-mono */
+      .chev {
+        display: inline-block;
+        width: 12px;
+        margin-right: 6px;
+        font-family: var(--font-mono);
+        font-size: var(--text-copy-sm);
+        color: #8b8d92;
+      }
+      /* disableKind chip as drawn on the canvas */
+      .kind {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8b8d92;
+        white-space: nowrap;
+      }
+
+      /* The CANVAS artboard's own metrics — ThreePanels.dc.html draws a
+         smaller design system than the app ships: 26x15 portrait vs 48x28,
+         18px ability icon vs 24px, 13px name vs 15px, 8/10 padding vs
+         10/14. Measured separately so "does the drawing fit" and "does the
+         drawing fit AT THE APP'S DENSITY" are two answers, not one. */
+      .canvasmetrics table.dc th,
+      .canvasmetrics table.dc td {
+        padding: 8px 10px;
+      }
+      .canvasmetrics table.dc td {
+        font-size: 13px;
+      }
+      .canvasmetrics .hp {
+        height: 15px;
+        width: 26px;
+      }
+      .canvasmetrics .ai {
+        height: 18px;
+        width: 18px;
+      }
+      .canvasmetrics table.dc td.num {
+        font-size: 13px;
+      }
+
+      .probe {
+        width: min-content;
+      }
+      .band {
+        padding: 24px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="band"></div>
+    <script>
+      // ── Real content, match 8978267656, lens = Doom ────────────────────
+      // Ability names and panel membership read out of the canvas artboard
+      // ThreePanels.dc.html (drawn from the live figures in the 09-07 handoff).
+      const ENEMY_HEROES = [
+        "Drow Ranger",
+        "Lion",
+        "Shadow Fiend",
+        "Tiny",
+        "Rubick",
+      ];
+      const ALLY_HEROES = ["Doom", "Lina", "Zeus", "Lich", "Spectre"];
+      const ALL_HEROES = [...ALLY_HEROES, ...ENEMY_HEROES];
+
+      const ENEMY_ROWS = [
+        {
+          name: "Infernal Blade",
+          kind: "stun",
+          vals: [25.4, 26.2, 18.7, 6.4, 13.6],
+          total: 90.3,
+        },
+        {
+          name: "Lvl ? Pain",
+          kind: null,
+          vals: [26.3, 24.3, 13.6, 11.2, 12.3],
+          total: 87.7,
+        },
+        {
+          name: "Doom",
+          kind: "silence",
+          vals: [4.9, 2.2, 41.0, 20.3, 9.3],
+          total: 77.7,
+        },
+        {
+          name: "ogre_magi_frost_armor",
+          kind: "devour",
+          vals: [12.8, 5.0, 5.8, 4.5, null],
+          total: 28.1,
+        },
+        {
+          name: "berserker_troll_break",
+          kind: "devour",
+          vals: [0.1, 8.2, null, null, 3.0],
+          total: 11.3,
+        },
+        {
+          name: "Dust of Appearance",
+          kind: null,
+          vals: [null, 5.8, null, null, 2.9],
+          total: 8.7,
+        },
+        {
+          name: "frogmen_tendrils_of_the_deep",
+          kind: "stun · devour",
+          vals: [null, 1.2, 3.6, 1.0, 1.2],
+          total: 7.0,
+        },
+      ];
+      const ALLY_ROWS = [
+        { name: "Devour", kind: null, vals: [1980.0, null, null, null, null] },
+        {
+          name: "Drum of Endurance",
+          kind: null,
+          vals: [1525.4, 472.5, 294.7, 323.4, 103.5],
+        },
+        {
+          name: "Scorched Earth",
+          kind: null,
+          vals: [548.0, null, null, null, null],
+        },
+        {
+          name: "Phase Boots",
+          kind: null,
+          vals: [402.0, null, null, null, null],
+        },
+        {
+          name: "kobold_tunneler_prospecting",
+          kind: "devour",
+          vals: [348.0, 50.8, 41.6, 3.7, null],
+        },
+        {
+          name: "mudgolem_cloak_aura",
+          kind: "devour",
+          vals: [299.3, 186.6, null, null, null],
+        },
+        {
+          name: "Aghanim's Scepter",
+          kind: null,
+          vals: [209.1, null, null, null, null],
+        },
+        { name: "Tango", kind: null, vals: [112.0, null, null, null, null] },
+        {
+          name: "Town Portal Scroll",
+          kind: null,
+          vals: [44.0, null, null, null, null],
+        },
+        {
+          name: "Black King Bar",
+          kind: null,
+          vals: [40.6, null, null, null, null],
+        },
+      ];
+      const RECEIVED_ROWS = [
+        { hero: "Drow Ranger", name: "Frost Arrows", sec: 99.4, casts: 47 },
+        {
+          hero: "Shadow Fiend",
+          name: "Presence of the Dark Lord",
+          sec: 91.5,
+          casts: 19,
+        },
+        { hero: "Rubick", name: "Fade Bolt", sec: 57.6, casts: 9 },
+        { hero: "Drow Ranger", name: "Gust", sec: 42.8, casts: 24 },
+        { hero: "Tiny", name: "Assault Cuirass", sec: 36.3, casts: 5 },
+        { hero: "Lion", name: "Earth Spike", sec: 27.1, casts: 17 },
+        { hero: "Rubick", name: "Searing Signet", sec: 24.8, casts: 6 },
+        { hero: "Rubick", name: "Telekinesis", sec: 22.0, casts: 15 },
+        { hero: "Lion", name: "Hex", sec: 20.4, casts: 10 },
+        { hero: "Lion", name: "Finger of Death", sec: 19.7, casts: 12 },
+      ];
+      /** One AbilityMatrixCards card: header row + RelationBreakdown bars. */
+      function cardMarkup(row, targets) {
+        const bars = targets
+          .map(
+            (t) =>
+              '<div style="display:flex;align-items:center;gap:8px">' +
+              '<span class="hp"></span><span style="flex:1;font-size:13px">' +
+              t[0] +
+              "</span>" +
+              '<span style="width:120px;height:3px;background:#2a2c30;flex:none"></span>' +
+              '<span class="num" style="width:46px;font-family:var(--font-mono);font-size:13px">' +
+              t[1] +
+              "</span>" +
+              '<span style="font-family:var(--font-mono);font-size:10px;color:#8b8d92">×' +
+              t[2] +
+              "</span></div>",
+          )
+          .join("");
+        return (
+          '<div style="border:1px solid #2a2c30;padding:10px 12px;background:#16181b">' +
+          '<span class="rowlabel"><span class="hp"></span><span class="divider"></span><span class="ai"></span>' +
+          '<span style="font-size:15px">' +
+          row +
+          "</span></span>" +
+          '<div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">' +
+          bars +
+          "</div></div>"
+        );
+      }
+
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const secs = (v) =>
+        v === null || v === undefined ? "" : `${v.toFixed(1)} с`;
+
+      /** The ability cell exactly as AbilityRowLabel + DataTable render it. */
+      function abilityCell(name, kind, opts) {
+        const withChev = opts.chevron !== false;
+        const withCaster = opts.caster !== false;
+        const withKind = opts.kind !== false && kind !== null;
+        return (
+          `<td><span class="rowlabel">` +
+          (withChev ? `<span class="chev">▸</span>` : "") +
+          (withCaster
+            ? `<span class="hp"></span><span class="divider"></span>`
+            : "") +
+          `<span class="abilitylabel"><span class="ai"></span><span>${esc(name)}</span>` +
+          (withKind ? `<span class="kind">${esc(kind)}</span>` : "") +
+          `</span></span></td>`
+        );
+      }
+
+      /** The received panel names the CASTER hero in the row, per the artboard. */
+      function receivedCell(hero, name) {
+        return (
+          `<td><span class="rowlabel"><span class="chev">▸</span>` +
+          `<span class="hp"></span><span class="divider"></span>` +
+          `<span class="abilitylabel"><span class="ai"></span><span>${esc(hero)} · ${esc(name)}</span></span>` +
+          `</span></td>`
+        );
+      }
+
+      function heroTable(id, heroes, rows, opts) {
+        const head =
+          `<tr><th>Здібність</th>` +
+          heroes
+            .map(() => `<th class="num"><span class="hp"></span></th>`)
+            .join("") +
+          (opts.total ? `<th class="num">Усього</th>` : "") +
+          `</tr>`;
+        const body = rows
+          .map(
+            (r) =>
+              `<tr>` +
+              abilityCell(r.name, r.kind, opts) +
+              r.vals.map((v) => `<td class="num">${secs(v)}</td>`).join("") +
+              (opts.total ? `<td class="num">${secs(r.total)}</td>` : "") +
+              `</tr>`,
+          )
+          .join("");
+        return `<table class="dc ${opts.rule || "grid"}" id="${id}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+      }
+
+      function receivedTable(id, opts) {
+        const head = `<tr><th>Хто і чим</th><th class="num">Секунд</th><th class="num">Разів</th></tr>`;
+        const body = RECEIVED_ROWS.map(
+          (r) =>
+            `<tr>` +
+            receivedCell(r.hero, r.name) +
+            `<td class="num">${secs(r.sec)}</td><td class="num">${r.casts}</td></tr>`,
+        ).join("");
+        return `<table class="dc ${opts.rule || "grid"}" id="${id}"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+      }
+
+      /** CONTROL — today's shipped twelve-column table (ability + 10 heroes + total). */
+      function controlTable(id) {
+        const rows = [...ENEMY_ROWS, ...ALLY_ROWS].map((r) => ({
+          name: r.name,
+          kind: null,
+          vals: ALL_HEROES.map((_, i) =>
+            i < 5 ? (r.vals[i] ?? null) : (r.vals[i - 5] ?? null),
+          ),
+          total: r.total ?? null,
+        }));
+        return heroTable(id, ALL_HEROES, rows, {
+          total: true,
+          kind: false,
+          rule: "rows",
+        });
+      }
+
+      const OPTS_CANVAS = {
+        total: true,
+        kind: true,
+        caster: true,
+        chevron: true,
+      };
+
+      /**
+       * Calibration: the same tables with the two longest labels dropped —
+       * `mudgolem_cloak_aura` (19 characters, no break opportunity: CSS does
+       * not break at `_`) and the Devour rows. Separates "this form is wide"
+       * from "one unresolved creep key is wide".
+       */
+      const SHORT = (rows) => rows.filter((r) => !/_/.test(r.name));
+      function controlTableShort(id) {
+        const rows = SHORT([...ENEMY_ROWS, ...ALLY_ROWS]).map((r) => ({
+          name: r.name,
+          kind: null,
+          vals: ALL_HEROES.map((_, i) =>
+            i < 5 ? (r.vals[i] ?? null) : (r.vals[i - 5] ?? null),
+          ),
+          total: r.total ?? null,
+        }));
+        return heroTable(id, ALL_HEROES, rows, {
+          total: true,
+          kind: false,
+          rule: "rows",
+        });
+      }
+
+      document.getElementById("root").innerHTML = `
+        <div id="probe-control" class="probe">${controlTable("t-control")}</div>
+        <div id="probe-enemy" class="probe">${heroTable("t-enemy", ENEMY_HEROES, ENEMY_ROWS, OPTS_CANVAS)}</div>
+        <div id="probe-ally" class="probe">${heroTable("t-ally", ALLY_HEROES, ALLY_ROWS, { ...OPTS_CANVAS, total: false })}</div>
+        <div id="probe-received" class="probe">${receivedTable("t-received", {})}</div>
+        <div id="probe-enemy-nokind" class="probe">${heroTable("t-enemy-nokind", ENEMY_HEROES, ENEMY_ROWS, { ...OPTS_CANVAS, kind: false })}</div>
+        <div id="probe-enemy-nocaster" class="probe">${heroTable("t-enemy-nocaster", ENEMY_HEROES, ENEMY_ROWS, { ...OPTS_CANVAS, kind: false, caster: false })}</div>
+        <div id="probe-card" class="probe">${cardMarkup(
+          "Presence of the Dark Lord",
+          [
+            ["Shadow Fiend", "41.0", 4],
+            ["Drow Ranger", "4.9", 1],
+          ],
+        )}</div>
+        <div id="probe-cm-enemy" class="probe canvasmetrics">${heroTable("t-cm-enemy", ENEMY_HEROES, ENEMY_ROWS, OPTS_CANVAS)}</div>
+        <div id="probe-cm-ally" class="probe canvasmetrics">${heroTable("t-cm-ally", ALLY_HEROES, ALLY_ROWS, { ...OPTS_CANVAS, total: false })}</div>
+        <div id="probe-control-short" class="probe">${controlTableShort("t-control-short")}</div>
+        <div id="probe-enemy-nolens" class="probe">${heroTable("t-enemy-nolens", ENEMY_HEROES, ENEMY_ROWS, { ...OPTS_CANVAS, caster: false })}</div>
+        <div id="probe-ally-nolens" class="probe">${heroTable("t-ally-nolens", ALLY_HEROES, ALLY_ROWS, { ...OPTS_CANVAS, total: false, caster: false })}</div>
+        <div id="probe-enemy-short" class="probe">${heroTable("t-enemy-short", ENEMY_HEROES, SHORT(ENEMY_ROWS), OPTS_CANVAS)}</div>
+        <div id="probe-ally-short" class="probe">${heroTable("t-ally-short", ALLY_HEROES, SHORT(ALLY_ROWS), { ...OPTS_CANVAS, total: false })}</div>
+        <div id="stack" style="width: var(--live, 1000px)">
+          <div id="stack-enemy">${heroTable("s-enemy", ENEMY_HEROES, ENEMY_ROWS, OPTS_CANVAS)}</div>
+          <div id="stack-ally" style="margin-top:18px">${heroTable("s-ally", ALLY_HEROES, ALLY_ROWS, { ...OPTS_CANVAS, total: false })}</div>
+          <div id="stack-received" style="margin-top:18px">${receivedTable("s-received", {})}</div>
+        </div>
+        <div id="live" style="width: var(--live, 1000px)">
+          <div class="grid2">
+            <div id="live-enemy">${heroTable("l-enemy", ENEMY_HEROES, ENEMY_ROWS, OPTS_CANVAS)}</div>
+            <div id="live-ally">${heroTable("l-ally", ALLY_HEROES, ALLY_ROWS, { ...OPTS_CANVAS, total: false })}</div>
+          </div>
+          <div id="live-received" style="margin-top: 18px">${receivedTable("l-received", {})}</div>
+        </div>
+      `;
+      document.documentElement.setAttribute("data-ready", "1");
+    </script>
+  </body>
+</html>
