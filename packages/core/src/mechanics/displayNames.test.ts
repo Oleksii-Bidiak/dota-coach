@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { displayNameForItemId, displayNameForKey } from "./displayNames";
+import {
+  displayNameForItemId,
+  displayNameForKey,
+  humaniseAbilityKey,
+} from "./displayNames";
 
 /**
  * The generated table is data, so these pins are about its CONTRACT, not its
@@ -56,5 +60,40 @@ describe("display names", () => {
     // it resolved here, `displayNameForItemId` would be naming a non-item.
     expect(displayNameForKey("antimage_mana_break")).toBe("Mana Break");
     expect(displayNameForItemId(5003)).toBeUndefined();
+  });
+});
+describe("humaniseAbilityKey (founder ruling 2026-09-11, canvas variant C)", () => {
+  it("turns a datafeed key into the words already inside it", () => {
+    // The two keys that reached the live «Ефекти» screen as bare snake_case.
+    expect(humaniseAbilityKey("ogre_magi_frost_armor")).toBe(
+      "Ogre Magi Frost Armor",
+    );
+    expect(humaniseAbilityKey("berserker_troll_break")).toBe(
+      "Berserker Troll Break",
+    );
+  });
+
+  it("is NOT a name, and never stands in for one", () => {
+    // `displayNameForKey` keeps answering «we have no verified name» for the
+    // same keys. A caller shows both — the readable words and the raw key —
+    // precisely so nobody mistakes a mechanical transformation for a lookup.
+    expect(displayNameForKey("ogre_magi_frost_armor")).toBeUndefined();
+    expect(displayNameForKey("berserker_troll_break")).toBeUndefined();
+  });
+
+  it("consults no table — a key nobody has ever seen still reads", () => {
+    expect(humaniseAbilityKey("not_a_real_key_at_all")).toBe(
+      "Not A Real Key At All",
+    );
+  });
+
+  it("survives the shapes a key can actually take", () => {
+    expect(humaniseAbilityKey("doom")).toBe("Doom");
+    expect(humaniseAbilityKey("")).toBe("");
+    // Doubled and trailing separators are dropped rather than printed as
+    // gaps — a key is data, and a gap would read as a missing word.
+    expect(humaniseAbilityKey("a__b_")).toBe("A B");
+    // Digits are words too: `item_famango` has siblings like `_2`.
+    expect(humaniseAbilityKey("item_dagon_5")).toBe("Item Dagon 5");
   });
 });

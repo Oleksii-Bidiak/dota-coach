@@ -1788,3 +1788,30 @@ export function displayNameForItemId(id: number): string | undefined {
   const key = ITEM_KEY_BY_ID.get(id);
   return key === undefined ? undefined : DISPLAY_NAME_BY_KEY.get(key);
 }
+
+/**
+ * The words already inside a datafeed key, made readable — and NOTHING else
+ * (founder ruling 2026-09-11, variant C on the canvas).
+ *
+ * This is not a name and must never be confused with one: {@link
+ * displayNameForKey} still answers `undefined` for these keys, and a caller
+ * that shows this must keep the raw key visible beside it. What it does is
+ * strictly mechanical — underscores become spaces, each word takes a capital
+ * — so `ogre_magi_frost_armor` reads «Ogre Magi Frost Armor». It invents no
+ * mapping and consults no table, which is the whole point: two such keys
+ * reached the live «Ефекти» screen on 2026-09-10 as bare snake_case beside
+ * properly named rows, and the alternative on offer was to guess which hero
+ * and ability they belong to. This repo has paid twice for reading a field
+ * as the thing its name suggested; guessing a name FROM a field name is the
+ * same mistake with the arrow reversed.
+ *
+ * Honest exactly as far as the key is: if Valve named a file badly, this
+ * prints it badly, and the raw key beside it is how a reader sees that.
+ */
+export function humaniseAbilityKey(key: string): string {
+  return key
+    .split("_")
+    .filter((word) => word.length > 0)
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join(" ");
+}
