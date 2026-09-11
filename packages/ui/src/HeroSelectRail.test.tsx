@@ -125,3 +125,62 @@ describe("HeroSelectRail — the row orientation (07.1-06.6)", () => {
     expect(shape("row")).toEqual(shape("column"));
   });
 });
+describe("HeroSelectRail — the compact lens (07.1-06.7, founder 2026-09-10)", () => {
+  function renderCompact(onSelect = vi.fn()) {
+    render(
+      <HeroSelectRail
+        name="hero-select"
+        label="Лінза"
+        radiantHeading="Сяйво"
+        direHeading="Пітьма"
+        density="compact"
+        entries={entries().map((entry) => ({
+          ...entry,
+          portrait: <img alt="" src={`h${entry.heroId}.png`} />,
+        }))}
+        selectedHeroId={3}
+        onSelect={onSelect}
+      />,
+    );
+    return onSelect;
+  }
+
+  it("keeps every hero addressable by NAME even though no name is painted", () => {
+    renderCompact();
+
+    // The approved canvas draws ten portraits and nothing else. The names do
+    // not disappear — they stay the options' accessible names, which is what
+    // a screen reader hears and what a test may address them by. Losing them
+    // would be trading a reader's whole access for three lines of height.
+    const options = screen.getAllByRole("radio");
+    expect(options).toHaveLength(10);
+    for (const heroId of [...RADIANT_IDS, ...DIRE_IDS]) {
+      expect(
+        screen.getByRole("radio", { name: `Hero ${heroId}` }),
+      ).toBeInTheDocument();
+    }
+    expect(
+      options.filter((option) => (option as HTMLInputElement).checked),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the two teams as named groups, and the rail's own label, without painting either", () => {
+    renderCompact();
+
+    const radiant = screen.getByRole("group", { name: "Сяйво" });
+    const dire = screen.getByRole("group", { name: "Пітьма" });
+    expect(within(radiant).getAllByRole("radio")).toHaveLength(5);
+    expect(within(dire).getAllByRole("radio")).toHaveLength(5);
+    // The rail's own name is the one word that IS painted — «Лінза» is what
+    // tells a reader what the row of portraits is for.
+    expect(screen.getAllByText("Лінза").length).toBeGreaterThan(0);
+  });
+
+  it("still selects by click, so the portrait is a real control and not a picture of one", async () => {
+    const onSelect = renderCompact();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Hero 8" }));
+
+    expect(onSelect).toHaveBeenCalledWith(8);
+  });
+});

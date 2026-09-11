@@ -31,6 +31,23 @@ export interface HeroSelectRailEntry {
  */
 export type HeroSelectRailOrientation = "column" | "row";
 
+/**
+ * How much of each option is PAINTED (07.1-06.7, founder 2026-09-10 —
+ * «верстка не відповідає заявленому в артефакті»).
+ *
+ * `"comfortable"` is the shipped rail: a radio square, the portrait and the
+ * hero's name, in two team blocks. Correct when the selector is the thing
+ * you came to the screen for.
+ *
+ * `"compact"` is the approved canvas's own «Лінза»: ten portraits on ONE
+ * line, chosen one ringed in the accent and the rest dimmed, team headings
+ * and hero names present for assistive technology and not drawn. It costs
+ * three lines of height where the comfortable rail costs ten, which is what
+ * lets it sit in a band that has to stay on screen. Nothing is lost to a
+ * screen reader: every option's accessible name is still the hero's name.
+ */
+export type HeroSelectRailDensity = "comfortable" | "compact";
+
 export interface HeroSelectRailProps {
   /** Ties every option to the same radio group, so arrow-key navigation moves between ALL ten, not just within one team. */
   name: string;
@@ -43,6 +60,8 @@ export interface HeroSelectRailProps {
   onSelect: (heroId: number) => void;
   /** Defaults to the shipped `"column"` sidebar, so every existing caller is byte-identical. */
   orientation?: HeroSelectRailOrientation;
+  /** Defaults to the shipped `"comfortable"` paint, so every existing caller is byte-identical. */
+  density?: HeroSelectRailDensity;
 }
 
 /**
@@ -78,9 +97,41 @@ export function HeroSelectRail({
   selectedHeroId,
   onSelect,
   orientation = "column",
+  density = "comfortable",
 }: HeroSelectRailProps) {
   const radiant = entries.filter((entry) => entry.isRadiant);
   const dire = entries.filter((entry) => !entry.isRadiant);
+  const isCompact = density === "compact";
+  const team = (
+    heading: string,
+    teamEntries: readonly HeroSelectRailEntry[],
+  ) => (
+    <HeroSelectRailTeam
+      heading={heading}
+      entries={teamEntries}
+      groupName={name}
+      selectedHeroId={selectedHeroId}
+      onSelect={onSelect}
+      orientation={orientation}
+      density={density}
+    />
+  );
+  if (isCompact) {
+    // One line: the rail's own name, then the two teams with a gap between
+    // them that is wider than the gap inside either — which is the only
+    // thing left saying where one side ends, now that the headings are not
+    // painted.
+    return (
+      <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <legend className="sr-only">{label}</legend>
+        <span className="font-mono text-label-sm tracking-label-sm text-dim uppercase">
+          {label}
+        </span>
+        {team(radiantHeading, radiant)}
+        {team(direHeading, dire)}
+      </fieldset>
+    );
+  }
   return (
     <fieldset
       className={
@@ -88,22 +139,8 @@ export function HeroSelectRail({
       }
     >
       <legend className="text-copy-sm text-body">{label}</legend>
-      <HeroSelectRailTeam
-        heading={radiantHeading}
-        entries={radiant}
-        groupName={name}
-        selectedHeroId={selectedHeroId}
-        onSelect={onSelect}
-        orientation={orientation}
-      />
-      <HeroSelectRailTeam
-        heading={direHeading}
-        entries={dire}
-        groupName={name}
-        selectedHeroId={selectedHeroId}
-        onSelect={onSelect}
-        orientation={orientation}
-      />
+      {team(radiantHeading, radiant)}
+      {team(direHeading, dire)}
     </fieldset>
   );
 }
@@ -115,6 +152,7 @@ function HeroSelectRailTeam({
   selectedHeroId,
   onSelect,
   orientation,
+  density,
 }: {
   heading: string;
   entries: readonly HeroSelectRailEntry[];
@@ -122,8 +160,30 @@ function HeroSelectRailTeam({
   selectedHeroId: number;
   onSelect: (heroId: number) => void;
   orientation: HeroSelectRailOrientation;
+  density: HeroSelectRailDensity;
 }) {
   const isRow = orientation === "row";
+  if (density === "compact") {
+    return (
+      <div
+        role="group"
+        aria-label={heading}
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {entries.map((entry) => (
+          <Radio
+            key={entry.heroId}
+            name={groupName}
+            value={String(entry.heroId)}
+            label={entry.name}
+            checked={entry.heroId === selectedHeroId}
+            onChange={(value) => onSelect(Number(value))}
+            visual={entry.portrait}
+          />
+        ))}
+      </div>
+    );
+  }
   return (
     <div
       role="group"

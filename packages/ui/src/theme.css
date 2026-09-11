@@ -306,6 +306,108 @@
   }
 }
 
+/*
+ * The two-handle range (07.1-06.7, founder 2026-09-10: «слайдери не зробив»).
+ *
+ * A native `<input type="range">` paints the browser's own control — a fat
+ * blue bar with a round knob — and no Tailwind utility can reach inside it:
+ * the track and the thumb are vendor pseudo-elements. That is why this lives
+ * in the design language's own stylesheet rather than in a component, and it
+ * is the same reason `:focus-visible` and `dc-grain` are here.
+ *
+ * The shape is the approved canvas's: a 3px hairline rail, the chosen span
+ * filled in the accent at half strength, and each handle a 3px × 11px accent
+ * BAR rather than a circle — a round knob on a 3px rail reads as a bubble
+ * sitting on a wire, and two of them read as two unrelated controls, which
+ * is exactly what shipped.
+ *
+ * `pointer-events` is what lets TWO inputs share one rail: each input is
+ * transparent to the mouse except at its own thumb, so the lower one does
+ * not swallow the upper one's handle. Both inputs stay real, so arrow keys,
+ * Home/End and every assistive technology keep working — this repaints a
+ * native control, it never replaces one.
+ */
+.dc-range-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 11px;
+}
+
+.dc-range-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-hairline-hi);
+}
+
+.dc-range-fill {
+  position: absolute;
+  height: 3px;
+  background: var(--color-accent);
+  opacity: 0.5;
+}
+
+.dc-range {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 11px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.dc-range::-webkit-slider-runnable-track {
+  height: 11px;
+  background: transparent;
+}
+
+.dc-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 3px;
+  height: 11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-accent);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.dc-range::-moz-range-track {
+  height: 11px;
+  background: transparent;
+}
+
+.dc-range::-moz-range-thumb {
+  width: 3px;
+  height: 11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-accent);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+/* The global `:focus-visible` ring would draw around the whole invisible
+   input — a box the width of the rail. The ring belongs on the handle. */
+.dc-range:focus-visible {
+  outline: none;
+}
+
+.dc-range:focus-visible::-webkit-slider-thumb {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.dc-range:focus-visible::-moz-range-thumb {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

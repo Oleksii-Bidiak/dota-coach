@@ -248,19 +248,46 @@ export function DataTable<Row>({
                           : "text-copy-sm"
                       } ${column.align === "right" ? "text-right" : "text-left"}`}
                     >
-                      {canOpen && columnIndex === 0 && (
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-controls={panelId}
-                          aria-label={expansion!.expandLabel(row)}
-                          onClick={() => toggleRow(key)}
-                          className="mr-1.5 inline-block w-3 font-mono text-dim"
-                        >
-                          <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
-                        </button>
+                      {/* The disclosure and the cell's own content share ONE
+                          LINE (07.1-06.7, founder 2026-09-10). The chevron
+                          used to be an `inline-block` followed by whatever
+                          the column rendered — and a column that renders a
+                          flex box (an icon beside a name, which is what an
+                          ability row is) is a BLOCK, so it dropped to the
+                          next line and every row was two lines tall with a
+                          chevron floating above it. A flex row here cannot
+                          be broken that way by any content a caller passes.
+
+                          A row that cannot open keeps the chevron's WIDTH:
+                          without it the ability names in one column start at
+                          two different x positions depending on whether that
+                          row happens to have a breakdown. */}
+                      {expansion !== undefined && columnIndex === 0 ? (
+                        <span className="flex items-center gap-1.5">
+                          {canOpen ? (
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              aria-controls={panelId}
+                              aria-label={expansion.expandLabel(row)}
+                              onClick={() => toggleRow(key)}
+                              className="w-3 flex-none font-mono leading-none text-dim"
+                            >
+                              <span aria-hidden="true">
+                                {isOpen ? "▾" : "▸"}
+                              </span>
+                            </button>
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="w-3 flex-none"
+                            />
+                          )}
+                          {column.render(row)}
+                        </span>
+                      ) : (
+                        column.render(row)
                       )}
-                      {column.render(row)}
                     </td>
                   ))}
                 </tr>

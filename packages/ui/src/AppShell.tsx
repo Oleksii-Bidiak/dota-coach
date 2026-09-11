@@ -80,21 +80,48 @@ function NavRow({
   /** Surfaces read as the app's spine; views are a quieter row beneath it. */
   emphasis: "surface" | "view";
 }) {
-  const size = emphasis === "surface" ? "text-label" : "text-label-sm";
-  const tracking =
-    emphasis === "surface" ? "tracking-label" : "tracking-label-sm";
+  // 07.1-06.7 (founder, 2026-09-10: «вони тупо не такі, як на макеті») — the
+  // two rows now carry the approved canvas's own two treatments instead of
+  // both being a row of coloured words.
+  //
+  // A SURFACE is a place you are in, so it is a filled block with an accent
+  // edge on its leading side. A VIEW is a way of looking at what you already
+  // have, so it is underlined by the accent and sits flush on the header's
+  // own bottom hairline. Neither uses the accent as INK for the current
+  // item: `packages/ui/CLAUDE.md` — the accent is a button, a link, a focus
+  // ring or a glow, and it was doing the job of «you are here», which is
+  // what a mark is for.
+  const isSurface = emphasis === "surface";
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-4">
+    <nav
+      aria-label={label}
+      className={`flex flex-wrap ${isSurface ? "gap-0.5" : "gap-6"}`}
+    >
       {items.map((item) => {
         const isCurrent = item.id === currentId;
+        const mark = isSurface
+          ? `border-l-2 px-2.5 py-1 ${
+              isCurrent
+                ? "border-accent bg-raised text-hi"
+                : "border-transparent text-dim hover:text-hi"
+            }`
+          : // The tab's own bottom border lands ON the header's hairline: the
+            // row is padded at the top only, so `pb-2.5` here reaches it.
+            `border-b-2 pb-2.5 ${
+              isCurrent
+                ? "border-accent text-hi"
+                : "border-transparent text-dim hover:text-hi"
+            }`;
         return (
           <a
             key={item.id}
             href={item.href}
             aria-current={isCurrent ? "page" : undefined}
-            className={`font-mono ${size} ${tracking} uppercase transition-colors ${
-              isCurrent ? "text-accent" : "text-dim hover:text-hi"
-            }`}
+            className={`font-mono ${
+              isSurface
+                ? "text-label tracking-label"
+                : "text-label-sm tracking-label-sm"
+            } uppercase transition-colors ${mark}`}
           >
             {item.label}
           </a>
@@ -157,7 +184,7 @@ export function AppShell(props: AppShellProps) {
           )}
         </div>
         <div
-          className={`${RAIL_ROW} border-t border-hairline px-4 py-2.5 sm:px-8`}
+          className={`${RAIL_ROW} border-t border-hairline px-4 py-2 sm:px-8`}
         >
           <NavRow
             label={surfacesLabel}
@@ -170,7 +197,7 @@ export function AppShell(props: AppShellProps) {
             a promise of navigation that is not there. */}
         {props.views !== undefined && props.views.length > 0 && (
           <div
-            className={`${RAIL_ROW} border-t border-hairline px-4 py-2.5 sm:px-8`}
+            className={`${RAIL_ROW} border-t border-hairline px-4 pt-2.5 sm:px-8`}
           >
             <NavRow
               label={props.viewsLabel}
