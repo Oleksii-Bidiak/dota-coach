@@ -15,10 +15,8 @@ import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
 import {
   MatchWindowProvider,
-  WINDOWED_VIEW_IDS,
   type MatchWindowBounds,
 } from "./MatchWindowContext";
-import { MatchWindowSlider } from "./MatchWindowSlider";
 
 /**
  * One match, SIX ways to look at it (SPEC-0060, filled in by SPEC-0061 and
@@ -135,15 +133,22 @@ export function MatchPage({
       ) : (
         // The PROVIDER wraps the view dispatch unconditionally (D-07's "pick
         // once and every view answers") — a window survives a move between
-        // views. The SLIDER renders only for the views named in
-        // `WINDOWED_VIEW_IDS`: a control that changes nothing on the view a
-        // reader is looking at teaches that the product ignores its own
-        // inputs.
+        // views.
+        //
+        // The SLIDER is no longer painted here (07.1-06.7). A windowed view
+        // renders `MatchWindowSlider` itself, inside its own pinned band, so
+        // the handles stay beside the lens they are read with instead of
+        // scrolling away above it — two `position: sticky` rows at the same
+        // offset overlap, so "pinned together" means "in one band", and the
+        // only place that band can hold both is inside the view. Which views
+        // are windowed is still `WINDOWED_VIEW_IDS`, and still a decision
+        // this file's own comment used to state: a control that changes
+        // nothing on the view a reader is looking at teaches that the
+        // product ignores its own inputs.
         <MatchWindowProvider matchBounds={matchBounds}>
           {/* The team layer above every view (SPEC-0075, founder direction
               2026-08-18): one match, ten players, said once for all lenses. */}
           <MatchTeamHeader steamAccountId={steamAccountId} matchId={matchId} />
-          {WINDOWED_VIEW_IDS.includes(viewId) && <MatchWindowSlider />}
           <MatchView
             viewId={viewId}
             steamAccountId={steamAccountId}

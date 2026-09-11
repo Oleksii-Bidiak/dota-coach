@@ -5,12 +5,11 @@ import {
 } from "@dotacoach/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
 import { MatchWindowProvider } from "../match/MatchWindowContext";
-import { MatchWindowSlider } from "../match/MatchWindowSlider";
 import { emptyAbilityMatrix } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { EffectMatrixSection } from "./EffectMatrixSection";
@@ -53,14 +52,24 @@ function matrixRow(
 /**
  * Pudge (14) is `matrixRow()`'s default caster AND the default viewer here
  * (07.1-06.2 Task 3) — so every pre-existing fixture below keeps matching
- * the default «he applied it» direction (`EffectMatrixSectionBody`'s own
- * initial state) without each call site building its own roster. A test
- * whose subject IS the roster/selector passes its own via `over`.
+ * the «he applied it» panels without each call site building its own roster.
+ * A test whose subject IS the roster/selector passes its own via `over`.
+ *
+ * **The sides agree with the relation blocks, and since 07.1-06.7 they have
+ * to** (Pudge and Juggernaut on Radiant, Lich on Dire — exactly what every
+ * `ally`/`enemy` cell below already says). In a real response the two agree
+ * because they describe the same match, not because one derives the other:
+ * `isRadiant` rides on the vendor's `match.players` and a cell's block comes
+ * from `casterRelation` over the replay's own team tags (see
+ * `EffectMatrixSection.tsx`'s own comment on the split). A fixture free to
+ * contradict itself was therefore only ever testing the contradiction — and
+ * the three panels are the first consumer to read the flags at all, which is
+ * what turned a harmless inconsistency into an empty grid.
  */
 const DEFAULT_ROSTER: api.EffectsRosterEntry[] = [
   { heroId: 8, isRadiant: true, isViewer: false },
   { heroId: 31, isRadiant: false, isViewer: false },
-  { heroId: 14, isRadiant: false, isViewer: true },
+  { heroId: 14, isRadiant: true, isViewer: true },
 ];
 
 /** Row A: Pudge (14, the default viewer) applies it to ally 8. */
@@ -99,7 +108,75 @@ function rowCastBy8(): api.AbilityMatrixRow {
   };
 }
 
-/** A row split across TWO relation blocks — the merged case a three-panel table could not express in one row. Cast by Pudge (14, the default viewer): ally cell for hero 8, enemy cell for hero 31. */
+/**
+ * The real shape of a match: ten heroes, five a side, and a roster that says
+ * so. Hero 1 is the viewer, so the two as-caster panels split 1–5 (his side)
+ * against 6–10.
+ */
+const TEN_HERO_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const TEN_HERO_ROSTER: api.EffectsRosterEntry[] = TEN_HERO_IDS.map(
+  (heroId) => ({
+    heroId,
+    isRadiant: heroId <= 5,
+    isViewer: heroId === 1,
+  }),
+);
+
+/** Cast by hero 1: one ally target (2) and one enemy target (6), so the row lands in BOTH as-caster panels. */
+function rowAcrossTenHeroes(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_across_ten",
+    sourceHeroId: 1,
+    cells: {
+      self: {},
+      ally: { "2": { count: 1, totalSeconds: 5 } },
+      enemy: { "6": { count: 1, totalSeconds: 9 } },
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 5 },
+      enemy: { count: 1, totalSeconds: 9 },
+    },
+  };
+}
+
+/** An ALLY's cast landing on Pudge (14, the default viewer) — Juggernaut (8) is on his side, so the cell is in the ally block. */
+function allyCastOn14(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_from_ally",
+    sourceHeroId: 8,
+    cells: {
+      self: {},
+      ally: { "14": { count: 1, totalSeconds: 5 } },
+      enemy: {},
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 5 },
+      enemy: { count: 0, totalSeconds: undefined },
+    },
+  };
+}
+
+/** An ENEMY's cast landing on the same hero — Lich (31) is on the other side. */
+function enemyCastOn14(): api.AbilityMatrixRow {
+  return {
+    abilityKey: "ability_from_enemy",
+    sourceHeroId: 31,
+    cells: {
+      self: {},
+      ally: {},
+      enemy: { "14": { count: 1, totalSeconds: 9 } },
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 0, totalSeconds: undefined },
+      enemy: { count: 1, totalSeconds: 9 },
+    },
+  };
+}
+
+/** A row split across TWO relation blocks — one row that lands in two panels at once. Cast by Pudge (14, the default viewer): ally cell for hero 8, enemy cell for hero 31. */
 function rowSplitAcrossBlocks(): api.AbilityMatrixRow {
   return matrixRow({
     cells: {
@@ -140,14 +217,16 @@ function render() {
   );
 }
 
-/** With the SAME page-wide provider `MatchPage.tsx` wraps the view dispatch
- * in (07.1-04, D-07) — the slider mounted alongside the section, exactly the
- * shape a windowed view actually renders under. */
+/**
+ * With the SAME page-wide provider `MatchPage.tsx` wraps the view dispatch in
+ * (07.1-04, D-07), and NOTHING else — since 07.1-06.7 the section renders
+ * `MatchWindowSlider` itself, inside its own pinned band, so a harness that
+ * mounted a second one would be testing a page that does not exist.
+ */
 function renderWindowed() {
   return renderWithProviders(
     <LocaleProvider>
       <MatchWindowProvider matchBounds={{ fromSeconds: 0, toSeconds: 100 }}>
-        <MatchWindowSlider />
         <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
       </MatchWindowProvider>
     </LocaleProvider>,
@@ -155,7 +234,7 @@ function renderWindowed() {
 }
 
 describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
-  it("renders exactly one table for the whole matrix — a count, never a presence check (07.1-06.5)", async () => {
+  it("renders THREE panels, both directions at once — a count, never a presence check (07.1-06.7)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -163,7 +242,52 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    expect(within(region).getAllByRole("table")).toHaveLength(1);
+    // 06.5 merged the three into one and this test counted 1. 06.7 split them
+    // back — not because the merge lost data (it did not) but because side by
+    // side they do not fit and merged they sort self-buffs on top. Three
+    // panels stacked is the founder's ruling of 2026-09-10, and both
+    // directions are now on screen at once, which is why no direction toggle
+    // remains to flip.
+    //
+    // FOUR tables, and every one of them is named below rather than counted
+    // blindly: the three panels plus the stat band's own «куди пішли
+    // секунди». The count and the names are asserted together, so neither a
+    // missing panel nor a fifth table nobody meant to add can slip through.
+    expect(within(region).getAllByRole("table")).toHaveLength(4);
+    for (const name of [
+      ui.uk.abilityMatrixPanelEnemies,
+      ui.uk.abilityMatrixPanelFriendly,
+      ui.uk.abilityMatrixPanelReceived,
+      ui.uk.abilityMatrixSplitName,
+    ]) {
+      expect(within(region).getByRole("table", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("has no direction toggle left — the panels answer both directions together", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    // A COUNT, because the strings the old assertion looked for are gone
+    // from `i18n.tsx` altogether — a `queryByRole` with an undefined name
+    // matches the first radio it meets and passes for the wrong reason.
+    // Five radios: three heroes on the rail, two on the mode toggle. The two
+    // direction radios are not among them, and neither are the two the rank
+    // reading briefly added before the founder took that block off the
+    // screen on 2026-09-10.
+    expect(within(region).getAllByRole("radio")).toHaveLength(5);
+    expect(
+      within(region).getByRole("radio", {
+        name: ui.uk.abilityMatrixModeDuration,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(region).getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+    ).toBeInTheDocument();
   });
 
   it("renders the ability row by its human name (D-03) and one hero column by visible text", async () => {
@@ -185,7 +309,7 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     expect(within(region).getAllByText(heroName(8)).length).toBeGreaterThan(0);
   });
 
-  it("shows the row's whole-row total in the total column for a row with cells in TWO different blocks — the number per-panel totals could not express", async () => {
+  it("gives a row that spans TWO relation blocks its OWN total in each panel — never the whole-row sum the merged table printed", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
@@ -202,13 +326,41 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(region).getByRole("table");
-    const cells = within(table).getAllByRole("cell");
-    // ability, hero(8)=ally 5s, hero(31)=enemy 9s, hero(14)=—, total.
-    // Whole-row total is 5 + 9 = 14, which no single relation block held.
-    expect(cells[cells.length - 1]).toHaveTextContent(
-      ui.uk.abilityMatrixDurationValue(14),
+    // 07.1-06.5 printed ONE total for this row — 5 + 9 = 14 — because one
+    // merged table had one total column to print it in. That number is the
+    // one the founder called structurally wrong on 2026-09-07: it sorted
+    // self-buffs above Infernal Blade and answered no question a reader was
+    // asking. Each panel now totals its OWN blocks, so the same row reads 9
+    // where it is about enemies and 5 where it is about allies, and 14
+    // appears nowhere.
+    const enemyCells = within(
+      within(region).getByRole("table", {
+        name: ui.uk.abilityMatrixPanelEnemies,
+      }),
+    ).getAllByRole("cell");
+    expect(enemyCells[enemyCells.length - 1]).toHaveTextContent(
+      ui.uk.abilityMatrixDurationValue(9),
     );
+    const friendlyCells = within(
+      within(region).getByRole("table", {
+        name: ui.uk.abilityMatrixPanelFriendly,
+      }),
+    ).getAllByRole("cell");
+    expect(friendlyCells[friendlyCells.length - 1]).toHaveTextContent(
+      ui.uk.abilityMatrixDurationValue(5),
+    );
+    // 14 has not vanished — it moved to the one place it is a true whole:
+    // «усього наклав» in the stat band's split table, where it sits under
+    // its own three parts (0 + 5 + 9) rather than at the foot of a panel
+    // holding one of them.
+    const split = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixSplitName,
+    });
+    expect(
+      within(split).getByRole("row", {
+        name: `${ui.uk.abilityMatrixSplitAppliedTotal} ${ui.uk.abilityMatrixDurationValue(14)}`,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("renders nothing at all while the query is loading", async () => {
@@ -308,11 +460,11 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
 });
 
 describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02, D-02)", () => {
-  /** hero 31's self cell: an `add` with no paired `remove` — a count with no closed span. */
+  /** Pudge's self cell (he is `matrixRow()`'s caster): an `add` with no paired `remove` — a count with no closed span. */
   function rowWithUnpairedSelfCell(): api.AbilityMatrixRow {
     return matrixRow({
       cells: {
-        self: { "31": { count: 2, totalSeconds: undefined } },
+        self: { "14": { count: 2, totalSeconds: undefined } },
         ally: { "8": { count: 1, totalSeconds: 5 } },
         enemy: {},
       },
@@ -334,8 +486,11 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     const group = screen.getByRole("group", {
       name: ui.uk.abilityMatrixModeLabel,
     });
-    const table = screen.getByRole("table");
-    // Columns: ability, hero(8), hero(31), hero(14), total — hero 8's ally
+    const table = screen.getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
+    // Since 07.1-06.7 a panel carries only its OWN side's columns: the
+    // friendly panel is ability, hero(8), hero(14), total. Hero 8's ally
     // cell (index 1) is matrixRow()'s default: count 1, totalSeconds 5.
     const durationCells = within(table).getAllByRole("cell");
     // The matrix's own formatter (07.1-06.3 Task 3), not effectsSecondsValue.
@@ -363,9 +518,11 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     render();
 
     await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
-    const table = screen.getByRole("table");
-    // hero 31's ally cell (index 2): no add ever landed here. 386 of this
-    // grid's 890 cells carry a value, so the other 504 dashes were the
+    const table = screen.getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
+    // Pudge's own column (index 2): he never applied this to himself. 386 of
+    // this grid's 890 cells carry a value, so the other 504 dashes were the
     // loudest thing on the screen while saying nothing an empty cell does not.
     const durationCells = within(table).getAllByRole("cell");
     expect(durationCells[2]).toHaveTextContent("");
@@ -395,8 +552,10 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     render();
 
     await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
-    const table = screen.getByRole("table");
-    // hero 31's self cell (index 2): count 2, no closed span.
+    const table = screen.getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
+    // Pudge's own self cell (index 2): count 2, no closed span.
     const durationCells = within(table).getAllByRole("cell");
     expect(durationCells[2]).toHaveTextContent("");
     expect(durationCells[2]?.textContent).toBe("");
@@ -433,7 +592,11 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
   });
 
-  it("does not refetch when the direction changes — presentation only, the same rule as the mode toggle (07.1-06.5)", async () => {
+  // The direction toggle used to be the second half of this pair. 07.1-06.7
+  // deleted it — both directions are on screen at once — so the surviving
+  // lens control is the hero rail, and it is held to the same rule: a lens
+  // is a different view of rows already in hand, never a different request.
+  it("does not refetch when the SELECTED HERO changes — the lens is presentation only, the same rule as the mode toggle", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
@@ -443,16 +606,8 @@ describe("EffectMatrixSection — the duration/count toggle (Phase 7.1, 07.1-02,
     const callsBeforeToggle = vi.mocked(api.fetchMatchEffects).mock.calls
       .length;
 
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsCaster,
-      }),
-    );
+    await user.click(screen.getByRole("radio", { name: heroName(8) }));
+    await user.click(screen.getByRole("radio", { name: heroName(14) }));
 
     expect(api.fetchMatchEffects).toHaveBeenCalledTimes(callsBeforeToggle);
   });
@@ -847,7 +1002,11 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
       abilityName,
       heroName(14),
     );
-    const breakdown = within(region).getByRole("list", {
+    // A TABLE since 07.1-06.7: on the wide layout the breakdown is target /
+    // seconds / casts / share, which is the «гарне табличне рішення» the
+    // founder asked for on 2026-09-10. The phone keeps the bars, and
+    // `AbilityMatrixCards.test.tsx` still queries a list there.
+    const breakdown = within(region).getByRole("table", {
       name: breakdownLabel,
     });
     // hero 8's ally cell (count 1, totalSeconds 5) is the fixture's only entry.
@@ -856,11 +1015,11 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     await user.click(disclosure);
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
     expect(
-      within(region).queryByRole("list", { name: breakdownLabel }),
+      within(region).queryByRole("table", { name: breakdownLabel }),
     ).not.toBeInTheDocument();
   });
 
-  it("expanding a row reveals a breakdown listing targets from MORE THAN ONE relation block — the merged case (07.1-06.5 Task 3)", async () => {
+  it("scopes an expanded row's breakdown to its OWN panel's relations — the same row opens onto different targets in each", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
@@ -879,31 +1038,52 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
       name: ui.uk.abilityMatrixHeading,
     });
     const abilityName = displayNameForKey("drow_ranger_trueshot")!;
-    const disclosure = within(region).getByRole("button", {
-      name: ui.uk.abilityMatrixExpandLabel(abilityName, heroName(14)),
-    });
-    await user.click(disclosure);
+    const expandLabel = ui.uk.abilityMatrixExpandLabel(
+      abilityName,
+      heroName(14),
+    );
+    const breakdownLabel = ui.uk.abilityMatrixBreakdownLabel(
+      abilityName,
+      heroName(14),
+    );
 
-    const breakdown = within(region).getByRole("list", {
-      name: ui.uk.abilityMatrixBreakdownLabel(abilityName, heroName(14)),
-    });
-    // hero 8 (the ally target) and hero 31 (the enemy target) both render in
-    // the SAME breakdown list — a merged row's targets can be allies and
-    // enemies at once.
-    expect(within(breakdown).getByText(heroName(8))).toBeInTheDocument();
-    expect(within(breakdown).getByText(heroName(31))).toBeInTheDocument();
+    // This one row has an ally target (hero 8) and an enemy target (hero
+    // 31), so it appears in BOTH as-caster panels — the same fact read two
+    // ways, never the same fact printed twice: each disclosure opens onto
+    // its own panel's targets only.
+    const panels = [
+      { heading: ui.uk.abilityMatrixPanelEnemies, shown: 31, hidden: 8 },
+      { heading: ui.uk.abilityMatrixPanelFriendly, shown: 8, hidden: 31 },
+    ];
+    for (const panel of panels) {
+      const table = within(region).getByRole("table", { name: panel.heading });
+      await user.click(
+        within(table).getByRole("button", { name: expandLabel }),
+      );
+      const breakdown = within(table).getByRole("table", {
+        name: breakdownLabel,
+      });
+      expect(
+        within(breakdown).getByText(heroName(panel.shown)),
+      ).toBeInTheDocument();
+      expect(
+        within(breakdown).queryByText(heroName(panel.hidden)),
+      ).not.toBeInTheDocument();
+    }
   });
 
-  it("keeps a collapsed row's ten hero columns plus the ability and total columns — the scope fence, checked rather than promised", async () => {
-    // The ten-hero matrix stays on ALL TEN heroes (founder correction,
-    // .planning/STATE.md 2026-09-05) — this asserts the column COUNT rather
-    // than trusting the plan's own prose.
-    const TEN_HERO_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  it("splits the ten hero columns five and five across the two as-caster panels — every hero still has a column, none has two", async () => {
+    // The matrix stays on ALL TEN heroes (founder correction,
+    // .planning/STATE.md 2026-09-05). 07.1-06.5 put all ten in one table;
+    // 07.1-06.7 gives each panel its own side, which is where the 931px →
+    // 866px and 798px → 733px measurements come from. This asserts the
+    // column COUNT on both panels rather than trusting the plan's prose.
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
+        roster: TEN_HERO_ROSTER,
         matrix: {
           ...EMPTY_MATRIX,
-          rows: [matrixRow()],
+          rows: [rowAcrossTenHeroes()],
           heroIds: TEN_HERO_IDS,
           population: 1,
         },
@@ -915,25 +1095,44 @@ describe("EffectMatrixSection — the in-place accordion (07.1-06.1 Task 4, foun
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(region).getByRole("table");
-    // ability + 10 hero columns + total = 12 cells on the one collapsed row.
-    expect(within(table).getAllByRole("cell")).toHaveLength(12);
+    // ability + 5 hero columns + total = 7 cells on each panel's one row.
+    for (const heading of [
+      ui.uk.abilityMatrixPanelEnemies,
+      ui.uk.abilityMatrixPanelFriendly,
+    ]) {
+      const table = within(region).getByRole("table", { name: heading });
+      expect(within(table).getAllByRole("cell")).toHaveLength(7);
+    }
+    // And between them the ten are all still there — the split narrows a
+    // panel, never the matrix.
+    for (const heroId of TEN_HERO_IDS) {
+      expect(
+        within(region).getAllByRole("columnheader", {
+          name: heroName(heroId),
+        }),
+      ).toHaveLength(1);
+    }
   });
 });
 
-describe("EffectMatrixSection — one merged table replaces three panels (07.1-06.5 Task 3, founder ruling 2026-09-05)", () => {
+describe("EffectMatrixSection — three panels replace the merged table (07.1-06.7, founder ruling 2026-09-10)", () => {
   /**
-   * Retires two guarantees the panels used to carry, per the plan's own
-   * instruction: 07.1-06.1 Task 5's "three panel regions as siblings" and
-   * 07.1-06.3 Task 2's "self panel goes last" both asserted something about
-   * THREE DOM regions that no longer exist — a merged table has exactly one
-   * region and one table. The case each was protecting is restated below as
-   * the assertion that carries the SAME meaning forward: a self-relation
-   * cell and an enemy-relation cell are distinguishable in the SAME row
-   * (Task 3's own acceptance criterion), which is what the panel split and
-   * the panel order together existed to make visible.
+   * 07.1-06.5 merged three panels into one table and this block asserted the
+   * merge. 07.1-06.7 splits them back, and the reversal is about READING,
+   * not about data: the merge was lossless (`casterRelation` is a function
+   * of two hero ids and two team flags, so a pair lands in exactly one
+   * block by construction) and what it cost was measured afterwards — the
+   * as-caster grid is 22.3–34.7% full, and the merged sort puts Drum of
+   * Endurance's 2 719s and Devour's 1 980s above Infernal Blade's 90.3s in a
+   * table meant to be about what a player did to enemies.
+   *
+   * The guarantee that survives every rearrangement is the one below: two
+   * cells in different relation blocks are distinguishable by their own
+   * words, not only by their colour. It used to be checked inside one row of
+   * one table; it is now checked across two panels, and again inside the one
+   * panel that still mixes both.
    */
-  it("a cell for an enemy-block hero and a cell for an ally-block hero in the SAME row are both found by their relation's own words, and differ from each other", async () => {
+  it("an enemy-block cell and an ally-block cell of the SAME row are each found by their relation's own words, now one per panel", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
@@ -947,34 +1146,44 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
 
     render();
 
-    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
 
     // 07.1-06.6 — the figure is bare in ink; the unit rejoins the ACCESSIBLE
     // name, so a screen reader never hears a number with no unit.
     const allyCellName = `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixDurationUnit(5)}, ${ui.uk.abilityMatrixAllyHeading}`;
     const enemyCellName = `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixDurationUnit(9)}, ${ui.uk.abilityMatrixEnemyHeading}`;
+    const enemyPanel = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelEnemies,
+    });
+    const friendlyPanel = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
     expect(
-      screen.getByRole("cell", { name: allyCellName }),
+      within(friendlyPanel).getByRole("cell", { name: allyCellName }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("cell", { name: enemyCellName }),
+      within(enemyPanel).getByRole("cell", { name: enemyCellName }),
     ).toBeInTheDocument();
     expect(allyCellName).not.toBe(enemyCellName);
+    // Each panel carries ITS OWN blocks and nothing else — the ally cell is
+    // absent from the enemy panel, which is the whole reason the split
+    // happened.
+    expect(
+      within(enemyPanel).queryByRole("cell", { name: allyCellName }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(friendlyPanel).queryByRole("cell", { name: enemyCellName }),
+    ).not.toBeInTheDocument();
   });
 
-  it("the same distinction survives the as-bearer direction too — the two cells stay readable regardless of which hero is selected", async () => {
-    const user = userEvent.setup();
-    const rosterViewer8: api.EffectsRosterEntry[] = [
-      { heroId: 8, isRadiant: true, isViewer: true },
-      { heroId: 31, isRadiant: false, isViewer: false },
-      { heroId: 14, isRadiant: false, isViewer: false },
-    ];
+  it("keeps the distinction INSIDE the as-bearer panel, where an ally's cast and an enemy's cast land in one list", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
-        roster: rosterViewer8,
         matrix: {
           ...EMPTY_MATRIX,
-          rows: [rowSplitAcrossBlocks()],
+          rows: [allyCastOn14(), enemyCastOn14()],
           heroIds: HERO_IDS,
           population: 2,
         },
@@ -983,29 +1192,28 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
 
     render();
 
-    await screen.findByRole("region", { name: ui.uk.abilityMatrixHeading });
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    // Hero 8 (viewer, now bearer) pulls this row into view; hero 31's enemy
-    // cell renders alongside it in the SAME row, still distinguishable.
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    // «На нього наклали» is the one panel a reader meets both relations in,
+    // because there the caster varies — so it is the one panel whose figures
+    // still carry the relation's ink and the relation's words.
+    const received = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelReceived,
+    });
     expect(
-      screen.getByRole("cell", {
+      within(received).getByRole("cell", {
         name: `${ui.uk.abilityMatrixDurationValue(5)} ${ui.uk.abilityMatrixDurationUnit(5)}, ${ui.uk.abilityMatrixBearerAllyHeading}`,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("cell", {
+      within(received).getByRole("cell", {
         name: `${ui.uk.abilityMatrixDurationValue(9)} ${ui.uk.abilityMatrixDurationUnit(9)}, ${ui.uk.abilityMatrixBearerEnemyHeading}`,
       }),
     ).toBeInTheDocument();
   });
 
-  it("prints the two colour keys as visible text, composed from the same headings the cells read, and they change when the direction is flipped", async () => {
-    const user = userEvent.setup();
+  it("draws colour keys ONLY on the panel that mixes both inks, in that panel's own words", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -1013,33 +1221,47 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const forwardKey = ui.uk.abilityMatrixFriendlyKey(
-      ui.uk.abilityMatrixSelfHeading,
-      ui.uk.abilityMatrixAllyHeading,
-    );
-    expect(within(region).getByText(forwardKey)).toBeInTheDocument();
+    // The as-bearer panel's own trio: an ally cast and an enemy cast sit in
+    // one list, so the two keys explain something. `self` is not in that
+    // panel's scope, so its key is the ALLY heading alone rather than the
+    // «self / ally» pair the merged table printed.
     expect(
-      within(region).getByText(ui.uk.abilityMatrixEnemyHeading),
+      within(region).getByText(ui.uk.abilityMatrixBearerAllyHeading),
     ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    const reverseKey = ui.uk.abilityMatrixFriendlyKey(
-      ui.uk.abilityMatrixBearerSelfHeading,
-      ui.uk.abilityMatrixBearerAllyHeading,
-    );
-    expect(within(region).getByText(reverseKey)).toBeInTheDocument();
     expect(
       within(region).getByText(ui.uk.abilityMatrixBearerEnemyHeading),
     ).toBeInTheDocument();
-    expect(reverseKey).not.toBe(forwardKey);
+    // The two as-caster panels are one ink each and say so in their own
+    // headings; a swatch under «Наклав на ворогів» reading «На ворогів»
+    // would be a second vocabulary for a fact already on the line above. The
+    // as-caster trio still appears ONCE on this screen — as the split
+    // table's row scopes, which is the same vocabulary put to a different
+    // use, not a second one.
+    const split = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixSplitName,
+    });
+    for (const heading of [
+      ui.uk.abilityMatrixSelfHeading,
+      ui.uk.abilityMatrixAllyHeading,
+      ui.uk.abilityMatrixEnemyHeading,
+    ]) {
+      const mentions = within(region).getAllByText(heading);
+      expect(mentions).toHaveLength(1);
+      expect(within(split).getByText(heading)).toBe(mentions[0]);
+    }
+    // And the merged table's own «self / ally» pair is gone entirely — that
+    // key only ever made sense when one table held every relation.
+    expect(
+      within(region).queryByText(
+        ui.uk.abilityMatrixFriendlyKey(
+          ui.uk.abilityMatrixSelfHeading,
+          ui.uk.abilityMatrixAllyHeading,
+        ),
+      ),
+    ).not.toBeInTheDocument();
   });
 
-  it("gives the table its own accessible name via the hidden caption (hideCaption) — a DIFFERENT string from the visible colour keys, so nothing duplicates now that there is no panel heading (07.1-06.2 Task 4 defect one)", async () => {
+  it("names each table after its own panel — three tables, three different accessible names (07.1-06.2 Task 4 defect one)", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
     render();
@@ -1047,15 +1269,15 @@ describe("EffectMatrixSection — one merged table replaces three panels (07.1-0
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    expect(
-      within(region).getByRole("table", { name: ui.uk.abilityMatrixTableName }),
-    ).toBeInTheDocument();
-    const friendlyKey = ui.uk.abilityMatrixFriendlyKey(
-      ui.uk.abilityMatrixSelfHeading,
-      ui.uk.abilityMatrixAllyHeading,
-    );
-    expect(within(region).getByText(friendlyKey)).toBeInTheDocument();
-    expect(friendlyKey).not.toBe(ui.uk.abilityMatrixTableName);
+    const names = [
+      ui.uk.abilityMatrixPanelEnemies,
+      ui.uk.abilityMatrixPanelFriendly,
+      ui.uk.abilityMatrixPanelReceived,
+    ];
+    for (const name of names) {
+      expect(within(region).getByRole("table", { name })).toBeInTheDocument();
+    }
+    expect(new Set(names).size).toBe(3);
   });
 });
 
@@ -1413,8 +1635,7 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     ).toBeInTheDocument();
   });
 
-  it("switching the direction control changes the SET of ability names visible — the toggle changes the answer, not the label", async () => {
-    const user = userEvent.setup();
+  it("shows BOTH directions at once, each in its own panel — what the deleted toggle used to alternate between", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
@@ -1432,32 +1653,42 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
       name: ui.uk.abilityMatrixHeading,
     });
 
-    // «Він діяв» (default) — the selected hero (Pudge, 14) is the CASTER:
-    // only the row HE applied is visible.
-    expect(within(region).getByText("ability_from_14")).toBeInTheDocument();
+    // Until 07.1-06.7 this pair of rows proved the toggle CHANGED the
+    // answer: one was visible, the other was not, and clicking swapped
+    // them. The founder's ruling of 2026-09-07 was that both readings
+    // belong on screen together, so the same pair now proves the opposite —
+    // each row is visible, in the panel that answers its own question, with
+    // no control to press.
+    const friendly = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
+    const received = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelReceived,
+    });
+    // Pudge applied this one.
+    expect(within(friendly).getByText("ability_from_14")).toBeInTheDocument();
     expect(
-      within(region).queryByText("ability_from_8"),
+      within(friendly).queryByText("ability_from_8"),
     ).not.toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    // «На нього діяли» — Pudge is now the BEARER: only the row applied TO
-    // him is visible, the opposite set.
-    expect(within(region).getByText("ability_from_8")).toBeInTheDocument();
+    // Juggernaut applied this one TO Pudge.
+    expect(within(received).getByText("ability_from_8")).toBeInTheDocument();
     expect(
-      within(region).queryByText("ability_from_14"),
+      within(received).queryByText("ability_from_14"),
     ).not.toBeInTheDocument();
   });
 
-  it("shows every visible row's caster name — read off the row itself, never off a cell (checked on a caster with NO cell of his own)", async () => {
-    // The default fixture: Pudge (14) is the caster but the ally block only
-    // carries a cell for hero 8 — Pudge's own name cannot be coming from a
-    // cell value, because he has none here.
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+  it("names the caster on the row where the caster VARIES, and stops repeating the lens hero where it does not (C-2)", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
+      response({
+        matrix: {
+          ...EMPTY_MATRIX,
+          // One row Pudge applied, one row an ally applied to Pudge.
+          rows: [matrixRow(), allyCastOn14()],
+          heroIds: HERO_IDS,
+          population: 2,
+        },
+      }),
+    );
 
     render();
 
@@ -1465,30 +1696,38 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
       name: ui.uk.abilityMatrixHeading,
     });
 
-    // The COMPOSED caster label ("Джерело: Pudge"), never the bare hero
-    // name — bare "Pudge" alone is ambiguous (it is also the selected
-    // column's header AND the rail's own radio label), so this asserts the
-    // one string that can only come from the ability row's own source.
-    //
-    // Since 07.1-06.6 that string is the ACCESSIBLE NAME of the caster's
-    // portrait rather than a second line of text (founder 2026-09-06:
-    // «Джерело прибирай», and in the same breath «все одно треба буде якось
-    // показувати, хто є джерелом, це база»). Criterion C-2 is therefore
-    // still asserted here, on the row, in both directions — only the ink
-    // changed, so the query moves from getByText to getByRole/img.
+    // The COMPOSED caster label ("Джерело: Juggernaut"), never the bare hero
+    // name — a bare name alone is ambiguous (it is also a column header AND
+    // the rail's own radio label), so this asserts the one string that can
+    // only come from the ability row's own source. Since 07.1-06.6 it is the
+    // ACCESSIBLE NAME of the caster's portrait rather than a second line of
+    // text (founder 2026-09-06: «Джерело прибирай», and in the same breath
+    // «все одно треба буде якось показувати, хто є джерелом, це база»).
     expect(
       within(region).getByRole("img", {
-        name: ui.uk.abilityMatrixCasterLabel(heroName(14)),
+        name: ui.uk.abilityMatrixCasterLabel(heroName(8)),
       }),
     ).toBeInTheDocument();
+
+    // And the other half of the same criterion, from the founder's 09-10
+    // reading: in the as-caster panels the caster is the hero already
+    // selected on the rail above, so his portrait on every row was the same
+    // fact three times («в лінзі і так він обраний і ні до чого дублювати
+    // його іконку»). It is gone — 65 px per panel, measured.
+    expect(
+      within(region).queryByRole("img", {
+        name: ui.uk.abilityMatrixCasterLabel(heroName(14)),
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders two rows sharing an ability key from different casters — both render, each with its own disclosure accessible name", async () => {
-    const user = userEvent.setup();
+    // All three on one side, so both casts on hero 8 land in the ally block
+    // and the «на нього наклали» panel holds them both at once.
     const rosterViewer8: api.EffectsRosterEntry[] = [
       { heroId: 8, isRadiant: true, isViewer: true },
-      { heroId: 31, isRadiant: false, isViewer: false },
-      { heroId: 14, isRadiant: false, isViewer: false },
+      { heroId: 31, isRadiant: true, isViewer: false },
+      { heroId: 14, isRadiant: true, isViewer: false },
     ];
     const sharedAbilityRows: api.AbilityMatrixRow[] = [
       {
@@ -1537,15 +1776,11 @@ describe("EffectMatrixSection — the hero selector, the direction toggle, and t
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    // Hero 8 is selected by default (roster's own viewer); the «as-caster»
-    // direction shows neither row (neither caster is 8) — switch to «на
-    // нього діяли» so both rows (both applying to bearer 8) appear at once.
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
+    // Hero 8 is selected by default (the roster's own viewer). Neither row
+    // is his to have cast, so the two as-caster panels are empty and both
+    // rows sit in «на нього наклали» — which is the panel this case is
+    // about, because there the caster is the only thing telling the two
+    // apart.
     const abilityName = displayNameForKey("shared_ability") ?? "shared_ability";
 
     const disclosure14 = within(region).getByRole("button", {
@@ -1643,7 +1878,7 @@ describe("EffectMatrixSection — the selected hero's own column, findable at a 
     ).not.toBeInTheDocument();
   });
 
-  it("keeps the mark on the same hero's column after switching direction", async () => {
+  it("moves the mark when the SELECTED HERO changes — the lens control that outlived the direction toggle", async () => {
     const user = userEvent.setup();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
@@ -1659,36 +1894,33 @@ describe("EffectMatrixSection — the selected hero's own column, findable at a 
       }),
     ).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
+    await user.click(screen.getByRole("radio", { name: heroName(8) }));
 
-    // Same DOM table — the mark must still be on hero 14's column.
     expect(
       within(region).getByRole("columnheader", {
-        name: heroName(14),
+        name: heroName(8),
         current: true,
       }),
     ).toBeInTheDocument();
+    // Exactly one column carries it, or it marks nothing.
+    expect(
+      within(region).queryByRole("columnheader", {
+        name: heroName(14),
+        current: true,
+      }),
+    ).not.toBeInTheDocument();
   });
 
-  it("still renders all ten hero columns when a hero is selected — the mark makes one findable, it does not narrow the grid", async () => {
-    const TEN_HERO_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  it("marks the selected hero inside his OWN side's panel, and the other panel carries the other five", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
+        roster: TEN_HERO_ROSTER,
         matrix: {
           ...EMPTY_MATRIX,
-          rows: [matrixRow({ sourceHeroId: 1 })],
+          rows: [rowAcrossTenHeroes()],
           heroIds: TEN_HERO_IDS,
           population: 1,
         },
-        roster: TEN_HERO_IDS.map((heroId, index) => ({
-          heroId,
-          isRadiant: index < 5,
-          isViewer: heroId === 1,
-        })),
       }),
     );
 
@@ -1697,15 +1929,25 @@ describe("EffectMatrixSection — the selected hero's own column, findable at a 
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(region).getByRole("table");
-    // ability + 10 hero columns + total.
-    expect(within(table).getAllByRole("columnheader")).toHaveLength(12);
+    const friendly = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
+    // ability + 5 hero columns + total.
+    expect(within(friendly).getAllByRole("columnheader")).toHaveLength(7);
     expect(
-      within(table).getByRole("columnheader", {
+      within(friendly).getByRole("columnheader", {
         name: heroName(1),
         current: true,
       }),
     ).toBeInTheDocument();
+    // He cannot be on the enemy side of himself, so that panel marks nobody.
+    const enemies = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelEnemies,
+    });
+    expect(within(enemies).getAllByRole("columnheader")).toHaveLength(7);
+    expect(
+      within(enemies).queryByRole("columnheader", { current: true }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -1718,7 +1960,9 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const table = within(region).getByRole("table");
+    const table = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
     const cells = within(table).getAllByRole("cell");
     // hero 8's ally cell (index 1) — the fixture's own 5-second total, a
     // WHOLE number, is the case effectsSecondsValue would print bare.
@@ -1737,7 +1981,9 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
       const region = await screen.findByRole("region", {
         name: ui.en.abilityMatrixHeading,
       });
-      const table = within(region).getByRole("table");
+      const table = within(region).getByRole("table", {
+        name: ui.en.abilityMatrixPanelFriendly,
+      });
       const cells = within(table).getAllByRole("cell");
       // 07.1-06.6 — the cell paints the figure alone and speaks the unit.
       // That the unit is not PAINTED is pinned where it belongs, on the
@@ -1762,22 +2008,24 @@ describe("EffectMatrixSection — one decimal everywhere, including whole number
       screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     );
 
-    const table = screen.getByRole("table");
+    const table = screen.getByRole("table", {
+      name: ui.uk.abilityMatrixPanelFriendly,
+    });
     const cells = within(table).getAllByRole("cell");
     expect(cells[1]).toHaveTextContent(ui.uk.abilityMatrixCountValue(1));
     expect(cells[1]).not.toHaveTextContent(/\.0/);
   });
 });
 
-describe("EffectMatrixSection — the empty table names the hero and the direction (07.1-06.5 Task 3 — replaces 07.1-06.4 Task 2's per-panel empty line, retired with the panels)", () => {
-  it("a hero with no rows in the current direction gets an empty message naming him, and flipping the direction gives him rows", async () => {
-    const user = userEvent.setup();
+describe("EffectMatrixSection — an empty panel names the hero AND itself (07.1-06.7 — the sentence names the panel, since two of the three share a direction)", () => {
+  it("names the hero and the empty panel, while the panel that DOES have his rows shows them", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: {
           ...EMPTY_MATRIX,
           // Only a row cast by hero 8 — Pudge (14, the default viewer)
-          // applied nothing in this fixture.
+          // applied nothing in this fixture, so both as-caster panels are
+          // empty and «на нього наклали» is not.
           rows: [rowCastBy8()],
           heroIds: HERO_IDS,
           population: 1,
@@ -1794,35 +2042,35 @@ describe("EffectMatrixSection — the empty table names the hero and the directi
       within(region).getByText(
         ui.uk.abilityMatrixLensEmpty(
           heroName(14),
-          ui.uk.abilityMatrixDirectionAsCaster,
+          ui.uk.abilityMatrixPanelEnemies,
         ),
       ),
     ).toBeInTheDocument();
     expect(
-      within(region).queryByText("ability_from_8"),
-    ).not.toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    // Pudge is the BEARER of ability_from_8's ally cell — the row appears,
-    // and the empty message is gone.
-    expect(within(region).getByText("ability_from_8")).toBeInTheDocument();
+      within(region).getByText(
+        ui.uk.abilityMatrixLensEmpty(
+          heroName(14),
+          ui.uk.abilityMatrixPanelFriendly,
+        ),
+      ),
+    ).toBeInTheDocument();
+    // Pudge is the BEARER of ability_from_8's ally cell, so the third panel
+    // has the row rather than the sentence.
+    const received = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixPanelReceived,
+    });
+    expect(within(received).getByText("ability_from_8")).toBeInTheDocument();
     expect(
       within(region).queryByText(
         ui.uk.abilityMatrixLensEmpty(
           heroName(14),
-          ui.uk.abilityMatrixDirectionAsCaster,
+          ui.uk.abilityMatrixPanelReceived,
         ),
       ),
     ).not.toBeInTheDocument();
   });
 
-  it("prints a different empty message for the direction it is in — same hero, different sentence", async () => {
-    const user = userEvent.setup();
+  it("prints a DIFFERENT sentence per empty panel — same hero, three panels, three sentences", async () => {
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(
       response({
         matrix: { ...EMPTY_MATRIX, rows: [], heroIds: HERO_IDS, population: 0 },
@@ -1834,24 +2082,19 @@ describe("EffectMatrixSection — the empty table names the hero and the directi
     const region = await screen.findByRole("region", {
       name: ui.uk.abilityMatrixHeading,
     });
-    const forwardEmpty = ui.uk.abilityMatrixLensEmpty(
-      heroName(14),
-      ui.uk.abilityMatrixDirectionAsCaster,
-    );
-    expect(within(region).getByText(forwardEmpty)).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("radio", {
-        name: ui.uk.abilityMatrixDirectionAsBearer,
-      }),
-    );
-
-    const reverseEmpty = ui.uk.abilityMatrixLensEmpty(
-      heroName(14),
-      ui.uk.abilityMatrixDirectionAsBearer,
-    );
-    expect(within(region).getByText(reverseEmpty)).toBeInTheDocument();
-    expect(reverseEmpty).not.toBe(forwardEmpty);
+    // Until 07.1-06.7 the second half of this sentence was the DIRECTION,
+    // and one screen could only ever show one of the two. Three panels share
+    // two directions between them, so the direction stopped identifying the
+    // empty one — the panel's own heading does.
+    const sentences = [
+      ui.uk.abilityMatrixPanelEnemies,
+      ui.uk.abilityMatrixPanelFriendly,
+      ui.uk.abilityMatrixPanelReceived,
+    ].map((heading) => ui.uk.abilityMatrixLensEmpty(heroName(14), heading));
+    for (const sentence of sentences) {
+      expect(within(region).getByText(sentence)).toBeInTheDocument();
+    }
+    expect(new Set(sentences).size).toBe(3);
   });
 
   it("prints the empty message in English too, and it is NOT the sentence 07.1-06.4 deleted", async () => {
@@ -1875,7 +2118,7 @@ describe("EffectMatrixSection — the empty table names the hero and the directi
       });
       const emptyMessage = ui.en.abilityMatrixLensEmpty(
         heroName(14),
-        ui.en.abilityMatrixDirectionAsCaster,
+        ui.en.abilityMatrixPanelEnemies,
       );
       expect(within(region).getByText(emptyMessage)).toBeInTheDocument();
       // The deleted sentence stays deleted (07.1-06.4's own acceptance
@@ -1886,5 +2129,197 @@ describe("EffectMatrixSection — the empty table names the hero and the directi
     } finally {
       localStorage.removeItem("dotacoach.locale");
     }
+  });
+});
+describe("EffectMatrixSection — the phone keeps the cards and the same table (07.1-06.7 Task 5)", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  afterEach(() => {
+    // jsdom implements no `matchMedia` at all, so the original value here is
+    // `undefined` — restoring it puts every other test in this file back into
+    // the first-paint environment they assume (`useReportLayout` resolves to
+    // "wide" when the API is missing).
+    window.matchMedia = originalMatchMedia;
+  });
+
+  function stubPhoneViewport() {
+    window.matchMedia = vi.fn(() => ({
+      matches: false,
+      media: "(min-width: 640px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+  }
+
+  it("renders one card list per panel and the split table, and never a twelve-column table", async () => {
+    stubPhoneViewport();
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    // The card shape 07.1-06.6 shipped, once per panel and named by it —
+    // twelve columns do not fit a 358px content box and no class changes
+    // that, which is why the phone gets a different SHAPE and never a
+    // different dataset.
+    for (const heading of [
+      ui.uk.abilityMatrixPanelEnemies,
+      ui.uk.abilityMatrixPanelFriendly,
+      ui.uk.abilityMatrixPanelReceived,
+    ]) {
+      expect(
+        within(region).queryByRole("table", { name: heading }),
+      ).not.toBeInTheDocument();
+    }
+    expect(
+      within(region).getByRole("list", {
+        name: ui.uk.abilityMatrixPanelFriendly,
+      }),
+    ).toBeInTheDocument();
+
+    // «Куди пішли його секунди» comes too — two columns DO fit 358px, so
+    // the one table the founder kept is not the thing the phone gives up.
+    expect(
+      within(region).getByRole("table", { name: ui.uk.abilityMatrixSplitName }),
+    ).toBeInTheDocument();
+  });
+});
+describe("EffectMatrixSection — where his seconds went (07.1-06.7 Task 5, after the founder's live-screen ruling 2026-09-10)", () => {
+  /**
+   * Pudge (14) applies one row to himself, an ally and an enemy — the three
+   * parts the table adds up. The seconds are distinct and small, so a wrong
+   * figure names its own mistake instead of being "close".
+   */
+  function splitRows(): api.AbilityMatrixRow[] {
+    return [
+      matrixRow({
+        abilityKey: "ability_all_three",
+        sourceHeroId: 14,
+        cells: {
+          self: { "14": { count: 1, totalSeconds: 100 } },
+          ally: { "8": { count: 2, totalSeconds: 20 } },
+          enemy: { "31": { count: 3, totalSeconds: 3 } },
+        },
+        totals: {
+          self: { count: 1, totalSeconds: 100 },
+          ally: { count: 2, totalSeconds: 20 },
+          enemy: { count: 3, totalSeconds: 3 },
+        },
+      }),
+      allyCastOn14(),
+    ];
+  }
+
+  function splitResponse() {
+    return response({
+      matrix: {
+        ...EMPTY_MATRIX,
+        rows: splitRows(),
+        heroIds: HERO_IDS,
+        population: 2,
+      },
+    });
+  }
+
+  it("adds up on screen: three parts and their own total", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(splitResponse());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const split = within(region).getByRole("table", {
+      name: ui.uk.abilityMatrixSplitName,
+    });
+    // The founder caught the mockup printing «усього 7 067» beside «на себе
+    // 5 586 · на ворогів 311» — a whole next to one of its own parts and to
+    // something outside it. These are the four rows a reader adds up by eye,
+    // asserted by their accessible names.
+    const expected: [string, number][] = [
+      [ui.uk.abilityMatrixSelfHeading, 100],
+      [ui.uk.abilityMatrixAllyHeading, 20],
+      [ui.uk.abilityMatrixEnemyHeading, 3],
+      [ui.uk.abilityMatrixSplitAppliedTotal, 123],
+    ];
+    for (const [scope, seconds] of expected) {
+      expect(
+        within(split).getByRole("row", {
+          name: `${scope} ${ui.uk.abilityMatrixDurationValue(seconds)}`,
+        }),
+      ).toBeInTheDocument();
+    }
+    expect(100 + 20 + 3).toBe(123);
+  });
+
+  it("shows no rank block at all — the founder took it off the live screen", async () => {
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(splitResponse());
+
+    render();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    // «Ранг серед десяти гравців» was approved on the canvas only on his own
+    // condition — «подивлюсь уже на сайті і вирішу, чи воно треба зараз» —
+    // and the answer on 2026-09-10 was «приховай». What has to be gone is
+    // not one string but the whole block: the four figures, both ranks and
+    // the reading toggle they hung off. The radios are the countable half:
+    // three heroes on the rail plus two on the mode toggle, and nothing else.
+    expect(within(region).getAllByRole("radio")).toHaveLength(5);
+    // `abilityMatrixStandings` keeps its place in `packages/core` with its
+    // own tests — the plan's Task 6 says the functions stay — but no figure
+    // it computes reaches this screen, so the rank of ten appears nowhere.
+    expect(within(region).queryByText("1 / 3")).not.toBeInTheDocument();
+  });
+
+  it("moves with the window, so it never describes a match the reader is not looking at (C-8)", async () => {
+    const wholeMatch = splitResponse();
+    // A narrower window returns FEWER rows — the shape a narrower /effects
+    // answer has — so a table reading anything but the rows on screen would
+    // stay put while the panels changed.
+    const narrowed = response({
+      matrix: {
+        ...EMPTY_MATRIX,
+        rows: [allyCastOn14()],
+        heroIds: HERO_IDS,
+        population: 1,
+      },
+    });
+    vi.mocked(api.fetchMatchEffects)
+      .mockResolvedValueOnce(wholeMatch)
+      .mockResolvedValue(narrowed);
+
+    renderWindowed();
+
+    const region = await screen.findByRole("region", {
+      name: ui.uk.abilityMatrixHeading,
+    });
+    const totalRow = (seconds: number) =>
+      within(
+        within(region).getByRole("table", {
+          name: ui.uk.abilityMatrixSplitName,
+        }),
+      ).queryByRole("row", {
+        name: `${ui.uk.abilityMatrixSplitAppliedTotal} ${ui.uk.abilityMatrixDurationValue(seconds)}`,
+      });
+    expect(totalRow(123)).toBeInTheDocument();
+
+    const [from] = screen.getAllByRole("slider");
+    fireEvent.change(from!, { target: { value: "40" } });
+    fireEvent.blur(from!);
+
+    // Pudge cast nothing in the narrowed window — the row that survives is
+    // one an ally cast on him, which the split counts as received, not
+    // applied.
+    await waitFor(() => {
+      expect(totalRow(0)).toBeInTheDocument();
+    });
+    // The panels moved with it.
+    expect(
+      within(region).queryByText("ability_all_three"),
+    ).not.toBeInTheDocument();
   });
 });

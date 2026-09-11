@@ -27,10 +27,20 @@ import type { MatchViewId } from "../routing";
  * `useMemo`d value object, a plain `useXxx()` hook wrapping the context read.
  */
 
-/** Which views answer for the window — extended one entry per adopting view
+/**
+ * Which views answer for the window — extended one entry per adopting view
  * (07.1-07 «Шкода», 07.1-08 «Лікування»). A control that changes nothing on
  * the view a reader is looking at teaches that the product ignores its own
- * inputs, so the slider renders ONLY for the views named here. */
+ * inputs, so the slider renders ONLY for the views named here.
+ *
+ * Since 07.1-06.7 an adopting view renders `MatchWindowSlider` ITSELF, inside
+ * its own pinned band, rather than `MatchPage` painting it above the view:
+ * two `position: sticky` rows at the same offset land on top of each other,
+ * so pinning the window beside the lens means putting them in one band, and
+ * the only place that band can hold both is inside the view. Adding an entry
+ * here is therefore half of adopting the window; rendering the slider in the
+ * new view's own band is the other half.
+ */
 export const WINDOWED_VIEW_IDS: readonly MatchViewId[] = ["effects"];
 
 export interface MatchWindowBounds {

@@ -1,4 +1,4 @@
-import { heroName } from "@dotacoach/core";
+import { displayNameForKey, heroName } from "@dotacoach/core";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -11,6 +11,15 @@ import type { AbilityMatrixLabels } from "./AbilityMatrixTable";
 const HERO_IDS = [8, 31, 14];
 
 /**
+ * These tests predate the three panels (07.1-06.7) and deliberately keep
+ * asking about the WHOLE matrix, so the card shape itself stays under test
+ * independently of how the section scopes it. The heading is one of the real
+ * panel strings rather than an invented one, because it is also what the
+ * card list is named by and what the empty sentence prints.
+ */
+const PANEL_HEADING = ui.uk.abilityMatrixPanelEnemies;
+
+/**
  * The real Ukrainian strings, wired exactly as `EffectMatrixSection` wires
  * them. A hand-invented label set would let the phone and the desktop drift
  * apart in a test that could never notice.
@@ -21,8 +30,7 @@ const LABELS: AbilityMatrixLabels = {
   self: ui.uk.abilityMatrixSelfHeading,
   ally: ui.uk.abilityMatrixAllyHeading,
   enemy: ui.uk.abilityMatrixEnemyHeading,
-  lensEmpty: (name) =>
-    ui.uk.abilityMatrixLensEmpty(name, ui.uk.abilityMatrixDirectionAsCaster),
+  lensEmpty: (name) => ui.uk.abilityMatrixLensEmpty(name, PANEL_HEADING),
   heroName,
   seconds: ui.uk.abilityMatrixDurationValue,
   count: ui.uk.abilityMatrixCountValue,
@@ -30,9 +38,12 @@ const LABELS: AbilityMatrixLabels = {
   countUnit: ui.uk.abilityMatrixCountUnit,
   expandLabel: ui.uk.abilityMatrixExpandLabel,
   breakdownLabel: ui.uk.abilityMatrixBreakdownLabel,
+  secondsColumn: ui.uk.abilityMatrixSecondsColumn,
+  countColumn: ui.uk.abilityMatrixCountColumn,
+  breakdownTargetColumn: ui.uk.abilityMatrixBreakdownTargetColumn,
+  shareColumn: ui.uk.abilityMatrixShareColumn,
   sharePercent: ui.uk.abilityMatrixSharePercentValue,
   casterLabel: ui.uk.abilityMatrixCasterLabel,
-  tableName: ui.uk.abilityMatrixTableName,
 };
 
 function row(
@@ -57,6 +68,15 @@ function row(
   };
 }
 
+/** The whole-matrix scope — every relation, every hero column — so the tests written before panels existed keep asking the same question. */
+const WHOLE_MATRIX = {
+  heading: PANEL_HEADING,
+  relations: ["self", "ally", "enemy"] as const,
+  shape: "grid" as const,
+  columnHeroIds: HERO_IDS,
+  showCaster: true,
+};
+
 function renderCards(
   rows: readonly AbilityMatrixRow[],
   heroId = 14,
@@ -69,6 +89,7 @@ function renderCards(
       labels={LABELS}
       mode="duration"
       lens={{ heroId, direction }}
+      panel={WHOLE_MATRIX}
     />,
   );
 }
@@ -82,7 +103,7 @@ function cardNames(): string[] {
   return screen
     .getAllByRole("list")
     .map((list) => list.getAttribute("aria-label") ?? "")
-    .filter((name) => name !== ui.uk.abilityMatrixTableName);
+    .filter((name) => name !== PANEL_HEADING);
 }
 
 describe("AbilityMatrixCards — the phone's shape (07.1-06.6, founder ruling 2026-09-06)", () => {
@@ -163,12 +184,90 @@ describe("AbilityMatrixCards — the phone's shape (07.1-06.6, founder ruling 20
 
     expect(
       screen.getByText(
-        ui.uk.abilityMatrixLensEmpty(
-          heroName(8),
-          ui.uk.abilityMatrixDirectionAsCaster,
-        ),
+        ui.uk.abilityMatrixLensEmpty(heroName(8), PANEL_HEADING),
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+});
+
+describe("AbilityMatrixCards — a card is inside a panel, and a panel is a SCOPE (07.1-06.7)", () => {
+  /** Pudge (14) applies one ability to an ally (8) and an enemy (31) at once — the row that lands in two panels. */
+  const SPLIT_ROW: AbilityMatrixRow = {
+    abilityKey: "doom_bringer_doom",
+    sourceHeroId: 14,
+    cells: {
+      self: {},
+      ally: { "8": { count: 1, totalSeconds: 5 } },
+      enemy: { "31": { count: 1, totalSeconds: 9 } },
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 1, totalSeconds: 5 },
+      enemy: { count: 1, totalSeconds: 9 },
+    },
+  };
+
+  function renderPanel(relations: readonly ("self" | "ally" | "enemy")[]) {
+    return render(
+      <AbilityMatrixCards
+        rows={[SPLIT_ROW]}
+        heroIds={HERO_IDS}
+        labels={LABELS}
+        mode="duration"
+        lens={{ heroId: 14, direction: "as-caster" }}
+        panel={{
+          heading: PANEL_HEADING,
+          relations,
+          shape: "grid",
+          columnHeroIds: HERO_IDS,
+          showCaster: true,
+        }}
+      />,
+    );
+  }
+
+  it("prints the panel's OWN total, never the whole row's", () => {
+    // The desktop stopped summing all three blocks inside one panel on
+    // 2026-09-10 («математика не вяжиться»); for a day the phone did not,
+    // and printed 14.0 — 5 + 9 — under a heading holding one of the two.
+    // Both shapes now read `abilityMatrixScopedTotal`, the one exported
+    // function, so they cannot disagree about what a row is worth.
+    const { unmount } = renderPanel(["enemy"]);
+    expect(
+      screen.getAllByText(ui.uk.abilityMatrixDurationValue(9)).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(ui.uk.abilityMatrixDurationValue(14)),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderPanel(["self", "ally"]);
+    expect(
+      screen.getAllByText(ui.uk.abilityMatrixDurationValue(5)).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(ui.uk.abilityMatrixDurationValue(14)),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lists only the targets in its own relation blocks", () => {
+    const { unmount } = renderPanel(["enemy"]);
+    const abilityName = displayNameForKey("doom_bringer_doom")!;
+    const breakdown = () =>
+      screen.getByRole("list", {
+        name: ui.uk.abilityMatrixBreakdownLabel(abilityName, heroName(14)),
+      });
+    expect(within(breakdown()).getByText(heroName(31))).toBeInTheDocument();
+    expect(
+      within(breakdown()).queryByText(heroName(8)),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderPanel(["self", "ally"]);
+    expect(within(breakdown()).getByText(heroName(8))).toBeInTheDocument();
+    expect(
+      within(breakdown()).queryByText(heroName(31)),
+    ).not.toBeInTheDocument();
   });
 });

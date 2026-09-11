@@ -1,5 +1,5 @@
 import {
-  abilityMatrixRowTotal,
+  abilityMatrixScopedTotal,
   abilityRowBreakdown,
   displayNameForKey,
   selectAbilityMatrixRows,
@@ -11,6 +11,7 @@ import { AbilityLabel } from "./AbilityIcon";
 import {
   type AbilityMatrixLabels,
   type AbilityMatrixMode,
+  type AbilityMatrixPanel,
   type AbilityMatrixTableLens,
 } from "./AbilityMatrixTable";
 import { HeroPortrait } from "./HeroPortrait";
@@ -28,11 +29,22 @@ import { HeroPortrait } from "./HeroPortrait";
  * answer at 390 is a different shape.
  *
  * **And the shape already existed.** One card is one row of the table with
- * its disclosure already open: the ability and its caster, the row total,
- * then `RelationBreakdown` — the SAME component the desktop row opens
- * behind its ▸, reading the SAME `abilityRowBreakdown` arithmetic. Nothing
- * here is a second vocabulary: no new colour, no new number, no new
- * component. A reader who learns the phone learns the desktop.
+ * its disclosure already open: the ability and its caster, the row's total
+ * IN THIS PANEL, then `RelationBreakdown` — the SAME component the desktop
+ * row opens behind its ▸, reading the SAME `abilityRowBreakdown` arithmetic
+ * narrowed to the SAME blocks. Nothing here is a second vocabulary: no new
+ * colour, no new number, no new component. A reader who learns the phone
+ * learns the desktop.
+ *
+ * **The scoping is the part that has to be said out loud** (07.1-06.7). A
+ * card is inside a panel, and a panel is a scope: its total comes from
+ * `abilityMatrixScopedTotal` — the one exported function the desktop's own
+ * total column reads — and its breakdown is filtered to `panel.relations`
+ * before it is drawn. For a day this file summed the whole row while the
+ * desktop summed the panel, which put a number under «наклав на ворогів»
+ * that counted self-buffs. That is the founder's own 2026-09-10 correction
+ * («математика не вяжиться») reappearing on the one shape his correction
+ * had not been applied to.
  *
  * Two things are dropped on purpose, and both survive in the accessible
  * name: the percentage (`showShare={false}` — four fields do not fit 358px
@@ -50,17 +62,21 @@ export function AbilityMatrixCards({
   labels,
   mode,
   lens,
+  panel,
 }: {
   rows: readonly AbilityMatrixRow[];
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
   mode: AbilityMatrixMode;
   lens: AbilityMatrixTableLens;
+  /** The panel this card list belongs to (07.1-06.7) — the same scope the table takes, so the two shapes can never show different rows. */
+  panel: AbilityMatrixPanel;
 }) {
   const cardRows = selectAbilityMatrixRows(rows, {
     heroId: lens.heroId,
     direction: lens.direction,
     mode,
+    relations: panel.relations,
   });
   if (cardRows.length === 0) {
     return (
@@ -70,7 +86,7 @@ export function AbilityMatrixCards({
     );
   }
   return (
-    <ul aria-label={labels.tableName} className="flex flex-col">
+    <ul aria-label={panel.heading} className="flex flex-col">
       {cardRows.map((row) => (
         <AbilityCard
           key={`${row.abilityKey}|${row.sourceHeroId}`}
@@ -78,6 +94,7 @@ export function AbilityMatrixCards({
           heroIds={heroIds}
           labels={labels}
           mode={mode}
+          panel={panel}
         />
       ))}
     </ul>
@@ -89,21 +106,32 @@ function AbilityCard({
   heroIds,
   labels,
   mode,
+  panel,
 }: {
   row: AbilityMatrixRow;
   heroIds: readonly number[];
   labels: AbilityMatrixLabels;
   mode: AbilityMatrixMode;
+  panel: AbilityMatrixPanel;
 }) {
   const format = mode === "duration" ? labels.seconds : labels.count;
   const unit = mode === "duration" ? labels.durationUnit : labels.countUnit;
-  const entries = abilityRowBreakdown(row, heroIds, mode);
+  // SCOPED to this panel's blocks, exactly as the desktop's disclosure is
+  // (07.1-06.7). A card in «наклав на ворогів» that listed an ally target
+  // would be answering a question its own heading did not ask — and the two
+  // shapes of one lens would disagree about what the row holds, which is the
+  // one thing this pair is not allowed to do.
+  const entries = abilityRowBreakdown(row, heroIds, mode).filter((entry) =>
+    panel.relations.includes(entry.relation),
+  );
   const abilityName = displayNameForKey(row.abilityKey) ?? row.abilityKey;
   const casterName = labels.heroName(row.sourceHeroId);
   const casterLabel = labels.casterLabel(casterName);
-  // The SAME number the desktop's «усього» column reads — never re-summed
-  // from the breakdown, which would be a second arithmetic for one fact.
-  const totalCell = abilityMatrixRowTotal(row);
+  // The SAME number the desktop's «усього» column reads — one exported
+  // function in `packages/core`, never re-summed here and never
+  // `abilityMatrixRowTotal`, which sums all three blocks and would print a
+  // whole row's worth inside a panel holding one part of it.
+  const totalCell = abilityMatrixScopedTotal(row, panel.relations);
   const total = mode === "duration" ? totalCell.totalSeconds : totalCell.count;
   return (
     // A hairline BETWEEN abilities rather than a box around each: ten boxed

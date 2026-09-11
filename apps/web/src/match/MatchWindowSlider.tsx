@@ -39,37 +39,57 @@ export function MatchWindowSlider() {
     });
   };
 
+  // Where each handle sits on its own rail, 0..100. The span is degenerate
+  // until the stream answers with real bounds (`MatchPage` mounts the
+  // provider with 0..0 first), and a zero span would divide by zero — so an
+  // unmeasured match draws an empty rail rather than NaN in a style
+  // attribute, which browsers drop silently.
+  const span = matchBounds.toSeconds - matchBounds.fromSeconds;
+  const percent = (seconds: number) =>
+    span <= 0 ? 0 : ((seconds - matchBounds.fromSeconds) / span) * 100;
+  const fromPercent = percent(liveWindow.fromSeconds);
+  const toPercent = percent(liveWindow.toSeconds);
+
   return (
-    <fieldset className="mt-3 flex flex-wrap items-center gap-3">
-      <legend className="text-copy-sm text-body">
-        {t.matchWindowGroupLabel}
-      </legend>
+    <fieldset className="flex flex-wrap items-center gap-3">
+      <legend className="sr-only">{t.matchWindowGroupLabel}</legend>
       <span
         role="status"
         className="font-mono text-copy-xs tabular-nums text-dim"
       >
         {formatMatchClock(liveWindow.fromSeconds)}
       </span>
-      <input
-        type="range"
-        aria-label={t.matchWindowFromLabel}
-        min={matchBounds.fromSeconds}
-        max={matchBounds.toSeconds}
-        step={1}
-        value={liveWindow.fromSeconds}
-        onChange={handleFromChange}
-        className="min-w-32 flex-1"
-      />
-      <input
-        type="range"
-        aria-label={t.matchWindowToLabel}
-        min={matchBounds.fromSeconds}
-        max={matchBounds.toSeconds}
-        step={1}
-        value={liveWindow.toSeconds}
-        onChange={handleToChange}
-        className="min-w-32 flex-1"
-      />
+      {/* ONE rail, two handles — the canvas's own shape. Both inputs are
+          real and stacked on the rail; `dc-range` in `theme.css` makes each
+          transparent to the pointer except at its own handle, so neither
+          swallows the other's. */}
+      <span className="dc-range-rail min-w-32 flex-1">
+        <span
+          aria-hidden="true"
+          className="dc-range-fill"
+          style={{ left: `${fromPercent}%`, right: `${100 - toPercent}%` }}
+        />
+        <input
+          type="range"
+          aria-label={t.matchWindowFromLabel}
+          min={matchBounds.fromSeconds}
+          max={matchBounds.toSeconds}
+          step={1}
+          value={liveWindow.fromSeconds}
+          onChange={handleFromChange}
+          className="dc-range"
+        />
+        <input
+          type="range"
+          aria-label={t.matchWindowToLabel}
+          min={matchBounds.fromSeconds}
+          max={matchBounds.toSeconds}
+          step={1}
+          value={liveWindow.toSeconds}
+          onChange={handleToChange}
+          className="dc-range"
+        />
+      </span>
       <span
         role="status"
         className="font-mono text-copy-xs tabular-nums text-dim"

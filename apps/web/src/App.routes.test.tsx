@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
 import { ui } from "./i18n";
-import { matchEffectsResponse } from "./test/effectsFixtures";
+import {
+  emptyAbilityMatrix,
+  matchEffectsResponse,
+} from "./test/effectsFixtures";
 import { renderWithProviders } from "./test/renderWithProviders";
 
 // Same boundary the other App test mocks: these are App's contract, and
@@ -542,6 +545,44 @@ describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", ()
 });
 
 describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row doubling; Мітигація retired by 07.1-05)", () => {
+  /**
+   * An «Ефекти» response that actually renders panels. Until 2026-09-10 the
+   * wide table on this view was `EffectsSection`'s, which an `entries` array
+   * alone was enough to draw; the founder took that section off the view, so
+   * a scroll-containment test now has to supply the matrix — a roster (or
+   * the panels have nothing to stand on) and a row with cells in two
+   * different relation blocks (or two of the three panels are empty).
+   */
+  function effectsWithMatrix() {
+    return matchEffectsResponse({
+      roster: [
+        { heroId: 14, isRadiant: true, isViewer: true },
+        { heroId: 8, isRadiant: true, isViewer: false },
+        { heroId: 31, isRadiant: false, isViewer: false },
+      ],
+      matrix: emptyAbilityMatrix({
+        rows: [
+          {
+            abilityKey: "drow_ranger_trueshot",
+            sourceHeroId: 14,
+            cells: {
+              self: {},
+              ally: { "8": { count: 1, totalSeconds: 5 } },
+              enemy: { "31": { count: 1, totalSeconds: 9 } },
+            },
+            totals: {
+              self: { count: 0, totalSeconds: undefined },
+              ally: { count: 1, totalSeconds: 5 },
+              enemy: { count: 1, totalSeconds: 9 },
+            },
+          },
+        ],
+        heroIds: [14, 8, 31],
+        population: 2,
+      }),
+    });
+  }
+
   /** The nearest ancestor carrying `overflow-x-auto`, walking UP from a node. */
   function nearestOverflowAncestor(node: HTMLElement): HTMLElement | null {
     let ancestor: HTMLElement | null = node.parentElement;
@@ -580,30 +621,17 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
 
   it("introduces no NEW horizontal-scroll ancestor between the page body and any wide table (1.5 D-25)", async () => {
     signedIn();
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(
-      matchEffectsResponse({
-        entries: [
-          {
-            sourceHeroId: 14,
-            bearerHeroId: 31,
-            kind: "stun",
-            declaredSeconds: 2.5,
-            actualSeconds: 2.4,
-            purgedSeconds: undefined,
-            unverified: true,
-          },
-        ],
-      }),
-    );
+    vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
     window.location.hash = "#/match/8879735392/effects";
     renderWithProviders(<App />);
 
-    // Scoped by name — 07.1-01 adds three more tables to this page (the
-    // ability x hero matrix's self/ally/enemy blocks); this assertion is
-    // about EffectsSection's own table specifically, not "the one table on
-    // the page" (which this view no longer has).
+    // Scoped by NAME, never «the one table on the page»: this view carries
+    // the three relation panels plus the split table above them. The panel
+    // asserted here is the widest of them, so it is the one whose scroll
+    // containment actually matters. (Until 2026-09-10 this read
+    // `EffectsSection`'s own table, which the founder took off the view.)
     const table = await screen.findByRole("table", {
-      name: ui.uk.effectsHeading,
+      name: ui.uk.abilityMatrixPanelEnemies,
     });
     const wrapper = nearestOverflowAncestor(table);
     expect(wrapper).not.toBeNull();
@@ -645,31 +673,26 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
         unattributed: [],
         events: 500,
       });
-      vi.mocked(api.fetchMatchEffects).mockResolvedValue(
-        matchEffectsResponse({
-          entries: [
-            {
-              sourceHeroId: 14,
-              bearerHeroId: 31,
-              kind: "stun",
-              declaredSeconds: 2.5,
-              actualSeconds: 2.4,
-              purgedSeconds: undefined,
-              unverified: true,
-            },
-          ],
-        }),
-      );
+      vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
 
       window.location.hash = `#/match/8879735392/${viewId}`;
       renderWithProviders(<App />);
 
       const section = await screen.findByRole("region", { name: region });
-      // "effects" now carries FOUR tables (the matrix's three direction
-      // blocks plus EffectsSection's own) — every one of them must still
-      // sit inside its own overflow-x-auto ancestor, not only the first
-      // one `getByRole` would have found.
-      const tables = within(section).getAllByRole("table");
+      // "effects" carries the three relation panels — every one of them must
+      // sit inside its own overflow-x-auto ancestor, not only the first one
+      // `getByRole` would have found. The split table above them is two
+      // columns wide and deliberately has no scroller of its own, so it is
+      // excluded by NAME rather than by position.
+      const tables = within(section)
+        .getAllByRole("table")
+        .filter(
+          (table) =>
+            within(section).queryByRole("table", {
+              name: ui.uk.abilityMatrixSplitName,
+            }) !== table,
+        );
+      expect(tables.length).toBeGreaterThan(0);
       for (const table of tables) {
         expect(nearestOverflowAncestor(table)).not.toBeNull();
       }

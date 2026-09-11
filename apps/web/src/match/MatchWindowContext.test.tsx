@@ -16,9 +16,19 @@ import { MatchWindowSlider } from "./MatchWindowSlider";
  * — this codebase's FIRST page-scoped provider (07.1-PATTERNS.md § No Analog
  * Found) — via a small harness rather than the full `MatchPage.tsx` (which
  * needs `Shell`/`useAccount`/`fetchTeamLayer` mocked and is not itself a
- * declared file of this plan). `MatchPage.tsx` wires the SAME
- * `WINDOWED_VIEW_IDS.includes(viewId) && <MatchWindowSlider />` conditional
- * this harness exercises directly. No `LocaleProvider` wraps these renders,
+ * declared file of this plan).
+ *
+ * The conditional this harness models — a view in `WINDOWED_VIEW_IDS` shows
+ * the slider, a view outside it does not — MOVED in 07.1-06.7: `MatchPage`
+ * used to paint it, and now a windowed view renders `MatchWindowSlider`
+ * itself, inside its own pinned band, so the handles stay beside the lens
+ * they are read with. `EffectMatrixSection` is the only view that does so,
+ * and `WINDOWED_VIEW_IDS` is still `["effects"]`. The promise is unchanged
+ * and so is this harness; only who paints it moved, which is why the
+ * harness keeps the conditional rather than pretending a copy of
+ * `MatchPage`'s markup still exists to copy.
+ *
+ * No `LocaleProvider` wraps these renders,
  * so `useUiStrings()` falls back to its default (Ukrainian) table — the
  * SAME default `EffectMatrixSection.test.tsx` relies on via `ui.uk`.
  */

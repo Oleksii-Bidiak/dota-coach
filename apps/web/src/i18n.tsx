@@ -529,6 +529,29 @@ export interface UiStrings {
   abilityMatrixNoStream: string;
   abilityMatrixAbilityColumnLabel: string;
   abilityMatrixTotalColumnLabel: string;
+  /** 07.1-06.7 — the list panel and the disclosure table name their own columns. */
+  abilityMatrixSecondsColumn: string;
+  abilityMatrixCountColumn: string;
+  abilityMatrixBreakdownTargetColumn: string;
+  abilityMatrixShareColumn: string;
+  /** The three stacked panels (07.1-06.7) — each names itself, in the reader own words. */
+  abilityMatrixPanelEnemies: string;
+  abilityMatrixPanelFriendly: string;
+  abilityMatrixPanelReceived: string;
+  /**
+   * Where one hero's seconds went — the small table whose parts add up to
+   * its own total (07.1-06.7, C-9 as re-written 2026-09-10: «зараз треба
+   * тільки факти і статистика, оформи гарне табличне рішення»).
+   *
+   * A rank block stood beside it for one build — applied and received with
+   * their rank of ten, behind a «чим рахувати» toggle — and the founder took
+   * it off the live screen the same day («приховай»), which took ten strings
+   * with it. `abilityMatrixStandings` keeps its place in `packages/core`;
+   * nothing in this table reads it.
+   */
+  abilityMatrixSplitName: string;
+  abilityMatrixSplitScopeColumn: string;
+  abilityMatrixSplitAppliedTotal: string;
   abilityMatrixSelfHeading: string;
   abilityMatrixAllyHeading: string;
   abilityMatrixEnemyHeading: string;
@@ -546,35 +569,24 @@ export interface UiStrings {
   /** The two team headings inside the rail — the client's own words. */
   abilityMatrixRadiantHeading: string;
   abilityMatrixDireHeading: string;
-  /** The direction toggle's group label and its two option labels (07.1-06.2 Task 3). */
-  abilityMatrixDirectionLabel: string;
-  abilityMatrixDirectionAsCaster: string;
-  abilityMatrixDirectionAsBearer: string;
   /** The caster's name, printed under the ability name in every row, in both directions (07.1-06.2 Task 3, criterion C-2). */
   abilityMatrixCasterLabel: (casterName: string) => string;
   /**
-   * The (now single) table has nothing for the selected hero in the current
-   * direction (07.1-06.5 Task 3 — a panel's own heading is no longer
-   * available to build this from; a merged table has no panel to name).
-   * Takes the selected hero's OWN resolved name and the direction's OWN
-   * resolved label (`abilityMatrixDirectionAsCaster`/`AsBearer`) instead of
-   * a heading — a NEW string, deliberately: `07.1-06.4`'s own acceptance
-   * criterion greps for the exact sentence it deleted (the shared,
-   * direction-agnostic "nothing here in this direction" line both locales
-   * shipped before that plan), and reviving that literal here would make two
+   * One PANEL has nothing for the selected hero (07.1-06.7 — three panels
+   * answer both directions at once, so the second argument is the panel's
+   * own heading rather than a direction label; two of the three share a
+   * direction, and «у цьому напрямку» stopped telling a reader which panel
+   * was the empty one).
+   *
+   * Still a NEW sentence rather than the one `07.1-06.4` deleted: that
+   * plan's own acceptance criterion greps for the exact literal it removed
+   * (the shared, direction-agnostic "nothing here in this direction" line
+   * both locales shipped before it), and reviving it here would make two
    * plans' records contradict each other.
    */
-  abilityMatrixLensEmpty: (heroName: string, directionLabel: string) => string;
+  abilityMatrixLensEmpty: (heroName: string, panelHeading: string) => string;
   /** The response carries no roster at all — rendered in place of the rail and the table. */
   abilityMatrixNoRoster: string;
-  /**
-   * The table's OWN accessible name (07.1-06.2 Task 4, defect one — the
-   * panel heading printed twice). **No longer composes a heading
-   * (07.1-06.5 Task 3)** — a merged table has exactly one identity, not one
-   * per panel, so this is a plain string rather than a function. Given to
-   * `DataTable` with its caption hidden from paint.
-   */
-  abilityMatrixTableName: string;
   /**
    * The relation, as two colour keys rather than a sentence (07.1-06.6).
    * Self and ally share the friendly ink, so they read as ONE key; enemy
@@ -587,15 +599,6 @@ export interface UiStrings {
     selfHeading: string,
     allyHeading: string,
   ) => string;
-  /**
-   * The sentence this phase is named for (07.1-06.6): WHO the table is about
-   * and in WHICH direction, said once above the grid. It replaces the caster
-   * repeated as text on every row — the caster is still named per row, as a
-   * portrait, because two rows can carry the same item from different heroes
-   * (founder, 2026-09-06: «предмети можуть бути однаковими у декількох
-   * персонажів … це база»).
-   */
-  abilityMatrixSubject: (heroName: string, directionLabel: string) => string;
   /**
    * The unit the CELLS stopped painting, said once beside the subject line
    * (07.1-06.6). Sixty repetitions of «с» cost the hero column 14px each and
@@ -1171,7 +1174,7 @@ const en: UiStrings = {
   viewEffects: "Effects",
   regionEffectsView: "Effects breakdown",
   effectsViewLead:
-    "Every disable one hero applied to another, over the whole game, for both teams — the length Valve declared beside the length the wire actually measured.",
+    "Every effect one hero applied to another, for both teams — who applied what to whom, for how long, and how many times.",
   effectsHeading: "Effects: control durations, declared vs actual",
   effectsNoStream: "No modifier stream was banked for this match.",
   effectsEmpty: "No control durations in this match.",
@@ -1193,6 +1196,16 @@ const en: UiStrings = {
   abilityMatrixNoStream: "No modifier stream was banked for this match.",
   abilityMatrixAbilityColumnLabel: "Ability",
   abilityMatrixTotalColumnLabel: "Total",
+  abilityMatrixSecondsColumn: "Seconds",
+  abilityMatrixCountColumn: "Times",
+  abilityMatrixBreakdownTargetColumn: "Target",
+  abilityMatrixShareColumn: "Share",
+  abilityMatrixPanelEnemies: "Applied to enemies",
+  abilityMatrixPanelFriendly: "Applied to himself and allies",
+  abilityMatrixPanelReceived: "Applied to him",
+  abilityMatrixSplitName: "Where his seconds went",
+  abilityMatrixSplitScopeColumn: "Onto whom",
+  abilityMatrixSplitAppliedTotal: "Applied in total",
   abilityMatrixSelfHeading: "Self-applied",
   abilityMatrixAllyHeading: "Applied to allies",
   abilityMatrixEnemyHeading: "Applied to enemies",
@@ -1202,22 +1215,17 @@ const en: UiStrings = {
   abilityMatrixHeroSelectLabel: "Selected hero",
   abilityMatrixRadiantHeading: "Radiant",
   abilityMatrixDireHeading: "Dire",
-  abilityMatrixDirectionLabel: "Direction",
-  abilityMatrixDirectionAsCaster: "He applied it",
-  abilityMatrixDirectionAsBearer: "It was applied to him",
   abilityMatrixCasterLabel: (casterName) => `Cast by ${casterName}`,
-  // 07.1-06.5 Task 3 — a NEW sentence, deliberately not the one 07.1-06.4
-  // deleted (see the interface's own doc comment for why).
-  abilityMatrixLensEmpty: (heroName, directionLabel) =>
-    `No rows for ${heroName} in this direction (${directionLabel}).`,
+  // 07.1-06.7 — a NEW sentence, deliberately not the one 07.1-06.4 deleted
+  // (see the interface's own doc comment for why), and naming the PANEL
+  // rather than the direction two of the three panels share.
+  abilityMatrixLensEmpty: (heroName, panelHeading) =>
+    `No rows for ${heroName} in this panel (${panelHeading}).`,
   abilityMatrixNoRoster: "No roster was returned for this match.",
-  abilityMatrixTableName: "Ability × hero grid",
   // Groups self/ally (the shared friendly ink) into one key — composed from
   // the SAME heading strings the cell qualifier uses.
   abilityMatrixFriendlyKey: (selfHeading, allyHeading) =>
     `${selfHeading} / ${allyHeading}`,
-  abilityMatrixSubject: (heroName, directionLabel) =>
-    `${heroName} · ${directionLabel}`,
   abilityMatrixDurationCaption: "duration, seconds",
   abilityMatrixCountCaption: "occurrences",
   abilityMatrixDurationUnit: () => "seconds",
@@ -1653,7 +1661,7 @@ const uk: UiStrings = {
   viewEffects: "Ефекти",
   regionEffectsView: "Подробиці про ефекти",
   effectsViewLead:
-    "Кожен контроль, який один герой наклав на іншого, за всю гру, для обох команд — тривалість, яку заявив Valve, поруч із тривалістю, яку виміряв потік.",
+    "Кожен ефект, який один герой наклав на іншого, для обох команд — хто, на кого, скільки секунд і скільки разів.",
   effectsHeading: "Ефекти: тривалості контролю, заявлено проти фактичного",
   effectsNoStream: "Для цього матчу потік модифікаторів не забанковано.",
   effectsEmpty: "У цьому матчі тривалостей контролю немає.",
@@ -1675,6 +1683,16 @@ const uk: UiStrings = {
   abilityMatrixNoStream: "Для цього матчу потік модифікаторів не забанковано.",
   abilityMatrixAbilityColumnLabel: "Здібність",
   abilityMatrixTotalColumnLabel: "Усього",
+  abilityMatrixSecondsColumn: "Секунд",
+  abilityMatrixCountColumn: "Разів",
+  abilityMatrixBreakdownTargetColumn: "Ціль",
+  abilityMatrixShareColumn: "Частка",
+  abilityMatrixPanelEnemies: "Наклав на ворогів",
+  abilityMatrixPanelFriendly: "Наклав на себе і своїх",
+  abilityMatrixPanelReceived: "На нього наклали",
+  abilityMatrixSplitName: "Куди пішли його секунди",
+  abilityMatrixSplitScopeColumn: "На кого",
+  abilityMatrixSplitAppliedTotal: "Усього наклав",
   abilityMatrixSelfHeading: "На себе",
   abilityMatrixAllyHeading: "На союзників",
   abilityMatrixEnemyHeading: "На ворогів",
@@ -1684,20 +1702,15 @@ const uk: UiStrings = {
   abilityMatrixHeroSelectLabel: "Обраний герой",
   abilityMatrixRadiantHeading: "Сяйво",
   abilityMatrixDireHeading: "Пітьма",
-  abilityMatrixDirectionLabel: "Напрямок",
-  abilityMatrixDirectionAsCaster: "Він діяв",
-  abilityMatrixDirectionAsBearer: "На нього діяли",
   abilityMatrixCasterLabel: (casterName) => `Джерело: ${casterName}`,
-  // 07.1-06.5 Task 3 — НОВЕ речення, свідомо не те, що видалила 07.1-06.4
-  // (див. власний коментар інтерфейсу — чому).
-  abilityMatrixLensEmpty: (heroName, directionLabel) =>
-    `Немає записів для ${heroName} у цьому напрямку (${directionLabel}).`,
+  // 07.1-06.7 — НОВЕ речення, свідомо не те, що видалила 07.1-06.4 (див.
+  // власний коментар інтерфейсу — чому), і називає БЛОК, а не напрямок,
+  // який два з трьох блоків ділять між собою.
+  abilityMatrixLensEmpty: (heroName, panelHeading) =>
+    `Немає записів для ${heroName} у цьому блоці (${panelHeading}).`,
   abilityMatrixNoRoster: "Для цього матчу склад гравців не повернуто.",
-  abilityMatrixTableName: "Сітка здібність × герой",
   abilityMatrixFriendlyKey: (selfHeading, allyHeading) =>
     `${selfHeading} / ${allyHeading}`,
-  abilityMatrixSubject: (heroName, directionLabel) =>
-    `${heroName} · ${directionLabel}`,
   abilityMatrixDurationCaption: "тривалість, секунди",
   abilityMatrixCountCaption: "скільки разів",
   // A decimal always takes the genitive singular in Ukrainian — «41,0
