@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.7 shipped and its checkpoint answered; the 2026-09-11 canvas sitting shipped on top of it. Waves 7-8 (07.1-07 «Шкода», 07.1-08 «Лікування») are unblocked and need plans — they inherit the shell this sitting built
+stopped_at: 07.1-07-PLAN.md WRITTEN 2026-09-11 and not executed. «Шкода» inherits the form «Ефекти» earned; its Task 1 measures the damage stream before building, and its Task 6 is a blocking-human checkpoint asking whether the second instance reads as the same screen. 07.1-08 «Лікування» is planned only after that answers
 last_updated: "2026-09-11T00:00:00.000Z"
 last_activity: 2026-09-11
-last_activity_desc: first canvas sitting of the UI-rework queue — five layout questions drawn, ruled and shipped the same day; the match shell gained a second view row («Подробиці») and one pinned band holding tabs, lens and window
+last_activity_desc: first canvas sitting shipped (five layout rulings, the match shell gained «Подробиці» and one pinned band), «Хіл» renamed «Лікування», and 07.1-07 «Шкода» planned
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
@@ -28,9 +28,10 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 ## Current Position
 
 Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
-Plan: 13 of 14 — 07.1-06.6 SHIPPED 2026-09-06 with no plan file; 07.1-06.7 SHIPPED 2026-09-10, checkpoint answered
-Status: Waves 7 and 8 are UNBLOCKED. `07.1-07` («Шкода») and `07.1-08`
-(«Лікування») inherit the form «Ефекти» now carries and need plans written.
+Plan: 13 of 14 — 07.1-06.7 SHIPPED 2026-09-10 with its checkpoint answered; 07.1-07 «Шкода» PLANNED 2026-09-11, not executed
+Status: Wave 7 is PLANNED and ready to execute. `07.1-08` («Лікування») stays
+unplanned on purpose — it is written after 07.1-07 Task 6 answers whether the
+second instance of the form reads as the same screen.
 
 **2026-09-11 — THE FIRST CANVAS SITTING, AND THE SHELL CHANGED SHAPE.** Five
 layout questions were DRAWN on the canvas before anything was built (page
