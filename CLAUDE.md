@@ -23,8 +23,8 @@ The single rule the whole product is built around. Every feature, every commit.
    capture / customs, never for live edge.
 4. If a task drifts toward live assistance, **stop and surface it**.
 
-The founder's own test for post-match data: *could any player obtain this
-themselves, from the replay or from Valve's own API?* If yes, using it
+The founder's own test for post-match data: _could any player obtain this
+themselves, from the replay or from Valve's own API?_ If yes, using it
 post-match is green — including fog and vision fields, which any player can
 toggle in a replay. The live form of the same data stays red.
 
@@ -37,7 +37,7 @@ PreToolUse hook.
 
 > «Витягати із ігор максимум знань» — що зроблено правильно, що неправильно,
 > **що можна було б зробити і які були б наслідки**. І **не лише про себе**:
-> союзники, вороги, пари гравців, команди. *(founder, 2026-08-21)*
+> союзники, вороги, пари гравців, команди. _(founder, 2026-08-21)_
 
 Post-match statistics, drafts and meta — the Dota Plus-equivalent surface — are
 the BASE and we ship them. They are table stakes, not the product. The product
@@ -53,6 +53,15 @@ is the judgement layer on top. See `.claude/rules/analysis-quality.md`.
   looking at the result — not by writing a document about whether it is
   allowed. Coverage is measured per match and the output degrades; it is never
   a global prohibition.
+- **Orient on the READ and the COMPUTATION, never on the presentation**
+  (founder, 2026-09-11: «треба орієнтуватись не на те, що ми показуємо зараз,
+  а як виймаємо інформацію з реплею… як ми нею оперуємо зараз. наразі ui —
+  непоганий робочий варіант, який, звісно, обов'язково буде дороблятись»).
+  The UI is a working draft by design; a phase is chosen by what it lets the
+  product COMPUTE, not by what it puts on a screen. **Do not bring him
+  UI/UX checks** — a look at a screen is not a gate, and asking for one is
+  what «дуже втомлює». Appearance changes still batch through the canvas
+  (`docs/BACKLOG.md` § UI-rework queue); they are simply never the driver.
 - **Speak Ukrainian** to the founder. Code, commands and tool output stay as
   they are; docs written for agents stay English.
 
@@ -105,7 +114,7 @@ pnpm docs:field-audit                         # every replay-field claim in docs
 ```
 
 **Field questions are `grep`, never recall.** `docs/generated/replay-inventory-{combatlog,entities}.json`
-says whether a name is *declared*, *observed*, or neither. Declared-only is
+says whether a name is _declared_, _observed_, or neither. Declared-only is
 never claimed as available. Measured 2026-09-03: the combat log declares 45
 types, **20 ever appear in a real replay, and the parser reads all 20**; the
 gap that remains is on the entity side (34 properties read of ~272 on a hero).

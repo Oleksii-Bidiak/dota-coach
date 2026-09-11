@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: complete
-stopped_at: Phase 07.1 COMPLETE 2026-09-11 — all 13 plans executed. Three matrices ship on one form («Ефекти», «Шкода», «Лікування»). Open, and named rather than closed: the three browser checks (no sideways scroll at 1600/1280/390, the pinned band holding, and the founder's own eye on «Автоатака») have not been reported back for three sittings, and are carried to docs/BACKLOG.md rather than into a fourth plan that cannot answer them — no test in this repo can, because jsdom implements no CSS layout
+stopped_at: Phase 07.1 COMPLETE 2026-09-11 — all 13 plans executed. Three matrices ship on one form («Ефекти», «Шкода», «Лікування»). Open and named: three browser checks (no sideways scroll at 1600/1280/390, the pinned band holding, «Автоатака» reading as a row) — carried to docs/BACKLOG.md and REASSIGNED to the implementer 2026-09-11 by founder ruling. They are not his and they gate nothing
 last_updated: "2026-09-11T00:00:00.000Z"
 last_activity: 2026-09-11
 last_activity_desc: Phase 07.1 closed — «Шкода» and «Лікування» took the form «Ефекти» earned, the rule of three was discharged into MatrixPanels, and both new streams were MEASURED before a form was imposed on them
@@ -51,12 +51,13 @@ form is imposed on it, and both measurements changed what got built:
 
 **What is OPEN and is not closed by this phase being complete:**
 
-1. **The three browser checks.** No sideways scroll at 1600 / 1280 / 390, the
+1. **The three browser checks — NOT the founder's, since 2026-09-11.** «Постійні перевірки щодо ui/ux» is the thing he named as tiring, and the UI is a working draft by design. No sideways scroll at 1600 / 1280 / 390, the
    pinned band holding while a long table scrolls, and «Автоатака» reading as
    a row rather than a gap. Carried for three sittings without an answer. No
    test in this repository can settle them — jsdom implements no CSS layout
    (`apps/web/scripts/detail-form-width/measure.mjs`'s own module comment) —
-   so they move to `docs/BACKLOG.md` rather than into a fourth plan.
+   so they move to `docs/BACKLOG.md` rather than into a fourth plan, and they
+   are settled by whoever is next in the file rather than asked about.
 2. **Two computations parked in `packages/core` with their tests**, by the
    founder's own rulings: `abilityMatrixStandings` («приховай», 2026-09-10)
    and `abilityMatrixRelationSplit` («я просто не бачу цінності поки»,

@@ -1970,8 +1970,16 @@ on drawing first.
       neither key is in any table we hold, and «it is probably a devoured
       creep» is an inference, not a measurement.
 
-**QUEUED 2026-09-11, after Phase 7.1 closed — three checks that are the
-founder's eye and nothing else's.** They were written into `07.1-06.7`, then
+**QUEUED 2026-09-11, after Phase 7.1 closed. REASSIGNED the same day: these
+are MINE, not his.**
+
+Founder ruling 2026-09-11: «що мене дуже втомлює, так це постійні перевірки
+щодо ui/ux… наразі ui — непоганий робочий варіант, який, звісно, обов'язково
+буде дороблятись. в цьому і суть.» So these stop being questions put to him.
+They are settled by whoever is next in the file — by looking, or by deciding
+they do not matter enough to look — and they NEVER gate a phase. The original
+framing below is left standing because its reasoning about why no test can
+answer them is still correct; only the owner changed. They were written into `07.1-06.7`, then
 carried into `07.1-07` Task 6, and have not been reported back across three
 sittings. They land here rather than in a fourth plan for a reason that is not
 impatience: **no test in this repository can answer them.** `apps/web` runs

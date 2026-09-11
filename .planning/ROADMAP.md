@@ -108,6 +108,37 @@ teaching (last one: `episode-rule`, 2026-08-15).**
 2. **A success criterion carries a real example from a real match, with its
    id** — the sentence the product produces — not a threshold to clear.
 
+3. **A phase is chosen by what it lets the product COMPUTE, not by what it
+   puts on a screen** (founder ruling 2026-09-11). His words: «треба
+   орієнтуватись не на те, що ми показуємо зараз, а як виймаємо інформацію з
+   реплею… як ми нею оперуємо зараз. наразі ui — непоганий робочий варіант,
+   який, звісно, обов'язково буде дороблятись. в цьому і суть.» The UI is a
+   working draft on purpose; refining it is continuous and is never the
+   reason a phase exists. **A UI/UX look is not a gate and is not brought to
+   him** — see `CLAUDE.md` § How we work here.
+
+**What the product may build TODAY, and where that ruling lives (2026-09-10).**
+Founder: «сервіс ще не вміє навчати… загалом як концепти мені подобаються —
+залиши їх на майбутнє… зараз треба тільки факти і статистика». The advice-card
+layer is therefore a HORIZON, not a phase, and its full statement with the
+measurement that parked it is **`docs/PRODUCT.md` § «Шар уроку на екрані
+матчу»** — read it before proposing any lesson/coaching work.
+
+This paragraph exists because the ruling was recorded only inside a wave note
+of an executing phase (Wave 6.11, far below) and in `PRODUCT.md`, and neither
+is where a session decides what comes next. On 2026-09-11 a session read
+`STATE.md` and this file, did not read `PRODUCT.md`, and recommended exactly
+the parked direction. A rule kept where it is not read is a rule that does not
+govern.
+
+**Premise:** `report:candidates` produces zero `kind: "coaching"` cards whose
+`why` cites a banked number from the same match.
+**Verify:** `pnpm report:candidates` — the horizon opens on the first such card.
+
+**What this does NOT freeze.** The freeze above is on INSERTING phases. A phase
+already committed to a milestone — Phase 8 onward — is not an insertion and
+needs no lift. That distinction was also misread on 2026-09-11.
+
 - [x] **Phase 1: A Sixth Teaching Source** - Ship a mechanism the report structurally cannot teach today — or kill the route on its own pre-registered evidence and name the next one (completed 2026-08-21)
       **Visible:** NONE, and that was correct — the route closed on its own pre-registered bar, so there was nothing earned to show. Declared retroactively 2026-08-22.
 
@@ -147,7 +178,7 @@ claim in «Судження» checkable by the reader against a table on the sam
       **Visible:** YES — the match page stops being partial. Absorbs dissolved Phase 1.9 as Tasks 1–3.
       **Depends on**: nothing new. The streams are banked; `pnpm replay:streams` already prints most of the inputs.
 
-- [x] **Phase 7.1: Запис називає кого і чим** (INSERTED 2026-09-04 — freeze lifted by the founder for this phase only, see the stamp above) - Every number carries its ability, its caster and its target: an ability × hero matrix instead of one collapsed total (completed 2026-09-11 — all 13 plans executed; THREE matrices ship, one form, on «Ефекти», «Шкода» and «Лікування». What is open is named in § Phase 7.1: the three browser checks the founder has not reported back for three sittings, and two computations parked in `packages/core` by his own rulings)
+- [x] **Phase 7.1: Запис називає кого і чим** (INSERTED 2026-09-04 — freeze lifted by the founder for this phase only, see the stamp above) - Every number carries its ability, its caster and its target: an ability × hero matrix instead of one collapsed total (completed 2026-09-11 — all 13 plans executed; THREE matrices ship, one form, on «Ефекти», «Шкода» and «Лікування». What is open is named in § Phase 7.1: three browser checks — REASSIGNED to the implementer 2026-09-11, never a gate and never his — and two computations parked in `packages/core` by his own rulings)
       **Visible:** YES — the page says «Spectral Dagger Spectre був на 8 героях» instead of «контроль: 51с». The founder could not judge Phase 7's criterion 6 («не можу судити через подання»), and this is why: the record holds the attribution and throws it away on the way to the screen.
       **Depends on**: Phase 7. Nothing is re-parsed — `sourceHeroId` is already banked on **10,901 of 11,780** `add` events (92.5%) on match `8978267656`; the other 7.5% are fountain, towers, creeps and Roshan, i.e. genuinely not heroes.
 
