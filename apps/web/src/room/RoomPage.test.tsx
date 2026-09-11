@@ -8,6 +8,7 @@ import * as api from "../api";
 import { LocaleProvider } from "../i18n";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { RoomPage } from "./RoomPage";
+import { emptyDamageMatrix } from "../test/damageFixtures";
 
 // The module boundary, not the transport (frontend rule) — and a PARTIAL
 // mock, so ApiError stays the real class the page's 404 branch checks.
@@ -94,6 +95,7 @@ beforeEach(() => {
     coverage: "no-parse",
     heroes: [],
     unattributed: [],
+    matrix: emptyDamageMatrix(),
     events: 0,
   });
 });

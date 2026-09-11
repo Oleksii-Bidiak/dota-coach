@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../api";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { MatchReportView } from "./MatchReportView";
+import { emptyDamageMatrix } from "../test/damageFixtures";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -31,6 +32,7 @@ beforeEach(() => {
     heroes: [],
     unattributed: [],
     events: 0,
+    matrix: emptyDamageMatrix(),
   });
 });
 

@@ -616,15 +616,45 @@ export interface MatchDamageResponse {
   heroes: DamageHero[];
   unattributed: UnattributedDamage[];
   events: number;
+  /**
+   * «Хто кому і чим» over the damage stream (07.1-07). Mirrors
+   * `DamageMatrix` (`@dotacoach/core`) field for field — rows and cells are
+   * the SAME `MatrixRow`/`MatrixCell` the effects matrix carries, which is
+   * what lets one table render both. The three holes are this stream's own:
+   * see `damageMatrix.ts` for what each counts and why the plain attack is a
+   * row rather than a fourth.
+   */
+  matrix: DamageMatrix;
+}
+
+export interface DamageMatrix {
+  rows: AbilityMatrixRow[];
+  heroIds: number[];
+  population: number;
+  /** Entries Valve credits to no hero — the same population `unattributed` names. */
+  noSource: CoveragePair;
+  /** Entries aimed at something that is not a hero of this match — creeps, towers, wards. */
+  noTargetHero: CoveragePair;
+  /** Entries aimed at an illusion, never folded into the hero it copies. */
+  illusion: CoveragePair;
 }
 
 export async function fetchMatchDamage(
   steamAccountId: number,
   matchId: number,
+  window?: { fromSeconds: number; toSeconds: number },
 ): Promise<MatchDamageResponse> {
+  // The untouched-slider rule, the same one `fetchMatchEffects` keeps: no
+  // window means the byte-identical unwindowed request, never the match's
+  // own full bounds — which would be a different query key for the same
+  // answer and a second fetch to get it.
+  const query =
+    window === undefined
+      ? ""
+      : `?from=${window.fromSeconds}&to=${window.toSeconds}`;
   return authedRequest<MatchDamageResponse>(
     steamAccountId,
-    `/api/players/${steamAccountId}/matches/${matchId}/damage`,
+    `/api/players/${steamAccountId}/matches/${matchId}/damage${query}`,
   );
 }
 

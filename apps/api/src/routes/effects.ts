@@ -4,56 +4,16 @@ import { z } from "zod";
 import { assertOwnAccount } from "../auth/requireSession";
 import type { ReportDeps } from "../services/deps";
 import { buildMatchEffects } from "../services/effectsService";
+import {
+  matchWindowFrom,
+  matchWindowQuerySchema,
+} from "./matchWindowQuery";
 import { parseOr400 } from "./validation";
 
 const paramsSchema = z.object({
   steamAccountId: z.coerce.number().int().positive(),
   matchId: z.coerce.number().int().positive(),
 });
-
-/**
- * D-07's page-wide window (07.1-04, ROADMAP criterion 8) — optional, and
- * bounded. Absent (neither `from` nor `to`) means «the whole match», the
- * byte-identical shipped behaviour.
- *
- * The bounds below are a coarse SANITY check, not a game constant
- * (`.claude/rules/analysis-quality.md` category 3 — a calibrated threshold,
- * not a fact about Dota): no real match runs 4 hours and no pre-horn
- * strategy period runs 10 minutes, so a value outside `[-600, 14_400]`
- * is a malformed request (a typo, an overflowed timestamp) refused at the
- * boundary rather than carried into the clip. `clipSpanToWindow` itself
- * would answer any such value safely (never throws), but a value this
- * obviously wrong is a better 400 than a silent, confusing empty table.
- */
-const MIN_WINDOW_SECONDS = -600;
-const MAX_WINDOW_SECONDS = 14_400;
-
-const windowSchema = z
-  .object({
-    from: z.coerce
-      .number()
-      .min(MIN_WINDOW_SECONDS)
-      .max(MAX_WINDOW_SECONDS)
-      .optional(),
-    to: z.coerce
-      .number()
-      .min(MIN_WINDOW_SECONDS)
-      .max(MAX_WINDOW_SECONDS)
-      .optional(),
-  })
-  .refine(
-    (value) =>
-      value.from === undefined ||
-      value.to === undefined ||
-      value.from <= value.to,
-    {
-      // `clipSpanToWindow` answers an inverted window safely (no overlap for
-      // any span), but a silent empty table is a worse answer to the reader
-      // than a 400 that names the mistake.
-      message: "from must not be after to",
-      path: ["from"],
-    },
-  );
 
 /**
  * The match effects view (Phase 7, 07-06) — declared-vs-actual control
@@ -84,7 +44,7 @@ export function registerEffectsRoutes(
       // Parsed BEFORE the account assertion, on `players.ts`'s own order —
       // a malformed request is refused before any work happens, session or
       // not.
-      const query = parseOr400(windowSchema, request.query, reply);
+      const query = parseOr400(matchWindowQuerySchema, request.query, reply);
       if (query === undefined) return reply;
       if (!assertOwnAccount(request, reply, params.steamAccountId))
         return reply;
@@ -93,9 +53,7 @@ export function registerEffectsRoutes(
         { cache: deps.cache, replays: deps.replays },
         params.matchId,
         params.steamAccountId,
-        query.from === undefined && query.to === undefined
-          ? undefined
-          : { fromSeconds: query.from, toSeconds: query.to },
+        matchWindowFrom(query),
       );
     },
   );

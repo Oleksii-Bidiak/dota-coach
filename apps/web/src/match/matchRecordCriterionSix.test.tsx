@@ -16,6 +16,7 @@ import { MatchDamageView } from "./MatchDamageView";
 import { MatchEffectsView } from "./MatchEffectsView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTimelineView } from "./MatchTimelineView";
+import { emptyDamageMatrix } from "../test/damageFixtures";
 
 /**
  * Criterion 6's coverage checklist (Phase 7, 07-09; ROADMAP `### Phase 7`
@@ -177,6 +178,7 @@ const matchRecord: api.MatchRecordResponse = {
 
 const damage: api.MatchDamageResponse = {
   coverage: "ok",
+  matrix: emptyDamageMatrix(),
   heroes: ALL_HERO_IDS.map((id) => ({
     heroId: id,
     heroName: heroName(id),

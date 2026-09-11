@@ -5,6 +5,7 @@ import * as api from "../api";
 import { LocaleProvider } from "../i18n";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { DamageSection } from "./DamageSection";
+import { emptyDamageMatrix } from "../test/damageFixtures";
 
 vi.mock("../api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api")>()),
@@ -53,7 +54,7 @@ describe("DamageSection", () => {
       coverage: "ok",
       heroes: [hero(), hero({ heroId: 31, heroName: "Lich" })],
       unattributed: [],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -72,7 +73,7 @@ describe("DamageSection", () => {
       coverage: "no-damage-stream",
       heroes: [],
       unattributed: [],
-      events: 0,
+      events: 0,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -97,7 +98,7 @@ describe("DamageSection", () => {
       unattributed: [
         { unit: "npc_dota_creep_badguys_melee", value: 18018, events: 640 },
       ],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -124,7 +125,7 @@ describe("DamageSection", () => {
         hero(),
       ],
       unattributed: [],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -148,7 +149,7 @@ describe("DamageSection", () => {
         hero({ dealtToIllusions: 0 }),
       ],
       unattributed: [],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -176,7 +177,7 @@ describe("DamageSection", () => {
         hero(),
       ],
       unattributed: [],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -209,7 +210,7 @@ describe("DamageSection", () => {
         }),
       ],
       unattributed: [],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     });
 
     render();
@@ -237,7 +238,13 @@ describe("DamageSection", () => {
     render();
 
     expect(screen.queryByRole("region", { name: /Шкода/ })).toBeNull();
-    resolve({ coverage: "ok", heroes: [hero()], unattributed: [], events: 1 });
+    resolve({
+      coverage: "ok",
+      heroes: [hero()],
+      unattributed: [],
+      events: 1,
+      matrix: emptyDamageMatrix(),
+    });
     await waitFor(() =>
       expect(screen.getByRole("region", { name: /Шкода/ })).toBeDefined(),
     );
@@ -285,7 +292,7 @@ describe("DamageSection", () => {
       unattributed: [
         { unit: "npc_dota_creep_badguys_melee", value: 641, events: 9 },
       ],
-      events: 28098,
+      events: 28098,      matrix: emptyDamageMatrix(),
     };
     vi.mocked(api.fetchMatchDamage).mockResolvedValue(payload);
 
@@ -397,7 +404,7 @@ describe("DamageSection", () => {
           coverage,
           heroes: [],
           unattributed: [],
-          events: 0,
+          events: 0,          matrix: emptyDamageMatrix(),
         });
 
         render();

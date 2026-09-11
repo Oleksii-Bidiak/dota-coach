@@ -121,10 +121,11 @@ function makeApp(seed: { cachedMatch?: boolean; derived?: unknown } = {}) {
 const getDamage = async (
   app: ReturnType<typeof buildApp>,
   steamAccountId: number = STEAM_ID,
+  query = "",
 ) =>
   app.inject({
     method: "GET",
-    url: `/api/players/${steamAccountId}/matches/${MATCH_ID}/damage`,
+    url: `/api/players/${steamAccountId}/matches/${MATCH_ID}/damage${query}`,
     headers: await authHeaders(steamAccountId),
   });
 
@@ -288,6 +289,107 @@ describe("GET /api/players/:id/matches/:matchId/damage", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().coverage).toBe("ok");
     expect(requestedKeys).toEqual([["damage"]]);
+  });
+
+  it("carries the matrix beside the per-hero rows, keyed by inflictor and caster", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        damage: [
+          damageEvent({ inflictor: "juggernaut_blade_dance" }),
+          // No inflictor: the plain attack, a ROW and never a hole.
+          damageEvent({ value: 30 }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getDamage(app)).json();
+
+    expect(body.coverage).toBe("ok");
+    expect(body.matrix.heroIds).toEqual([8, 31]);
+    expect(body.matrix.population).toBe(2);
+    const keys = body.matrix.rows.map(
+      (row: { abilityKey: string; sourceHeroId: number }) => [
+        row.abilityKey,
+        row.sourceHeroId,
+      ],
+    );
+    expect(keys).toEqual([
+      ["juggernaut_blade_dance", 8],
+      ["PLAIN_ATTACK", 8],
+    ]);
+    // The inner cell key is a STRING on the wire, which is the whole reason
+    // the in-memory shape uses one too.
+    expect(body.matrix.rows[0].cells.enemy["31"]).toEqual({
+      count: 1,
+      magnitude: 120,
+    });
+  });
+
+  it("narrows the matrix and the per-hero totals together", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        damage: [
+          damageEvent({ timeSeconds: 100, value: 10 }),
+          damageEvent({ timeSeconds: 900, value: 200 }),
+        ],
+      },
+    });
+    await ready;
+
+    const body = (await getDamage(app, STEAM_ID, "?from=0&to=200")).json();
+
+    // One set of events feeds both halves of this response, so the matrix
+    // can never disagree with the totals printed above it.
+    expect(body.events).toBe(1);
+    expect(body.heroes[0].dealtToHeroes).toBe(10);
+    expect(body.matrix.population).toBe(1);
+    expect(body.matrix.rows[0].totals.enemy).toEqual({
+      count: 1,
+      magnitude: 10,
+    });
+  });
+
+  it("is the whole match when neither bound is given", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: {
+        positions: [],
+        damage: [
+          damageEvent({ timeSeconds: 100, value: 10 }),
+          damageEvent({ timeSeconds: 900, value: 200 }),
+        ],
+      },
+    });
+    await ready;
+
+    // The untouched-slider rule at the route: no window means the
+    // unwindowed answer, never the match's own bounds dressed up as one.
+    const body = (await getDamage(app)).json();
+
+    expect(body.events).toBe(2);
+    expect(body.matrix.rows[0].totals.enemy.magnitude).toBe(210);
+  });
+
+  it("refuses a malformed window before it reaches the stream", async () => {
+    const { app, ready } = makeApp({
+      cachedMatch: true,
+      derived: { positions: [], damage: [damageEvent()] },
+    });
+    await ready;
+
+    // The SAME schema `effects` enforces — one pinned band, one slider, so
+    // one definition of what it may send.
+    expect(
+      (await getDamage(app, STEAM_ID, "?from=500&to=100")).statusCode,
+    ).toBe(400);
+    expect(
+      (await getDamage(app, STEAM_ID, "?from=99999999")).statusCode,
+    ).toBe(400);
   });
 
   it("refuses another player's account", async () => {

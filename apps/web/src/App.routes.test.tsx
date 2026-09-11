@@ -10,6 +10,7 @@ import {
   matchEffectsResponse,
 } from "./test/effectsFixtures";
 import { renderWithProviders } from "./test/renderWithProviders";
+import { emptyDamageMatrix } from "./test/damageFixtures";
 
 // Same boundary the other App test mocks: these are App's contract, and
 // mocking `fetch` instead would drag URL shapes into assertions about routing.
@@ -232,6 +233,7 @@ describe("the surface navigation (SPEC-0060)", () => {
       heroes: [],
       unattributed: [],
       events: 0,
+      matrix: emptyDamageMatrix(),
     });
     renderWithProviders(<App />);
 
@@ -414,6 +416,7 @@ describe("the match page (SPEC-0060)", () => {
       heroes: [],
       unattributed: [],
       events: 0,
+      matrix: emptyDamageMatrix(),
     });
     vi.mocked(api.fetchMatchHealing).mockResolvedValue({
       coverage: "no-parse",
