@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.7 planned but NOT written; lesson layer ruled into the phase 2026-09-07; waves 7-8 still need RE-PLANNING
-last_updated: "2026-09-07T00:00:00.000Z"
-last_activity: 2026-09-07
-last_activity_desc: criteria C-9..C-11 added by founder ruling - the screen opens with a lesson, not a grid
+stopped_at: 07.1-06.7 EXECUTED and its Task 6 checkpoint ANSWERED 2026-09-10 — rank block hidden, declared-vs-actual section off the view, death chronology off the match page. Waves 7-8 (07.1-07 «Шкода», 07.1-08 «Лікування») are now unblocked and need plans
+last_updated: "2026-09-10T00:00:00.000Z"
+last_activity: 2026-09-10
+last_activity_desc: 07.1-06.7 shipped and reviewed on the live screen; three founder corrections applied the same day. «Ефекти» is now one section — three stacked panels, one split table, a pinned lens+window band
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
@@ -27,10 +27,79 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING, HELD AT THE FOUNDER GATE
-Plan: 12 of 14 — 07.1-06.6 SHIPPED 2026-09-06 with no plan file; 07.1-06.7 is the next to write
-Status: 07.1-06 halted at its `checkpoint:decision` (`blocking-human`). Waves 7
-and 8 are BLOCKED until an inserted plan ships the changes below.
+Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — EXECUTING
+Plan: 13 of 14 — 07.1-06.6 SHIPPED 2026-09-06 with no plan file; 07.1-06.7 SHIPPED 2026-09-10, checkpoint answered
+Status: Waves 7 and 8 are UNBLOCKED. `07.1-07` («Шкода») and `07.1-08`
+(«Лікування») inherit the form «Ефекти» now carries and need plans written.
+
+**2026-09-10 — THE FOUNDER LOOKED AT THE LIVE SCREEN AND CUT THREE THINGS.**
+«приховай» to the rank block (approved on the canvas only on his own
+condition, «на макеті для мене в даний момент це просто набір чисел»); «я
+раніше просив прибрати це» to «Ефекти: тривалості контролю, заявлено проти
+фактичного»; «розгортка по вбивствах також має бути прихованим, зараз тільки
+заважає, треба постійно скролити» to the death chronology on the match page.
+The standing question «чи є тут щось, що ти не можеш зрозуміти, не питаючи»,
+open since 07.1-06 closed on 2026-09-05, is answered: «поки не бачу нічого
+такого».
+
+Two of the three are the same defect from two directions: a screen carrying
+things nobody asked it to carry. The chronology rode above EVERY view because
+«командний розбір у всіх розборах» (2026-08-18) put it there, and the cost
+turned out to be paid on every scroll; the declared-vs-actual section survived
+because `MatchEffectsView`'s own comment argued «no criterion of Phase 7.1
+asks to remove it» — true, and beside the point, since he had asked.
+
+**Then seven layout defects he found by looking, the same day** — «все добре є,
+тільки…». The current tab was marked by accent INK instead of the canvas's
+white-ink-plus-accent-underline; the lens was ten named rows instead of one
+line of ten portraits; the window and the unit were three stacked blocks
+instead of one line; the pinned band read as a lighter box (a flat `bg-void`
+patch inside a grained page); the effects view's lead paragraph still promised
+the section deleted the day before; the two range inputs were the browser's
+own blue controls side by side instead of one rail with two thin handles; and
+every disclosure chevron sat on its own line ABOVE its ability, because an
+`inline-block` button followed by a flex box is two lines. All fixed.
+
+**None of them was catchable by a test, and that is now a rule rather than an
+anecdote.** `docs/BACKLOG.md` § «UI-rework queue — batched work for Claude
+Design» collects look-changes and takes them to the approved canvas in a batch
+— drawn and ruled on there — before any component is touched. Five items wait
+in it already, the largest being the one pinned band the canvas draws (tabs +
+lens + window in one div, which needs the lens lifted to a page-scoped
+provider the way the window already is).
+
+**C-9 was re-written a SECOND time** in `.planning/ROADMAP.md`, exactly as
+`07.1-06.7`'s Task 6 said it would be if the rank block came off. It now
+asks for facts that ADD UP rather than for a rank.
+
+Nothing is deleted that a decision would have to re-derive: `EffectsSection`,
+`TeamChronology` and `abilityMatrixStandings` all still exist with their tests;
+they are unmounted, not removed. The ROOM still shows the full chronology.
+
+**2026-09-10 — 07.1-06.7 TASKS 1–5 SHIPPED, GREEN.** `pnpm lint` clean;
+core 1252, ui 146, web 456 tests pass (`apps/api` fails only on
+`ECONNREFUSED 127.0.0.1:5433` — Postgres is not up in this environment and
+no api file was touched). What landed: `abilityMatrixStandings` and
+`abilityMatrixRelationSplit` in `packages/core` with the split identity under
+test; `lens.relations` back on `selectAbilityMatrixRows`; `RelationBreakdown`
+with a `layout` parameter and `StickyBand` in `packages/ui`; three stacked
+relation panels with the direction toggle DELETED; the stat band with both
+rank readings, its coverage line counted off the rows on screen, and the
+split table that adds up.
+
+Two deviations from the plan, both deliberate and both for the founder to
+rule on at Task 6: **(a)** the plan said «wrap tabs + lens + window in
+StickyBand, in MatchPage.tsx where the view tabs already live» — the tabs do
+not live there, they live in `packages/ui/src/AppShell.tsx`, and two
+`position: sticky` rows at the same offset overlap, so the one band holds the
+window, the lens and the mode toggle and the TABS ARE NOT PINNED. **(b)** to
+put the window in that band, `MatchWindowSlider` moved out of `MatchPage` and
+into the effects section; the window's page-wide STATE is untouched.
+`WINDOWED_VIEW_IDS` now means «this view renders the slider in its own band».
+
+There is no «ult» line in the band. The mockup had one and nothing in the
+banked data says which ability is an ultimate; the «наклав на ворогів» panel
+is sorted by exactly that quantity, so its first row already carries the fact.
 
 **2026-09-07 — THE PHASE GAINED THREE CRITERIA AND A WAVE.** The founder was
 shown four artboards drawn on `8978267656`'s live numbers, picked a MIX of two
