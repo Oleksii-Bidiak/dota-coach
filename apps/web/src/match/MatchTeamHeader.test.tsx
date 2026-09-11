@@ -63,25 +63,33 @@ beforeEach(() => {
 });
 
 describe("MatchTeamHeader (SPEC-0075 Phase 2)", () => {
-  it("renders the four lines of context — result, kill score, duration, both lineups", async () => {
+  it("renders ONE line of context and ONE row of portraits, names kept for assistive technology", async () => {
     vi.mocked(api.fetchTeamLayer).mockResolvedValue(teamLayerResponse());
     renderHeader();
 
     const team = await screen.findByRole("region", { name: "Командний шар" });
-    expect(within(team).getByText("Перемога Radiant")).toBeInTheDocument();
+    // Result, score and duration on one line since 2026-09-11 (founder,
+    // canvas variant B): this block sits above EVERY view of a match, so its
+    // height is paid on every scroll of every ракурс.
     expect(
-      within(team).getByText(/Рахунок за вбивствами 20 : 15/),
+      within(team).getByText(
+        /Перемога Radiant · Рахунок за вбивствами 20 : 15 · Тривалість/,
+      ),
     ).toBeInTheDocument();
+    // Portraits without painted names — the names stay addressable, which is
+    // the whole reason dropping them is not a loss.
     expect(
-      within(within(team).getByRole("list", { name: "Radiant" })).getByText(
-        "Juggernaut",
+      within(within(team).getByRole("list", { name: "Radiant" })).getByRole(
+        "img",
+        { name: "Juggernaut" },
       ),
     ).toBeInTheDocument();
     expect(
-      within(within(team).getByRole("list", { name: "Dire" })).getByText(
-        "Lich",
-      ),
+      within(within(team).getByRole("list", { name: "Dire" })).getByRole("img", {
+        name: "Lich",
+      }),
     ).toBeInTheDocument();
+    expect(within(team).queryByText("Juggernaut")).not.toBeInTheDocument();
   });
 
   it("does NOT render the death chronology — it sat above every view and cost a scroll on each", async () => {

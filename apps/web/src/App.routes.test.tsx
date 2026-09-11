@@ -495,7 +495,7 @@ describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", ()
     denies: i,
   }));
 
-  it("Guard 2a: puts «Табло» first in the view row, before «Звіт», «Хронологія», «Шкода» (D-07)", async () => {
+  it("Guard 2a: puts «Табло» first in the view row, before «Звіт» and «Хронологія» (D-07)", async () => {
     signedIn();
     vi.mocked(api.fetchMatchRecord).mockResolvedValue({
       coverage: "ok",
@@ -513,7 +513,11 @@ describe("«Табло» — Phase 7 Plan 02 Task 3's two structural guards", ()
     expect(links[0]).toBe("Табло");
     expect(links.indexOf("Табло")).toBeLessThan(links.indexOf("Звіт"));
     expect(links.indexOf("Звіт")).toBeLessThan(links.indexOf("Хронологія"));
-    expect(links.indexOf("Хронологія")).toBeLessThan(links.indexOf("Шкода"));
+    // «Шкода» left this row on 2026-09-11: the three data matrices moved
+    // inside «Подробиці», which is the row's fourth and last entry.
+    expect(links.indexOf("Хронологія")).toBeLessThan(
+      links.indexOf("Подробиці"),
+    );
   });
 
   it("Guard 2b: wraps «Табло»'s wide tables in an overflow-x-auto ancestor (1.5 D-25)", async () => {
@@ -595,7 +599,7 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
     return ancestor;
   }
 
-  it("shows six links in order, starting with «Табло», and the row wraps rather than forcing a scroll", async () => {
+  it("shows FOUR links in order, starting with «Табло», and the row wraps rather than forcing a scroll", async () => {
     window.location.hash = "#/match/8879735392/scoreboard";
     renderWithProviders(<App />);
 
@@ -605,19 +609,75 @@ describe("the six-view row (Phase 7, 07-08 — the phone floor survives the row 
     const links = within(nav)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(links).toEqual([
-      "Табло",
-      "Звіт",
-      "Хронологія",
-      "Шкода",
-      "Хіл",
-      "Ефекти",
-    ]);
+    // Six until 2026-09-11, when the founder split the row in two: «Табло |
+    // Звіт | Хронологія — це шапка матчу, Ефекти|Шкода|Лікування будуть
+    // всередині нового пункту шапки Подробиці». The three data matrices are
+    // a second row now, and it only exists while a reader is inside one —
+    // this route is «Табло», so there is no second row to find here.
+    expect(links).toEqual(["Табло", "Звіт", "Хронологія", "Подробиці"]);
+    expect(
+      screen.queryByRole("navigation", { name: "Подробиці матчу" }),
+    ).not.toBeInTheDocument();
     // `AppShell`'s own `NavRow` renders every view row with `flex-wrap` —
     // asserted here rather than assumed, so a future edit that drops the
     // class fails THIS test instead of only being noticed on a phone.
     expect(nav.className).toContain("flex-wrap");
   });
+it("marks «Подробиці» in the top row and the open matrix in the second (founder ruling 2026-09-11)", async () => {
+  signedIn();
+  vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
+  window.location.hash = "#/match/8879735392/effects";
+  renderWithProviders(<App />);
+
+  const top = await screen.findByRole("navigation", {
+    name: "Ракурси матчу",
+  });
+  const sub = screen.getByRole("navigation", { name: "Подробиці матчу" });
+  // The reader IS inside «Подробиці» and IS on «Ефекти». Both marks are
+  // true at once — that is what a second level means, and marking only one
+  // of them would make the row a list of unrelated destinations again.
+  expect(within(top).getByRole("link", { name: "Подробиці" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(
+    within(sub)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual(["Ефекти", "Шкода", "Хіл"]);
+  expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+it("keeps every detail view at the address it always had — the grouping is nav, not routing", async () => {
+  signedIn();
+  vi.mocked(api.fetchMatchEffects).mockResolvedValue(effectsWithMatrix());
+  window.location.hash = "#/match/8879735392/effects";
+  renderWithProviders(<App />);
+
+  const sub = await screen.findByRole("navigation", {
+    name: "Подробиці матчу",
+  });
+  // No route changed on 2026-09-11: «Подробиці» is a grouping in the NAV,
+  // so every bookmark that pointed at a matrix still resolves and
+  // `MATCH_VIEW_IDS` is untouched.
+  expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
+    "href",
+    "#/match/8879735392/effects",
+  );
+  expect(within(sub).getByRole("link", { name: "Шкода" })).toHaveAttribute(
+    "href",
+    "#/match/8879735392/damage",
+  );
+  expect(
+    within(screen.getByRole("navigation", { name: "Ракурси матчу" })).getByRole(
+      "link",
+      { name: "Подробиці" },
+    ),
+  ).toHaveAttribute("href", "#/match/8879735392/effects");
+});
 
   it("introduces no NEW horizontal-scroll ancestor between the page body and any wide table (1.5 D-25)", async () => {
     signedIn();

@@ -4,11 +4,17 @@ import {
   heroName,
 } from "@dotacoach/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useQuery } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "../api";
 import { LocaleProvider, ui } from "../i18n";
+import { MatchDetailControls } from "../match/MatchDetailControls";
+import {
+  defaultLensHeroId,
+  MatchLensProvider,
+} from "../match/MatchLensContext";
 import { MatchWindowProvider } from "../match/MatchWindowContext";
 import { emptyAbilityMatrix } from "../test/effectsFixtures";
 import { renderWithProviders } from "../test/renderWithProviders";
@@ -209,25 +215,55 @@ function response(
   };
 }
 
+/**
+ * The section AND the controls that drive it, wired exactly as `MatchPage`
+ * wires them (founder ruling 2026-09-11).
+ *
+ * The lens and the unit left this section for `MatchLensContext` so they
+ * could be painted in the shell's pinned band beside the detail tabs — see
+ * that file for why that is structural rather than cosmetic. A harness that
+ * mounted the section alone would therefore be testing a screen with no
+ * controls: every «switch the hero» and «flip the unit» assertion below
+ * needs the real pair.
+ *
+ * The roster arrives through the SAME query the section uses, so this
+ * harness reproduces the thing that can actually go wrong — a default hero
+ * that lands after first paint — instead of being handed a resolved value
+ * the real page never has on mount. `defaultLensHeroId` is imported rather
+ * than restated: a second copy of that rule is how a test comes to pass
+ * against a default the screen does not use.
+ */
+function DetailHarness() {
+  const { data } = useQuery({
+    queryKey: ["effects", STEAM_ID, MATCH_ID] as const,
+    queryFn: () => api.fetchMatchEffects(STEAM_ID, MATCH_ID),
+    staleTime: Infinity,
+  });
+  const roster = data?.roster ?? [];
+  return (
+    <MatchLensProvider defaultHeroId={defaultLensHeroId(roster)}>
+      <MatchDetailControls roster={roster} />
+      <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+    </MatchLensProvider>
+  );
+}
+
 function render() {
   return renderWithProviders(
     <LocaleProvider>
-      <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+      <MatchWindowProvider matchBounds={{ fromSeconds: 0, toSeconds: 0 }}>
+        <DetailHarness />
+      </MatchWindowProvider>
     </LocaleProvider>,
   );
 }
 
-/**
- * With the SAME page-wide provider `MatchPage.tsx` wraps the view dispatch in
- * (07.1-04, D-07), and NOTHING else — since 07.1-06.7 the section renders
- * `MatchWindowSlider` itself, inside its own pinned band, so a harness that
- * mounted a second one would be testing a page that does not exist.
- */
+/** The same harness with real window bounds — what a match whose stream has answered looks like. */
 function renderWindowed() {
   return renderWithProviders(
     <LocaleProvider>
       <MatchWindowProvider matchBounds={{ fromSeconds: 0, toSeconds: 100 }}>
-        <EffectMatrixSection steamAccountId={STEAM_ID} matchId={MATCH_ID} />
+        <DetailHarness />
       </MatchWindowProvider>
     </LocaleProvider>,
   );
@@ -249,16 +285,16 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     // directions are now on screen at once, which is why no direction toggle
     // remains to flip.
     //
-    // FOUR tables, and every one of them is named below rather than counted
-    // blindly: the three panels plus the stat band's own «куди пішли
-    // секунди». The count and the names are asserted together, so neither a
-    // missing panel nor a fifth table nobody meant to add can slip through.
-    expect(within(region).getAllByRole("table")).toHaveLength(4);
+    // THREE tables, and every one of them is named below rather than counted
+    // blindly. It was four until 2026-09-11: the split table «куди пішли
+    // секунди» came off the screen on the founder's own ruling («вся
+    // таблиця йде з екрана… я просто не бачу цінності поки»), and a bare
+    // count would not have said which one left.
+    expect(within(region).getAllByRole("table")).toHaveLength(3);
     for (const name of [
       ui.uk.abilityMatrixPanelEnemies,
       ui.uk.abilityMatrixPanelFriendly,
       ui.uk.abilityMatrixPanelReceived,
-      ui.uk.abilityMatrixSplitName,
     ]) {
       expect(within(region).getByRole("table", { name })).toBeInTheDocument();
     }
@@ -279,14 +315,19 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     // direction radios are not among them, and neither are the two the rank
     // reading briefly added before the founder took that block off the
     // screen on 2026-09-10.
-    expect(within(region).getAllByRole("radio")).toHaveLength(5);
+    //
+    // Scoped to the SCREEN rather than to the section: since 2026-09-11 the
+    // controls live in the shell's pinned band, beside the detail tabs, and
+    // the section below them holds no control of its own.
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
+    expect(region).toBeInTheDocument();
     expect(
-      within(region).getByRole("radio", {
+      screen.getByRole("radio", {
         name: ui.uk.abilityMatrixModeDuration,
       }),
     ).toBeInTheDocument();
     expect(
-      within(region).getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
+      screen.getByRole("radio", { name: ui.uk.abilityMatrixModeCount }),
     ).toBeInTheDocument();
   });
 
@@ -306,7 +347,13 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     const abilityName = displayNameForKey("drow_ranger_trueshot");
     expect(abilityName).toBeDefined();
     expect(within(region).getAllByText(abilityName!).length).toBeGreaterThan(0);
-    expect(within(region).getAllByText(heroName(8)).length).toBeGreaterThan(0);
+    // The hero column is addressed by its accessible NAME rather than by
+    // visible text: its header is a portrait, and since 2026-09-11 the only
+    // place a hero name is painted on this screen is the team header above
+    // it — outside this region.
+    expect(
+      within(region).getAllByRole("columnheader", { name: heroName(8) }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("gives a row that spans TWO relation blocks its OWN total in each panel — never the whole-row sum the merged table printed", async () => {
@@ -349,18 +396,13 @@ describe("EffectMatrixSection (Phase 7.1, 07.1-01)", () => {
     expect(friendlyCells[friendlyCells.length - 1]).toHaveTextContent(
       ui.uk.abilityMatrixDurationValue(5),
     );
-    // 14 has not vanished — it moved to the one place it is a true whole:
-    // «усього наклав» in the stat band's split table, where it sits under
-    // its own three parts (0 + 5 + 9) rather than at the foot of a panel
-    // holding one of them.
-    const split = within(region).getByRole("table", {
-      name: ui.uk.abilityMatrixSplitName,
-    });
+    // And 14 — the whole-row sum — is nowhere: it was the number the merged
+    // table printed under whichever heading the row landed in. The split
+    // table that briefly carried it as a true whole came off the screen on
+    // 2026-09-11.
     expect(
-      within(split).getByRole("row", {
-        name: `${ui.uk.abilityMatrixSplitAppliedTotal} ${ui.uk.abilityMatrixDurationValue(14)}`,
-      }),
-    ).toBeInTheDocument();
+      within(region).queryByText(ui.uk.abilityMatrixDurationValue(14)),
+    ).not.toBeInTheDocument();
   });
 
   it("renders nothing at all while the query is loading", async () => {
@@ -1234,20 +1276,16 @@ describe("EffectMatrixSection — three panels replace the merged table (07.1-06
     // The two as-caster panels are one ink each and say so in their own
     // headings; a swatch under «Наклав на ворогів» reading «На ворогів»
     // would be a second vocabulary for a fact already on the line above. The
-    // as-caster trio still appears ONCE on this screen — as the split
-    // table's row scopes, which is the same vocabulary put to a different
-    // use, not a second one.
-    const split = within(region).getByRole("table", {
-      name: ui.uk.abilityMatrixSplitName,
-    });
+    // as-caster trio therefore appears NOWHERE as painted text — it lived on
+    // in the split table's row scopes until that table came off the screen
+    // on 2026-09-11, and now the only place those three strings reach a
+    // reader is inside a cell's accessible name.
     for (const heading of [
       ui.uk.abilityMatrixSelfHeading,
       ui.uk.abilityMatrixAllyHeading,
       ui.uk.abilityMatrixEnemyHeading,
     ]) {
-      const mentions = within(region).getAllByText(heading);
-      expect(mentions).toHaveLength(1);
-      expect(within(split).getByText(heading)).toBe(mentions[0]);
+      expect(within(region).queryByText(heading)).not.toBeInTheDocument();
     }
     // And the merged table's own «self / ally» pair is gone entirely — that
     // key only ever made sense when one table held every relation.
@@ -2131,7 +2169,7 @@ describe("EffectMatrixSection — an empty panel names the hero AND itself (07.1
     }
   });
 });
-describe("EffectMatrixSection — the phone keeps the cards and the same table (07.1-06.7 Task 5)", () => {
+describe("EffectMatrixSection — the phone keeps the cards (07.1-06.7 Task 5)", () => {
   const originalMatchMedia = window.matchMedia;
 
   afterEach(() => {
@@ -2151,7 +2189,7 @@ describe("EffectMatrixSection — the phone keeps the cards and the same table (
     })) as unknown as typeof window.matchMedia;
   }
 
-  it("renders one card list per panel and the split table, and never a twelve-column table", async () => {
+  it("renders one card list per panel, and never a twelve-column table", async () => {
     stubPhoneViewport();
     vi.mocked(api.fetchMatchEffects).mockResolvedValue(response());
 
@@ -2179,147 +2217,8 @@ describe("EffectMatrixSection — the phone keeps the cards and the same table (
       }),
     ).toBeInTheDocument();
 
-    // «Куди пішли його секунди» comes too — two columns DO fit 358px, so
-    // the one table the founder kept is not the thing the phone gives up.
-    expect(
-      within(region).getByRole("table", { name: ui.uk.abilityMatrixSplitName }),
-    ).toBeInTheDocument();
-  });
-});
-describe("EffectMatrixSection — where his seconds went (07.1-06.7 Task 5, after the founder's live-screen ruling 2026-09-10)", () => {
-  /**
-   * Pudge (14) applies one row to himself, an ally and an enemy — the three
-   * parts the table adds up. The seconds are distinct and small, so a wrong
-   * figure names its own mistake instead of being "close".
-   */
-  function splitRows(): api.AbilityMatrixRow[] {
-    return [
-      matrixRow({
-        abilityKey: "ability_all_three",
-        sourceHeroId: 14,
-        cells: {
-          self: { "14": { count: 1, totalSeconds: 100 } },
-          ally: { "8": { count: 2, totalSeconds: 20 } },
-          enemy: { "31": { count: 3, totalSeconds: 3 } },
-        },
-        totals: {
-          self: { count: 1, totalSeconds: 100 },
-          ally: { count: 2, totalSeconds: 20 },
-          enemy: { count: 3, totalSeconds: 3 },
-        },
-      }),
-      allyCastOn14(),
-    ];
-  }
-
-  function splitResponse() {
-    return response({
-      matrix: {
-        ...EMPTY_MATRIX,
-        rows: splitRows(),
-        heroIds: HERO_IDS,
-        population: 2,
-      },
-    });
-  }
-
-  it("adds up on screen: three parts and their own total", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(splitResponse());
-
-    render();
-
-    const region = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixHeading,
-    });
-    const split = within(region).getByRole("table", {
-      name: ui.uk.abilityMatrixSplitName,
-    });
-    // The founder caught the mockup printing «усього 7 067» beside «на себе
-    // 5 586 · на ворогів 311» — a whole next to one of its own parts and to
-    // something outside it. These are the four rows a reader adds up by eye,
-    // asserted by their accessible names.
-    const expected: [string, number][] = [
-      [ui.uk.abilityMatrixSelfHeading, 100],
-      [ui.uk.abilityMatrixAllyHeading, 20],
-      [ui.uk.abilityMatrixEnemyHeading, 3],
-      [ui.uk.abilityMatrixSplitAppliedTotal, 123],
-    ];
-    for (const [scope, seconds] of expected) {
-      expect(
-        within(split).getByRole("row", {
-          name: `${scope} ${ui.uk.abilityMatrixDurationValue(seconds)}`,
-        }),
-      ).toBeInTheDocument();
-    }
-    expect(100 + 20 + 3).toBe(123);
-  });
-
-  it("shows no rank block at all — the founder took it off the live screen", async () => {
-    vi.mocked(api.fetchMatchEffects).mockResolvedValue(splitResponse());
-
-    render();
-
-    const region = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixHeading,
-    });
-    // «Ранг серед десяти гравців» was approved on the canvas only on his own
-    // condition — «подивлюсь уже на сайті і вирішу, чи воно треба зараз» —
-    // and the answer on 2026-09-10 was «приховай». What has to be gone is
-    // not one string but the whole block: the four figures, both ranks and
-    // the reading toggle they hung off. The radios are the countable half:
-    // three heroes on the rail plus two on the mode toggle, and nothing else.
-    expect(within(region).getAllByRole("radio")).toHaveLength(5);
-    // `abilityMatrixStandings` keeps its place in `packages/core` with its
-    // own tests — the plan's Task 6 says the functions stay — but no figure
-    // it computes reaches this screen, so the rank of ten appears nowhere.
-    expect(within(region).queryByText("1 / 3")).not.toBeInTheDocument();
-  });
-
-  it("moves with the window, so it never describes a match the reader is not looking at (C-8)", async () => {
-    const wholeMatch = splitResponse();
-    // A narrower window returns FEWER rows — the shape a narrower /effects
-    // answer has — so a table reading anything but the rows on screen would
-    // stay put while the panels changed.
-    const narrowed = response({
-      matrix: {
-        ...EMPTY_MATRIX,
-        rows: [allyCastOn14()],
-        heroIds: HERO_IDS,
-        population: 1,
-      },
-    });
-    vi.mocked(api.fetchMatchEffects)
-      .mockResolvedValueOnce(wholeMatch)
-      .mockResolvedValue(narrowed);
-
-    renderWindowed();
-
-    const region = await screen.findByRole("region", {
-      name: ui.uk.abilityMatrixHeading,
-    });
-    const totalRow = (seconds: number) =>
-      within(
-        within(region).getByRole("table", {
-          name: ui.uk.abilityMatrixSplitName,
-        }),
-      ).queryByRole("row", {
-        name: `${ui.uk.abilityMatrixSplitAppliedTotal} ${ui.uk.abilityMatrixDurationValue(seconds)}`,
-      });
-    expect(totalRow(123)).toBeInTheDocument();
-
-    const [from] = screen.getAllByRole("slider");
-    fireEvent.change(from!, { target: { value: "40" } });
-    fireEvent.blur(from!);
-
-    // Pudge cast nothing in the narrowed window — the row that survives is
-    // one an ally cast on him, which the split counts as received, not
-    // applied.
-    await waitFor(() => {
-      expect(totalRow(0)).toBeInTheDocument();
-    });
-    // The panels moved with it.
-    expect(
-      within(region).queryByText("ability_all_three"),
-    ).not.toBeInTheDocument();
+    // And no table at all on this width: the split table that used to sit
+    // above the cards came off every layout on 2026-09-11.
+    expect(within(region).queryByRole("table")).not.toBeInTheDocument();
   });
 });

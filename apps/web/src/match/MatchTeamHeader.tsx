@@ -46,7 +46,7 @@ export function MatchTeamHeader({
   if (!layer.isSuccess || layer.data.teamLayer === undefined) return null;
   return (
     <section aria-label={t.regionRoomTeam} className="flex flex-col gap-3">
-      <TeamLayerHeader layer={layer.data.teamLayer} />
+      <TeamLayerHeader layer={layer.data.teamLayer} density="compact" />
     </section>
   );
 }

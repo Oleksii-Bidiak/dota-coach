@@ -75,3 +75,40 @@ describe("AbilityLabel", () => {
     expect(screen.queryAllByRole("img")).toHaveLength(0);
   });
 });
+describe("AbilityLabel — a key we cannot name (founder ruling 2026-09-11, canvas variant C)", () => {
+  it("reads the words inside the key AND keeps the key itself on screen", () => {
+    // Seen on the live «Ефекти» 2026-09-10, in snake_case beside «Infernal
+    // Blade». The words are mechanical — `humaniseAbilityKey` consults no
+    // table — and the raw key stays VISIBLE because it is the thing that
+    // says «this is a key nobody has named», not a footnote.
+    render(
+      <LocaleProvider>
+        <AbilityLabel abilityKey="ogre_magi_frost_armor" />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText("Ogre Magi Frost Armor")).toBeInTheDocument();
+    expect(screen.getByText("ogre_magi_frost_armor")).toBeInTheDocument();
+    // And no invented name: the table still has no entry for this key.
+    expect(displayNameForKey("ogre_magi_frost_armor")).toBeUndefined();
+  });
+
+  it("leaves a NAMED ability exactly as it was — one line, the key in the tooltip", () => {
+    const named = "drow_ranger_trueshot";
+    const name = displayNameForKey(named);
+    expect(name).toBeDefined();
+
+    render(
+      <LocaleProvider>
+        <AbilityLabel abilityKey={named} />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText(name!)).toBeInTheDocument();
+    // The humanised form is NOT drawn beside a real name, and neither is the
+    // key: a row that has a name says the name, and the key stays reachable
+    // through `title` for a founder checking against his own replay.
+    expect(screen.queryByText(named)).not.toBeInTheDocument();
+    expect(screen.queryByText("Drow Ranger Trueshot")).not.toBeInTheDocument();
+  });
+});

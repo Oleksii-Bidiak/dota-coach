@@ -1,4 +1,8 @@
-import { abilityIconUrl, displayNameForKey } from "@dotacoach/core";
+import {
+  abilityIconUrl,
+  displayNameForKey,
+  humaniseAbilityKey,
+} from "@dotacoach/core";
 import { useState } from "react";
 
 import { useUiStrings } from "../i18n";
@@ -42,23 +46,44 @@ export function AbilityIcon({ abilityKey }: { abilityKey: string }) {
  * (`nevermore_shadowraze2` and siblings), so assuming one implies the other
  * would blank real rows that a reader could otherwise scan by icon alone.
  *
- * Falls back to the raw datafeed key as the visible text when no display
- * name is verified — never a blank label, never an invented name
- * (`displayNameForKey`'s own "no entry means no verified name" contract).
- * When a name DOES resolve, the raw key stays reachable via `title` — a
- * founder checking a row against his own replay needs the exact key Valve's
- * log used, and the display name alone would hide it.
+ * **An unverified name reads as WORDS, with the raw key under it** (founder
+ * ruling 2026-09-11, canvas variant C). It used to print the key bare, and
+ * `ogre_magi_frost_armor` sat in snake_case beside «Infernal Blade» on the
+ * live screen. `humaniseAbilityKey` takes the words already inside the key
+ * and nothing else — no table, no mapping, no guess about which hero or
+ * ability it belongs to, because we have none and inventing one is the trap
+ * this repo has paid for twice. The raw key stays VISIBLE beneath rather
+ * than only in `title`: it is the thing that says «this is a key we could
+ * not name», and without it the humanised words would read as a real name.
+ *
+ * When a name DOES resolve, nothing changes — the display name alone, with
+ * the raw key reachable via `title`, because a founder checking a row
+ * against his own replay needs the exact key Valve's log used.
  */
 export function AbilityLabel({ abilityKey }: { abilityKey: string }) {
   const t = useUiStrings();
   const name = displayNameForKey(abilityKey);
+  if (name !== undefined) {
+    return (
+      <span
+        className="flex items-center gap-2"
+        title={t.abilityMatrixRawKeyTitle(abilityKey)}
+      >
+        <AbilityIcon abilityKey={abilityKey} />
+        <span>{name}</span>
+      </span>
+    );
+  }
   return (
     <span
       className="flex items-center gap-2"
       title={t.abilityMatrixRawKeyTitle(abilityKey)}
     >
       <AbilityIcon abilityKey={abilityKey} />
-      <span>{name ?? abilityKey}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-muted">{humaniseAbilityKey(abilityKey)}</span>
+        <span className="font-mono text-copy-3xs text-dim">{abilityKey}</span>
+      </span>
     </span>
   );
 }

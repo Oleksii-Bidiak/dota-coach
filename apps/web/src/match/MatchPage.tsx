@@ -2,7 +2,7 @@ import type { ShellNavItem } from "@dotacoach/ui";
 import { useQuery } from "@tanstack/react-query";
 
 import { useAccount } from "../account";
-import { fetchMatchEffects } from "../api";
+import { fetchMatchEffects, type EffectsRosterEntry } from "../api";
 import { useUiStrings } from "../i18n";
 import { matchHref, type MatchViewId } from "../routing";
 import { Shell } from "../Shell";
@@ -13,6 +13,12 @@ import { MatchReportView } from "./MatchReportView";
 import { MatchScoreboardView } from "./MatchScoreboardView";
 import { MatchTeamHeader } from "./MatchTeamHeader";
 import { MatchTimelineView } from "./MatchTimelineView";
+import { MatchDetailControls } from "./MatchDetailControls";
+import {
+  defaultLensHeroId,
+  LENS_VIEW_IDS,
+  MatchLensProvider,
+} from "./MatchLensContext";
 import {
   MatchWindowProvider,
   type MatchWindowBounds,
@@ -83,6 +89,43 @@ export function MatchPage({
     toSeconds: 0,
   };
 
+  /**
+   * The view row, TWO LEVELS since 2026-09-11 (founder ruling on the canvas).
+   *
+   * One flat row of six mixed three kinds of thing: a summary, a text, a time
+   * axis, and three matrices over three streams. His own structure —
+   * «Табло|Звіт|Хронологія — це шапка матчу, Ефекти|Шкода|Лікування будуть
+   * всередині нового пункту шапки Подробиці» — puts the three matrices under
+   * a fourth top entry and leaves the first three where they are.
+   *
+   * **No route changed.** «Подробиці» links to the first detail view, and
+   * every detail view keeps the address it always had (`#/match/<id>/effects`
+   * and its two siblings), so every bookmark still resolves and
+   * `MATCH_VIEW_IDS` is untouched. The grouping is a fact about the NAV, not
+   * about the URL space — which is also why the top entry can be marked
+   * current while the sub-row marks which of the three is open.
+   */
+  const detailViews: ShellNavItem[] = [
+    {
+      id: "effects",
+      label: t.viewEffects,
+      href: matchHref(matchId, "effects"),
+    },
+    {
+      id: "damage",
+      label: t.viewDamage,
+      href: matchHref(matchId, "damage"),
+    },
+    {
+      id: "healing",
+      label: t.viewHealing,
+      href: matchHref(matchId, "healing"),
+    },
+  ];
+  const isDetailView = LENS_VIEW_IDS.includes(viewId);
+  // `undefined` until the response lands; `MatchLensProvider` keeps the
+  // reader's own later choice from being overwritten when it does.
+  const roster = effects.data?.roster ?? [];
   const views: ShellNavItem[] = [
     // «Табло» goes FIRST (Phase 7, D-07) — the one place the copy-paste
     // below is not literal.
@@ -98,29 +141,78 @@ export function MatchPage({
       href: matchHref(matchId, "timeline"),
     },
     {
-      id: "damage",
-      label: t.viewDamage,
-      href: matchHref(matchId, "damage"),
-    },
-    {
-      id: "healing",
-      label: t.viewHealing,
-      href: matchHref(matchId, "healing"),
-    },
-    {
-      id: "effects",
-      label: t.viewEffects,
-      href: matchHref(matchId, "effects"),
+      id: "details",
+      label: t.viewDetails,
+      href: detailViews[0]!.href,
     },
   ];
 
+  /**
+   * Both page-scoped providers wrap the WHOLE shell, not only its children
+   * (founder ruling 2026-09-11). The controls they feed are now painted in
+   * the shell's own pinned band — above `children`, beside the detail tabs —
+   * because that band has to be one `position: sticky` box or the tabs and
+   * the lens land on top of each other. A provider mounted inside `children`
+   * cannot reach it.
+   *
+   * D-07's substance is untouched: the window is still page-wide, still
+   * survives a move between views, and still resets on leaving the match.
+   * Only the subtree it covers grew by one shell.
+   */
+  return (
+    <MatchWindowProvider matchBounds={matchBounds}>
+      <MatchLensProvider defaultHeroId={defaultLensHeroId(roster)}>
+        <MatchPageShell
+          matchId={matchId}
+          viewId={viewId}
+          steamAccountId={steamAccountId}
+          storyForReport={storyForReport}
+          views={views}
+          detailViews={detailViews}
+          isDetailView={isDetailView}
+          roster={roster}
+        />
+      </MatchLensProvider>
+    </MatchWindowProvider>
+  );
+}
+
+function MatchPageShell({
+  matchId,
+  viewId,
+  steamAccountId,
+  storyForReport,
+  views,
+  detailViews,
+  isDetailView,
+  roster,
+}: {
+  matchId: number;
+  viewId: MatchViewId;
+  steamAccountId: number | null;
+  storyForReport: string | undefined;
+  views: ShellNavItem[];
+  detailViews: ShellNavItem[];
+  isDetailView: boolean;
+  roster: readonly EffectsRosterEntry[];
+}) {
+  const t = useUiStrings();
   return (
     <Shell
       screenName={t.matchScreenName(matchId)}
       // A match is reached from «Вхід і матчі», so that is where you still are.
       currentSurfaceId="matches"
       views={views}
-      currentViewId={viewId}
+      // The top row marks «Подробиці» for any of the three matrices — the
+      // reader IS inside it — and the sub-row marks which one.
+      currentViewId={isDetailView ? "details" : viewId}
+      subViews={isDetailView ? detailViews : undefined}
+      currentSubViewId={isDetailView ? viewId : undefined}
+      pinned={
+        isDetailView && steamAccountId !== null ? (
+          <MatchDetailControls roster={roster} />
+        ) : undefined
+      }
     >
       {/* Said ONCE, for every view, rather than four times: every view of a
           match is built from the account's own data, so none of them has
@@ -131,21 +223,7 @@ export function MatchPage({
           {t.matchSignedOut}
         </p>
       ) : (
-        // The PROVIDER wraps the view dispatch unconditionally (D-07's "pick
-        // once and every view answers") — a window survives a move between
-        // views.
-        //
-        // The SLIDER is no longer painted here (07.1-06.7). A windowed view
-        // renders `MatchWindowSlider` itself, inside its own pinned band, so
-        // the handles stay beside the lens they are read with instead of
-        // scrolling away above it — two `position: sticky` rows at the same
-        // offset overlap, so "pinned together" means "in one band", and the
-        // only place that band can hold both is inside the view. Which views
-        // are windowed is still `WINDOWED_VIEW_IDS`, and still a decision
-        // this file's own comment used to state: a control that changes
-        // nothing on the view a reader is looking at teaches that the
-        // product ignores its own inputs.
-        <MatchWindowProvider matchBounds={matchBounds}>
+        <>
           {/* The team layer above every view (SPEC-0075, founder direction
               2026-08-18): one match, ten players, said once for all lenses. */}
           <MatchTeamHeader steamAccountId={steamAccountId} matchId={matchId} />
@@ -155,7 +233,7 @@ export function MatchPage({
             matchId={matchId}
             storyForReport={storyForReport}
           />
-        </MatchWindowProvider>
+        </>
       )}
     </Shell>
   );

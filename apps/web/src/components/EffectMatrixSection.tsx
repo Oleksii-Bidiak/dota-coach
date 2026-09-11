@@ -1,38 +1,23 @@
 import { heroName, type AbilityMatrixLensDirection } from "@dotacoach/core";
-import {
-  Card,
-  HeroSelectRail,
-  Radio,
-  RelationValue,
-  SectionHeading,
-  StickyBand,
-} from "@dotacoach/ui";
+import { Card, RelationValue, SectionHeading } from "@dotacoach/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 
 import {
   fetchMatchEffects,
   type CasterRelation,
-  type EffectsRosterEntry,
   type MatchEffectsResponse,
 } from "../api";
 import { useUiStrings } from "../i18n";
+import { useMatchLens } from "../match/MatchLensContext";
 import { useMatchWindow } from "../match/MatchWindowContext";
-import { MatchWindowSlider } from "../match/MatchWindowSlider";
 import { useReportLayout } from "../useReportLayout";
 import { AbilityMatrixCards } from "./AbilityMatrixCards";
-import { AbilityMatrixStatBand } from "./AbilityMatrixStatBand";
 import {
   AbilityMatrixTable,
   type AbilityMatrixLabels,
   type AbilityMatrixPanel,
-  type AbilityMatrixMode,
 } from "./AbilityMatrixTable";
 import { EffectsUnverifiedLabel } from "./EffectsSection";
-import { HeroPortrait } from "./HeroPortrait";
-
-const MODE_GROUP_NAME = "ability-matrix-mode";
-const HERO_SELECT_GROUP_NAME = "ability-matrix-hero-select";
 
 /**
  * The ability × hero matrix section (Phase 7.1, 07.1-01) — the exemplar
@@ -183,14 +168,6 @@ function PanelRelationKeys({
   );
 }
 
-/** The entry marked as the viewer's, else the first entry — undefined only when the roster itself is empty. */
-function defaultHeroId(
-  roster: readonly EffectsRosterEntry[],
-): number | undefined {
-  const viewerEntry = roster.find((entry) => entry.isViewer);
-  return (viewerEntry ?? roster[0])?.heroId;
-}
-
 function MatrixCoverageLines({
   data,
   wholeMatch,
@@ -236,16 +213,13 @@ export function EffectMatrixSectionBody({
   wholeMatch?: boolean;
 }) {
   const t = useUiStrings();
-  const [mode, setMode] = useState<AbilityMatrixMode>("duration");
-  // 07.1-06.2 Task 3 — lazily initialised from the roster: the entry marked
-  // as the viewer's, else the first entry. A lazy initialiser is correct
-  // here because `EffectMatrixSection` returns nothing until the query
-  // resolves, so this body only ever mounts with a roster already in hand —
-  // no effect is needed to sync it later, and the reader's own choice
-  // survives a later window change exactly the way `mode` already does.
-  const [selectedHeroId, setSelectedHeroId] = useState<number | undefined>(() =>
-    defaultHeroId(data.roster),
-  );
+  // The lens is the PAGE's, not this section's (founder ruling 2026-09-11).
+  // It moved to `MatchLensContext` so it could be painted in the shell's
+  // pinned band beside the detail tabs — see that file for why that is a
+  // structural fact rather than a preference — and so «Шкода» and
+  // «Лікування» read a match through the same hero without three copies of
+  // the state disagreeing.
+  const { heroId: lensHeroId, mode } = useMatchLens();
   // Criterion 5's label reads the SAME flag `EffectsSection.tsx` reads off
   // this response — never re-derived from the matrix's own rows, so the
   // day a referee lands and core flips one constant, both surfaces stop
@@ -271,7 +245,7 @@ export function EffectMatrixSectionBody({
           enemy: t.abilityMatrixBearerEnemyHeading,
         };
 
-  const heroId = selectedHeroId ?? data.roster[0]?.heroId;
+  const heroId = lensHeroId ?? data.roster[0]?.heroId;
 
   /**
    * The three panels (07.1-06.7). Each carries its own relation SCOPE, its own
@@ -407,90 +381,13 @@ export function EffectMatrixSectionBody({
         </>
       ) : (
         <>
-          {/* ONE pinned band, and the founder's own ask of 2026-09-10 —
-              «лінза, вікно липкими, щоб при скролі лишались на виду».
-              Everything a reader USES while reading the panels is in it, and
-              it has to be ONE band rather than three: two `position: sticky`
-              rows at the same offset in one scroll context land on top of
-              each other, and stacking them without a hand-measured `top`
-              constant is not something CSS offers. The view TABS are the one
-              thing not in it — they live in `AppShell`, above this page's
-              children, and pulling them down here would undo SPEC-0060's own
-              structure. */}
-          {/* `dc-grain` on the band as well as on the app (07.1-06.7): the
-              band has to be opaque or the tables scroll through it, and a
-              flat `bg-void` patch inside a grained page reads as a lighter
-              box floating on top rather than as the page's own edge. The
-              approved canvas draws no box — only a hairline. */}
-          <StickyBand className="dc-grain">
-            <div className="flex flex-col gap-2.5 py-2.5">
-              {/* 07.1-06.6 (founder ruling 2026-09-06) — the selector runs
-                  ABOVE the table instead of beside it. Measured the same day:
-                  the 280px sidebar cost more than four hero columns, and
-                  handing it back is what lets all ten fit 1016px at 1280 with
-                  no scrollbar at all.
-
-                  COMPACT since 07.1-06.7 (founder, on the live screen:
-                  «верстка не відповідає заявленому в артефакті»): the
-                  approved canvas draws «Лінза» as ten portraits on one line,
-                  not ten rows of square-plus-portrait-plus-name. A band that
-                  has to stay on screen cannot spend ten lines on the control
-                  a reader touches least often. */}
-              <HeroSelectRail
-                name={HERO_SELECT_GROUP_NAME}
-                label={t.abilityMatrixHeroSelectLabel}
-                radiantHeading={t.abilityMatrixRadiantHeading}
-                direHeading={t.abilityMatrixDireHeading}
-                orientation="row"
-                density="compact"
-                entries={data.roster.map((entry) => ({
-                  heroId: entry.heroId,
-                  name: heroName(entry.heroId),
-                  isRadiant: entry.isRadiant,
-                  portrait: <HeroPortrait heroId={entry.heroId} />,
-                }))}
-                selectedHeroId={heroId}
-                onSelect={setSelectedHeroId}
-              />
-              {/* The window and the unit on ONE line, as the canvas draws
-                  them. D-07's window control moved INTO this band
-                  (07.1-06.7); the window itself stays page-wide state in
-                  `MatchWindowContext`, so nothing about "pick once and every
-                  view answers" changes — only where the handles are painted,
-                  beside the lens they are read with. It is also the more
-                  honest position: `effectsService.ts` windows `matrix` and
-                  leaves `entries` whole-match, so a slider floating above
-                  both sections implied it governed a table it does not.
-
-                  D-02: one control governs every panel below — never a
-                  per-panel toggle, which would be several places to read a
-                  different answer from. */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <div className="min-w-[280px] flex-1">
-                  <MatchWindowSlider />
-                </div>
-                <fieldset className="flex flex-wrap items-center gap-4">
-                  <legend className="sr-only">
-                    {t.abilityMatrixModeLabel}
-                  </legend>
-                  <Radio
-                    name={MODE_GROUP_NAME}
-                    value="duration"
-                    label={t.abilityMatrixModeDuration}
-                    checked={mode === "duration"}
-                    onChange={() => setMode("duration")}
-                  />
-                  <Radio
-                    name={MODE_GROUP_NAME}
-                    value="count"
-                    label={t.abilityMatrixModeCount}
-                    checked={mode === "count"}
-                    onChange={() => setMode("count")}
-                  />
-                </fieldset>
-              </div>
-            </div>
-          </StickyBand>
+          {/* The controls this section used to own — the lens, the window
+              and the unit — moved into the shell's pinned band on
+              2026-09-11, beside the detail tabs («Ефекти · Шкода ·
+              Лікування»). They have to share ONE `position: sticky` box or
+              they land on top of each other, and the tabs are the shell's.
+              See `MatchDetailControls` for what is in that band and
+              `MatchLensContext` for where the state went. */}
           <div className="mt-3 flex flex-col gap-4">
             {/* min-w-0 so the horizontal rail this side owns (the table's
                 own overflow-x-auto, inside AbilityMatrixTable) scrolls
@@ -511,11 +408,11 @@ export function EffectMatrixSectionBody({
                     : t.abilityMatrixCountCaption}
                 </p>
               </div>
-              {/* Where his seconds went, over the SAME already-windowed rows
-                  the panels below render (C-8/C-9). The rank block that used
-                  to sit here came off on the founder's own live-screen ruling
-                  of 2026-09-10 — see the component's doc comment. */}
-              <AbilityMatrixStatBand rows={data.matrix.rows} heroId={heroId} />
+              {/* «Куди пішли його секунди» came OFF the screen on
+                  2026-09-11 — «вся таблиця йде з екрана. код не видаляти, а
+                  просто прибрати ui. я просто не бачу цінності поки». The
+                  component and the core function it reads are untouched;
+                  nothing mounts them. See `AbilityMatrixStatBand`. */}
               {/* Three panels, STACKED — both directions on screen at once,
                   which is why the direction toggle is gone rather than
                   hidden. Side by side they do not fit: 931px and 798px into

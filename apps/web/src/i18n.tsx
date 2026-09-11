@@ -31,6 +31,8 @@ export interface UiStrings {
    */
   navSurfaces: string;
   navMatchViews: string;
+  /** The accessible name of the SECOND view row — the three detail matrices under «Подробиці» (founder ruling 2026-09-11). */
+  navMatchDetailViews: string;
   surfaceMatches: string;
   surfaceProgress: string;
   surfaceSubscription: string;
@@ -55,6 +57,8 @@ export interface UiStrings {
    * governs USER-FACING text — see this key's `uk` value.
    */
   viewDamage: string;
+  /** «Подробиці» — the fourth top view, holding the three detail matrices (founder ruling 2026-09-11). */
+  viewDetails: string;
   matchScreenName: (matchId: number) => string;
   /** Every view of a match belongs to an account, so every view says so once. */
   matchSignedOut: string;
@@ -844,6 +848,7 @@ function oneDecimal(value: number): string {
 const en: UiStrings = {
   navSurfaces: "App sections",
   navMatchViews: "Match views",
+  navMatchDetailViews: "Match detail views",
   surfaceMatches: "Sign-in & matches",
   surfaceProgress: "Progress & focus",
   surfaceSubscription: "Subscription",
@@ -851,6 +856,7 @@ const en: UiStrings = {
   viewReport: "Report",
   viewTimeline: "Timeline",
   viewDamage: "Damage",
+  viewDetails: "Details",
   matchScreenName: (matchId) => `Match ${matchId}`,
   matchSignedOut:
     "This match belongs to an account. Sign in through Steam to open it.",
@@ -1330,6 +1336,7 @@ const ukGames = (n: number): string => ukPlural(n, "гра", "гри", "ігор
 const uk: UiStrings = {
   navSurfaces: "Розділи застосунку",
   navMatchViews: "Ракурси матчу",
+  navMatchDetailViews: "Подробиці матчу",
   surfaceMatches: "Вхід і матчі",
   surfaceProgress: "Прогрес і фокус",
   surfaceSubscription: "Підписка",
@@ -1339,6 +1346,7 @@ const uk: UiStrings = {
   // SPEC-0075's glossary rule (glossary.test.ts) — see this key's own doc
   // comment in UiStrings above.
   viewDamage: "Шкода",
+  viewDetails: "Подробиці",
   matchScreenName: (matchId) => `Матч ${matchId}`,
   matchSignedOut:
     "Матч належить акаунту. Увійди через Steam, щоб його відкрити.",

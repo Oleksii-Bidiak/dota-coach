@@ -21,7 +21,16 @@ export interface ShellProps {
   /** Absent on a page that is not a surface, e.g. the curriculum. */
   currentSurfaceId?: SurfaceId;
   views?: ShellNavItem[];
-  currentViewId?: MatchViewId;
+  currentViewId?: string;
+  /**
+   * A SECOND level of views and the controls pinned beside them (founder
+   * ruling 2026-09-11) — the match page`s three detail matrices under
+   * «Подробиці». Absent everywhere else, which is why nothing about the
+   * other surfaces changes.
+   */
+  subViews?: ShellNavItem[];
+  currentSubViewId?: MatchViewId;
+  pinned?: ReactNode;
   children: ReactNode;
 }
 
@@ -40,6 +49,9 @@ export function Shell({
   currentSurfaceId,
   views,
   currentViewId,
+  subViews,
+  currentSubViewId,
+  pinned,
   children,
 }: ShellProps) {
   const t = useUiStrings();
@@ -73,6 +85,19 @@ export function Shell({
           viewsLabel: t.navMatchViews,
         } as const);
 
+  // Same union discipline one level down: a sub-row arrives with its own
+  // accessible name or it does not arrive. Two unlabelled navigations on one
+  // page are indistinguishable to a screen reader, and this page would have
+  // three.
+  const subViewProps =
+    subViews === undefined || subViews.length === 0
+      ? ({} as const)
+      : ({
+          subViews,
+          currentSubViewId: currentSubViewId ?? subViews[0]!.id,
+          subViewsLabel: t.navMatchDetailViews,
+        } as const);
+
   return (
     <AppShell
       wordmark={WORDMARK}
@@ -83,7 +108,9 @@ export function Shell({
       currentSurfaceId={currentSurfaceId}
       surfacesLabel={t.navSurfaces}
       actions={actions}
+      pinned={pinned}
       {...viewProps}
+      {...subViewProps}
     >
       {children}
     </AppShell>
