@@ -64,7 +64,49 @@ type AppShellViewProps =
   | { views?: undefined; currentViewId?: undefined; viewsLabel?: undefined }
   | { views: ShellNavItem[]; currentViewId: string; viewsLabel: string };
 
-export type AppShellProps = AppShellBaseProps & AppShellViewProps;
+/**
+ * A SECOND level of views, and the controls that belong with them, in one
+ * band that stays on screen (founder ruling 2026-09-11).
+ *
+ * The match page's views used to be one flat row of six, mixing three kinds
+ * of thing: a summary («Табло»), a text («Звіт»), a time axis
+ * («Хронологія») and three matrices over three streams. His own structure:
+ * the first three stay at the top and the three matrices move inside a
+ * fourth entry, «Подробиці». That is a view of a view — the same
+ * surface/view distinction this component already enforces, applied one
+ * level down.
+ *
+ * **`pinned` rides in the SAME sticky wrapper as this row**, and that is the
+ * whole reason the slot exists rather than the caller pinning its own
+ * controls: two `position: sticky` boxes at the same offset in one scroll
+ * context land on top of each other, so «the tabs and the lens stay together»
+ * can only mean «they are one box». The caller decides WHAT stays — this
+ * component has no opinion about a hero rail or a time window and takes no
+ * prop naming one.
+ *
+ * Same union discipline as `views`: a sub-row arrives with its accessible
+ * name or it does not compile. `pinned` alone, with no sub-views, is
+ * deliberately allowed — a screen can pin controls without having a second
+ * navigation.
+ */
+type AppShellSubViewProps =
+  | {
+      subViews?: undefined;
+      currentSubViewId?: undefined;
+      subViewsLabel?: undefined;
+    }
+  | {
+      subViews: ShellNavItem[];
+      currentSubViewId: string;
+      subViewsLabel: string;
+    };
+
+export type AppShellProps = AppShellBaseProps &
+  AppShellViewProps &
+  AppShellSubViewProps & {
+    /** Controls that stay on screen beside the sub-view row — the caller's own node. */
+    pinned?: ReactNode;
+  };
 
 const RAIL_ROW = "mx-auto flex w-full max-w-[1080px] flex-wrap items-center";
 
@@ -157,6 +199,10 @@ export function AppShell(props: AppShellProps) {
     actions,
     children,
   } = props;
+  // Read off `props` for the same reason the view props are: destructuring
+  // splits the union into independent `| undefined` values and the guarantee
+  // that a sub-row carries a label goes with it.
+  const hasSubViews = props.subViews !== undefined && props.subViews.length > 0;
   return (
     <div className="dc-grain flex min-h-screen flex-col text-body">
       <header className="border-b border-hairline bg-panel">
@@ -208,7 +254,34 @@ export function AppShell(props: AppShellProps) {
           </div>
         )}
       </header>
-      <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-8 px-4 pt-11 pb-30 sm:px-8">
+      {/* The band that stays (founder ruling 2026-09-11). Deliberately OUTSIDE
+          the header: the header scrolls away — a wordmark and a row of
+          surfaces are not what a reader needs while reading a long table —
+          and this band takes its place at the top. `dc-grain` rather than a
+          flat fill, or an opaque patch inside a grained page reads as a box
+          floating over it; the hairline is the only edge it draws, exactly as
+          the approved canvas does.
+
+          Rendered only when there is something to put in it, so a screen with
+          neither sub-views nor pinned controls is byte-identical to before. */}
+      {(hasSubViews || props.pinned !== undefined) && (
+        <div className="dc-grain sticky top-0 z-10 border-b border-hairline">
+          <div className={`${RAIL_ROW} gap-x-8 gap-y-3 px-4 py-2.5 sm:px-8`}>
+            {hasSubViews && (
+              <NavRow
+                label={props.subViewsLabel}
+                items={props.subViews}
+                currentId={props.currentSubViewId}
+                emphasis="view"
+              />
+            )}
+            {props.pinned !== undefined && (
+              <div className="min-w-0 flex-1">{props.pinned}</div>
+            )}
+          </div>
+        </div>
+      )}
+      <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-8 px-4 pt-6 pb-30 sm:px-8">
         {children}
       </main>
     </div>

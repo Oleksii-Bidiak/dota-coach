@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { AppShell, type ShellNavItem } from "./AppShell";
@@ -184,5 +184,94 @@ describe("AppShell", () => {
 
     expect(screen.getByText("52:16 · POS2 · ARCHON")).toBeInTheDocument();
     expect(screen.getByText("Поразка")).toBeInTheDocument();
+  });
+});
+describe("AppShell — the second view row and the band that stays (founder ruling 2026-09-11)", () => {
+  const TOP_VIEWS = [
+    { id: "scoreboard", label: "Табло", href: "#/match/1/scoreboard" },
+    { id: "details", label: "Подробиці", href: "#/match/1/effects" },
+  ];
+  const SUB_VIEWS = [
+    { id: "effects", label: "Ефекти", href: "#/match/1/effects" },
+    { id: "damage", label: "Шкода", href: "#/match/1/damage" },
+  ];
+
+  function renderShell(
+    extra: Partial<{
+      subViews: typeof SUB_VIEWS;
+      currentSubViewId: string;
+      subViewsLabel: string;
+      pinned: React.ReactNode;
+    }> = {},
+  ) {
+    render(
+      <AppShell
+        wordmark="DOTACOACH"
+        screenName="Матч 1"
+        surfaces={SURFACES}
+        currentSurfaceId="matches"
+        surfacesLabel={SURFACES_LABEL}
+        views={TOP_VIEWS}
+        currentViewId="details"
+        viewsLabel="Ракурси матчу"
+        {...(extra as Record<string, never>)}
+      >
+        <p>вміст</p>
+      </AppShell>,
+    );
+  }
+
+  it("names the two navigations differently, so a screen reader can tell them apart", () => {
+    renderShell({
+      subViews: SUB_VIEWS,
+      currentSubViewId: "effects",
+      subViewsLabel: "Подробиці матчу",
+    });
+
+    const top = screen.getByRole("navigation", { name: "Ракурси матчу" });
+    const sub = screen.getByRole("navigation", { name: "Подробиці матчу" });
+    expect(
+      within(top).getByRole("link", { name: "Подробиці" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // Two rows, two marks — the top says WHICH GROUP you are in and the sub
+    // says which member. Both are true at once, which is the whole shape.
+    expect(screen.getAllByRole("link", { current: "page" })).toHaveLength(3);
+  });
+
+  it("renders whatever the caller pins, beside the sub-row rather than under it", () => {
+    renderShell({
+      subViews: SUB_VIEWS,
+      currentSubViewId: "effects",
+      subViewsLabel: "Подробиці матчу",
+      pinned: <button type="button">Лінза</button>,
+    });
+
+    expect(screen.getByRole("button", { name: "Лінза" })).toBeInTheDocument();
+  });
+
+  it("pins controls even with no second navigation — the slot does not depend on the row", () => {
+    renderShell({ pinned: <button type="button">Лінза</button> });
+
+    expect(screen.getByRole("button", { name: "Лінза" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Подробиці матчу" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("adds no band at all to a screen that asked for neither", () => {
+    renderShell();
+
+    // A screen with nothing to pin is byte-identical to what it was before
+    // the slot existed — an empty sticky strip would be a promise of
+    // controls that are not there, which is the same defect the views row
+    // already refuses to commit.
+    expect(
+      screen.queryByRole("navigation", { name: "Подробиці матчу" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("navigation")).toHaveLength(2);
   });
 });
