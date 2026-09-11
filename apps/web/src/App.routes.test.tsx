@@ -403,7 +403,7 @@ describe("the match page (SPEC-0060)", () => {
     ).toBeInTheDocument();
   });
 
-  it("serves each of the views at its own address (SPEC-0061; frames died with SPEC-0072; Хіл/Ефекти added by 07-08; Мітигація retired by 07.1-05)", async () => {
+  it("serves each of the views at its own address (SPEC-0061; frames died with SPEC-0072; Лікування/Ефекти added by 07-08; Мітигація retired by 07.1-05)", async () => {
     // `routing.test.ts` proves the URL grammar; this proves the page actually
     // renders the view that grammar names. Between them there was a gap wide
     // enough to ship a view row whose entries all showed the report.
@@ -428,7 +428,7 @@ describe("the match page (SPEC-0060)", () => {
     const views = [
       ["timeline", "Хронологія"],
       ["damage", "Подробиці про шкоду"],
-      ["healing", "Подробиці про хіл"],
+      ["healing", "Подробиці про лікування"],
       ["effects", "Подробиці про ефекти"],
     ] as const;
     for (const [viewId, region] of views) {
@@ -644,7 +644,7 @@ it("marks «Подробиці» in the top row and the open matrix in the secon
     within(sub)
       .getAllByRole("link")
       .map((link) => link.textContent),
-  ).toEqual(["Ефекти", "Шкода", "Хіл"]);
+  ).toEqual(["Ефекти", "Шкода", "Лікування"]);
   expect(within(sub).getByRole("link", { name: "Ефекти" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -711,7 +711,7 @@ it("keeps every detail view at the address it always had — the grouping is nav
   });
 
   it.each([
-    ["healing", "Подробиці про хіл"],
+    ["healing", "Подробиці про лікування"],
     ["effects", "Подробиці про ефекти"],
   ] as const)(
     "wraps %s's wide table in its own overflow-x-auto ancestor",

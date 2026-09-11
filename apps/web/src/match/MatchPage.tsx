@@ -37,7 +37,7 @@ import {
  *
  * The views are LENSES on one subject, not pages: «Хронологія» lays the
  * report's own findings out in time, «Шкода» answers "who dealt how much"
- * for the whole game, «Хіл»/«Ефекти» are two of the three finders relocated
+ * for the whole game, «Лікування»/«Ефекти» are two of the three finders relocated
  * verbatim from the dissolved Phase 1.9 (the third, «Мітигація», is retired
  * above). None of them introduces a fact the report does not already carry
  * or a lesson `1.5 D-06`'s structural fence forbids.

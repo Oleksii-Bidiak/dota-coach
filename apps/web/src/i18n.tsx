@@ -44,7 +44,7 @@ export interface UiStrings {
   viewReport: string;
   /**
    * The other views of one match (SPEC-0061, D-20's six-view target). Three
-   * of them are not here yet — «Мітигація», «Хіл», «Ефекти» arrive in Phase
+   * of them are not here yet — «Мітигація», «Лікування», «Ефекти» arrive in Phase
    * 1.9 with the finders they render, on `routing.ts`'s own «Кімната»
    * precedent: a tab with no screen behind it is noise, not a promise.
    */
@@ -481,7 +481,7 @@ export interface UiStrings {
    * retired by 07.1-05 (D-08/D-10, founder ruling 2026-09-04) — the view
    * called a stun landing ON a hero a protection window.
    */
-  /** «Хіл» — who healed whom, regen and lifesteal kept apart (`1.5 D-16`). */
+  /** «Лікування» — who healed whom, regen and lifesteal kept apart (`1.5 D-16`). Was «Хіл» until the founder renamed it 2026-09-11. */
   viewHealing: string;
   regionHealingView: string;
   healingViewLead: string;
@@ -1652,20 +1652,23 @@ const uk: UiStrings = {
     "Ілюзії та варди вже зараховані власнику (SPEC-0058) — цей рядок більше не тримає все, що вендор лишає без імені. Що залишилось — здебільшого юніт, чиє володіння змінювалось усередині матчу швидше, ніж встигає простежити наше поточне зіставлення, найчастіше — домінований нейтрал: замість вгадувати, кому він належав у той момент, ми лишаємо рядок без імені, а не приписуємо не тому герою.",
   damageSourcesLabel: "Найбільші джерела",
   damagePlainAttack: "Автоатака",
-  viewHealing: "Хіл",
-  regionHealingView: "Подробиці про хіл",
+  // «Лікування», not «Хіл» (founder, 2026-09-11) — he wrote it that way twice
+  // in one ruling and the canvas draws it that way. Two names for one view is
+  // the drift a nav label and a section heading are most prone to.
+  viewHealing: "Лікування",
+  regionHealingView: "Подробиці про лікування",
   healingViewLead:
     "Хто кого лікував за всю гру — надано і отримано, реген і лайфстіл окремо від загальної суми.",
-  healingHeading: "Хіл: усі десятеро",
-  healingNoStream: "Для цього матчу потік хілу не забанковано.",
+  healingHeading: "Лікування: усі десятеро",
+  healingNoStream: "Для цього матчу потік лікування не забанковано.",
   healingHeroColumnLabel: "Герой",
   healingReceivedColumnLabel: "Отримано",
   healingGivenColumnLabel: "Надано",
   healingRegenColumnLabel: "З регену",
   healingLifestealColumnLabel: "З лайфстілу",
-  healingUnattributedHeading: "Хіл, який ми не можемо приписати герою",
+  healingUnattributedHeading: "Лікування, яке ми не можемо приписати герою",
   healingUnattributedNote:
-    "Хіл, чия ціль не називає героя — саммон, будівля — тут приписано нікому, а не вгадано найближчому.",
+    "Лікування, чия ціль не називає героя — саммон, будівля — тут приписано нікому, а не вгадано найближчому.",
   viewEffects: "Ефекти",
   regionEffectsView: "Подробиці про ефекти",
   effectsViewLead:

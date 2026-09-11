@@ -26,7 +26,7 @@ describe("MatchHealingView (Phase 7, 07-08)", () => {
       <MatchHealingView steamAccountId={1088267496} matchId={8879735392} />,
     );
     expect(
-      await screen.findByRole("region", { name: "Подробиці про хіл" }),
+      await screen.findByRole("region", { name: "Подробиці про лікування" }),
     ).toBeInTheDocument();
   });
 
@@ -53,7 +53,7 @@ describe("MatchHealingView (Phase 7, 07-08)", () => {
     );
 
     const section = await screen.findByRole("region", {
-      name: "Хіл: усі десятеро",
+      name: "Лікування: усі десятеро",
     });
     expect(within(section).getByText("Crystal Maiden")).toBeInTheDocument();
   });

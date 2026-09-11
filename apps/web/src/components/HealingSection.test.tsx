@@ -93,7 +93,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Хіл/ });
+    const section = await screen.findByRole("region", { name: /Лікування/ });
     expect(
       within(section).getByText(/не можемо приписати герою/),
     ).toBeInTheDocument();
@@ -110,9 +110,9 @@ describe("HealingSection (Phase 7, 07-08)", () => {
 
     render();
 
-    const section = await screen.findByRole("region", { name: /Хіл/ });
+    const section = await screen.findByRole("region", { name: /Лікування/ });
     expect(
-      within(section).getByText(/потік хілу не забанковано/),
+      within(section).getByText(/потік лікування не забанковано/),
     ).toBeInTheDocument();
     expect(within(section).queryByRole("table")).not.toBeInTheDocument();
   });
@@ -127,10 +127,10 @@ describe("HealingSection (Phase 7, 07-08)", () => {
 
     render();
 
-    expect(screen.queryByRole("region", { name: /Хіл/ })).toBeNull();
+    expect(screen.queryByRole("region", { name: /Лікування/ })).toBeNull();
     resolve({ coverage: "ok", heroes: [hero()], unattributed: [], events: 1 });
     await waitFor(() =>
-      expect(screen.getByRole("region", { name: /Хіл/ })).toBeDefined(),
+      expect(screen.getByRole("region", { name: /Лікування/ })).toBeDefined(),
     );
   });
 
@@ -140,7 +140,7 @@ describe("HealingSection (Phase 7, 07-08)", () => {
     render();
 
     await waitFor(() =>
-      expect(screen.queryByRole("region", { name: /Хіл/ })).toBeNull(),
+      expect(screen.queryByRole("region", { name: /Лікування/ })).toBeNull(),
     );
   });
 });
