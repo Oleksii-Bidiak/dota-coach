@@ -368,24 +368,35 @@ export function readParsedReplay(
 
 **If this table is empty:** N/A — see rows above.
 
-## Open Questions
+## Open Questions (ALL FOUR RESOLVED 2026-09-11)
+
+> Stamped in place per `.claude/rules/documentation.md`: a checked premise carries its
+> outcome, with the date, so the next reader inherits an answer rather than a question.
+> Q1 and Q2 were settled by measurement during the discuss follow-up and are recorded in
+> `09-CONTEXT.md` § Addendum 2026-09-11; Q3 became D-10 and Q4 became D-11. All four are
+> carried by tasks in the plans — Q1/Q2 in 09-02 and 09-05, Q3 in 09-03 Task 1, Q4 in
+> 09-01. Nothing below is still open.
 
 1. **Does D-06's citation of `itemStateDelta` as precedent survive this session's finding that the stream is per-second, not change-triggered?**
+   - **RESOLVED 2026-09-11 — the citation did NOT survive; the decision did.** `itemStateDelta` is per-second (static/volatile split against `itemStateDescriptor`, joined by `ref`). The real precedent is `goldLostStep`, on the same `m_vecDataTeam` array. Recorded in 09-CONTEXT D-06.
    - What we know: verified in `positions.go:1143-1163` that `SlotDelta` is emitted every second for every occupied slot, unconditionally. `goldLostStep` IS a genuine value-plus-tick delta (emitted only `if current > last[slot]`, `goldlost.go:121-129`).
    - What's unclear: whether D-06's INTENT (avoid ~24,000 restated rows per match) still holds even though its named precedent does not — it likely does, since `goldLostStep`'s own shape already proves the pattern works, just under the wrong name.
    - Recommendation: the planner surfaces this to the founder as a citation correction, not a re-litigation of D-06's substance — the decision (cadence is deltas) stands; the example cited for it should point at `goldLostStep`, not `itemStateDelta`.
 
 2. **What exactly does the gold ledger's sum-of-sources reconcile against on Phase 7's «Табло»?**
+   - **RESOLVED 2026-09-11 — two checks, not one.** Sources sum to `m_iTotalEarnedGold` on the SAME array (exact identity); `m_iLastHitCount`/`m_iDenyCount` match «Табло»’s `lastHits`/`denies`. «Табло»’s `networth` is a different quantity and is NOT a check. ROADMAP criterion 2 sharpened in place.
    - What we know: `MatchRecordRow` (`packages/core/src/analysis/matchRecord.ts:18-70`, the «Табло» type) carries `networth` (CURRENT net worth, vendor-sourced) and `goldPerMinute` — no cumulative "total earned gold" field. `m_iTotalEarnedGold` (the wire's own cumulative total, one of the ~36 new keys) is a DIFFERENT quantity from current net worth (net worth subtracts spent gold and adds item sell-back value; total earned does not).
    - What's unclear: Criterion 2's "the total reconciles against Phase 7's «Табло»" — if it means the ledger's own `m_iTotalEarnedGold` read directly (a same-source check: do the 14-15 source fields sum to the total field the wire ALSO publishes), that is answerable today with no Табло involvement at all. If it means a cross-check against `networth`/`goldPerMinute`, that needs an explicit formula (net worth = total earned - total spent + current item value, which this phase does not bank item value for) that this session found no existing implementation of.
    - Recommendation: the plan should treat "sources sum to `m_iTotalEarnedGold`" (same-array, same-second reconciliation) as the achievable, well-specified reading, and treat any Табло cross-check as a SEPARATE, weaker sanity signal (e.g., `goldPerMinute * durationMinutes` as an order-of-magnitude check) rather than an exact reconciliation target — confirm this reading with the founder before committing to an exact-match acceptance criterion.
 
 3. **Where does the Task 1 point-lookup helper live — relocated `lastRowAtOrBefore`, or a reimplementation?**
+   - **RESOLVED 2026-09-11 as D-10 — relocate, and there were THREE homes, not two.** `lastKnownAt` (core, unbounded) also exists. Verified since: `lastRowAtOrBefore` has exactly two callers, both in `apps/api/src/corpus/`, no app-only dependency, no test asserting its location. 09-03 Task 1 pins BOTH staleness semantics.
    - What we know: the existing helper is pure and already used for exactly this shape of lookup (`itemStates` in `episodeFacts.ts`), but lives in `apps/api/src/corpus/`, which `packages/core` cannot import from (core-portability: apps depend on core, never the reverse).
    - What's unclear: whether relocating it breaks `disableCrowd.ts`'s own import graph or any test asserting its current location.
    - Recommendation: the plan's first task should include a scoped check of `disableCrowd.ts`'s other callers before deciding relocate-vs-reimplement; either choice is small, but "which" is a real decision, not a detail to resolve during implementation.
 
 4. **Does the `m_vecDataTeam` slot-0-4-Radiant/5-9-Dire seating hold on the exemplar match `8978267656`?**
+   - **RESOLVED 2026-09-11 as D-11 — it is re-checked on the exemplar.** The seating was validated on `8916184747`, not on `8978267656`. 09-01 re-runs the both-orderings check on the exemplar before anything is built on the seating.
    - What we know: `goldlost.go`'s own comments call this a hypothesis, falsified/confirmed by `pnpm probe:gold-lost`'s pairing-rate-under-both-orderings check. This session did not run that probe (no DB, no live parse permitted this session).
    - What's unclear: whether the seating has been validated specifically on the exemplar match, or only on the original probe match (`8916184747`)/aggregate corpus.
    - Recommendation: the plan's D-04 measurement task should include running `pnpm probe:gold-lost` (or equivalent) against `8978267656` specifically, since that is the match criterion 3's sentence is produced for.

@@ -62,9 +62,9 @@ counterfactual into this phase's finders.
   this discussion; it is the move that paid off twice this week (the damage
   stream and the heal stream both had their form changed by measuring first).
 
-- **D-05: It runs over every `.dem` on disk via `pnpm replay:reparse-local`** —
-  zero vendor calls, the door Phase 1.4 opened. **Open number:** how many
-  `.dem` are on disk right now. This session could not count them (`data/` is
+- **D-05: It runs over every `.dem` already on disk, through the local re-parse door.** Zero vendor calls — the command is `pnpm replay:reparse-local`, the door Phase 1.4 opened.
+
+  **Open number:** how many `.dem` are on disk right now. This session could not count them (`data/` is
   outside its Bash permissions and Glob does not see the directory), and the
   founder did not state it. **Verify before planning:**
   `pnpm replay:inventory` or a direct listing of `data/replays`.
@@ -96,8 +96,7 @@ manaCost, cooldownLength, playerOwnerId` — a description, written once.
 
 ### The pin that blocks the substrate
 
-- **D-07: `resourceSampleHasNoConsumer.test.ts` is REWRITTEN into a condition
-  plus a fallback, not deleted and not narrowed.** The test survives; what it
+- **D-07: `resourceSampleHasNoConsumer.test.ts` is REWRITTEN into a condition plus a fallback, not deleted and not narrowed.** The test survives; what it
   asserts changes from «this field may not be read» to «the state says, per
   match and per second, whether it is available». This is what
   `.claude/rules/analysis-quality.md` has required since 2026-09-03: never
@@ -121,8 +120,7 @@ manaCost, cooldownLength, playerOwnerId` — a description, written once.
 
 ### Where the state lives, and what it says about a gap
 
-- **D-08: The state is a PURE FUNCTION in `packages/core`, materialised
-  nowhere.** It composes from banked streams at read time. Nothing new is
+- **D-08: The state is a PURE FUNCTION in `packages/core`, materialised nowhere.** It composes from banked streams at read time. Nothing new is
   written to Postgres, the derived payload does not grow, and the logic is
   unit-testable with no database — `.claude/rules/core-portability.md` already
   requires exactly this shape. The cost accepted is CPU per request. The
@@ -145,6 +143,12 @@ manaCost, cooldownLength, playerOwnerId` — a description, written once.
   This continues Phase 7's D-15 («`—` means not read; `0` means a real zero»)
   rather than inventing a second convention beside it. The ladder is written
   before the code, per criterion 1.
+
+### What research changed (full text in the Addendum below)
+
+- **D-10: The point lookup is EXTRACTED into `packages/core`, and `lastKnownAt` becomes its caller.** Two partial implementations already exist — generic `lastRowAtOrBefore` in `apps/api/src/corpus/disableCrowd.ts` and position-typed `lastKnownAt` in `packages/core/src/analysis/positions.ts` — so Phase 9 is the third use and the rule of three is satisfied by fact, not predicted. **The two carry DIFFERENT staleness semantics** (`maxAgeSeconds` defaults to 1 in one, unbounded in the other), so the merged helper pins both and a naive merge would silently truncate every position consumer since SPEC-0021. Full text in the Addendum. — **Reversibility:** reversible — a moved pure function with its call sites updated in the same commit.
+
+- **D-11: The `m_vecDataTeam` slot seating is re-checked on the exemplar match `8978267656`.** `goldlost.go` calls the Radiant-0-4 / Dire-5-9 seating a HYPOTHESIS, validated on `8916184747` and the aggregate corpus — not on the match criterion 3 produces its sentence for. A ledger seated on the wrong team is wrong about who earned what and looks entirely plausible. Full text in the Addendum. — **Reversibility:** reversible — a check, not a structure.
 
 ### Claude's Discretion
 

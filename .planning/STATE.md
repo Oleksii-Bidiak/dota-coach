@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-current_phase: 07.1
-current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
+current_phase: 09
+current_phase_name: Реконструкція стану + економічна книга (Віха «Судження», 2026-09-03; SPLIT 2026-09-11)
 status: complete
 stopped_at: Phase 9 context gathered — Phase 9 SPLIT by founder ruling into Phase 9 (state substrate + gold ledger, facts) and Phase 9.1 (economy planner, the counterfactual). ROADMAP amended in the same commit; Phase 1.6 Order and Depends-on re-pointed to 9.1
-last_updated: "2026-09-11T17:17:05.473Z"
+last_updated: "2026-09-11T18:32:42.070Z"
 last_activity: 2026-09-11
 last_activity_desc: Phase 07.1 closed — «Шкода» and «Лікування» took the form «Ефекти» earned, the rule of three was discharged into MatrixPanels, and both new streams were MEASURED before a form was imposed on them
-state_head: 3cccef69fefa13823f2a0b0b4fdc99487a510aa6
+state_head: 3e1db4e9d370676b32fa6353105cab4be004e8fa
 progress:
   total_phases: 22
   completed_phases: 6
-  total_plans: 98
+  total_plans: 103
   completed_plans: 95
   percent: 27
 ---
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-08-20)
 
 ## Current Position
 
-Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04)) — **COMPLETE 2026-09-11**
+Phase: 09 (Реконструкція стану + економічна книга (Віха «Судження», 2026-09-03; SPLIT 2026-09-11)) — READY TO EXECUTE
 Plan: 13 of 13 — 07.1-07 «Шкода» and 07.1-08 «Лікування» both SHIPPED 2026-09-11
 Status: The phase's own Scope ruling (2026-09-04) committed three matrices on
 one page and all three ship. The blocking checkpoint that gated the last two
