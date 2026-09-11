@@ -33,7 +33,7 @@ function lens(
   return { mode: "duration", ...over };
 }
 
-describe("selectAbilityMatrixRows (07.1-06.5 Task 1 — no relation parameter, one merged table)", () => {
+describe("selectAbilityMatrixRows — unscoped, the merged reading 07.1-06.5 Task 1 shipped", () => {
   it("as-caster: keeps every row the selected hero cast, regardless of which relation block its cells sit in", () => {
     const rows: AbilityMatrixRow[] = [
       row({
@@ -535,5 +535,131 @@ describe("selectAbilityMatrixRows (07.1-06.5 Task 1 — no relation parameter, o
     expect(asCaster).toEqual([splitRow]);
     expect(asBearerAlly).toEqual([splitRow]);
     expect(asBearerEnemy).toEqual([splitRow]);
+  });
+});
+
+describe("selectAbilityMatrixRows — the relation scope (07.1-06.7, Wave 6.11)", () => {
+  /** Doom's real shape in miniature: a huge self-buff, a small enemy row. */
+  const devour = row({
+    abilityKey: "doom_bringer_devour",
+    sourceHeroId: 69,
+    cells: {
+      self: { "69": { count: 1, totalSeconds: 1980 } },
+      ally: {},
+      enemy: {},
+    },
+    totals: {
+      self: { count: 1, totalSeconds: 1980 },
+      ally: { count: 0, totalSeconds: undefined },
+      enemy: { count: 0, totalSeconds: undefined },
+    },
+  });
+  const infernal = row({
+    abilityKey: "doom_bringer_infernal_blade",
+    sourceHeroId: 69,
+    cells: {
+      self: {},
+      ally: {},
+      enemy: { "11": { count: 2, totalSeconds: 90.3 } },
+    },
+    totals: {
+      self: { count: 0, totalSeconds: undefined },
+      ally: { count: 0, totalSeconds: undefined },
+      enemy: { count: 2, totalSeconds: 90.3 },
+    },
+  });
+  const drum = row({
+    abilityKey: "item_ancient_janggo",
+    sourceHeroId: 69,
+    cells: {
+      self: { "69": { count: 1, totalSeconds: 1525.4 } },
+      ally: { "25": { count: 1, totalSeconds: 472.5 } },
+      enemy: {},
+    },
+    totals: {
+      self: { count: 1, totalSeconds: 1525.4 },
+      ally: { count: 1, totalSeconds: 472.5 },
+      enemy: { count: 0, totalSeconds: undefined },
+    },
+  });
+  const rows = [devour, infernal, drum];
+
+  it("omitting the scope is byte-identical to the merged behaviour 06.5 shipped", () => {
+    expect(
+      selectAbilityMatrixRows(
+        rows,
+        lens({ heroId: 69, direction: "as-caster" }),
+      ),
+    ).toEqual(
+      selectAbilityMatrixRows(
+        rows,
+        lens({
+          heroId: 69,
+          direction: "as-caster",
+          relations: ["self", "ally", "enemy"],
+        }),
+      ),
+    );
+  });
+
+  it("an enemy-scoped panel drops the rows that put nothing on an enemy", () => {
+    const scoped = selectAbilityMatrixRows(
+      rows,
+      lens({ heroId: 69, direction: "as-caster", relations: ["enemy"] }),
+    );
+
+    expect(scoped).toEqual([infernal]);
+  });
+
+  it("orders a scoped panel by ITS OWN blocks, not by the whole row", () => {
+    // Unscoped, Drum's 1 997.9s and Devour's 1 980s both outrank Infernal
+    // Blade's 90.3 — which is the sort the founder called structurally wrong.
+    const merged = selectAbilityMatrixRows(
+      rows,
+      lens({ heroId: 69, direction: "as-caster" }),
+    );
+    expect(merged[0]).toBe(drum);
+
+    // Scoped to what he did to his own side, Devour's 1 980 leads Drum's
+    // 1 997.9 only because Drum's ally block is smaller — the enemy row is
+    // gone entirely, so nothing about enemies distorts this panel's order.
+    const friendly = selectAbilityMatrixRows(
+      rows,
+      lens({ heroId: 69, direction: "as-caster", relations: ["self", "ally"] }),
+    );
+    expect(friendly.map((one) => one.abilityKey)).toEqual([
+      "item_ancient_janggo",
+      "doom_bringer_devour",
+    ]);
+  });
+
+  it("as-bearer keeps only cells that landed in the scoped blocks", () => {
+    // Doom is the bearer of his own Devour (self) and of nothing else here.
+    const everything = selectAbilityMatrixRows(
+      rows,
+      lens({ heroId: 69, direction: "as-bearer" }),
+    );
+    expect(everything.length).toBeGreaterThan(0);
+
+    // «На нього наклали» excludes self, so his own buffs do not come back as
+    // something done TO him — the same fact must not appear on one screen twice.
+    const fromOthers = selectAbilityMatrixRows(
+      rows,
+      lens({
+        heroId: 69,
+        direction: "as-bearer",
+        relations: ["ally", "enemy"],
+      }),
+    );
+    expect(fromOthers).toEqual([]);
+  });
+
+  it("an empty scope result is empty, never the unscoped fallback", () => {
+    expect(
+      selectAbilityMatrixRows(
+        [devour],
+        lens({ heroId: 69, direction: "as-caster", relations: ["enemy"] }),
+      ),
+    ).toEqual([]);
   });
 });
