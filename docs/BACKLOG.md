@@ -1924,49 +1924,51 @@ directory that already holds files from an earlier run silently refuses and
 leaves the older set in place — which is how a session can compare against a
 canvas two versions old (happened 2026-09-10).
 
-- [ ] **P1 · The match page's team header is not in the drawing at all.** The
-      canvas puts a match's identity in ONE mono line in the top rail —
-      «Doom · позиція 3 · Пітьма · 46:21 · 8978267656» plus a «Перемога» chip.
-      The live page renders a whole section above every view: result heading,
-      kill score, duration and ten portraits WITH NAMES over two rows. The
-      death chronology came off it on 2026-09-10 for exactly this reason
-      («тільки заважає, треба постійно скролити»); the rest of the block was
-      not raised and so was not touched. Drawing needed: what the rail line
-      costs in the shell's own header, and whether the lineup survives
-      anywhere on the match page or only in the room.
+**FIRST SITTING CLEARED 2026-09-11, five items, all five ruled and shipped the
+same day.** The queue worked exactly as it was written to: five drawings on the
+canvas (page «Рев'ю верстки · 11.09», artboards `RevHeader` / `RevBand` /
+`RevTabs` / `RevDetails`), variants side by side on the match's own numbers,
+one letter back per item, then code. Nothing was built before it was drawn, and
+two of the five came back DIFFERENT from anything drawn — which is the return
+on drawing first.
 
-- [ ] **P1 · One pinned band, holding tabs + lens + window.** The canvas pins
-      all three together; the shipped screen pins the lens and the window and
-      leaves the tabs above them. This is not a class to add: two
-      `position: sticky` rows at the same offset in one scroll context land on
-      top of each other, so «pinned together» means «in one div», and the tabs
-      live in `packages/ui/src/AppShell.tsx` while the lens state lives in
-      `EffectMatrixSection`. The shape that resolves it is the one the window
-      already has — a page-scoped provider (`MatchWindowContext` is this
-      repo's first) — with `AppShell` gaining a slot inside its own sticky
-      wrapper. «Шкода» and «Лікування» inherit whatever this becomes, so it is
-      worth drawing before it is worth building.
+- [x] **P1 · The match page's team header is not in the drawing at all.** →
+      **B.** Result, kill score and duration on ONE line; the lineup as ONE row
+      of portraits with no painted names (they stay accessible names). The
+      ROOM keeps the comfortable block — `TeamLayerHeader` took a `density`
+      parameter rather than a fork. Not taken from variant A: the match
+      identity stays its own line rather than moving into the shell's rail.
 
-- [ ] **P2 · The view tabs are six on screen and three in the drawing.** The
-      canvas shows «Ефекти · Шкода · Лікування» because it was drawn for the
-      data views; `SPEC-0060`'s real set is six (Табло, Звіт, Хронологія,
-      Шкода, Хіл, Ефекти). Either the drawing is behind the product or the
-      product has more tabs than it needs — a founder call, not a code one.
+- [x] **P1 · One pinned band, holding tabs + lens + window.** → **B.** The
+      lens and the unit left `EffectMatrixSection` for `MatchLensContext`, a
+      page-scoped provider on `MatchWindowContext`'s own precedent;
+      `AppShell` gained a `pinned` slot inside its own sticky wrapper and a
+      `subViews` row to share it with. «Шкода» and «Лікування» inherit the
+      band built rather than as a task.
 
-- [ ] **P2 · The split table is missing a column and a row the drawing has.**
-      «Куди пішли його секунди» ships as scope + seconds; the canvas also has
-      a «частка» column (76% / 20% / 4% / 100%) and an «Отримано від інших»
-      row carrying «—» in that column, precisely because what a hero received
-      is not part of what he applied. Cheap to add, and deliberately not added
-      unasked on the day the founder was cutting numbers off this screen.
+- [x] **P2 · The view tabs are six on screen and three in the drawing.** →
+      Neither. He answered with a STRUCTURE the canvas had not proposed:
+      «Табло|Звіт|Хронологія — це шапка матчу, Ефекти|Шкода|Лікування будуть
+      всередині нового пункту шапки Подробиці». Four top entries, three inside
+      «Подробиці». No route changed — the grouping is a fact about the nav,
+      every matrix kept its address and `MATCH_VIEW_IDS` is untouched.
 
-- [ ] **P2 · Ability rows with no display name print a raw datafeed key.**
-      Seen on the live «Ефекти» 2026-09-10: `ogre_magi_frost_armor` and
-      `berserker_troll_break` sit in the ability column as bare keys with a
-      blank icon, beside properly named rows. D-16 already rules that a row is
-      never hidden for want of a name, and D-03's fallback to the raw key is
-      the shipped promise — so this is a drawing question about what an
-      unnamed row should LOOK like, not a question about whether to show it.
+- [x] **P2 · The split table is missing a column and a row the drawing has.**
+      → Neither variant: the WHOLE table came off the screen. «вся таблиця йде
+      з екрана. код не видаляти, а просто прибрати ui. я просто не бачу
+      цінності поки. можливо, як коучрейт суттєво підніметься, тоді буде
+      видно». `abilityMatrixRelationSplit` stays in `packages/core` with its
+      tests, as does `abilityMatrixStandings` from the day before; `C-9` was
+      re-written a third time.
+
+- [x] **P2 · Ability rows with no display name print a raw datafeed key.** →
+      **C.** `humaniseAbilityKey` turns the key's own words into
+      «Ogre Magi Frost Armor» and the raw key stays VISIBLE beneath it. It
+      consults no table and invents no mapping — `displayNameForKey` still
+      answers `undefined` for those keys, which is the point. The variant that
+      named the hero and ability was drawn and then deleted before publishing:
+      neither key is in any table we hold, and «it is probably a devoured
+      creep» is an inference, not a measurement.
 
 ## P1 — deploy-coupled (nothing here is runnable before the deploy)
 

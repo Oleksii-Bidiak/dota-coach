@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 current_phase: 07.1
 current_phase_name: Запис називає кого і чим (INSERTED 2026-09-04)
 status: executing
-stopped_at: 07.1-06.7 EXECUTED and its Task 6 checkpoint ANSWERED 2026-09-10 — rank block hidden, declared-vs-actual section off the view, death chronology off the match page. Waves 7-8 (07.1-07 «Шкода», 07.1-08 «Лікування») are now unblocked and need plans
-last_updated: "2026-09-10T00:00:00.000Z"
-last_activity: 2026-09-10
-last_activity_desc: 07.1-06.7 shipped and reviewed on the live screen; three founder corrections applied the same day. «Ефекти» is now one section — three stacked panels, one split table, a pinned lens+window band
+stopped_at: 07.1-06.7 shipped and its checkpoint answered; the 2026-09-11 canvas sitting shipped on top of it. Waves 7-8 (07.1-07 «Шкода», 07.1-08 «Лікування») are unblocked and need plans — they inherit the shell this sitting built
+last_updated: "2026-09-11T00:00:00.000Z"
+last_activity: 2026-09-11
+last_activity_desc: first canvas sitting of the UI-rework queue — five layout questions drawn, ruled and shipped the same day; the match shell gained a second view row («Подробиці») and one pinned band holding tabs, lens and window
 state_head: 98197ad5c7e3c1688e01073de16bfa98a6cc90b2
 progress:
   total_phases: 21
@@ -31,6 +31,44 @@ Phase: 07.1 (Запис називає кого і чим (INSERTED 2026-09-04))
 Plan: 13 of 14 — 07.1-06.6 SHIPPED 2026-09-06 with no plan file; 07.1-06.7 SHIPPED 2026-09-10, checkpoint answered
 Status: Waves 7 and 8 are UNBLOCKED. `07.1-07` («Шкода») and `07.1-08`
 («Лікування») inherit the form «Ефекти» now carries and need plans written.
+
+**2026-09-11 — THE FIRST CANVAS SITTING, AND THE SHELL CHANGED SHAPE.** Five
+layout questions were DRAWN on the canvas before anything was built (page
+«Рев'ю верстки · 11.09»), variants side by side on `8978267656`'s own numbers.
+All five came back the same day, and two of them came back as something no
+artboard had proposed — which is the whole return on drawing first:
+
+1. **Team header → B.** Result, score and duration on one line; the lineup as
+   one row of portraits, names kept as accessible names. The ROOM keeps the
+   comfortable block (`TeamLayerHeader` took a `density` parameter).
+2. **One pinned band → B.** Detail tabs + lens + window in ONE sticky box.
+   This is the change with reach: the lens and the unit left
+   `EffectMatrixSection` for `MatchLensContext` — a page-scoped provider on
+   `MatchWindowContext`'s own precedent — and `AppShell` gained a `subViews`
+   row and a `pinned` slot inside its own sticky wrapper.
+3. **Tabs → a structure the canvas had not drawn.** «Табло|Звіт|Хронологія —
+   це шапка матчу, Ефекти|Шкода|Лікування будуть всередині нового пункту
+   шапки Подробиці». Four top entries, three inside «Подробиці». **No route
+   changed** — the grouping is a fact about the NAV, every matrix kept its
+   address, `MATCH_VIEW_IDS` untouched, every bookmark still resolves.
+4. **The split table → off the screen entirely**, not one of the two variants:
+   «вся таблиця йде з екрана. код не видаляти, а просто прибрати ui. я просто
+   не бачу цінності поки. можливо, як коучрейт суттєво підніметься, тоді буде
+   видно». C-9 re-written a THIRD time.
+5. **An unnamed ability row → C.** `humaniseAbilityKey` prints the key's own
+   words and the raw key stays visible beneath. It consults no table, because
+   the variant that named the hero and the ability was drawn and deleted
+   before publishing: neither key is in any table we hold.
+
+**«Ефекти» is now the grid and nothing above it** — pinned band, hero name and
+unit, three stacked panels, coverage lines. Everything withdrawn is unmounted
+rather than deleted: `EffectsSection`, `TeamChronology` (in the room, still
+full), `AbilityMatrixStatBand`, `abilityMatrixStandings`,
+`abilityMatrixRelationSplit` — each with its tests.
+
+`docs/BACKLOG.md` § «UI-rework queue» recorded its first cleared sitting: the
+rule that a look-change is drawn and ruled on before a component is touched
+paid for itself on its first run.
 
 **2026-09-10 — THE FOUNDER LOOKED AT THE LIVE SCREEN AND CUT THREE THINGS.**
 «приховай» to the rank block (approved on the canvas only on his own

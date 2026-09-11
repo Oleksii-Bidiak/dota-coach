@@ -30,6 +30,19 @@ globs: apps/web/**/*.{ts,tsx},packages/ui/**/*.{ts,tsx}
   is also CONSTANT, signed in or out: a nav that appears and disappears with a
   session teaches a visitor that the product changes shape, so each surface
   explains its own signed-out state instead.
+- **A view row may have a SECOND level, and it is still not a route** (founder
+  ruling 2026-09-11). The match page's six views mixed three kinds of thing —
+  a summary, a text, a time axis, and three matrices over three streams — so
+  the three matrices moved inside a fourth top entry, «Подробиці». What makes
+  this legal under the rule above is that nothing about the URL space
+  changed: each matrix keeps `#/match/<id>/<view>`, `MATCH_VIEW_IDS` is
+  untouched, the group's own entry links to the first member, and the top row
+  marks the GROUP current while the second row marks the member. A grouping
+  that needed its own address would be a route, and a route for a group of
+  views is the thing this rule exists to refuse. `AppShell`'s `subViews`
+  union carries the second row's accessible name the same way `views` does —
+  three unlabelled navigations on one page are indistinguishable to a screen
+  reader.
 - Colour lives in `packages/ui`, not in callers. A component takes a tone that
   names a MEANING (`positive`, `attention`) and maps it to a palette in one
   place; a caller that picks its own hex is how two warnings end up different
