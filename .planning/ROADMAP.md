@@ -193,9 +193,14 @@ about all ten players rather than only the requesting one — «не лише п
 founder 2026-08-21. A phase here may only be opened by naming the sentence the
 product will be able to say when it closes._
 
-- [ ] **Phase 9: Реконструкція стану + планувальник економіки** - Per-second game state for all ten players, then the first judgement finder: how much gold and XP was reachable in a window, how much was taken, and what route was better at the same exposure
-      **Visible:** YES — «між 12:00 і 18:00 на карті лежало X доступного золота, ти взяв Y; ось маршрут на Z при тій самій експозиції».
-      **Depends on**: Phase 7 (the reference tables the claim is checked against).
+- [ ] **Phase 9: Реконструкція стану + економічна книга** (SPLIT 2026-09-11, founder ruling) - Per-second game state for all ten players, and the gold ledger the wire already carries decomposed by SOURCE — facts and statistics, no judgement
+      **Visible:** YES — «між 12:00 і 18:00 Doom узяв X золота: з лісу A, з лінії B, за вбивства C; Drow за те саме вікно — Y, з них з лісу D».
+      **Depends on**: Phase 7 (the reference tables these numbers reconcile against).
+
+- [ ] **Phase 9.1: Планувальник економіки** (SPLIT out of Phase 9, 2026-09-11) - The first judgement finder: how much was REACHABLE in a window, at what exposure, and what route was better at equal risk
+      **Visible:** YES — «на карті лежало X доступного золота, ти взяв Y; ось маршрут на Z при тій самій експозиції».
+      **Depends on**: Phase 9 (the state substrate and the ledger), and a NAMED source for camp and wave timings — see its own criterion 2.
+      **Not an insertion, and needs no freeze lift.** The planner was already committed inside Phase 9; splitting a committed phase in two is the same case the freeze note above makes for «Phase 8 onward». The decimal marks a SPLIT here, not an insertion.
 
 - [ ] **Phase 10: Здійсненність епізодів** - For deaths and fights: was there an out, what would it have cost, and does the finder stay silent on the matched case where the out was taken
       **Visible:** YES — «вихід був / виходу не було», with the enumerated alternatives.
@@ -216,7 +221,7 @@ answers FROM computed findings, and «Судження» is what computes them._
 
 - [ ] **Phase 1.6: The Dialogue** (INSERTED 2026-08-25) - Replace the fixed report with a dialogue over computed findings (ADR-0027), add cross-match player patterns, and answer the founder's ten questions
       **Visible:** YES — and it is the first surface where the product answers a question it was not asked in advance.
-      **Order (revised 2026-09-03):** runs **immediately after Phase 9**, not after all of «Судження». One real counterfactual is enough to make this a product; over Phase 7's parity tables ALONE it would be a chat interface on top of restated statistics, which is the single thing the founder named as what this must not become. Phases 10–12 then extend a LIVE intent union instead of a planned one — ADR-0027 §"Intents are a closed union" already makes commit-by-commit growth the designed path, and this phase's own criterion 1 forbids the resolver inventing a member. Its criterion 5 anticipated exactly this question: a high refusal rate «says the ORDER was wrong and returns the work to finders».
+      **Order (revised 2026-09-03; re-pointed 2026-09-11 when Phase 9 split):** runs **immediately after Phase 9.1**, not after all of «Судження». It is the COUNTERFACTUAL this order depends on, and that half is now 9.1 — running after Phase 9 alone would put the dialogue over facts and tables, which is precisely the case this note rejects. One real counterfactual is enough to make this a product; over Phase 7's parity tables ALONE it would be a chat interface on top of restated statistics, which is the single thing the founder named as what this must not become. Phases 10–12 then extend a LIVE intent union instead of a planned one — ADR-0027 §"Intents are a closed union" already makes commit-by-commit growth the designed path, and this phase's own criterion 1 forbids the resolver inventing a member. Its criterion 5 anticipated exactly this question: a high refusal rate «says the ORDER was wrong and returns the work to finders».
 
 - [ ] **Phase 2: Deploy & Security Readiness** - Ship a real deployment artifact, choose hosting, and harden the request path so the app can safely run outside a developer's machine
       **Visible:** YES — a URL the founder can open from any device, that stays up, without local port archaeology. Staging/parked, not public. This is the phase that answers «нема де подивитись».
@@ -795,9 +800,9 @@ Plans:
 
 **Goal**: The reader can ask, and the product answers from computed findings — or says plainly that it did not measure that.
 
-**Depends on**: Phase 9 (the first computed counterfactual is what it answers from), Phase 7 (the parity tables an answer is checked against), ADR-0027 (accepted 2026-08-25). _Revised 2026-09-03: was Phase 1.5. A dialogue over the evidence tables alone restates statistics; it needs at least one finder that says what could have been done instead._
+**Depends on**: Phase 9.1 (the first computed counterfactual is what it answers from), Phase 9 (the ledger and substrate), Phase 7 (the parity tables an answer is checked against), ADR-0027 (accepted 2026-08-25). _Revised 2026-09-03: was Phase 1.5. A dialogue over the evidence tables alone restates statistics; it needs at least one finder that says what could have been done instead. Re-pointed 2026-09-11 from Phase 9 to Phase 9.1 when Phase 9 split — the counterfactual is what this depends on._
 
-**Order**: after Phase 9, before Phases 10-12 — they add intents to a surface that already runs.
+**Order**: after Phase 9.1, before Phases 10-12 — they add intents to a surface that already runs.
 
 **Requirements**: TBD
 
@@ -1137,12 +1142,19 @@ list of ten portraits.
 4. **A real sentence from match `8978267656`** appears in the criterion when
    this phase is planned.
 
-### Phase 9: Реконструкція стану + планувальник економіки (Віха «Судження», 2026-09-03)
+### Phase 9: Реконструкція стану + економічна книга (Віха «Судження», 2026-09-03; SPLIT 2026-09-11)
 
-**Goal**: The product can say what was AVAILABLE to take and what it would have
-been worth — the first claim of the form «що можна було б і які наслідки».
+**Goal**: The product can say, for any window, where each of the ten players'
+gold actually came from — and can answer what any of them had at any second.
+Facts and statistics only; no counterfactual lives here.
 
 **Depends on**: Phase 7.
+
+**Split ruling, 2026-09-11 (founder).** This phase held two halves under two
+different rules: extraction+computation, which the 2026-09-11 orientation
+ruling asks for, and a counterfactual route planner, which rubs against the
+2026-09-10 «зараз треба тільки факти і статистика». Both stay committed; they
+stop being one phase. The planner is **Phase 9.1**.
 
 **Success Criteria**:
 
@@ -1150,18 +1162,63 @@ been worth — the first claim of the form «що можна було б і як
    (position, resources, cooldown state, items, level, alive) as a pure function
    over banked streams, with a degradation ladder written before the code.
 
-2. The economy planner computes reachable gold and XP in a window from camp and
-   wave timings taken from the datafeed with their patch stamp, and clear speed
+2. **The gold ledger is read and reconciles.** `m_vecDataTeam.%04d.*` on
+   `CDOTA_DataRadiant` / `CDOTA_DataDire` carries per-player gold decomposed by
+   source — creep kill, neutral kill, hero kill, bounty, Roshan, building,
+   courier, ward, summon, deny, comeback, shared, income, ability, other — plus
+   `m_iTotalEarnedGold` / `m_iTotalEarnedXP`, reliable/unreliable,
+   `m_iGoldSpentOn*`, `m_iLastHitCount` / `m_iDenyCount`. Measured 2026-09-11:
+   the parser already reaches this exact array for ONE key
+   (`m_iGoldLostToDeath`, SPEC-0067) and reads none of the rest. The sources sum
+   to the total per player, and the total reconciles against Phase 7's «Табло».
+
+3. **The sentence, on match `8978267656`**: «між 12:00 і 18:00 Doom узяв X
+   золота: з лісу A, з лінії B, за вбивства C; Drow за те саме вікно — Y, з них
+   з лісу D» — all ten players, the window being Phase 7.1's own control
+   (criterion 8 there built it for exactly this).
+
+4. **`—` means not read; `0` means a real zero**, on Phase 7's D-15 terms. A
+   source never observed is never rendered as a zero.
+
+**Verify:** `pnpm --filter @dotacoach/core test src/analysis/` plus the
+availability line the substrate reports per match.
+
+### Phase 9.1: Планувальник економіки (SPLIT out of Phase 9, 2026-09-11)
+
+**Goal**: The product can say what was AVAILABLE to take and what it would have
+been worth — the first claim of the form «що можна було б і які наслідки».
+
+**Depends on**: Phase 9 (the substrate and the ledger).
+
+**Success Criteria**:
+
+1. The economy planner computes reachable gold and XP in a window from camp and
+   wave timings taken from a NAMED, patch-stamped source, and clear speed
    measured from THIS match, never assumed.
 
-3. Exposure is modelled and reported, so the alternative route is comparable at
+   **Premise:** such a source exists. **Measured 2026-09-11:** the committed
+   datafeed `data/mechanics-snapshot.json` (patch 7.41e, taken 2026-07-30)
+   carries 734 abilities and 544 items and **zero camps and zero waves**. This
+   criterion therefore names its source before it is planned, or it is a game
+   constant under category 2 of `.claude/rules/analysis-quality.md` — authority
+   and patch stamp required.
+   **Verify:** `node -e "const j=require('./data/mechanics-snapshot.json'); console.log(Object.keys(j))"`
+
+2. Exposure is modelled and reported, so the alternative route is comparable at
    equal risk rather than merely richer.
 
-4. Discrimination: the finder stays quiet on a window where the actual route was
+3. Discrimination: the finder stays quiet on a window where the actual route was
    already near the computed one.
 
-5. **The founder reads the sentence produced for match `8978267656` — his own
+4. **The founder reads the sentence produced for match `8978267656` — his own
    Doom pos3 farm complaint — and says whether it teaches him something.**
+
+**This phase is the mechanism that would discharge the lesson horizon**
+(`docs/PRODUCT.md` § «Шар уроку на екрані матчу»). That horizon's Premise is
+that a card can cite a referee from the SAME match computed by code; a route
+priced against what actually happened is such a card. Parking this phase as
+«шар поради» would be a misreading of the 2026-09-10 ruling, which parked a
+presentation with no code behind it, not the code.
 
 ### Phase 10: Здійсненність епізодів (Віха «Судження», 2026-09-03)
 
