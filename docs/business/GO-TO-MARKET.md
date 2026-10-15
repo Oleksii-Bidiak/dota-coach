@@ -3,28 +3,15 @@
 > A living business doc. Treat numbers as working assumptions to validate, not
 > facts. Update as real data arrives (single source of truth).
 
-> **Reality check, 2026-08-02 — read this first.** The body below predates the
-> 2026-07-30 tier-3 pivot. What changed since it was written: the closed-beta
-> trigger in §7 is superseded — the founder put tier-3 report quality BEFORE
-> external testers and parked the deploy (BACKLOG P0); the recorded first
-> external contact is the ADR-0013 friends-checkpoint (2–3 rendered reports
-> handed to Dota-playing friends, no deploy). The differentiator that actually
-> shipped is **tier-3 positional insight from captured playback** — dead-map
-> deaths (SPEC-0028), measured rotation deaths (SPEC-0029), space-creation
-> runs (SPEC-0030), the animated episode reconstruction (SPEC-0072) — things a stats site
-> structurally cannot compute; §3 below still leads with the drill loop, which
-> is unbuilt Phase-2 work. The quality metric the product steers by today is
-> the **coaching-rate** (24.2% — 394/1625 on 2026-08-15, `pnpm report:candidates`),
-> which §8 predates. Factual errors in the body are fixed inline; §§2–8
-> (ICP, pricing, channels) still deserve a founder pass before this doc is
-> shown to anyone external.
->
-> **Second reality check, 2026-08-11.** The competitive field moved: the
-> category filled up in 2025–26 (LaneMind, GankAI, WebAtlas …), Valve's Dota
-> Plus now ships post-game damage/healing breakdowns in-client, and the name
-> «DotaCoach» is taken by a live-assist Overwolf app. The maintained
-> competitive picture and the H2 direction live in `STRATEGY-2026H2.md`; the
-> rebrand decision is ADR-0018.
+> **Reset, 2026-10-15 (ADR-0031) — read this first.** The product is two
+> layers: a paid statistics **base** (Dota Plus / Dotabuff Plus equivalent)
+> and an AI **coach** whose judgement rests on computed evidence
+> (`docs/PRODUCT.md`, `docs/COACH.md`). Coaching-rate is retired; quality is
+> factual-error rate, blind usefulness rating and cost per match. The
+> competitive field filled up in 2025–26 (LaneMind, GankAI, WebAtlas …),
+> Valve's Dota Plus ships post-game damage/healing breakdowns in-client, and
+> the name «DotaCoach» is taken (rebrand: ADR-0018). §§2–8 still deserve a
+> founder pass before this doc is shown to anyone external.
 
 ## 1. Market context
 
@@ -65,19 +52,13 @@ Explicit non-targets at launch: hard-stuck Heralds wanting magic, and Immortals
 
 ## 3. Value proposition & differentiation
 
-**"Your honest post-game coach: a specific, verifiable lesson when your match
-carries one — and honest silence instead of filler."**
+**"Your post-game coach: it read the whole match — you, your team, the
+enemy — and every claim it makes points at the moment in your replay."**
 
-_(Rewritten 2026-08-02: the earlier "every match becomes a lesson" contradicted
-the product's own «урок або мовчання» gate — silence on a report with nothing
-to teach is the design, not a gap.)_
-
-The moat isn't raw stats (STRATZ/OpenDota give those free) — it's the **closed
-improvement loop**: report → targeted drill → progress tracking, tied to _your_
-replays and bracket — and, since the tier-3 pivot, **positional insight a
-stats site cannot compute** (dead-map deaths, measured rotations, space
-creation). Drills are still Phase 2: do not sell them yet. Differentiation vs
-the field:
+Stats are the paid base, not the moat. The moat is **judgement on top of
+replay-grade game state**: what decided the game, what you could have done
+instead and what it would have cost, about anyone in the match, and answers to
+your own questions about it. Differentiation vs the field:
 
 | Competitor type                        | What they do                                   | Our edge                                                                                                 |
 | -------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -86,10 +67,7 @@ the field:
 | Dota Coach AI                          | Free draft assistant, replay analysis coming   | We compete on report depth + drills + progress, plus a draft _trainer_ (teaching), not just an assistant |
 | Human coaches / boosting               | Expensive, not scalable, boosting = bannable   | Affordable, instant, scalable, and **honest** (no boosting, ever)                                        |
 
-_The table above is a 2026-08-02 sketch. The maintained landscape — the full
-2025–26 AI-coach wave, Valve's Summer Scrub post-game analytics, and the
-reason damage/healing attribution is de-scoped — is `STRATEGY-2026H2.md`
-§§2–3._
+_The table above is a 2026-08-02 sketch; refresh it before external use._
 
 **Fair play is also positioning**, not just ethics: in a market adjacent to
 boosting and cheats, "the tool that can never get you banned and only makes _you_
@@ -102,8 +80,9 @@ to manage AI cost.
 
 | Tier              | Price (anchor, USD; PPP-adjusted per region) | Who                          | What                                                                                                                       |
 | ----------------- | -------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Free**          | $0                                           | Top of funnel                | Stats dashboard, limited benchmarks, **1 coach report / week**, draft-trainer taster, set 1 focus goal                     |
-| **Pro**           | ~$6–9 / mo (or ~$60/yr)                      | The grinder                  | Unlimited reports, deep phase analysis, replay auto-tagging, full draft trainer + drills, progress tracking, vision review |
+| **Free**          | $0                                           | Top of funnel                | Match statistics, limited benchmarks, **1 coach analysis / week**, set 1 focus goal                                        |
+| **Base**          | Dotabuff Plus-level anchor                   | Stats-minded players         | Full match record for all ten players, draft and meta, progress tracking — numbers, no coach                               |
+| **Pro**           | ~$6–9 / mo (or ~$60/yr)                      | The grinder                  | Base + coach analysis on every match + dialogue about the match; price ceiling set by the measured cost per match          |
 | **Team**          | ~$25–40 / mo per team (multi-seat)           | Teams/coaches                | Everything in Pro for the roster + team analytics, role discipline, synergy/draft review, scrim notes                      |
 | **BYOK**          | Free/cheap base                              | Cost-sensitive / power users | Bring your own LLM + STRATZ keys; we provide the product, you pay inference. Mirrors LaneMind's model; protects our margin |
 | **Credits** (alt) | pay-per-report                               | Casuals who won't subscribe  | One-off deep replay analysis without a subscription                                                                        |
@@ -157,12 +136,8 @@ Maps onto `.planning/ROADMAP.md`:
 - **Closed beta (free).** Goal: validate that reports change behaviour and that
   retention cadence is real. Harvest testimonials + before/after stories
   (winrate/medal — no per-match MMR exists in public APIs). No
-  payment yet. Instrument everything. ~~Starts when the coaching loop ships
-  (SPEC-0003 + 0005 §1/§3 + 0006) and `pnpm eval` is green on the current
-  frozen set — per ADR-0008.~~ _[Superseded 2026-07-30: every named condition
-  was met by 2026-07-13 and the founder still chose tier-3 quality first —
-  the beta now starts on his word, with the deploy parked (BACKLOG P0) and
-  the ADR-0013 friends-checkpoint as the recorded pre-beta reality test.]_
+  payment yet. Instrument everything. Starts after roadmap phase 6, on the
+  founder's word.
 - **Public beta (free + Pro waitlist).** Open the funnel, launch programmatic SEO,
   seed communities. Measure activation and week-2 retention.
 - **Monetize: launch Pro** (freemium live, PPP pricing, BYOK option). Optimize
@@ -175,11 +150,9 @@ Maps onto `.planning/ROADMAP.md`:
 
 ## 8. Metrics that matter
 
-- **Report quality (live TODAY, pre-deploy):** the **coaching-rate** — share
-  of reports carrying ≥1 real coaching insight, headline of
-  `pnpm report:candidates` (24.2% on 2026-08-15 vs the 21.2% pivot
-  baseline). The only metric measurable before a deploy exists, and the one
-  the founder steers by (`.claude/rules/analysis-quality.md` §"The floor").
+- **Coach quality (pre-deploy):** factual-error rate (target ≈ 0) and the
+  founder's blind usefulness rating on his own matches (`docs/COACH.md`
+  § Як міряємо).
 - **Activation:** linked Steam account → first useful report (the aha moment).
 - **Retention:** % returning to review within 48h of a match (the cadence bet);
   W1/W4 retention.
@@ -240,8 +213,8 @@ when they plateau.
 - Beginner mode is a **different UX** (structured curriculum, jargon decoder,
   gentle tone, beginner-friendly hero suggestions, mechanics trainers front and
   centre, deep-links to Training Polygon / existing customs) but the **same
-  engine**: it's a "beginner" persona/profile on the existing `coach-report` +
-  `dota-domain` skills, not a second product. The reusable, port-based
+  engine**: it's a "beginner" persona/profile on the same coach
+  and `dota-domain` vocabulary, not a second product. The reusable, port-based
   architecture is exactly what makes this cheap to add later.
 - Mechanics trainers and the "deep-link to existing customs" idea become _more_
   central here (beginners need reps, not macro nuance).
