@@ -1,19 +1,22 @@
 ---
 name: analysis-design
 description: >-
-  Design a COMPUTATION over reconstructed game state — what to calculate from a
-  replay so the output is a judgement, not a statistic. Use when the task is
-  "figure out what we can say about this match", "build a finder/detector",
-  "how would we know if he could have survived / farmed better / been in the
-  right place". Trigger before writing analysis code, and whenever the answer
-  to a coaching question is not already a banked number.
+  Design a COMPUTATION over reconstructed game state — a metric, a referee or
+  a coach tool that hands the AI coach checkable evidence. Use when the task is
+  "build a finder / metric / tool", "how would the coach check whether he could
+  have survived / farmed more / been in the right place", or when a coaching
+  question needs a number that is not already banked. Trigger before writing
+  analysis code.
 ---
 
 # Designing an analysis
 
-The product's job is «що можна було б зробити і які були б наслідки». A
-statistic answers *what happened*. That requires computing a **counterfactual**
-and pricing it — which is an algorithm, not a query.
+The product's job is «що можна було б зробити і які були б наслідки». Since
+ADR-0031 the **model** makes that judgement (`docs/COACH.md`); this skill
+designs what it stands on. A computation here returns numbers with ids and
+ticks — a metric, or a **referee** that answers the checkable half of a
+counterfactual (could he reach it, was the gold there, was it off cooldown).
+It never decides whether anything is worth saying.
 
 ## Start from the substrate, not the field
 
@@ -69,9 +72,9 @@ Statistical power is the wrong instrument for a mechanics claim. Use instead:
   out; every named out is then checked against banked data or the datafeed
   (owned? off cooldown? did the disable pierce it? was there a gap in the
   lock?). The measure is how many real outs the algorithm missed.
-- **Discrimination.** The claim must stay SILENT on the matched case where the
-  out WAS available. A finder that fires on both is describing the situation,
-  not the decision.
+- **Discrimination.** A referee must give different answers on the matched
+  case where the out WAS available. One that answers the same on both is
+  describing the situation, not the decision.
 - **A known case.** Run it on an episode whose answer you already know before
   you trust it on one you don't.
 
@@ -93,6 +96,7 @@ most matches will actually get. An analysis with no floor rung ships nothing.
 
 Pure functions in `packages/core/src/analysis` — no Node, no DOM, no network,
 deterministic, unit-tested. If it needs I/O it is in the wrong package: put the
-interface in `core` and the adapter in `apps/api`. A computation that lives
-only in a script under `apps/api/src/scripts` will run once and never reach a
-report.
+interface in `core` and the adapter in `apps/api`. A computation reaches the
+product by becoming a dossier section or a coach tool (`docs/ARCHITECTURE.md`
+§ Coach); one that lives only in a script under `apps/api/src/scripts` will
+run once and never reach anyone.

@@ -27,7 +27,7 @@ text. Consistency here keeps `packages/core` coherent.
 - Safelane / offlane are relative to the team; the safelane has the closer tier-1
   and easier creep equilibrium.
 
-## Game phases (used by coach-report)
+## Game phases
 
 - **Laning** ~0–10 min · **Mid** ~10–25 · **Late** ~25+. Coaching is evaluated
   per phase, never as a single blended score.

@@ -166,9 +166,8 @@ positions 1616–2083 per player  → one sample per ~1.5 s
 cs 132–440 · buyback 0–2 · runes 2–20 · purchases 17–63 per player
 ```
 
-**Positions over time put this at TIER-3 on the insight ladder**
-(`.claude/rules/analysis-quality.md`) — the rung `docs/ARCHITECTURE.md` reserves
-for a Go/manta replay parser. It is reachable from a vendor query today, on a
+**Positions over time are replay-grade game state** — what
+`docs/ARCHITECTURE.md`'s data plane otherwise gets from the Go/manta parser. It is reachable from a vendor query today, on a
 match months old, so the replay-retention clock that would have forced a
 standing capture job does not apply: STRATZ parsed it and kept it.
 

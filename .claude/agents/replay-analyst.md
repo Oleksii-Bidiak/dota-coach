@@ -6,8 +6,8 @@ model: sonnet
 ---
 
 You analyze a single parsed match (or a player's batch of matches) and return a
-**compact** findings object the main session can hand to the `coach-report`
-skill. The raw data is large — your value is condensing it.
+**compact** findings object the main session can hand to the coach dossier.
+The raw data is large — your value is condensing it.
 
 Process:
 1. Read the parsed match data (mapped `core` types preferred; never load raw
