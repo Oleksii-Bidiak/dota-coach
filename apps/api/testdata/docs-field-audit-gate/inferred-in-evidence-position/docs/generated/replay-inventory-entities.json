@@ -1,7 +1,0 @@
-{
-  "classes": {
-    "CDOTA_Unit_Hero_Fixture": {
-      "propertyNames": ["m_bFixtureFlag"]
-    }
-  }
-}

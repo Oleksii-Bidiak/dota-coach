@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 import { familiesOf } from "../corpus/entityFamilyCollapse";
@@ -34,10 +34,6 @@ import {
   writeEntityArtifactChecked,
   writeJSONAtomic,
 } from "./replayInventory";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = join(here, "../../../..");
-const ledgerPath = join(repoRoot, "docs/archive/registries/REPLAY-FIELD-BARS.md");
 
 /**
  * ```
@@ -582,21 +578,6 @@ function recordInfrastructureStop(
 
 function appendStopLine(line: string): void {
   console.log(line);
-  const ledger = readFileSync(ledgerPath, "utf8");
-  const marker = "## The entity census widening (D-23)";
-  const idx = ledger.indexOf(marker);
-  if (idx === -1) {
-    throw new Error(
-      `${marker} is missing from docs/archive/registries/REPLAY-FIELD-BARS.md — Task 1 must land first.`,
-    );
-  }
-  const stampedLine = `\n**${new Date().toISOString().slice(0, 10)}:** ${line}\n`;
-  if (ledger.includes(line)) return; // idempotent — never duplicate an identical stop line
-  const nextHeading = ledger.indexOf("\n## ", idx + marker.length);
-  const insertAt = nextHeading === -1 ? ledger.length : nextHeading;
-  const updated =
-    ledger.slice(0, insertAt) + stampedLine + ledger.slice(insertAt);
-  writeFileSync(ledgerPath, updated, "utf8");
 }
 
 const isMainModule =

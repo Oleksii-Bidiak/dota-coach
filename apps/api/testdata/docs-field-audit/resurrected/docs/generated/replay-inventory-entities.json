@@ -1,7 +1,0 @@
-{
-  "classes": {
-    "CDOTA_Unit_Hero_Pudge": {
-      "propertyNames": ["m_iHealth", "m_hAbilities.0000"]
-    }
-  }
-}
